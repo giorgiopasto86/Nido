@@ -1263,3 +1263,5 @@ html[data-mode=dark] .ap0{background:#232327}html[data-mode=dark] .ap0 i{backgro
 .camt img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .camt span{position:absolute;left:6px;bottom:5px;font-size:10.5px;font-weight:600;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.7);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(100% - 12px)}
 html[data-mode=dark] .camt{background:#2c2c2e}
+/*ore future grafico v175*/
+.bbars i.fut{background:transparent!important;opacity:1!important;border:1px dashed rgba(127,127,127,.25);border-bottom:0;box-sizing:border-box;height:18%!important}

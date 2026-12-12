@@ -1426,7 +1426,7 @@ function vHome(){
   h+='<div class="bwrap"><div class="bento">';
   // consumo
   var p=S.states[POWER_ID], pw=okS(p)?parseFloat(p.state):null, bars='';
-  if(HR&&HR.l24){var mx=0; HR.l24.forEach(function(v){mx=Math.max(mx,v||0)}); for(var i=0;i<24;i++){var v=HR.l24[i]||0; bars+='<i style="height:'+Math.max(4,mx?Math.round(v/mx*100):0)+'%"'+(i===23?' class="now"':'')+'></i>'}}
+  if(HR&&HR.t){var nd=new Date(), stale=new Date(HR.at).toDateString()!==nd.toDateString(); if(stale&&(!window._hrRe||Date.now()-window._hrRe>60000)){window._hrRe=Date.now(); setTimeout(loadHourly,0)} var tt=stale?[]:HR.t, mx=0, ch=nd.getHours(); tt.forEach(function(v){mx=Math.max(mx,v||0)}); for(var i=0;i<24;i++){var v=i<=ch?(tt[i]||0):0; bars+='<i style="height:'+(i>ch?100:Math.max(4,mx?Math.round(v/mx*100):0))+'%"'+(i===ch?' class="now"':i>ch?' class="fut"':'')+'></i>'}}
   h+=B('b-en sp2 rw2',L('CONSUMO ADESSO')+'<b class="bbig">'+(pw==null?'—':(pw>=1000?fmt(Math.round(pw/100)/10)+'<em> kW</em>':Math.round(pw)+'<em> W</em>'))+'</b><span class="bs">'+(energyToday!=null?'oggi '+fmt(Math.round(energyToday*10)/10)+' kWh · '+eur(energyToday):'oggi …')+'</span>'+(bars?'<div class="bbars">'+bars+'</div>':''),'data-act="view" data-v="energy"');
   // temperature
   var t=indoorTemps(), mi=median(t), w=null; for(var k=0;k<M.weather.length;k++){var x=S.states[M.weather[k]]; if(okS(x)&&x.attributes.temperature!=null){w=x;break}}
