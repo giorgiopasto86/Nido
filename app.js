@@ -98,7 +98,7 @@ function onReady(){
 function subscribeEntities(){
   var go=function(){
     S.states={};
-    subscribe({type:'subscribe_entities',entity_ids:M.ids.concat([POWER_ID,BST_S,BST_T],PRES.map(function(p){return p[0]}),[BELL_CAM,BELL_EV,BELL_MOT,BELL_IMG,'sun.sun'],Object.keys(KTD).map(function(k){return KTD[k]}),KIDPW,APIDS,WSIDS,AIDS,M.ringIds,M.autos,M.persons,M.pwAll,Object.keys(DOORC).map(function(k){return DOORC[k]}),M.weather,M.local,M.cams,[].concat.apply([],Object.keys(M.temps).map(function(k){return M.temps[k]})))},applyCompressed).then(function(id){entSub=id});
+    subscribe({type:'subscribe_entities',entity_ids:M.ids.concat([POWER_ID,BST_S,BST_T],PRES.map(function(p){return p[0]}),[BELL_CAM,BELL_EV,BELL_MOT,BELL_IMG,'sun.sun'],netIds(),Object.keys(KTD).map(function(k){return KTD[k]}),KIDPW,APIDS,WSIDS,AIDS,M.ringIds,M.autos,M.persons,M.pwAll,Object.keys(DOORC).map(function(k){return DOORC[k]}),M.weather,M.local,M.cams,[].concat.apply([],Object.keys(M.temps).map(function(k){return M.temps[k]})))},applyCompressed).then(function(id){entSub=id});
   };
   if(entSub){var old=entSub; entSub=null; delete subs[old]; send({type:'unsubscribe_events',subscription:old}).catch(function(){}).then(go)} else go();
 }
@@ -284,10 +284,10 @@ function render(){
   if(S.drag) return;
   if(!S.ready){ $('#app').innerHTML='<div class="splash"><div class="logo">'+svg('home')+'</div>'+(S.connected?'Carico i dispositivi…':'Connessione a casa…')+'</div>'; return; }
   var v=S.view, body='';
-  if(v==='home') body=vHome(); else if(v==='rooms') body=S.room?vRoom(S.room):vRooms(); else if(v==='climate') body=vClimate(); else if(v==='cams') body=vCams(); else if(v==='temps') body=vTemps(); else if(v==='energy') body=vEnergy(); else if(v==='covers') body=vCovers(); else if(v==='scenes') body=vScenes(); else if(v==='sceneEdit') body=vSceneEdit(); else if(v==='autoEdit') body=vAutoEdit(); else if(v==='vacuum') body=vAmb(); else if(v==='autos') body=vAutos(); else if(v==='locks') body=vLocks(); else if(v==='alarm') body=vAlarm(); else body=vSettings();
+  if(v==='home') body=vHome(); else if(v==='rooms') body=S.room?vRoom(S.room):vRooms(); else if(v==='climate') body=vClimate(); else if(v==='cams') body=vCams(); else if(v==='temps') body=vTemps(); else if(v==='energy') body=vEnergy(); else if(v==='covers') body=vCovers(); else if(v==='scenes') body=vScenes(); else if(v==='sceneEdit') body=vSceneEdit(); else if(v==='autoEdit') body=vAutoEdit(); else if(v==='vacuum') body=vAmb(); else if(v==='autos') body=vAutos(); else if(v==='locks') body=vLocks(); else if(v==='alarm') body=vAlarm(); else if(v==='net') body=vNet(); else body=vSettings();
   $('#app').innerHTML=nav()+'<main class="'+(S.edit?'edit':'')+'">'+body+'</main>'; mountCams();
 }
-var NAV=[['home','Casa','home',0],['rooms','Stanze','rooms',0],['covers','Tapparelle','cover',1],['temps','Temperature','climate',1],['energy','Consumi','load',1],['climate','Clima','fan',0],['vacuum','Ambrogio','vacuum',1],['autos','Automazioni','scene',1],['cams','Telecamere','cam',0],['alarm','Allarme','alarm',1],['settings','Impostazioni','settings',1]];
+var NAV=[['home','Casa','home',0],['rooms','Stanze','rooms',0],['covers','Tapparelle','cover',1],['temps','Temperature','climate',1],['energy','Consumi','load',1],['climate','Clima','fan',0],['vacuum','Ambrogio','vacuum',1],['autos','Automazioni','scene',1],['cams','Telecamere','cam',0],['alarm','Allarme','alarm',1],['net','Rete','wifi',1],['settings','Impostazioni','settings',1]];
 function nav(){
   var extraAct=NAV.some(function(x){return x[3]&&S.view===x[0]});
   return '<nav class="nav"><div class="brand"><i>'+svg('home')+'</i>Nido<button class="rfb" data-act="reload" title="Aggiorna">'+svg('refresh')+'</button></div>'+NAV.map(function(x){return '<button data-act="view" data-v="'+x[0]+'" class="'+(S.view===x[0]?'act ':'')+(x[3]?'mx':'')+'">'+svg(x[2])+'<span>'+x[1]+'</span></button>'}).join('')+'<button data-act="more" class="more'+(extraAct?' act':'')+'"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg><span>Altro</span></button></nav>';
@@ -398,6 +398,7 @@ function renderSheet(){
   else if(sh.type==='lights') h+=sheetLights();
   else if(sh.type==='lk') h+=sheetLk(sh.id);
   else if(sh.type==='grp') h+=sheetGrp(sh.id);
+  else if(sh.type==='netcl') h+=netClients();
   else if(sh.type==='sc-add') h+=sheetScAdd();
   else if(sh.type==='confirm') h+='<h3>'+esc(sh.id.title)+'</h3><p class="sub" style="margin:10px 0 20px">'+esc(sh.id.text)+'</p><div class="row"><button class="btn" data-act="close">Annulla</button><button class="btn dan" data-act="confirm-ok">'+esc(sh.id.ok)+'</button></div>';
   $('#sheet').innerHTML=h;
@@ -1432,4 +1433,47 @@ function vHome(){
   h+='</div></div>';
   return h;
 }
+/*NET rete: NAS UGREEN + Deco (v134)*/
+P.wifi='<path d="M2 8.8a15 15 0 0 1 20 0M5 12.6a10 10 0 0 1 14 0M8.5 16.3a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1"/>';
+P.nas='<rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M4 9h16M4 15h16"/><circle cx="16" cy="6" r=".6"/><circle cx="16" cy="12" r=".6"/><circle cx="16" cy="18" r=".6"/>';
+function netIds(){return Object.keys(S.reg||{}).filter(function(id){return /^(sensor|binary_sensor|button|select|update)\.(ugreen_nas_|(family_room|study_room|garage)_deco_)|^device_tracker\.(family_room|study_room|garage)_deco/.test(id)})}
+var NAS='sensor.ugreen_nas_', DECOS=[['study_room','Studio','principale'],['family_room','Soggiorno',''],['garage','Garage','']];
+function sv(id){var x=S.states[id]; return x&&!/unavailable|unknown/.test(x.state)?x.state:null}
+function nv(id){var v=sv(id); v=v==null?null:parseFloat(v); return isNaN(v)?null:v}
+function itOk(v){return v==null?'—':/^normal$/i.test(v)?'Normale':v}
+function upTxt(sec){if(sec==null) return '—'; var d=Math.floor(sec/86400), h=Math.floor(sec%86400/3600); return d?d+' g '+h+' h':h+' h'}
+function vNet(){
+  var B=function(cls,inner,attrs){return '<div class="bx '+cls+'" '+(attrs||'')+'>'+inner+'</div>'}, L=function(t){return '<small class="bl">'+t+'</small>'};
+  var inet=DECOS.some(function(d){return sv('binary_sensor.'+d[0]+'_deco_internet_online')==='on'}), anyD=DECOS.some(function(d){return S.states['binary_sensor.'+d[0]+'_deco_internet_online']});
+  var cl=0; DECOS.forEach(function(d){cl+=nv('sensor.'+d[0]+'_deco_connected_clients')||0});
+  var nst=sv(NAS+'server_status'), hasNas=!!S.states[NAS+'server_status'];
+  var h=pageHead('Rete',(anyD?(inet?'Internet attivo':'Internet assente')+' · '+cl+' dispositivi collegati':'Deco non disponibili')+(hasNas?' · NAS '+itOk(nst).toLowerCase():''));
+  h+='<div class="bwrap"><div class="bento net">';
+  // internet
+  if(anyD){var dn=0, up=0; DECOS.forEach(function(d){dn+=nv('sensor.'+d[0]+'_deco_'+d[0]+'_down')||0; up+=nv('sensor.'+d[0]+'_deco_'+d[0]+'_up')||0});
+    h+=B('b-inet sp2 '+(inet?'ok':'ko'),L('INTERNET')+'<b>'+(inet?'Online':'Offline')+'</b><span class="bs">↓ '+kbs(dn)+' · ↑ '+kbs(up)+'</span>');
+    h+=B('b-cl sp2',L('DISPOSITIVI COLLEGATI')+'<b>'+cl+'</b><span class="bs">'+DECOS.map(function(d){var c=nv('sensor.'+d[0]+'_deco_connected_clients'); return c!=null?d[1]+' '+c:null}).filter(Boolean).join(' · ')+'</span>','data-act="netcl"')}
+  // NAS
+  if(hasNas){var tot=nv(NAS+'pool_1_volume_1_total_size_raw'), usd=nv(NAS+'pool_1_volume_1_used_size_raw'), pc=tot?Math.round(usd/tot*100):null, ok=/^normal$/i.test(nst||'');
+    h+=B('b-nas sp4 '+(ok?'ok':'ko'),'<div class="nhd">'+L('NAS · '+esc(sv(NAS+'nas_model')||'UGREEN'))+'<span class="npill '+(ok?'ok':'ko')+'">'+(ok?'Funziona normalmente':esc(itOk(nst)))+'</span></div>'+
+      '<div class="nrow"><div><b>'+(usd!=null?gbs(usd):'—')+'</b><span class="bs">usati su '+(tot!=null?gbs(tot):'—')+'</span></div><div class="nbar"><i style="width:'+(pc||0)+'%"></i></div><span class="bs">'+(pc!=null?pc+'% · liberi '+gbs(tot-usd):'')+'</span></div>'+
+      '<div class="nstats">'+[['CPU',nv(NAS+'cpu_usage'),'%'],['RAM',nv(NAS+'ram_usage'),'%'],['Temp. CPU',nv(NAS+'cpu_temperature'),'°'],['Temp. disco',nv(NAS+'pool_1_disk_1_temperature'),'°'],['Acceso da',null,upTxt(nv(NAS+'total_runtime'))]].map(function(x){return '<div><small>'+x[0]+'</small><b>'+(x[1]!=null?Math.round(x[1])+x[2]:x[1]===null&&x[0]==='Acceso da'?x[2]:'—')+'</b></div>'}).join('')+'</div>');
+    var upd=sv(NAS+'update_available');
+    h+=B('b-nd sp2',L('DISCO')+'<b class="bmid">'+esc(sv(NAS+'pool_1_disk_1_brand')||'')+' '+(nv(NAS+'pool_1_disk_1_size')!=null?fmt(nv(NAS+'pool_1_disk_1_size'))+' TB':'')+'</b><span class="bs">Stato '+itOk(sv(NAS+'pool_1_disk_1_status')).toLowerCase()+' · '+(nv(NAS+'pool_1_disk_1_power_on_hours')||0)+' ore di lavoro</span><span class="bs">Rete ↓ '+esc(sv(NAS+'overall_lan_download')||'—')+' · ↑ '+esc(sv(NAS+'overall_lan_upload')||'—')+'</span>');
+    h+=B('b-na sp2',L('COMANDI NAS')+'<span class="bs">UGOS '+esc(sv(NAS+'ugos_version')||'')+(upd==='True'?' · <em class="nupd">aggiornamento disponibile</em>':'')+'</span><div class="nbtns"><button class="nbt" data-act="nasbtn" data-b="reboot">Riavvia</button><button class="nbt dan" data-act="nasbtn" data-b="shutdown">Spegni</button></div>')}
+  // Deco
+  DECOS.forEach(function(d){var p='_deco_', on=sv('binary_sensor.'+d[0]+p+'deco_online'); if(on==null&&!S.states['binary_sensor.'+d[0]+p+'deco_online']) return;
+    var bh=sv('sensor.'+d[0]+p+'backhaul_type'), BH={wired:'via cavo',band5:'Wi‑Fi 5 GHz',band2_4:'Wi‑Fi 2,4 GHz'};
+    h+=B('b-deco sp2 '+(on==='on'?'ok':'ko'),'<div class="nhd">'+L('DECO '+d[1].toUpperCase())+'<span class="ndot '+(on==='on'?'ok':'ko')+'"></span></div><b>'+(nv('sensor.'+d[0]+p+'connected_clients')||0)+'<em> dispositivi</em></b><span class="bs">'+(d[2]?'router principale':'collegato '+(BH[bh]||bh||''))+'</span><span class="bs">↓ '+kbs(nv('sensor.'+d[0]+p+d[0]+'_down'))+' · ↑ '+kbs(nv('sensor.'+d[0]+p+d[0]+'_up'))+'</span>')});
+  if(S.states['binary_sensor.study_room_deco_main_wifi']) h+=B('b-wf sp2',L('RETI WI‑FI')+'<div class="nwf">'+[['main_wifi','Principale'],['guest_wifi','Ospiti'],['iot_wifi','IoT']].map(function(x){var o=sv('binary_sensor.study_room_deco_'+x[0])==='on'; return '<span class="'+(o?'on':'')+'"><i></i>'+x[1]+' · '+(o?'attiva':'spenta')+'</span>'}).join('')+'</div>');
+  h+='</div></div>';
+  return h}
+function kbs(v){if(v==null) return '—'; return v>=1024?fmt(v/1024)+' MB/s':fmt(Math.round(v*10)/10)+' kB/s'}
+function gbs(b){if(b==null||isNaN(b)) return '—'; var g=b/1073741824; return g>=1024?fmt(Math.round(g/1024*100)/100)+' TB':fmt(Math.round(g))+' GB'}
+function netClients(){var o=Object.keys(S.states).filter(function(id){return /^device_tracker\.(family_room|study_room|garage)_deco_./.test(id)&&S.states[id].state==='home'});
+  var by={}; o.forEach(function(id){var d=DECOS.filter(function(x){return id.indexOf(x[0]+'_deco_')===15})[0]; var k=d?d[1]:'Altro'; (by[k]=by[k]||[]).push(S.states[id].attributes.friendly_name||id)});
+  return '<h3>Dispositivi collegati</h3>'+Object.keys(by).map(function(k){return '<div class="ncl"><small class="bl">'+k.toUpperCase()+' · '+by[k].length+'</small><div>'+by[k].sort().map(function(n){return '<span>'+esc(n)+'</span>'}).join('')+'</div></div>'}).join('')}
+document.addEventListener('click',function(e){var el=e.target.closest('[data-act="netcl"]'); if(el) openSheet('netcl',null,true);
+  var nb=e.target.closest('[data-act="nasbtn"]'); if(nb){var b=nb.getAttribute('data-b'), T={reboot:['Riavviare il NAS?','Il NAS si riavvia e per qualche minuto file e backup non saranno raggiungibili.','Riavvia'],shutdown:['Spegnere il NAS?','Il NAS si spegne. Per riaccenderlo serve il tasto fisico o la riaccensione da rete.','Spegni']}[b];
+    S.confirm=function(){call('button','press',{entity_id:'button.ugreen_nas_power_action_'+b}).then(function(){toast(b==='reboot'?'Riavvio del NAS inviato':'Spegnimento del NAS inviato')})}; openSheet('confirm',{title:T[0],text:T[1],ok:T[2]})}});
 })();
