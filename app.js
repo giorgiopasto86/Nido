@@ -98,7 +98,7 @@ function onReady(){
 function subscribeEntities(){
   var go=function(){
     S.states={};
-    subscribe({type:'subscribe_entities',entity_ids:M.ids.concat([POWER_ID,BST_S,BST_T],PRES.map(function(p){return p[0]}),[BELL_CAM,BELL_EV,BELL_MOT,BELL_IMG,'sun.sun'],netIds(),[NETGB_ID],Object.keys(S.reg||{}).filter(function(id){return /^update\./.test(id)}),AMB_M.map(function(x){return x[0]}),Object.keys(KTD).map(function(k){return KTD[k]}),KIDPW,APIDS,WSIDS,AIDS,M.ringIds,M.autos,M.persons,M.pwAll,Object.keys(DOORC).map(function(k){return DOORC[k]}),M.weather,M.local,M.cams,[].concat.apply([],Object.keys(M.temps).map(function(k){return M.temps[k]})))},applyCompressed).then(function(id){entSub=id});
+    subscribe({type:'subscribe_entities',entity_ids:M.ids.concat([POWER_ID,BST_S,BST_T],PRES.map(function(p){return p[0]}),[BELL_CAM,BELL_EV,BELL_MOT,BELL_IMG,'sun.sun'],netIds(),[NETGB_ID],Object.keys(S.reg||{}).filter(function(id){return /^update\./.test(id)||/^climate\.tze200/.test(id)}),AMB_M.map(function(x){return x[0]}),Object.keys(KTD).map(function(k){return KTD[k]}),KIDPW,APIDS,WSIDS,AIDS,M.ringIds,M.autos,M.persons,M.pwAll,Object.keys(DOORC).map(function(k){return DOORC[k]}),M.weather,M.local,M.cams,[].concat.apply([],Object.keys(M.temps).map(function(k){return M.temps[k]})))},applyCompressed).then(function(id){entSub=id});
   };
   if(entSub){var old=entSub; entSub=null; delete subs[old]; send({type:'unsubscribe_events',subscription:old}).catch(function(){}).then(go)} else go();
 }
@@ -402,6 +402,7 @@ function renderSheet(){
   else if(sh.type==='netcl') h+=netClients();
   else if(sh.type==='wx') h+=wxSheet();
   else if(sh.type==='rem') h+=remSheet();
+  else if(sh.type==='th') h+=thSheet();
   else if(sh.type==='sc-add') h+=sheetScAdd();
   else if(sh.type==='confirm') h+='<h3>'+esc(sh.id.title)+'</h3><p class="sub" style="margin:10px 0 20px">'+esc(sh.id.text)+'</p><div class="row"><button class="btn" data-act="close">Annulla</button><button class="btn dan" data-act="confirm-ok">'+esc(sh.id.ok)+'</button></div>';
   $('#sheet').innerHTML=h;
@@ -1290,7 +1291,7 @@ function homeScenes(){var sc=M.scenes.filter(function(id){var n=rawName(id); ret
 function sheetGrp(g){if(g==='sc'){var sc=homeScenes(); return '<h3>Scene</h3><div class="scenes sgrp">'+sc.map(function(id){return '<button class="scene'+(scActive(id)?' on':'')+'" data-act="scene" data-id="'+id+'"><i>'+(scIconOf(id)||(ecfg(id).icon?esc(ecfg(id).icon):svg('scene')))+'</i><span>'+esc(name(id))+'</span></button>'}).join('')+'</div><div class="row" style="margin-top:14px"><button class="btn" data-act="view" data-v="settings">Modifica scene</button></div>'}
   var lk=LOCKS.map(function(l){return l[0]}).filter(function(id){return S.states[id]}); return '<h3>Serrature</h3><div class="lkrow sgrp">'+lk.map(lkCard).join('')+'</div>'}
 document.addEventListener('click',function(e){var el=e.target.closest('[data-act="hgrp"]'); if(el) openSheet('grp',el.getAttribute('data-g'),true)});
-document.addEventListener('click',function(e){var el=e.target.closest('[data-act="hc-th"]'); if(el&&!e.target.closest('.thb')&&typeof BST_TH!=='undefined') openSheet('detail',BST_TH,true)});
+document.addEventListener('click',function(e){var el=e.target.closest('[data-act="hc-th"]'); if(el&&!e.target.closest('.thb')&&typeof BST_TH!=='undefined') openSheet('th',null,true)});
 
 /*HOURLY*/
 var HR={t:null,y:null,at:0}, hSel=null;
@@ -1542,12 +1543,28 @@ function thPt(f,r){var a=(150+240*f)*Math.PI/180; return [(50+r*Math.cos(a)).toF
 function thCard(th,cur,tg,heat){var a=th.attributes, mn=10, mx=30, t=THP!=null?THP:tg, fr=function(v){return Math.max(0,Math.min(1,(v-mn)/(mx-mn)))};
   var arc='M'+thPt(0,40).join(' ')+' A40 40 0 1 1 '+thPt(1,40).join(' '), pc=cur!=null?fr(cur)*100:0, mk=t!=null?thPt(fr(t),40):null;
   var bo=boostOn(), off=th.state==='off', pm=a.preset_mode, st=bo?'Boost':off?'Spento':heat?'Scalda':'Pausa';
-  var md=bo?'Boost attivo':pm==='away'?'Fuori casa':pm==='frost_guard'?'Antigelo':th.state==='auto'?'Programma':'Manuale';
+  var md=bo?'Boost attivo':pm==='away'?'Fuori casa':pm==='frost_guard'?'Antigelo':pm==='manual'?'Manuale':th.state==='auto'||pm==='schedule'?'Programma':'Manuale';
   var g='<svg class="thg" viewBox="0 4 100 74"><path d="'+arc+'" pathLength="100" class="tht"/>'+(cur!=null?'<path d="'+arc+'" pathLength="100" class="thf" stroke-dasharray="'+pc.toFixed(1)+' 200"/>':'')+(mk?'<circle cx="'+mk[0]+'" cy="'+mk[1]+'" r="5.5" class="thm"/>':'')+'</svg>';
   return '<div class="thh"><small class="bl">TERMOSTATO</small>'+'<em class="thst">'+st+'</em></div><div class="thw">'+g+'<div class="thc"><b>'+(cur!=null?fmt(cur)+'°':'—')+'</b><small>'+esc(md)+'</small></div></div>'+
     '<div class="thr"><button class="thb" data-th="-1" aria-label="Abbassa">−</button><span><small>obiettivo</small>'+(t!=null?fmt(t)+'°':'—')+'</span><button class="thb" data-th="1" aria-label="Alza">+</button></div>'}
 document.addEventListener('click',function(e){var b=e.target.closest('.thb'); if(!b) return; e.preventDefault(); e.stopPropagation();
   var th=S.states[BST_TH]; if(!th) return; var a=th.attributes, stp=a.target_temp_step||0.5, base=THP!=null?THP:a.temperature; if(base==null) return;
-  THP=Math.max(a.min_temp||7,Math.min(a.max_temp||30,Math.round((base+(+b.getAttribute('data-th'))*stp)/stp)*stp)); render();
-  clearTimeout(THT); THT=setTimeout(function(){var v=THP; call('climate','set_temperature',{entity_id:BST_TH,temperature:v}).then(function(){toast('Termostato a '+fmt(v)+'°')}).catch(function(){toast('Non riuscito')}).then(function(){setTimeout(function(){THP=null; render()},4000)})},1300)});
+  THP=Math.max(a.min_temp||7,Math.min(a.max_temp||30,Math.round((base+(+b.getAttribute('data-th'))*stp)/stp)*stp)); render(); try{renderSheet()}catch(_){}
+  clearTimeout(THT); THT=setTimeout(function(){var v=THP; call('climate','set_temperature',{entity_id:BST_TH,temperature:v}).then(function(){toast('Termostato a '+fmt(v)+'°')}).catch(function(){toast('Non riuscito')}).then(function(){setTimeout(function(){THP=null; render(); try{renderSheet()}catch(_){}},4000)})},1300)});
+
+/*THSHEET v152*/
+function thValves(){return Object.keys(S.states).filter(function(id){return /^climate\.tze200/.test(id)}).map(function(id){var x=S.states[id], a=x.attributes; return {id:id,n:(a.friendly_name||id).replace(/^Valvola termostatica\s*/i,'').replace(/^Camera Scelby$/i,'Matrimoniale').replace(/^Bagno Scelby$/i,'Bagno matrim.'),t:a.current_temperature,h:a.hvac_action==='heating',na:x.state==='unavailable'}}).sort(function(a,b){return a.n.localeCompare(b.n)})}
+function thSheet(){var th=S.states[BST_TH]; if(!th) return '<h3>Riscaldamento</h3>'; var a=th.attributes, cur=a.current_temperature, t=THP!=null?THP:a.temperature, pm=a.preset_mode, heat=a.hvac_action==='heating'||boostOn();
+  var md=boostOn()?'Boost attivo':pm==='away'?'Fuori casa':pm==='frost_guard'?'Antigelo':pm==='manual'?'Manuale':'Programma';
+  var h='<h3>Riscaldamento</h3><div class="ths'+(heat?' heat':'')+'"><div><small>IN CASA</small><b>'+(cur!=null?fmt(cur)+'°':'—')+'</b><span>'+(heat?'sta scaldando':'in pausa')+'</span></div>'+
+    '<div class="thr"><button class="thb" data-th="-1">−</button><span><small>obiettivo</small>'+(t!=null?fmt(t)+'°':'—')+'</span><button class="thb" data-th="1">+</button></div></div>';
+  h+='<div class="thbx">'+boostBox(BST_TH)+'</div>';
+  h+='<div class="thmd"><span>Modalità: <b>'+esc(md)+'</b>'+(a.selected_schedule&&pm!=='schedule'?'<small>programma “'+esc(a.selected_schedule)+'” in pausa</small>':a.selected_schedule?'<small>“'+esc(a.selected_schedule)+'”</small>':'')+'</span>'+(pm!=='schedule'&&!boostOn()?'<button class="nbt" data-act="th-sched">Torna al programma</button>':'')+'</div>';
+  var V=thValves(); if(V.length){var nh=V.filter(function(v){return v.h}).length;
+    h+='<h4 class="thh4">STANZE'+(nh?' · '+nh+' scaldano':'')+'</h4><div class="thv">'+V.map(function(v){return '<div class="'+(v.h?'on':v.na?'na':'')+'"><span>'+esc(v.n)+'</span><b>'+(v.t!=null?fmt(v.t)+'°':'—')+'</b><small>'+(v.na?'non raggiungibile':v.h?'scalda':'ferma')+'</small></div>'}).join('')+'</div>'}
+  h+='<button class="lnk thadv" data-act="th-adv">Impostazioni avanzate</button>';
+  return h}
+document.addEventListener('click',function(e){
+  if(e.target.closest('[data-act="th-adv"]')){openSheet('detail',BST_TH,true); return}
+  if(e.target.closest('[data-act="th-sched"]')){S.confirm=function(){call('climate','set_preset_mode',{entity_id:BST_TH,preset_mode:'schedule'}).then(function(){toast('Termostato di nuovo sul programma')}).catch(function(){toast('Non riuscito')})}; openSheet('confirm',{title:'Tornare al programma?',text:'Il termostato riprende il programma settimanale e annulla la temperatura impostata a mano.',ok:'Torna al programma'})}});
 })();
