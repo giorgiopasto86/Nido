@@ -1211,3 +1211,15 @@ html[data-mode=dark] .apg .on{background:#16241c}html[data-mode=dark] .apg .on s
 .ap0 i{width:40px;height:40px;border-radius:50%;background:#fff;display:grid;place-items:center;color:#8e8e93;flex:none}.ap0 i svg{width:20px;height:20px}
 .ap0 span{display:flex;flex-direction:column}.ap0 b{font-size:16px!important;margin:0!important}.ap0 small{font-size:12px;color:#86868b}
 html[data-mode=dark] .ap0{background:#232327}html[data-mode=dark] .ap0 i{background:#2c2c2e}
+/*AP2 altezza fissa v161: non allarga mai la riga*/
+@container (min-width:720px){
+  .bx.b-ap2{contain:size;overflow:hidden;min-height:0}
+  .b-ap2 .apg,.b-ap2 .ap0{min-height:0;overflow:hidden;margin-top:6px}
+  .apg{grid-auto-rows:1fr}
+  .apg>div{padding:4px 8px}
+  .apg.n4 i{width:22px;height:22px}.apg.n4 i svg{width:13px;height:13px}
+  .apg.n4 b{font-size:12px!important}.apg.n4 small{font-size:10.5px}
+  .apg.n1 i,.ap0 i{width:34px;height:34px}
+}
+.apg.n3{grid-template-columns:repeat(3,1fr)}.apg.n4{grid-template-columns:repeat(4,1fr)}
+@container (min-width:720px){.apg.n3 i,.apg.n4 i{display:none}.apg.n3>div,.apg.n4>div{padding:4px 7px}.apg.n3 b,.apg.n4 b{font-size:12px!important}.apg.n3 small,.apg.n4 small{font-size:12px!important;font-weight:600!important}}

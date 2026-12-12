@@ -1441,7 +1441,7 @@ function vHome(){
   // iPad: Ambrogio ed Elettrodomestici separati (v159)
   if(av){var VS2={docked:'In base',cleaning:'Sta pulendo',returning:'Torna alla base',idle:'Fermo',paused:'In pausa',error:'Errore'}, bt2=numS(AP+'batteria'); h+=B('b-amb2'+(av.state==='cleaning'?' run':''),L('AMBROGIO')+'<b>'+(VS2[av.state]||esc(av.state))+'</b><span class="bs">'+(bt2!=null?'batteria '+Math.round(bt2)+'%':'')+'</span>','data-act="view" data-v="vacuum"')}
   var AL2=APPL.map(function(a){var wv=numS(a[2]), run=a[4]?(S.states[a[4]]&&S.states[a[4]].state==='on')||(wv!=null&&wv>=a[5]):(wv!=null&&wv>=a[5]); var k=null; try{k=a[3]?kwhOf(a[3]):null}catch(_){} return {n:a[0],ic:a[1],w:wv,k:k,run:run&&wv!=null&&wv>30,ok:wv!=null}}).filter(function(x){return x.ok});
-  var RN=AL2.filter(function(x){return x.w!=null&&x.w>30}).sort(function(a,b){return b.w-a.w}), nr=RN.length, cls=nr<=1?'n1':nr===2?'n2':'n4';
+  var RN=AL2.filter(function(x){return x.w!=null&&x.w>30}).sort(function(a,b){return b.w-a.w}), nr=RN.length, cls='n'+Math.max(1,Math.min(4,nr));
   h+=B('b-ap2 sp2',L('ELETTRODOMESTICI')+'<span class="apn">'+(nr?nr+' in funzione · '+fW(RN.reduce(function(t,x){return t+x.w},0)):'')+'</span>'+(nr?'<div class="apg '+cls+'">'+RN.slice(0,4).map(function(x){return '<div class="on"><i>'+svg(x.ic)+'</i><span><b>'+esc(x.n)+'</b><small>'+fW(Math.round(x.w))+'</small></span></div>'}).join('')+'</div>':'<div class="ap0"><i>'+svg('bolt')+'</i><span><b>A riposo</b><small>nessuno sopra i 30 W</small></span></div>'),'data-act="view" data-v="energy"');
   // scene
   var sc=homeScenes();
