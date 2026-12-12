@@ -1,13 +1,15 @@
 #!/bin/bash
-# Uso: HA_URL=... HA_TOKEN_FILE=... tools/publish.sh file1 [file2...]
+# Uso: tools/publish.sh file1 [file2...]
+# Il token HA viene aggiunto dal segreto di rete dell'ambiente (HA_TOKEN_FILE opzionale).
 # Fa scaricare a Home Assistant (integrazione Downloader, cartella www) i file
 # del commit corrente da raw.githubusercontent.com in /config/www/casa/.
 set -e
 cd "$(dirname "$0")/.."
-: "${HA_URL:?HA_URL mancante}"; T=$(cat "${HA_TOKEN_FILE:?HA_TOKEN_FILE mancante}")
+HA_URL=${HA_URL:-https://cpqkxpvcggfgshzqdylkk74yvyoyajwa.ui.nabu.casa}
+AUTH=(); [ -n "$HA_TOKEN_FILE" ] && AUTH=(-H "Authorization: Bearer $(cat "$HA_TOKEN_FILE")")
 SHA=$(git rev-parse HEAD)
 for f in "$@"; do
-  curl -s -o /dev/null -w "$f -> %{http_code}\n" -X POST -H "Authorization: Bearer $T" -H "Content-Type: application/json" \
+  curl -s -o /dev/null -w "$f -> %{http_code}\n" -X POST "${AUTH[@]}" -H "Content-Type: application/json" \
     -d "{\"url\":\"https://raw.githubusercontent.com/giorgiopasto86/Nido/$SHA/$f\",\"subdir\":\"casa\",\"filename\":\"$f\",\"overwrite\":true}" \
     "$HA_URL/api/services/downloader/download_file"
 done
