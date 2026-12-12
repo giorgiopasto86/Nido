@@ -1265,3 +1265,24 @@ html[data-mode=dark] .ap0{background:#232327}html[data-mode=dark] .ap0 i{backgro
 html[data-mode=dark] .camt{background:#2c2c2e}
 /*ore future grafico v175*/
 .bbars i.fut{background:transparent!important;opacity:1!important;border:1px dashed rgba(127,127,127,.25);border-bottom:0;box-sizing:border-box;height:18%!important}
+/*CICLI v177*/
+.aplg{display:grid;gap:10px;margin-top:12px}
+@media(min-width:700px){.aplg{grid-template-columns:1fr 1fr}}
+.aplc{padding:14px;border-radius:18px;background:#f5f5f7;color:#1d1d1f}
+.aplc.run{background:linear-gradient(160deg,#e3efe7,#f5f5f7 120%);box-shadow:0 0 0 1.5px #5f8f6f inset}
+.aplh{display:flex;align-items:center;gap:10px}
+.aplh i{width:40px;height:40px;border-radius:50%;background:#fff;display:grid;place-items:center;color:#5f8f6f;flex:none}.aplh i svg{width:22px;height:22px}
+.aplc.run .aplh i{background:#5f8f6f;color:#fff;animation:aplspin 2.4s linear infinite}
+@keyframes aplspin{0%{transform:rotate(0)}100%{transform:rotate(360deg)}}
+.aplh span{flex:1;display:flex;flex-direction:column}.aplh b{font-size:16px}.aplh small{font-size:12px;color:#86868b}.aplc.run .aplh small{color:#3f6f50;font-weight:600}
+.aplh em{font-style:normal;font-size:20px;font-weight:600;color:#3f6f50}
+.aplrun{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px;padding:10px;border-radius:12px;background:rgba(255,255,255,.7)}
+.aplrun small,.aplst small{display:block;font-size:10px;font-weight:600;letter-spacing:.05em;color:#86868b}.aplrun b{font-size:15px}
+.aplst{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.aplst>div{padding:10px;border-radius:12px;background:#fff}.aplst b{display:block;font-size:17px;margin-top:2px}.aplst span{font-size:12px;color:#86868b}
+.apll{margin-top:10px;display:flex;flex-direction:column}
+.apll>div{display:grid;grid-template-columns:1fr auto auto;gap:10px;padding:7px 2px;border-bottom:1px solid var(--line);font-size:13px}.apll>div:last-child{border-bottom:0}
+.apll span:first-child{text-transform:capitalize}.apll span{color:#6e6e73}.apll b{font-weight:600;font-variant-numeric:tabular-nums}
+html[data-mode=dark] .aplc{background:#232327;color:#f5f5f7}html[data-mode=dark] .aplc.run{background:linear-gradient(160deg,#1d3326,#232327 120%)}
+html[data-mode=dark] .aplh i{background:#2c2c2e}html[data-mode=dark] .aplst>div{background:#2c2c2e}html[data-mode=dark] .aplrun{background:rgba(0,0,0,.25)}
+html[data-mode=dark] .aplh em,html[data-mode=dark] .aplc.run .aplh small{color:#8fc19f}html[data-mode=dark] .apll span{color:#aeaeb2}

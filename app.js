@@ -404,6 +404,7 @@ function renderSheet(){
   else if(sh.type==='rem') h+=remSheet();
   else if(sh.type==='th') h+=thSheet();
   else if(sh.type==='dys') h+=dySheet();
+  else if(sh.type==='apl') h+=aplSheet();
   else if(sh.type==='sc-add') h+=sheetScAdd();
   else if(sh.type==='confirm') h+='<h3>'+esc(sh.id.title)+'</h3><p class="sub" style="margin:10px 0 20px">'+esc(sh.id.text)+'</p><div class="row"><button class="btn" data-act="close">Annulla</button><button class="btn dan" data-act="confirm-ok">'+esc(sh.id.ok)+'</button></div>';
   $('#sheet').innerHTML=h;
@@ -1453,7 +1454,7 @@ function vHome(){
   if(av){var VS2={docked:'In base',cleaning:'Sta pulendo',returning:'Torna alla base',idle:'Fermo',paused:'In pausa',error:'Errore'}, bt2=numS(AP+'batteria'); var AMH=B('b-amb2'+(av.state==='cleaning'?' run':''),L('AMBROGIO')+'<b>'+(VS2[av.state]||esc(av.state))+'</b><span class="bs">'+(bt2!=null?'batteria '+Math.round(bt2)+'%':'')+'</span>','data-act="view" data-v="vacuum"'); h+=AMH}
   var AL2=APPL.map(function(a){var wv=numS(a[2]), run=a[4]?(S.states[a[4]]&&S.states[a[4]].state==='on')||(wv!=null&&wv>=a[5]):(wv!=null&&wv>=a[5]); var k=null; try{k=a[3]?kwhOf(a[3]):null}catch(_){} return {n:a[0],ic:a[1],w:wv,k:k,run:run&&wv!=null&&wv>30,ok:wv!=null}}).filter(function(x){return x.ok});
   var RN=AL2.filter(function(x){return x.w!=null&&x.w>30}).sort(function(a,b){return b.w-a.w}), nr=RN.length, cls='n'+Math.max(1,Math.min(4,nr));
-  var APH=B('b-ap2 sp2',L('ELETTRODOMESTICI')+'<span class="apn">'+(nr?nr+' in funzione · '+fW(RN.reduce(function(t,x){return t+x.w},0)):'')+'</span>'+(nr?'<div class="apg '+cls+'">'+RN.slice(0,4).map(function(x){return '<div class="on"><i>'+apSvg(x.ic)+'</i><span><b>'+esc(x.n)+'</b><small>'+fW(Math.round(x.w))+'</small></span></div>'}).join('')+'</div>':'<div class="ap0"><i>'+svg('bolt')+'</i><span><b>A riposo</b><small>nessuno sopra i 30 W</small></span></div>'),'data-act="view" data-v="energy"'); h+=APH; h+='<div class="bx bmid2 sp2 rw2"><div class="mtop">'+APH+'</div><div class="mrow">'+(typeof AMH!=='undefined'&&AMH?AMH:'')+(typeof ALH!=='undefined'&&ALH?ALH:'')+'</div></div>';
+  var APH=B('b-ap2 sp2',L('ELETTRODOMESTICI')+'<span class="apn">'+(nr?nr+' in funzione · '+fW(RN.reduce(function(t,x){return t+x.w},0)):'')+'</span>'+(nr?'<div class="apg '+cls+'">'+RN.slice(0,4).map(function(x){return '<div class="on"><i>'+apSvg(x.ic)+'</i><span><b>'+esc(x.n)+'</b><small>'+fW(Math.round(x.w))+'</small></span></div>'}).join('')+'</div>':'<div class="ap0"><i>'+svg('bolt')+'</i><span><b>A riposo</b><small>nessuno sopra i 30 W</small></span></div>'),'data-act="apl"'); h+=APH; h+='<div class="bx bmid2 sp2 rw2"><div class="mtop">'+APH+'</div><div class="mrow">'+(typeof AMH!=='undefined'&&AMH?AMH:'')+(typeof ALH!=='undefined'&&ALH?ALH:'')+'</div></div>';
   // scene
   var sc=homeScenes();
   if(sc.length) h+=B('b-sc sp4',L('SCENE')+'<button class="lnk bmod" data-act="view" data-v="settings">Modifica</button><div class="bchips">'+sc.map(function(id){return '<button class="bchip'+(scActive(id)?' on':'')+'" data-act="scene" data-id="'+id+'">'+(scIconOf(id)||svg('scene'))+'<span>'+esc(name(id))+'</span></button>'}).join('')+'</div>');
@@ -1663,4 +1664,22 @@ function apSvg(k){return APIC[k]?'<svg viewBox="0 0 24 24" fill="none" stroke="c
 function verCheck(){if(document.hidden) return; fetch('ver.js?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=/CASA_V\s*=\s*(\d+)/.exec(t); if(!m) return; var nv2=+m[1]; if(nv2>(+window.CASA_V||0)){var busy=S.sheet||S.ed||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)); if(busy){setTimeout(verCheck,20000); return} try{sessionStorage.setItem('casa_upd',nv2)}catch(_){} location.reload()}}).catch(function(){})}
 setInterval(verCheck,60000); document.addEventListener('visibilitychange',function(){if(!document.hidden) setTimeout(verCheck,1500)});
 setTimeout(function(){try{var u=sessionStorage.getItem('casa_upd'); if(u){sessionStorage.removeItem('casa_upd'); toast('Nido aggiornato alla versione '+u)}}catch(_){}},2500);
+
+/*CICLI v177: lavatrice e lavastoviglie*/
+var APLC=[['lavatrice','Lavatrice','washer'],['lavastoviglie','Lavastoviglie','dish']], APLEV=null, APLT=0;
+APLC.forEach(function(a){var k=a[0]; DYS_IDS.push('binary_sensor.ciclo_'+k,'input_boolean.'+k+'_sessione_attiva','input_datetime.'+k+'_inizio_sessione','input_number.'+k+'_energia_iniziale','sensor.'+k+'_energia_'+k,'sensor.'+k+'_potenza','sensor.'+k+'_potenza_diretta','sensor.'+k+'_oggi')});
+function aplLoad(){if(Date.now()-APLT<60000&&APLEV) return; APLT=Date.now(); var n=new Date(), m0=new Date(n.getFullYear(),n.getMonth(),1), e=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1);
+  api('GET','calendars/calendar.storico_elettrodomestici?start='+encodeURIComponent(m0.toISOString())+'&end='+encodeURIComponent(e.toISOString())).then(function(r){APLEV=(r||[]).map(function(x){var d={}; try{d=JSON.parse(x.description||'{}')}catch(_){} return {a:d.elettrodomestico,kwh:+d.kwh||0,eur:d.euro!=null?+d.euro:(+d.kwh||0)*PRICE,min:+d.durata_min||0,s:new Date(x.start.dateTime||x.start.date)}}).filter(function(x){return x.a}); try{renderSheet()}catch(_){}}).catch(function(){APLEV=APLEV||[]})}
+function aplCard(a){var k=a[0], run=sv('binary_sensor.ciclo_'+k)==='on'||sv('input_boolean.'+k+'_sessione_attiva')==='on', w=nv('sensor.'+k+'_potenza'); if(w==null) w=nv('sensor.'+k+'_potenza_diretta');
+  var n=new Date(), d0=new Date(n.getFullYear(),n.getMonth(),n.getDate()), L=(APLEV||[]).filter(function(x){return x.a===k}), T=L.filter(function(x){return x.s>=d0});
+  var sum=function(arr,f){return arr.reduce(function(t,x){return t+x[f]},0)}, kw=function(v){return fmt(Math.round(v*100)/100)+' kWh'}, eu=function(v){return fmt(Math.round(v*100)/100)+' €'};
+  var h='<div class="aplc'+(run?' run':'')+'"><div class="aplh"><i>'+apSvg(a[2])+'</i><span><b>'+a[1]+'</b><small>'+(run?'In funzione':'A riposo')+'</small></span>'+(run&&w!=null?'<em>'+fW(Math.round(w))+'</em>':'')+'</div>';
+  if(run){var st=S.states['input_datetime.'+k+'_inizio_sessione'], t0=st&&st.attributes.timestamp?st.attributes.timestamp*1000:null, e1=nv('sensor.'+k+'_energia_'+k), e0=nv('input_number.'+k+'_energia_iniziale'), ck=(e1!=null&&e0!=null)?Math.max(0,e1-e0):null;
+    h+='<div class="aplrun"><div><small>DURATA</small><b>'+(t0?Math.round((Date.now()-t0)/60000)+' min':'—')+'</b></div><div><small>CONSUMO CICLO</small><b>'+(ck!=null?kw(ck):'—')+'</b></div><div><small>COSTO</small><b>'+(ck!=null?eu(ck*PRICE):'—')+'</b></div></div>'}
+  h+='<div class="aplst"><div><small>OGGI</small><b>'+T.length+(T.length===1?' ciclo':' cicli')+'</b><span>'+kw(sum(T,'kwh'))+' · '+eu(sum(T,'eur'))+'</span></div><div><small>QUESTO MESE</small><b>'+L.length+(L.length===1?' ciclo':' cicli')+'</b><span>'+kw(sum(L,'kwh'))+' · '+eu(sum(L,'eur'))+'</span></div></div>';
+  if(L.length) h+='<div class="apll">'+L.slice(-4).reverse().map(function(x){return '<div><span>'+x.s.toLocaleDateString('it-IT',{weekday:'short',day:'numeric'})+' · '+x.s.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})+'</span><span>'+x.min+' min</span><b>'+kw(x.kwh)+'</b></div>'}).join('')+'</div>';
+  else if(APLEV) h+='<p class="sub" style="margin:8px 0 0">Nessun ciclo questo mese</p>';
+  return h+'</div>'}
+function aplSheet(){aplLoad(); var A=APLC.slice().sort(function(a,b){var ra=sv('binary_sensor.ciclo_'+a[0])==='on'?1:0, rb=sv('binary_sensor.ciclo_'+b[0])==='on'?1:0; return rb-ra}); return '<h3>Elettrodomestici</h3>'+(APLEV?'':'<p class="sub">Carico i cicli…</p>')+'<div class="aplg">'+A.map(aplCard).join('')+'</div><button class="lnk thadv" data-act="view" data-v="energy">Apri Consumi</button>'}
+document.addEventListener('click',function(e){if(e.target.closest('[data-act="apl"]')){openSheet('apl',null,true); return} if(e.target.closest('#sheet [data-act="view"][data-v="energy"]')){try{closeSheet()}catch(_){}}},true);
 })();
