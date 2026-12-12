@@ -8,7 +8,7 @@ cd "$(dirname "$0")/.."
 SHA=$(git rev-parse HEAD)
 for f in "$@"; do
   curl -s -o /dev/null -w "$f -> %{http_code}\n" -X POST -H "Authorization: Bearer $T" -H "Content-Type: application/json" \
-    -d "{\"url\":\"https://raw.githubusercontent.com/giorgiopasto86/nido/$SHA/$f\",\"subdir\":\"casa\",\"filename\":\"$f\",\"overwrite\":true}" \
+    -d "{\"url\":\"https://raw.githubusercontent.com/giorgiopasto86/Nido/$SHA/$f\",\"subdir\":\"casa\",\"filename\":\"$f\",\"overwrite\":true}" \
     "$HA_URL/api/services/downloader/download_file"
 done
 for i in $(seq 1 30); do sleep 2; ok=1
