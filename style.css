@@ -670,3 +670,5 @@ html[data-mode=dark] .atn.wa{background:#3a301c;color:#ecc98a}html[data-mode=dar
 .scenes.hsc::-webkit-scrollbar{display:none}
 .scenes.hsc .scene{flex:0 0 auto;min-width:150px;scroll-snap-align:start}
 @media (max-width:699px){.scenes.hsc .scene{min-width:42%}}
+.scenes.hsc{padding:4px 4px 6px!important;margin:-4px -4px 0!important;background:none!important}
+.scenes.hsc .scene{box-shadow:none!important;border:1px solid var(--line)!important}

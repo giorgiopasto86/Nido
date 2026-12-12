@@ -91,6 +91,7 @@ function onReady(){
     S.user=r[3];
     if(r[4]&&r[4].value){CFG=Object.assign(clone(DEF),r[4].value);store('casa_cfg',CFG)}
     if(r[4]){var _p=cfgReady; cfgReady=true; if(!_p&&cfgDirty&&!(r[4].value)) saveCfg()}
+    if(cfgReady&&!CFG.favFix){CFG.favFix=1; if(!CFG.favorites.length) CFG.favorites=['light.piantana_flos','switch.flos_mobile_sala','switch.led_salone','switch.led_ingresso']; var _e=CFG.ents['switch.led_salone']||{}; if(!_e.name){_e.name='Led Divano'; CFG.ents['switch.led_salone']=_e} saveCfg()}
     applyTheme(); build(); subscribeEntities();
   }).catch(function(e){toast('Errore: '+(e.message||e.code||'sconosciuto'))});
 }
