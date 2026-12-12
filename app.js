@@ -543,13 +543,13 @@ document.addEventListener('focusout',function(){setTimeout(schedule,50)});
 /* long press */
 var lp={t:null,x:0,y:0,fired:false};
 document.addEventListener('pointerdown',function(e){
-  var el=e.target.closest('.tile,.fav'); if(!el||e.target.closest('.cv')) return;
+  var el=e.target.closest('.tile,.fav,.bfv'); if(!el||e.target.closest('.cv')) return;
   lp.x=e.clientX; lp.y=e.clientY; lp.fired=false; clearTimeout(lp.t);
   lp.t=setTimeout(function(){lp.fired=true; if(navigator.vibrate)navigator.vibrate(10); openSheet('detail',el.dataset.id,true)},480);
 });
 document.addEventListener('pointermove',function(e){if(lp.t&&(Math.abs(e.clientX-lp.x)>8||Math.abs(e.clientY-lp.y)>8)){clearTimeout(lp.t);lp.t=null}});
 ['pointerup','pointercancel','scroll'].forEach(function(n){document.addEventListener(n,function(){clearTimeout(lp.t);lp.t=null},true)});
-document.addEventListener('contextmenu',function(e){if(e.target.closest('.tile,.fav'))e.preventDefault()});
+document.addEventListener('contextmenu',function(e){if(e.target.closest('.tile,.fav,.bfv'))e.preventDefault()});
 
 
 /* ---- v2: auto escluse, doppioni locali, icone stanze ---- */
@@ -1426,10 +1426,10 @@ function vHome(){
   // serrature
   var lk=LOCKS.map(function(l){return l[0]}).filter(function(id){return S.states[id]});
   if(lk.length) h+=B('b-lk sp4',L('SERRATURE')+'<div class="blks">'+lk.map(function(id){return '<button class="blk '+lkCol(id)+'" data-act="lkopen" data-id="'+id+'">'+svg('lock')+'<span><b>'+esc(LOCKN[id]||name(id))+'</b> · '+esc(label(id).toLowerCase())+'</span></button>'}).join('')+'</div>');
-  h+='</div>';
   var fav=CFG.favorites.filter(function(id){return S.states[id]});
-  if(fav.length) h+='<h2>Preferiti</h2><div class="favs">'+fav.map(favChip).join('')+'</div>';
-  h+=evCard();
+  if(fav.length) h+=B('b-fv sp4',L('PREFERITI')+'<div class="bfvs">'+fav.map(function(id){var k=kind(id), on=isOn(id)&&!na(id), w=on?pwOf(id):null; return '<button class="bfv '+k+(on?' on':'')+(na(id)?' na':'')+'" data-act="tile" data-id="'+id+'"><i>'+icon(id)+'</i><span><b>'+esc(name(id))+'</b><small>'+esc(label(id))+(w!=null&&w>=1?' · '+fW(w):'')+'</small></span><em class="tg"></em></button>'}).join('')+'</div>');
+  var ev=evCard(); if(ev) h+=B('b-ev sp4',L('ULTIMI EVENTI')+ev.replace('<h2>Ultimi eventi</h2>',''));
+  h+='</div>';
   return h;
 }
 })();

@@ -827,3 +827,20 @@ html[data-mode=dark] .blk{background:#16241c;color:#8fc19f}html[data-mode=dark] 
 .hero .prow{justify-content:flex-start;border:0;padding:0;min-height:0;font-size:12px;margin-top:8px}
 .bx .blk b{font-size:12.5px;margin:0;line-height:inherit}
 @media(min-width:1000px){.bchips{flex-wrap:wrap}}
+/*BFV preferiti e eventi nel bento*/
+.bfvs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:10px}
+.bfv{all:unset;cursor:pointer;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:#f2f2f4;min-width:0;-webkit-user-select:none;user-select:none}
+.bfv i{display:flex;flex:none}.bfv i svg{width:17px;height:17px;stroke:#8e8e93}
+.bfv span{display:flex;flex-direction:column;min-width:0;flex:1}
+.bx .bfv b{font-size:12.5px;font-weight:600;margin:0;color:#1d1d1f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.25}
+.bfv small{font-size:10.5px;color:#86868b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bfv .tg{width:24px;height:14px;border-radius:9px;background:#dcdce0;position:relative;flex:none}
+.bfv .tg:after{content:"";position:absolute;width:10px;height:10px;border-radius:50%;background:#fff;top:2px;left:2px;transition:left .2s}
+.bfv.on{background:#eef5f0}.bfv.on .tg{background:#5f8f6f}.bfv.on .tg:after{left:12px}.bfv.on i svg{stroke:#5f8f6f}
+.bfv.light.on{background:#fff6dd}.bfv.light.on .tg{background:#f5b82e}.bfv.light.on i svg{stroke:#c98a00}
+.bfv.na{opacity:.5}
+.b-ev .evl{background:none;box-shadow:none;padding:0;max-width:none;margin-top:4px}
+.b-ev{cursor:default}
+html[data-mode=dark] .bfv{background:#232327}html[data-mode=dark] .bx .bfv b{color:#f5f5f7}html[data-mode=dark] .bfv .tg{background:#3a3a3c}html[data-mode=dark] .bfv .tg:after{background:#8e8e93}
+html[data-mode=dark] .bfv.on{background:#16241c}html[data-mode=dark] .bfv.light.on{background:#3a3220}html[data-mode=dark] .bfv.on .tg:after{background:#fff}
+html[data-mode=dark] .b-ev .evl{background:none}
