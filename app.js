@@ -1335,8 +1335,6 @@ function presRow(){var o=PRES.filter(function(p){return S.states[p[0]]}).map(fun
 function hashView(){var h=(location.hash||'').slice(1); if(!h) return; if(NAV.some(function(x){return x[0]===h})||h==='rooms'){S.view=h; S.room=null; if(S.sheet) closeSheet(); if(S.ready){render(); scrollTo(0,0)}}}
 hashView(); window.addEventListener('hashchange',hashView);
 applyTheme(); connect();
-})();
-
 /*BELL+FC*/
 var BELL_CAM='camera.portone_scorrevole', BELL_EV='event.bticino_intercom_casa_villarada_telecamera';
 function agoTxt(t){if(!t||isNaN(t)) return 'nessuna chiamata recente'; var d=new Date(t), n=new Date(), hm=d.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}), y=new Date(n); y.setDate(n.getDate()-1);
@@ -1349,3 +1347,5 @@ function loadFc(){var w='weather.forecast_casa'; if(!S.states[w]) return; send({
 function fcRow(){if(!FC) return ''; var now=Date.now(), f=FC.filter(function(x){return Date.parse(x.datetime)>now-30*60000}).slice(0,6); if(!f.length) return '';
   return '<div class="fcrow">'+f.map(function(x){var d=new Date(x.datetime), pr=x.precipitation_probability!=null?x.precipitation_probability:null, mm=x.precipitation||0;
     return '<div class="fci"><span>'+String(d.getHours()).padStart(2,'0')+':00</span><i>'+svg(wxIcon(x.condition))+'</i><b>'+Math.round(x.temperature)+'°</b>'+(mm>0||pr>20?'<small>'+(mm>0?fmt(mm)+' mm':pr+'%')+'</small>':'')+'</div>'}).join('')+'</div>'}
+
+})();
