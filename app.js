@@ -543,13 +543,13 @@ document.addEventListener('focusout',function(){setTimeout(schedule,50)});
 /* long press */
 var lp={t:null,x:0,y:0,fired:false};
 document.addEventListener('pointerdown',function(e){
-  var el=e.target.closest('.tile'); if(!el||e.target.closest('.cv')) return;
+  var el=e.target.closest('.tile,.fav'); if(!el||e.target.closest('.cv')) return;
   lp.x=e.clientX; lp.y=e.clientY; lp.fired=false; clearTimeout(lp.t);
   lp.t=setTimeout(function(){lp.fired=true; if(navigator.vibrate)navigator.vibrate(10); openSheet('detail',el.dataset.id,true)},480);
 });
 document.addEventListener('pointermove',function(e){if(lp.t&&(Math.abs(e.clientX-lp.x)>8||Math.abs(e.clientY-lp.y)>8)){clearTimeout(lp.t);lp.t=null}});
 ['pointerup','pointercancel','scroll'].forEach(function(n){document.addEventListener(n,function(){clearTimeout(lp.t);lp.t=null},true)});
-document.addEventListener('contextmenu',function(e){if(e.target.closest('.tile'))e.preventDefault()});
+document.addEventListener('contextmenu',function(e){if(e.target.closest('.tile,.fav'))e.preventDefault()});
 
 
 /* ---- v2: auto escluse, doppioni locali, icone stanze ---- */
@@ -847,7 +847,7 @@ function vHome(){
   sc=sc.filter(function(id){return scActive(id)}).concat(sc.filter(function(id){return !scActive(id)}));
 
   var fav=CFG.favorites.filter(function(id){return S.states[id]});
-  if(fav.length) h+='<h2>Preferiti</h2><div class="grid favg">'+fav.map(function(id){return tile(id)}).join('')+'</div>';
+  if(fav.length) h+='<h2>Preferiti</h2><div class="favs">'+fav.map(favChip).join('')+'</div>';
   h+=evCard();
   return h;
 }
@@ -1384,4 +1384,7 @@ function evCard(){if(!EVS) return ''; var out=[], last={}, pv={};
   ev.reverse().forEach(function(x){if(out.length>=5) return; var t=evTxt(x); if(!t) return; var k=x.entity_id+t[0]; if(last[k]) return; last[k]=1; out.push({t:t,w:x.w})});
   if(!out.length) return '';
   return '<h2>Ultimi eventi</h2><div class="evl">'+out.map(function(e){var d=new Date(e.w), n=new Date(), td=d.toDateString()===n.toDateString(); return '<div class="evr"><i>'+svg(e.t[1]==='home'||e.t[1]==='out'?'home':e.t[1])+'</i><span>'+esc(e.t[0])+'</span><time>'+(td?'':'ieri ')+hm(e.w)+'</time></div>'}).join('')+'</div>'}
+/*FAVS*/
+function favChip(id){var s=S.states[eff(id)]; if(!s) return ''; var k=kind(id), on=isOn(id)&&!na(id), w=on?pwOf(id):null;
+  return '<div class="fav '+k+(on?' on':'')+(na(id)?' na':'')+'" data-act="tile" data-id="'+id+'"><i>'+icon(id)+'</i><b>'+esc(name(id))+'</b><small>'+esc(label(id))+(w!=null&&w>=1?' · '+fW(w):'')+'</small></div>'}
 })();
