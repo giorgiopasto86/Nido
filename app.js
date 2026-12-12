@@ -728,6 +728,7 @@ function vEnergy(){
   h+=widget('w-pw '+lvl,'bolt','Casa adesso',tot==null?'—':(tot>=1000?fmt(tot/1000):Math.round(tot)),tot!=null&&tot>=1000?' kW':' W',tot==null?'':(lvl==='ok'?'consumo basso':lvl==='mid'?'consumo medio':'consumo alto')+' · '+eur(tot/1000)+'/ora',null,'<div class="wbar"><i style="width:'+(tot==null?0:Math.min(100,tot/60))+'%"></i></div>');
   h+='</div>';
   h+=applCard();
+  h+=hourCard();
   function bars(arr,f,max,cls,showRoom){return arr.map(function(x){var r=areaOf(x[0]), p=max>0?Math.max(3,Math.round(x[1]/max*100)):0; return '<div class="erow" data-act="tile" data-id="'+x[0]+'"><span class="eic">'+icon(x[0])+'</span><span class="enm">'+esc(name(x[0],r))+(showRoom&&r?'<small>'+esc(roomName(r))+'</small>':'')+'</span><b>'+f(x[1])+'</b><span class="eb '+cls+'"><i style="width:'+p+'%"></i></span></div>'+(KIDS[x[0]]?(cls==='o'?kidRows(x[0],max):'<div class="erow ekid z"><span class="eic">↳</span><span class="enm">Baby Brezza, friggitrice e caffè sono già compresi qui</span></div>'):'')}).join('')}
   if(lines.length){
     var lw=lines.map(function(id){return [id,pwOf(id)||0]}).sort(function(x,y){return y[1]-x[1]||(tdOf(y[0])||0)-(tdOf(x[0])||0)}), lsum=0; lw.forEach(function(x){lsum+=x[1]});
@@ -804,7 +805,7 @@ var GLT=null;
 var energyMonth=null, energyFrom=null, PRICE=0.24, MBASE={m:'2026-12',kwh:117,at:'2026-12-12T04:01:00Z'}, mBased=false;
 function monthSub(){var now=new Date(), m0=new Date(now.getFullYear(),now.getMonth(),1), from=mBased?m0:(energyFrom&&energyFrom>m0?energyFrom:m0), days=(now-from)/86400000, dim=new Date(now.getFullYear(),now.getMonth()+1,0).getDate(); var s=eur(energyMonth)+(from>m0?' dal '+from.getDate()+' '+from.toLocaleDateString('it-IT',{month:'short'}):''); if(days>=1){var est=energyMonth/days*dim; s+=' · stima mese ~'+Math.round(est*PRICE)+' €'} return s}
 function eur(kwh){return (kwh*PRICE).toFixed(2).replace('.',',')+' €'}
-function loadEnergy(){send({type:'recorder/statistic_during_period',statistic_id:'sensor.generale_luce_energia_da_lettura_diretta',calendar:{period:'day'},types:['change']}).then(function(r){GLT=r&&r.change!=null?r.change:null; schedule()}).catch(function(){});send({type:'recorder/statistic_during_period',statistic_id:ENERGY_ID,calendar:{period:'day'},types:['change']}).then(function(r){energyToday=r&&r.change; schedule()}).catch(function(){}); var _n=new Date(), _mk=_n.getFullYear()+'-'+String(_n.getMonth()+1).padStart(2,'0'); if(MBASE&&MBASE.m===_mk){ send({type:'recorder/statistic_during_period',statistic_id:ENERGY_ID,fixed_period:{start_time:MBASE.at,end_time:_n.toISOString()},types:['change']}).then(function(r){energyMonth=MBASE.kwh+((r&&r.change)||0); mBased=true; schedule()}).catch(function(){energyMonth=MBASE.kwh; mBased=true; schedule()}); } else send({type:'recorder/statistic_during_period',statistic_id:ENERGY_ID,calendar:{period:'month'},types:['change']}).then(function(r){energyMonth=r&&r.change; mBased=false; schedule()}).catch(function(){}); var m0=new Date(); m0=new Date(m0.getFullYear(),m0.getMonth(),1); send({type:'recorder/statistics_during_period',start_time:m0.toISOString(),period:'hour',statistic_ids:[ENERGY_ID],types:['change']}).then(function(r){var a=r&&r[ENERGY_ID]; if(a&&a.length){var f=a.find(function(x){return x.change>0})||a[0]; energyFrom=new Date(typeof f.start==='number'?f.start:Date.parse(f.start))} schedule()}).catch(function(){})}
+function loadEnergy(){loadHourly();send({type:'recorder/statistic_during_period',statistic_id:'sensor.generale_luce_energia_da_lettura_diretta',calendar:{period:'day'},types:['change']}).then(function(r){GLT=r&&r.change!=null?r.change:null; schedule()}).catch(function(){});send({type:'recorder/statistic_during_period',statistic_id:ENERGY_ID,calendar:{period:'day'},types:['change']}).then(function(r){energyToday=r&&r.change; schedule()}).catch(function(){}); var _n=new Date(), _mk=_n.getFullYear()+'-'+String(_n.getMonth()+1).padStart(2,'0'); if(MBASE&&MBASE.m===_mk){ send({type:'recorder/statistic_during_period',statistic_id:ENERGY_ID,fixed_period:{start_time:MBASE.at,end_time:_n.toISOString()},types:['change']}).then(function(r){energyMonth=MBASE.kwh+((r&&r.change)||0); mBased=true; schedule()}).catch(function(){energyMonth=MBASE.kwh; mBased=true; schedule()}); } else send({type:'recorder/statistic_during_period',statistic_id:ENERGY_ID,calendar:{period:'month'},types:['change']}).then(function(r){energyMonth=r&&r.change; mBased=false; schedule()}).catch(function(){}); var m0=new Date(); m0=new Date(m0.getFullYear(),m0.getMonth(),1); send({type:'recorder/statistics_during_period',start_time:m0.toISOString(),period:'hour',statistic_ids:[ENERGY_ID],types:['change']}).then(function(r){var a=r&&r[ENERGY_ID]; if(a&&a.length){var f=a.find(function(x){return x.change>0})||a[0]; energyFrom=new Date(typeof f.start==='number'?f.start:Date.parse(f.start))} schedule()}).catch(function(){})}
 P.bolt='<path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/>';
 P.sun='<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>';
 P.moon='<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>';
@@ -1268,6 +1269,40 @@ function homeCards(al,lights,cov,nsh,clim,open){
   h+=c('hc-ap'+(AL.length?' run':''),'bolt','Elettrodomestici',AL.length?AL.length+' in funzione':'A riposo',AL.length?esc(AL.map(function(x){return x.n}).join(', '))+' · '+fW(aw):'nessuno in funzione','data-act="view" data-v="energy"');
   return h+'</div>'}
 document.addEventListener('click',function(e){var el=e.target.closest('[data-act="hc-th"]'); if(el&&typeof BST_TH!=='undefined') openSheet('detail',BST_TH,true)});
+
+/*HOURLY*/
+var HR={t:null,y:null,at:0}, hSel=null;
+function loadHourly(){var n=new Date(), y0=new Date(n.getFullYear(),n.getMonth(),n.getDate()-1);
+  send({type:'recorder/statistics_during_period',start_time:y0.toISOString(),period:'5minute',statistic_ids:[ENERGY_ID],types:['change']}).then(function(r){
+    var a=(r&&r[ENERGY_ID])||[], t=[], y=[], d0=new Date(n.getFullYear(),n.getMonth(),n.getDate()).getTime();
+    for(var i=0;i<24;i++){t.push(null);y.push(0)}
+    a.forEach(function(p){var ts=typeof p.start==='number'?p.start:Date.parse(p.start), c=p.change||0; if(c<0) c=0; var h=new Date(ts).getHours();
+      if(ts>=d0){t[h]=(t[h]||0)+c} else y[h]+=c});
+    var ch=n.getHours(); for(var j=0;j<=ch;j++) if(t[j]==null) t[j]=0;
+    HR={t:t,y:y,at:Date.now()}; schedule()}).catch(function(){})}
+function fk2(v){return v>=10?fmt(Math.round(v)):(v>=1?fmt(Math.round(v*10)/10):String(Math.round(v*100)/100).replace('.',','))}
+function hourCard(){
+  if(!HR.t) return '<h2>Oggi ora per ora</h2><div class="card hrc"><div class="eempty">Carico i dati…</div></div>';
+  var t=HR.t, y=HR.y, ch=new Date().getHours(), mx=0, pk=0, sumT=0, sumY=0;
+  for(var i=0;i<24;i++){mx=Math.max(mx,t[i]||0,y[i]||0); if((t[i]||0)>(t[pk]||0)) pk=i; if(i<=ch){sumT+=t[i]||0; sumY+=y[i]||0}}
+  if(mx<=0) mx=0.1; var top=Math.ceil(mx*10)/10, W=(window.innerWidth>=1000?900:(window.innerWidth>=700?640:400)), H=150, L=4, R=4, T=14, B=22, pw=(W-L-R)/24, ph=H-T-B;
+  var sel=hSel==null?ch:hSel, g='';
+  [0.5,1].forEach(function(f){var yy=T+ph*(1-f); g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+yy+'" y2="'+yy+'" class="hgl"/><text x="'+(W-R)+'" y="'+(yy-3)+'" class="hax" text-anchor="end">'+fk2(top*f)+' kWh</text>'});
+  g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+(T+ph)+'" y2="'+(T+ph)+'" class="hbl"/>';
+  function bar(x,w,v,cls){if(!v||v<=0) return ''; var h=Math.max(2,v/top*ph), y0=T+ph-h, r=Math.min(4,w/2,h); return '<path class="'+cls+'" d="M'+x+','+(T+ph)+'V'+(y0+r)+'Q'+x+','+y0+' '+(x+r)+','+y0+'H'+(x+w-r)+'Q'+(x+w)+','+y0+' '+(x+w)+','+(y0+r)+'V'+(T+ph)+'Z"/>'}
+  for(var h=0;h<24;h++){var x=L+h*pw, w1=pw-2, w2=Math.max(3,pw*0.5);
+    g+='<g class="hsl'+(h===sel?' sel':'')+'" data-h="'+h+'"><rect x="'+x+'" y="'+T+'" width="'+pw+'" height="'+(ph+B)+'" class="hhit"/>'+bar(x+1,w1,y[h],'hby')+bar(x+(pw-w2)/2,w2,t[h],'hbt'+(h===ch?' cur':''))+'</g>';
+    if(h%6===0) g+='<text x="'+(x+1)+'" y="'+(H-6)+'" class="hax">'+String(h).padStart(2,'0')+'</text>'}
+  g+='<text x="'+(W-R)+'" y="'+(H-6)+'" class="hax" text-anchor="end">24</text>';
+  var dv=sumY>0?Math.round((sumT-sumY)/sumY*100):null, hl=String(sel).padStart(2,'0')+':00–'+String(sel+1).padStart(2,'0')+':00';
+  var st=t[sel], sy=y[sel];
+  var det='<b>'+hl+(sel===ch?' · in corso':'')+'</b><span>Oggi '+(st!=null?fk2(st)+' kWh · '+eur(st):'—')+'</span><span>Ieri '+fk2(sy||0)+' kWh · '+eur(sy||0)+'</span>';
+  return '<h2>Oggi ora per ora<small>'+(t[pk]>0?'picco '+String(pk).padStart(2,'0')+'–'+String(pk+1).padStart(2,'0')+' · '+fk2(t[pk])+' kWh':'')+'</small></h2><div class="card hrc">'
+    +'<div class="hrh"><div><b>'+fk2(sumT)+' kWh</b> fino a ora'+(dv!=null?' · <span class="'+(dv>0?'up':'dn')+'">'+(dv>0?'+':'')+dv+'% vs ieri</span>':'')+'</div><div class="hlg"><i class="lt"></i>Oggi <i class="ly"></i>Ieri</div></div>'
+    +'<svg class="hchart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Consumo orario di oggi e di ieri">'+g+'</svg>'
+    +'<div class="hdet">'+det+'</div></div>'}
+document.addEventListener('click',function(e){var el=e.target.closest('.hchart .hsl'); if(!el) return; hSel=Number(el.dataset.h); schedule()});
+document.addEventListener('pointermove',function(e){if(e.pointerType!=='mouse') return; var el=e.target.closest&&e.target.closest('.hchart .hsl'); if(el&&Number(el.dataset.h)!==hSel){hSel=Number(el.dataset.h); schedule()}});
 function hashView(){var h=(location.hash||'').slice(1); if(!h) return; if(NAV.some(function(x){return x[0]===h})||h==='rooms'){S.view=h; S.room=null; if(S.sheet) closeSheet(); if(S.ready){render(); scrollTo(0,0)}}}
 hashView(); window.addEventListener('hashchange',hashView);
 applyTheme(); connect();

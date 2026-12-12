@@ -603,3 +603,29 @@ html[data-mode=dark] .rmc:not(.lit) .rmi{color:color-mix(in srgb,var(--c) 70%,#f
 .hcd small{display:none}
 }
 @media (min-width:700px) and (max-width:1100px){.hcd b{font-size:17px!important}.hcd small{display:block;order:4;max-width:100%}}
+
+/*HOURLY*/
+.hrc{padding:14px 16px 12px!important}
+.hrh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13px;color:#6e6e73;margin-bottom:6px;flex-wrap:wrap}
+.hrh b{font-size:18px;color:var(--text);font-weight:700}
+.hrh .up{color:#b5791f;font-weight:600}.hrh .dn{color:#3f8a57;font-weight:600}
+.hlg{display:flex;align-items:center;gap:6px;font-size:12px}
+.hlg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-left:6px}
+.hlg .lt{background:#5f8f6f}.hlg .ly{background:#c7c7cc}
+.hchart{width:100%;height:auto;display:block;overflow:visible}
+.hchart .hbt{fill:#5f8f6f}.hchart .hbt.cur{fill:#8fb59b}
+.hchart .hby{fill:#dcdce0}
+.hchart .hsl.sel .hby{fill:#c2c2c8}.hchart .hsl.sel .hbt{fill:#47765a}
+.hchart .hsl.sel .hhit{fill:rgba(95,143,111,.08)}
+.hchart .hhit{fill:transparent;cursor:pointer}
+.hchart .hgl{stroke:#ececf0;stroke-width:1;stroke-dasharray:3 3}
+.hchart .hbl{stroke:#d1d1d6;stroke-width:1}
+.hchart .hax{font-size:10px;fill:#8e8e93}
+.hdet{display:flex;gap:14px;flex-wrap:wrap;align-items:baseline;font-size:13px;color:#6e6e73;margin-top:8px;padding-top:8px;border-top:1px solid rgba(0,0,0,.06)}
+.hdet b{color:var(--text);font-weight:600}
+html[data-mode=dark] .hchart .hby{fill:#3a3a3e}html[data-mode=dark] .hchart .hsl.sel .hby{fill:#4a4a50}
+html[data-mode=dark] .hchart .hbt{fill:#7fb08e}html[data-mode=dark] .hchart .hbt.cur{fill:#5c8068}html[data-mode=dark] .hchart .hsl.sel .hbt{fill:#9fd0ad}
+html[data-mode=dark] .hchart .hgl{stroke:#2c2c30}html[data-mode=dark] .hchart .hbl{stroke:#3a3a3e}
+html[data-mode=dark] .hlg .ly{background:#4a4a50}html[data-mode=dark] .hlg .lt{background:#7fb08e}
+html[data-mode=dark] .hdet{border-top-color:rgba(255,255,255,.08)}
+html[data-mode=dark] .hrh .up{color:#e0bc85}html[data-mode=dark] .hrh .dn{color:#96cfa8}
