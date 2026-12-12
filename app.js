@@ -313,7 +313,7 @@ function vHome(){
   var ids=allRoomIds(), lights=0, covers=0, clim=0, open=0;
   ids.forEach(function(id){var k=kind(id); if(!isOn(id)||ecfg(id).hidden) return; if(k==='light')lights++; else if(k==='cover')covers++; else if(k==='climate')clim++;});
   covers=shutters().filter(isOn).length; M.security.forEach(function(id){if(kind(id)==='lock'&&isOn(id))open++});
-  var h='<div class="top"><div><div class="sub">'+(S.connected?'':'<span class="conn off"></span>')+esc(d)+'</div><h1>'+greet()+(first?', '+esc(first):'')+'</h1></div>'+weatherHtml()+'</div>';
+  var h='<div class="top"><div><div class="sub">'+(S.connected?'':'<span class="conn off"></span>')+esc(d)+'</div><h1>Casa Pastorelli</h1></div>'+weatherHtml()+'</div>';
   h+='<div class="stats"><div class="stat"><b>'+lights+'</b>luci accese</div><div class="stat"><b>'+covers+'</b>tapparelle aperte</div><div class="stat"><b>'+clim+'</b>clima attivi</div><div class="stat"><b>'+open+'</b>serrature sbloccate</div></div>'; h+=homeCards();
   var sc=M.scenes.filter(function(id){var n=rawName(id); return S.states[id]&&!ecfg(id).hidden&&!(n.indexOf(' ')<0&&n.indexOf('_')>=0)});
   if(sc.length) h+='<h2>Scenari</h2><div class="chips">'+sc.map(function(id){return '<button class="chip" data-act="scene" data-id="'+id+'">'+esc(name(id))+'</button>'}).join('')+'</div>';
@@ -817,7 +817,7 @@ function widget(cls,icon,label,value,unit,sub,act,extra){return '<div class="wdg
 function vHome(){
   var first=S.user&&S.user.name?S.user.name.split(' ')[0]:'';
   var d=new Date().toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'});
-  var h='<div class="hero"><div><div class="sub">'+(S.connected?'':'<span class="conn off"></span>')+esc(d.charAt(0).toUpperCase()+d.slice(1))+'</div><h1>'+greet()+(first?', '+esc(first):'')+'</h1></div><button class="rfb rfm" data-act="reload">'+svg('refresh')+'</button></div>';
+  var h='<div class="hero"><div><div class="sub">'+(S.connected?'':'<span class="conn off"></span>')+esc(d.charAt(0).toUpperCase()+d.slice(1))+'</div><h1>Casa Pastorelli</h1></div><button class="rfb rfm" data-act="reload">'+svg('refresh')+'</button></div>';
   var t=indoorTemps(), mi=median(t), w=null; for(var i=0;i<M.weather.length;i++){var x=S.states[M.weather[i]]; if(okS(x)&&x.attributes.temperature!=null){w=x;break}}
   var p=S.states[POWER_ID], pw=okS(p)?parseFloat(p.state):null, lvl=pw==null?'':(pw<1500?'ok':pw<3000?'mid':'hi'), pct=pw==null?0:Math.min(100,pw/60);
   h+='<div class="wdgs">';
