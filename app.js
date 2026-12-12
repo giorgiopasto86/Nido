@@ -98,7 +98,7 @@ function onReady(){
 function subscribeEntities(){
   var go=function(){
     S.states={};
-    subscribe({type:'subscribe_entities',entity_ids:M.ids.concat([POWER_ID,BST_S,BST_T],KIDPW,APIDS,WSIDS,AIDS,M.ringIds,M.autos,M.persons,M.pwAll,Object.keys(DOORC).map(function(k){return DOORC[k]}),M.weather,M.local,M.cams,[].concat.apply([],Object.keys(M.temps).map(function(k){return M.temps[k]})))},applyCompressed).then(function(id){entSub=id});
+    subscribe({type:'subscribe_entities',entity_ids:M.ids.concat([POWER_ID,BST_S,BST_T],PRES.map(function(p){return p[0]}),KIDPW,APIDS,WSIDS,AIDS,M.ringIds,M.autos,M.persons,M.pwAll,Object.keys(DOORC).map(function(k){return DOORC[k]}),M.weather,M.local,M.cams,[].concat.apply([],Object.keys(M.temps).map(function(k){return M.temps[k]})))},applyCompressed).then(function(id){entSub=id});
   };
   if(entSub){var old=entSub; entSub=null; delete subs[old]; send({type:'unsubscribe_events',subscription:old}).catch(function(){}).then(go)} else go();
 }
@@ -824,7 +824,7 @@ function widget(cls,icon,label,value,unit,sub,act,extra){return '<div class="wdg
 function vHome(){
   var first=S.user&&S.user.name?S.user.name.split(' ')[0]:'';
   var d=new Date().toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'});
-  var h='<div class="hero"><div><div class="sub">'+(S.connected?'':'<span class="conn off"></span>')+esc(d.charAt(0).toUpperCase()+d.slice(1))+'</div><h1>Casa Pastorelli</h1></div><button class="rfb rfm" data-act="reload">'+svg('refresh')+'</button></div>';
+  var h='<div class="hero"><div><div class="sub">'+(S.connected?esc(d.charAt(0).toUpperCase()+d.slice(1)):'<span class="noconn"><span class="conn off"></span>Non connesso, riprovo…</span>')+'</div><h1>Casa Pastorelli</h1>'+presRow()+'</div><button class="rfb rfm" data-act="reload">'+svg('refresh')+'</button></div>';
   var t=indoorTemps(), mi=median(t), w=null; for(var i=0;i<M.weather.length;i++){var x=S.states[M.weather[i]]; if(okS(x)&&x.attributes.temperature!=null){w=x;break}}
   var p=S.states[POWER_ID], pw=okS(p)?parseFloat(p.state):null, lvl=pw==null?'':(pw<1500?'ok':pw<3000?'mid':'hi'), pct=pw==null?0:Math.min(100,pw/60);
   h+=attnBar();
@@ -850,7 +850,7 @@ function vHome(){
   return h;
 }
 
-var LOCKS=[['lock.portone_casa_scelby','Portone'],['lock.veranda','Veranda'],['cover.smart_garage_door_2203183036623636103348e1e98c2d0a_garage','Portoncino condominiale'],['cover.smart_garage_door_2207182603322261070148e1e99a6ce1_garage_1','Garage']];
+var LOCKS=[['lock.portone_casa_scelby','Portone'],['lock.veranda','Veranda'],['cover.smart_garage_door_2203183036623636103348e1e98c2d0a_garage','Condominio'],['cover.smart_garage_door_2207182603322261070148e1e99a6ce1_garage_1','Garage']];
 var LOCKN={}; LOCKS.forEach(function(l){LOCKN[l[0]]=l[1]});
 function vLocks(){
   var ids=LOCKS.map(function(l){return l[0]}).filter(function(id){return S.states[id]}), open=ids.filter(isOn).length;
@@ -1270,11 +1270,11 @@ function homeCards(al,lights,cov,nsh,clim,open){
   if(al){var as=S.states[al].state, arm=as!=='disarmed', alt=as==='triggered'; var L={disarmed:'Disinserito',armed_home:'In casa',armed_away:'Fuori casa',armed_night:'Notte',arming:'Inserimento…',pending:'In attesa…',triggered:'ALLARME!'};
     h+=c('hc-al'+(alt?' alrt':arm?' arm':''),'alarm','Allarme',L[as]||esc(label(al)),(open?open+' serrature sbloccate':'serrature chiuse'),'data-act="view" data-v="alarm"')}
   var th=S.states[BST_TH]; if(th){var a=th.attributes, cur=a.current_temperature, tg=a.temperature, heat=a.hvac_action==='heating';
-    h+=c('hc-th'+(heat||boostOn()?' heat':''),'climate','Termostato',(cur!=null?fmt(cur)+'°':'—'),(boostOn()?'Boost attivo':(th.state==='off'?'Spento':'Imposta '+(tg!=null?fmt(tg)+'°':'—')+(heat?' · scalda':'')))+(clim?' · '+clim+' clima':''),'data-act="hc-th"')}
+    h+=c('hc-th'+(heat||boostOn()?' heat':''),'climate','Termostato',(cur!=null?fmt(cur)+'°':'—'),(boostOn()?'Boost attivo':'→ '+(tg!=null?fmt(tg)+'°':'—')+' · '+(th.state==='off'?'spento':heat?'scalda':'in pausa')),'data-act="hc-th"')}
   var av=S.states[AV]; if(av){var VS={docked:'In base',cleaning:'Sta pulendo',returning:'Torna alla base',idle:'Fermo',paused:'In pausa',error:'Errore'}, bt=numS(AP+'batteria'), rm=S.states[AP+'current_room'], vs=av.state, cl=vs==='cleaning';
     h+=c('hc-vc'+(cl?' run':vs==='error'?' err':''),'vacuum','Ambrogio',VS[vs]||esc(vs),(bt!=null?'batteria '+Math.round(bt)+'%':'')+(cl&&rm&&rm.state&&rm.state!=='unknown'?' · '+esc(rm.state):''),'data-act="view" data-v="vacuum"')}
   var AL=APPL.map(function(a){var w=numS(a[2]), run=a[4]?(S.states[a[4]]&&S.states[a[4]].state==='on')||(w!=null&&w>=a[5]):(w!=null&&w>=a[5]); return {n:a[0],w:w,run:run&&w!=null&&w>30}}).filter(function(x){return x.run}), aw=AL.reduce(function(s,x){return s+(x.w||0)},0);
-  h+=c('hc-ap'+(AL.length?' run':''),'bolt','Elettrodomestici',AL.length?AL.length+' in funzione':'A riposo',AL.length?esc(AL.map(function(x){return x.n}).join(', '))+' · '+fW(aw):'nessuno in funzione','data-act="view" data-v="energy"');
+  h+=c('hc-ap'+(AL.length?' run':''),'bolt','Consumi',AL.length?AL.length+' in funzione':'A riposo',AL.length?esc(AL.map(function(x){return x.n}).join(', '))+' · '+fW(aw):'nessuno in funzione','data-act="view" data-v="energy"');
   return h+'</div>'}
 document.addEventListener('click',function(e){var el=e.target.closest('[data-act="hc-th"]'); if(el&&typeof BST_TH!=='undefined') openSheet('detail',BST_TH,true)});
 
@@ -1326,6 +1326,10 @@ function attnBar(){var A=[];
   if(!A.length) return '';
   return '<div class="attn">'+A.map(function(a){var act=a[3]==='lkopen'?'data-act="lkopen" data-id="'+a[4]+'"':'data-act="view" data-v="'+a[4]+'"';
     return '<button class="atn '+a[0]+'" '+act+'><i>'+svg(a[1])+'</i><b>'+a[2]+'</b>'+(a[5]?'<small>'+a[5]+'</small>':'')+'<span class="chev">›</span></button>'}).join('')+'</div>'}
+
+/*PRES*/
+var PRES=[['device_tracker.iphone_di_giorgio','Giorgio'],['device_tracker.iphone_17_pro_max_scelby','Scelby']];
+function presRow(){var o=PRES.filter(function(p){return S.states[p[0]]}).map(function(p){var st=S.states[p[0]].state, h=st==='home'; return '<span class="prs'+(h?' in':'')+'"><i></i>'+p[1]+' · '+(h?'in casa':st==='not_home'?'fuori':esc(st))+'</span>'}); return o.length?'<div class="prow">'+o.join('')+'</div>':''}
 function hashView(){var h=(location.hash||'').slice(1); if(!h) return; if(NAV.some(function(x){return x[0]===h})||h==='rooms'){S.view=h; S.room=null; if(S.sheet) closeSheet(); if(S.ready){render(); scrollTo(0,0)}}}
 hashView(); window.addEventListener('hashchange',hashView);
 applyTheme(); connect();

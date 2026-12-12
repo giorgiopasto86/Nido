@@ -672,3 +672,12 @@ html[data-mode=dark] .atn.wa{background:#3a301c;color:#ecc98a}html[data-mode=dar
 @media (max-width:699px){.scenes.hsc .scene{min-width:42%}}
 .scenes.hsc{padding:4px 4px 6px!important;margin:-4px -4px 0!important;background:none!important}
 .scenes.hsc .scene{box-shadow:none!important;border:1px solid var(--line)!important}
+
+/*PRES*/
+.prow{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.prs{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:#6e6e73;background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px 10px}
+.prs i{width:7px;height:7px;border-radius:50%;background:#c7c7cc}
+.prs.in{color:#3f6f50}.prs.in i{background:#5f8f6f}
+html[data-mode=dark] .prs{background:#1e1e20;color:#a1a1a6}html[data-mode=dark] .prs.in{color:#96cfa8}
+.noconn{color:#c0473b;font-weight:600}
+@media (max-width:1100px){.hc-th small{display:block!important;order:4;font-size:11px;color:#8e8e93;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
