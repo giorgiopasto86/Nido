@@ -730,10 +730,14 @@ function vEnergy(){
   h+=applCard();
   h+=hourCard();
   function bars(arr,f,max,cls,showRoom){return arr.map(function(x){var r=areaOf(x[0]), p=max>0?Math.max(3,Math.round(x[1]/max*100)):0; return '<div class="erow" data-act="tile" data-id="'+x[0]+'"><span class="eic">'+icon(x[0])+'</span><span class="enm">'+esc(name(x[0],r))+(showRoom&&r?'<small>'+esc(roomName(r))+'</small>':'')+'</span><b>'+f(x[1])+'</b><span class="eb '+cls+'"><i style="width:'+p+'%"></i></span></div>'+(KIDS[x[0]]?(cls==='o'?kidRows(x[0],max):'<div class="erow ekid z"><span class="eic">↳</span><span class="enm">Baby Brezza, friggitrice e caffè sono già compresi qui</span></div>'):'')}).join('')}
-  var rk={}; list.filter(function(id){return areaOf(id)!==Q||KIDSET[id]}).forEach(function(id){rk[id]={id:id,t:tdOf(id)||0,w:pwOf(id)}});
-  var R=Object.keys(rk).map(function(k){return rk[k]}).sort(function(x,y){return (y.t-x.t)||((y.w||0)-(x.w||0))}), rmax=R.length?Math.max(R[0].t,0.01):1;
-  h+='<h2>Classifica di oggi<small>kWh da mezzanotte · W adesso</small></h2><div class="ecard rank">'+(R.length?R.map(function(x,n){var r=areaOf(x.id), p=Math.max(3,Math.round(x.t/rmax*100)), on=x.w!=null&&x.w>=1;
-    return '<div class="erow rkr" data-act="tile" data-id="'+x.id+'"><span class="rkn">'+(n+1)+'</span><span class="eic">'+icon(x.id)+'</span><span class="enm">'+esc(name(x.id,r))+'<small>'+(r?esc(roomName(r))+' · ':'')+eur(x.t)+'</small></span><span class="rkv"><b>'+fK(x.t)+'</b><em class="'+(on?'on':'')+'">'+(on?fW(x.w):'spento')+'</em></span><span class="eb b"><i style="width:'+p+'%"></i></span></div>'}).join(''):'<div class="eempty">Nessun dato per oggi</div>')+'</div>';
+  var LKS={}; Object.keys(LKIDS).forEach(function(p){LKIDS[p].forEach(function(k){LKS[k]=p})});
+  var tops=list.filter(function(id){return !KIDSET[id]&&!LKS[id]&&(areaOf(id)===Q||kind(id)!=='light')}).map(function(id){return {id:id,t:tdOf(id)||0,w:pwOf(id),line:areaOf(id)===Q}}).sort(function(x,y){return (y.t-x.t)||((y.w||0)-(x.w||0))});
+  var rmax=tops.length?Math.max(tops[0].t,0.01):1;
+  function kidsOf(id){var o=[]; (LKIDS[id]||[]).forEach(function(k){o.push({id:k,t:tdOf(k),w:pwOf(k),nm:name(k,areaOf(k))})}); (KIDS[id]||[]).forEach(function(k){o.push({id:k[0],t:tdOf(k[0]),w:numS(k[1]),nm:k[2]})}); return o.sort(function(x,y){return ((y.t||0)-(x.t||0))||((y.w||0)-(x.w||0))})}
+  function rv(t,w){var on=w!=null&&w>=1; return '<span class="rkv"><b>'+(t!=null?fK(t):'—')+'</b><em class="'+(on?'on':'')+'">'+(on?fW(w):(w!=null?'0 W':'—'))+'</em></span>'}
+  h+='<h2>Classifica di oggi<small>kWh da mezzanotte · W adesso</small></h2><div class="ecard rank">'+(tops.length?tops.map(function(x,n){var r=areaOf(x.id), p=Math.max(3,Math.round(x.t/rmax*100));
+    var row='<div class="erow rkr'+(x.line?' rkl':'')+'" data-act="tile" data-id="'+x.id+'"><span class="rkn">'+(n+1)+'</span><span class="eic">'+(x.line?svg('bolt'):icon(x.id))+'</span><span class="enm">'+esc(name(x.id,x.line?Q:r))+'<small>'+(x.line?'Linea del quadro · ':(r?esc(roomName(r))+' · ':''))+eur(x.t)+'</small></span>'+rv(x.t,x.w)+'<span class="eb b"><i style="width:'+p+'%"></i></span></div>';
+    return row+kidsOf(x.id).map(function(k){return '<div class="erow rkr rkk" data-act="tile" data-id="'+k.id+'"><span class="rkn"></span><span class="eic">↳</span><span class="enm">'+esc(k.nm)+(k.t!=null?'<small>'+eur(k.t)+'</small>':'')+'</span>'+rv(k.t,k.w)+'</div>'}).join('')}).join(''):'<div class="eempty">Nessun dato per oggi</div>')+'</div>';
   return h;
 }
 

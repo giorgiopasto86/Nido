@@ -639,3 +639,9 @@ html[data-mode=dark] .hrh .up{color:#e0bc85}html[data-mode=dark] .hrh .dn{color:
 .rkv em{font-style:normal;font-size:12px;color:#aeaeb2;font-variant-numeric:tabular-nums}
 .rkv em.on{color:#3f8a57;font-weight:600}
 html[data-mode=dark] .rkv em.on{color:#96cfa8}html[data-mode=dark] .rkr:nth-child(-n+3) .rkn{color:#7fb08e}
+.erow.rkk{padding:6px 0 8px;border-bottom:1px dashed var(--line)}
+.erow.rkk .eic{background:none!important;color:#aeaeb2;font-size:15px}
+.erow.rkk .enm{font-size:13px;color:#3a3a3c}
+.erow.rkk .rkv b{font-size:13px;font-weight:500}
+.erow.rkl .eic{background:#e6f0e9;color:#5f8f6f}
+html[data-mode=dark] .erow.rkk .enm{color:#c7c7cc}html[data-mode=dark] .erow.rkl .eic{background:#27352b;color:#7fb08e}
