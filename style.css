@@ -1065,3 +1065,9 @@ html[data-mode=dark] .bx .dwc{color:#8fc19f}html[data-mode=dark] .bx .dwo{color:
 .wxr i svg{width:24px;height:24px;stroke:#e0a030}
 .wxr span{color:#86868b;font-size:13px}
 .wxr em{font-style:normal;font-weight:600;font-size:15px;white-space:nowrap}.wxr em small{color:#86868b;font-weight:500;font-size:14px}
+.b-rem{cursor:pointer}
+.reml{margin-top:10px}.remr{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.remr:last-child{border-bottom:0}
+.remr i{width:34px;height:34px;border-radius:10px;background:#fbf1dc;display:grid;place-items:center;flex:none}.remr i svg{width:18px;height:18px;stroke:#b07a00}
+.remr span{flex:1;min-width:0;display:flex;flex-direction:column}.remr b{font-size:14px;font-weight:600}.remr small{font-size:12px;color:#86868b}
+.remr .nbt{flex:none;padding:8px 14px;background:#e3efe7;color:#3f6f50}
+html[data-mode=dark] .remr i{background:#3a3220}html[data-mode=dark] .remr .nbt{background:#1d3326;color:#8fc19f}

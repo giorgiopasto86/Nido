@@ -400,6 +400,7 @@ function renderSheet(){
   else if(sh.type==='grp') h+=sheetGrp(sh.id);
   else if(sh.type==='netcl') h+=netClients();
   else if(sh.type==='wx') h+=wxSheet();
+  else if(sh.type==='rem') h+=remSheet();
   else if(sh.type==='sc-add') h+=sheetScAdd();
   else if(sh.type==='confirm') h+='<h3>'+esc(sh.id.title)+'</h3><p class="sub" style="margin:10px 0 20px">'+esc(sh.id.text)+'</p><div class="row"><button class="btn" data-act="close">Annulla</button><button class="btn dan" data-act="confirm-ok">'+esc(sh.id.ok)+'</button></div>';
   $('#sheet').innerHTML=h;
@@ -1438,7 +1439,7 @@ function vHome(){
     var netm=B('b-netm sp4 '+(inet?'ok':'ko'),L('RETE')+'<b class="bmid">'+(inet?'Internet attivo':'Internet assente')+'</b><span class="bs">'+cl+' dispositivi'+(ns?' · NAS '+(/^normal$/i.test(ns)?'ok':esc(ns)):'')+(NETGB.day!=null?' · oggi '+gbTxt(NETGB.day):'')+'</span>','data-act="view" data-v="net"')} else var netm='';
   var ev=evCard(); if(ev) h+=B('b-ev sp4',L('ULTIMI EVENTI')+ev.replace('<h2>Ultimi eventi</h2>',''));
   h+=netm;
-  h+=B('b-clk sp2',clockBlock(),'data-act="wxs"')+B('b-dw sp2',doorsBlock(),'data-act="view" data-v="alarm"')+B('b-rem sp2',remBlock());
+  h+=B('b-clk sp2',clockBlock(),'data-act="wxs"')+B('b-dw sp2',doorsBlock(),'data-act="view" data-v="alarm"')+B('b-rem sp2',remBlock(),'data-act="rems"');
   h+='</div></div>';
   return h;
 }
@@ -1502,12 +1503,22 @@ function clockBlock(){var n=new Date(), w=null; for(var k=0;k<M.weather.length;k
 function doorsBlock(){var op=[]; try{ringList().forEach(function(x){if(x.type==='c'&&x.main&&S.states[x.main]&&S.states[x.main].state==='on') op.push(x.name)})}catch(e){}
   Object.keys(DOORC).forEach(function(k){var c=S.states[DOORC[k]]; if(c&&c.state==='on'&&op.indexOf(LOCKN[k])<0&&!op.some(function(n){return /veranda/i.test(n)})) op.push(LOCKN[k]||k)});
   return '<small class="bl">PORTE E FINESTRE</small><b class="bmid '+(op.length?'dwo':'dwc')+'">'+(op.length?op.length+(op.length===1?' aperta':' aperte'):'Tutto chiuso')+'</b><span class="bs">'+(op.length?esc(op.slice(0,3).join(', '))+(op.length>3?'…':''):'nessuna porta o finestra aperta')+'</span>'}
-function remBlock(){var R=[];
-  try{ringList().forEach(function(x){var b=wsv(x.bat); if(b!=null&&b<25) R.push('Batteria '+Math.round(b)+'%: '+x.name)})}catch(e){}
-  AMB_M.forEach(function(m){var v=nv(m[0]); if(v!=null&&v<24) R.push('Ambrogio: '+m[1]+' '+(v<=0?'da cambiare':'tra '+Math.round(v)+' h'))});
-  if(sv(NAS+'update_available')==='True') R.push('NAS: aggiornamento UGOS');
-  var up=Object.keys(S.states).filter(function(id){return /^update\./.test(id)&&S.states[id].state==='on'}).length; if(up) R.push(up+(up===1?' aggiornamento':' aggiornamenti')+' in Home Assistant');
-  return '<small class="bl">PROMEMORIA</small>'+(R.length?'<ul class="rem">'+R.slice(0,4).map(function(r){return '<li>'+esc(r)+'</li>'}).join('')+'</ul>':'<b class="bmid dwc">Niente da fare</b><span class="bs">tutto in ordine</span>')}
+var AMB_K={'sensor.ambrogio_tempo_residuo_della_spazzola_principale':'main_brush_work_time','sensor.ambrogio_tempo_residuo_della_spazzola_laterale':'side_brush_work_time','sensor.ambrogio_tempo_di_filtraggio_rimanente':'filter_work_time','sensor.ambrogio_tempo_residuo_del_sensore':'sensor_dirty_time','sensor.ambrogio_dock_strainer_time_left':'strainer_work_times'};
+function remItems(){var R=[];
+  try{ringList().forEach(function(x){var b=wsv(x.bat); if(b!=null&&b<25) R.push({t:'Batteria '+Math.round(b)+'%: '+x.name,ic:'alarm',btn:'Vedi',a:'view',v:'alarm'})})}catch(e){}
+  AMB_M.forEach(function(m){var v=nv(m[0]); if(v!=null&&v<24) R.push({t:'Ambrogio: '+m[1]+' '+(v<=0?'da pulire/cambiare':'tra '+Math.round(v)+' h'),ic:'vacuum',btn:'Fatto',a:'amb',v:m[0],n:m[1]})});
+  if(sv(NAS+'update_available')==='True') R.push({t:'NAS: aggiornamento UGOS disponibile',ic:'nas',note:'da installare dall\'app UGREEN'});
+  Object.keys(S.states).filter(function(id){return /^update\./.test(id)&&S.states[id].state==='on'}).forEach(function(id){var a=S.states[id].attributes; R.push({t:'Aggiornamento: '+(a.title||a.friendly_name||id).replace(/ Firmware( Update)?$/i,''),sub:(a.installed_version||'')+' → '+(a.latest_version||''),ic:'refresh',btn:(a.supported_features&1)?'Installa':null,a:'upd',v:id,n:a.friendly_name||id})});
+  return R}
+function remBlock(){var R=remItems();
+  return '<small class="bl">PROMEMORIA'+(R.length>4?' · '+R.length:'')+'</small>'+(R.length?'<ul class="rem">'+R.slice(0,4).map(function(r){return '<li>'+esc(r.t)+'</li>'}).join('')+'</ul>':'<b class="bmid dwc">Niente da fare</b><span class="bs">tutto in ordine</span>')}
+function remSheet(){var R=remItems(); if(!R.length) return '<h3>Promemoria</h3><p class="sub" style="margin-top:10px">Tutto in ordine, niente da fare.</p>';
+  return '<h3>Promemoria</h3><div class="reml">'+R.map(function(r,i){return '<div class="remr"><i>'+svg(r.ic)+'</i><span><b>'+esc(r.t)+'</b>'+(r.sub||r.note?'<small>'+esc(r.sub||r.note)+'</small>':'')+'</span>'+(r.btn?'<button class="nbt" data-act="remdo" data-i="'+i+'">'+r.btn+'</button>':'')+'</div>'}).join('')+'</div>'}
+document.addEventListener('click',function(e){if(e.target.closest('[data-act="rems"]')){openSheet('rem',null,true); return}
+  var b=e.target.closest('[data-act="remdo"]'); if(!b) return; var r=remItems()[+b.getAttribute('data-i')]; if(!r) return;
+  if(r.a==='view'){closeSheet(); S.view=r.v; render(); scrollTo(0,0); return}
+  if(r.a==='amb'){S.confirm=function(){call('vacuum','send_command',{entity_id:AV,command:'reset_consumable',params:[AMB_K[r.v]]}).then(function(){toast('Contatore '+r.n+' azzerato')}).catch(function(){toast('Non riuscito')})}; openSheet('confirm',{title:'Azzerare '+r.n+'?',text:'Fallo solo dopo aver pulito o cambiato '+r.n+' di Ambrogio. Il contatore ripartirà da capo.',ok:'Azzera'}); return}
+  if(r.a==='upd'){S.confirm=function(){call('update','install',{entity_id:r.v}).then(function(){toast('Aggiornamento avviato')}).catch(function(){toast('Non riuscito')})}; openSheet('confirm',{title:'Installare l\'aggiornamento?',text:r.n+': '+(r.sub||'')+'. Il dispositivo potrebbe riavviarsi e restare offline per qualche minuto.',ok:'Installa'})}});
 setInterval(function(){if(document.visibilityState==='visible'&&S.view==='home'&&!S.sheet) schedule()},30000);
 function wxSheet(){if(!FCD) return '<h3>Meteo</h3><p class="sub">Carico le previsioni…</p>';
   var n=new Date(); return '<h3>Meteo dei prossimi giorni</h3><div class="wxl">'+FCD.slice(0,7).map(function(f,i){var d=new Date(f.datetime), t=d.getDate()===n.getDate()?'Oggi':(i<=1&&d.getDate()!==n.getDate()&&(d-n)<1728e5?'Domani':d.toLocaleDateString('it-IT',{weekday:'long'}));
