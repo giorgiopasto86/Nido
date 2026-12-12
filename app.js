@@ -1290,7 +1290,7 @@ function homeScenes(){var sc=M.scenes.filter(function(id){var n=rawName(id); ret
 function sheetGrp(g){if(g==='sc'){var sc=homeScenes(); return '<h3>Scene</h3><div class="scenes sgrp">'+sc.map(function(id){return '<button class="scene'+(scActive(id)?' on':'')+'" data-act="scene" data-id="'+id+'"><i>'+(scIconOf(id)||(ecfg(id).icon?esc(ecfg(id).icon):svg('scene')))+'</i><span>'+esc(name(id))+'</span></button>'}).join('')+'</div><div class="row" style="margin-top:14px"><button class="btn" data-act="view" data-v="settings">Modifica scene</button></div>'}
   var lk=LOCKS.map(function(l){return l[0]}).filter(function(id){return S.states[id]}); return '<h3>Serrature</h3><div class="lkrow sgrp">'+lk.map(lkCard).join('')+'</div>'}
 document.addEventListener('click',function(e){var el=e.target.closest('[data-act="hgrp"]'); if(el) openSheet('grp',el.getAttribute('data-g'),true)});
-document.addEventListener('click',function(e){var el=e.target.closest('[data-act="hc-th"]'); if(el&&typeof BST_TH!=='undefined') openSheet('detail',BST_TH,true)});
+document.addEventListener('click',function(e){var el=e.target.closest('[data-act="hc-th"]'); if(el&&!e.target.closest('.thb')&&typeof BST_TH!=='undefined') openSheet('detail',BST_TH,true)});
 
 /*HOURLY*/
 var HR={t:null,y:null,at:0}, hSel=null;
@@ -1419,7 +1419,7 @@ function vHome(){
     h+=B('b-al sp2 '+(as==='triggered'?'alrt':as==='disarmed'?'off':'arm'),L('ALLARME')+'<b>'+(AL[as]||esc(as))+'</b><span class="bs">'+(as==='triggered'?'controlla subito':opn?opn+(opn===1?' serratura aperta':' serrature aperte'):'tutto tranquillo')+'</span>','data-act="view" data-v="alarm"')}
   // termostato
   var th=S.states[BST_TH]; if(th){var a=th.attributes, cur=a.current_temperature, tg=a.temperature, heat=a.hvac_action==='heating'||boostOn(), pc=cur!=null?Math.max(0,Math.min(100,Math.round((cur-10)/20*100))):0;
-    h+=B('b-th sp2'+(heat?' heat':''),L('TERMOSTATO')+'<div class="bring" style="--p:'+pc+'%"><div>'+(cur!=null?fmt(cur)+'°':'—')+'</div></div><span class="bs bc">'+(boostOn()?'Boost attivo':'→ '+(tg!=null?fmt(tg)+'°':'—')+' · '+(th.state==='off'?'spento':heat?'scalda':'in pausa'))+'</span>','data-act="hc-th"')}
+    h+=B('b-th sp2'+(heat?' heat':'')+(th.state==='off'?' off':''),thCard(th,cur,tg,heat),'data-act="hc-th"')}
   var ll=litLights(); h+=B('b-lt'+(ll.length?' on':''),L('LUCI')+'<b>'+(ll.length?ll.length:'Spente')+(ll.length?'<em> accese</em>':'')+'</b><span class="bs">'+(ll.length?esc(ll.slice(0,2).map(function(id){return name(id)}).join(', '))+(ll.length>2?'…':''):'tutto spento')+'</span>','data-act="lights"');
   // ambrogio + elettrodomestici
   var av=S.states[AV], inner='';
@@ -1535,4 +1535,19 @@ document.addEventListener('click',function(e){var b=e.target.closest('[data-act=
 /*BATUPD v150*/
 function isBatDev(id){var b=id.replace(/^update\./,'').replace(/_firmware(_update)?(_\d+)?$/,''); if(!b) return false; return Object.keys(S.states).some(function(k){return k.indexOf('sensor.'+b+'_')===0&&/_batt|_battery/.test(k)})}
 function updErr(er){var m=String((er&&(er.message||er.error&&er.error.message))||er||''); if(/did not respond|wake it up/i.test(m)) return 'Il sensore non ha risposto: premi il tasto e riprova subito'; if(/already in progress/i.test(m)) return 'Aggiornamento già in corso'; return 'Non riuscito'}
+
+/*THCARD v151*/
+var THP=null,THT=null;
+function thPt(f,r){var a=(150+240*f)*Math.PI/180; return [(50+r*Math.cos(a)).toFixed(1),(50+r*Math.sin(a)).toFixed(1)]}
+function thCard(th,cur,tg,heat){var a=th.attributes, mn=10, mx=30, t=THP!=null?THP:tg, fr=function(v){return Math.max(0,Math.min(1,(v-mn)/(mx-mn)))};
+  var arc='M'+thPt(0,40).join(' ')+' A40 40 0 1 1 '+thPt(1,40).join(' '), pc=cur!=null?fr(cur)*100:0, mk=t!=null?thPt(fr(t),40):null;
+  var bo=boostOn(), off=th.state==='off', pm=a.preset_mode, st=bo?'Boost':off?'Spento':heat?'Scalda':'Pausa';
+  var md=bo?'Boost attivo':pm==='away'?'Fuori casa':pm==='frost_guard'?'Antigelo':th.state==='auto'?'Programma':'Manuale';
+  var g='<svg class="thg" viewBox="0 4 100 74"><path d="'+arc+'" pathLength="100" class="tht"/>'+(cur!=null?'<path d="'+arc+'" pathLength="100" class="thf" stroke-dasharray="'+pc.toFixed(1)+' 200"/>':'')+(mk?'<circle cx="'+mk[0]+'" cy="'+mk[1]+'" r="5.5" class="thm"/>':'')+'</svg>';
+  return '<div class="thh"><small class="bl">TERMOSTATO</small>'+'<em class="thst">'+st+'</em></div><div class="thw">'+g+'<div class="thc"><b>'+(cur!=null?fmt(cur)+'°':'—')+'</b><small>'+esc(md)+'</small></div></div>'+
+    '<div class="thr"><button class="thb" data-th="-1" aria-label="Abbassa">−</button><span><small>obiettivo</small>'+(t!=null?fmt(t)+'°':'—')+'</span><button class="thb" data-th="1" aria-label="Alza">+</button></div>'}
+document.addEventListener('click',function(e){var b=e.target.closest('.thb'); if(!b) return; e.preventDefault(); e.stopPropagation();
+  var th=S.states[BST_TH]; if(!th) return; var a=th.attributes, stp=a.target_temp_step||0.5, base=THP!=null?THP:a.temperature; if(base==null) return;
+  THP=Math.max(a.min_temp||7,Math.min(a.max_temp||30,Math.round((base+(+b.getAttribute('data-th'))*stp)/stp)*stp)); render();
+  clearTimeout(THT); THT=setTimeout(function(){var v=THP; call('climate','set_temperature',{entity_id:BST_TH,temperature:v}).then(function(){toast('Termostato a '+fmt(v)+'°')}).catch(function(){toast('Non riuscito')}).then(function(){setTimeout(function(){THP=null; render()},4000)})},1300)});
 })();
