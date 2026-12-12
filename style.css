@@ -1037,3 +1037,4 @@ html[data-mode=dark] .b-lt.on{background:#3a3220;border-color:#4a3c18}html[data-
   html.ipad .bx .bmid{font-size:15px}
   html.ipad .bx .blk b,html.ipad .bx .bchip b{font-size:12.5px}
 }
+.b-vc .bsep .bmid,.b-vc .bs{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}

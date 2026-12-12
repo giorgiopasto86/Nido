@@ -1422,7 +1422,7 @@ function vHome(){
   var av=S.states[AV], inner='';
   if(av){var VS={docked:'In base',cleaning:'Sta pulendo',returning:'Torna alla base',idle:'Fermo',paused:'In pausa',error:'Errore'}, bt=numS(AP+'batteria'); inner+='<div data-act="view" data-v="vacuum">'+L('AMBROGIO')+'<b>'+(VS[av.state]||esc(av.state))+'</b><span class="bs">'+(bt!=null?'batteria '+Math.round(bt)+'%':'')+'</span></div>'}
   var AR=APPL.map(function(a){var wv=numS(a[2]), run=a[4]?(S.states[a[4]]&&S.states[a[4]].state==='on')||(wv!=null&&wv>=a[5]):(wv!=null&&wv>=a[5]); return {n:a[0],w:wv,run:run&&wv!=null&&wv>30}}).filter(function(x){return x.run});
-  inner+='<div class="bsep" data-act="view" data-v="energy">'+L('ELETTRODOMESTICI')+'<b class="bmid">'+(AR.length?esc(AR.map(function(x){return x.n}).join(', ')):'A riposo')+'</b>'+(AR.length?'<span class="bs">in funzione · '+fW(AR.reduce(function(s2,x){return s2+(x.w||0)},0))+'</span>':'')+'</div>';
+  inner+='<div class="bsep" data-act="view" data-v="energy">'+L('ELETTRODOMESTICI')+'<b class="bmid">'+(AR.length?esc(AR.map(function(x){return x.n}).join(', ')):'A riposo')+'</b>'+'<span class="bs">'+(AR.length?'in funzione · '+fW(AR.reduce(function(s2,x){return s2+(x.w||0)},0)):'nessuno in funzione')+'</span></div>';
   h+=B('b-vc sp2',inner);
   // scene
   var sc=homeScenes();
