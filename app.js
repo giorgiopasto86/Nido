@@ -1320,7 +1320,9 @@ function loadHourly(){var n=new Date(), y0=new Date(n.getFullYear(),n.getMonth()
     a.forEach(function(p){var ts=typeof p.start==='number'?p.start:Date.parse(p.start), c=p.change||0; if(c<0) c=0; var h=new Date(ts).getHours();
       if(ts>=d0){t[h]=(t[h]||0)+c} else y[h]+=c});
     var ch=n.getHours(); for(var j=0;j<=ch;j++) if(t[j]==null) t[j]=0;
-    HR={t:t,y:y,at:Date.now()}; schedule()}).catch(function(){})}
+    var l24=[], hs=new Date(n.getFullYear(),n.getMonth(),n.getDate(),n.getHours()).getTime(); for(var q=0;q<24;q++) l24.push(0);
+    a.forEach(function(p){var ts=typeof p.start==='number'?p.start:Date.parse(p.start), c=Math.max(0,p.change||0), ago=ts>=hs?0:Math.floor((hs-1-ts)/3600000)+1; if(ago>=0&&ago<24) l24[23-ago]+=c});
+    HR={t:t,y:y,l24:l24,at:Date.now()}; schedule()}).catch(function(){})}
 function fk2(v){return v>=10?fmt(Math.round(v)):(v>=1?fmt(Math.round(v*10)/10):String(Math.round(v*100)/100).replace('.',','))}
 function hourCard(){
   if(!HR.t) return '<h2>Oggi ora per ora</h2><div class="card hrc"><div class="eempty">Carico i dati…</div></div>';
@@ -1424,7 +1426,7 @@ function vHome(){
   h+='<div class="bwrap"><div class="bento">';
   // consumo
   var p=S.states[POWER_ID], pw=okS(p)?parseFloat(p.state):null, bars='';
-  if(HR&&HR.t){var mx=0, ch=new Date().getHours(); HR.t.forEach(function(v){mx=Math.max(mx,v||0)}); for(var i=0;i<=ch;i++){var v=HR.t[i]||0; bars+='<i style="height:'+Math.max(4,mx?Math.round(v/mx*100):0)+'%"'+(i===ch?' class="now"':'')+'></i>'}}
+  if(HR&&HR.l24){var mx=0; HR.l24.forEach(function(v){mx=Math.max(mx,v||0)}); for(var i=0;i<24;i++){var v=HR.l24[i]||0; bars+='<i style="height:'+Math.max(4,mx?Math.round(v/mx*100):0)+'%"'+(i===23?' class="now"':'')+'></i>'}}
   h+=B('b-en sp2 rw2',L('CONSUMO ADESSO')+'<b class="bbig">'+(pw==null?'—':(pw>=1000?fmt(Math.round(pw/100)/10)+'<em> kW</em>':Math.round(pw)+'<em> W</em>'))+'</b><span class="bs">'+(energyToday!=null?'oggi '+fmt(Math.round(energyToday*10)/10)+' kWh · '+eur(energyToday):'oggi …')+'</span>'+(bars?'<div class="bbars">'+bars+'</div>':''),'data-act="view" data-v="energy"');
   // temperature
   var t=indoorTemps(), mi=median(t), w=null; for(var k=0;k<M.weather.length;k++){var x=S.states[M.weather[k]]; if(okS(x)&&x.attributes.temperature!=null){w=x;break}}
