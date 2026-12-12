@@ -159,7 +159,7 @@ var FINAL=['ingresso','soggiorno','cucina','veranda','corridoio','bagno_giorno',
 var RNAME={soggiorno:'Soggiorno',vittoria:'Camera Vittoria',camera_matrimoniale:'Camera matrimoniale',bagno_giorno:'Bagno giorno',quadro_elettrico:'Quadro elettrico',bagno_scelby:'Bagno matrimoniale'};
 function isIngr(id){var e=S.reg[id]||{}; var s=S.states[id]; var n=(id+' '+(e.en||'')+' '+((s&&s.attributes.friendly_name)||'')); return /ingresso|portone_casa|portone casa/i.test(n)}
 var DEFROOM={'switch.cdz_mitsubishi':'quadro_elettrico','switch.cdz_lg':'quadro_elettrico','cover.tapparella_finestra_soggiorno':'soggiorno','cover.smart_garage_door_2207182603322261070148e1e99a6ce1_garage_1':'garage','switch.generale_luce':'quadro_elettrico','switch.generale_prese':'quadro_elettrico','switch.tapparelle':'quadro_elettrico'};
-var DEFNAME={'switch.cdz_mitsubishi':'CDZ Mitsubishi','switch.cdz_lg':'CDZ LG','switch.macchina_del_caffe':'Prese cucina','switch.prese_garage':'Prese garage','switch.smart_switch_23062102673714510d0348e1e9cb156c_outlet':'Baby Brezza','switch.generale_luce':'Generale luce','switch.generale_prese':'Generale prese','switch.tapparelle':'Linea tapparelle'};
+var DEFNAME={'fan.dyson_16v_eu_vga2858a':'Purificatore Dyson','switch.dyson_16v_eu_vga2858a_night_mode':'Purificatore · modalità notte','switch.cdz_mitsubishi':'CDZ Mitsubishi','switch.cdz_lg':'CDZ LG','switch.macchina_del_caffe':'Prese cucina','switch.prese_garage':'Prese garage','switch.smart_switch_23062102673714510d0348e1e9cb156c_outlet':'Baby Brezza','switch.generale_luce':'Generale luce','switch.generale_prese':'Generale prese','switch.tapparelle':'Linea tapparelle'};
 function mr(a){return (a&&MERGE[a])||a}
 function areaOf(id){var r=areaOf0(id); if(r==='soggiorno'&&!(CFG.ents[id]&&CFG.ents[id].room)&&isIngr(id)) return 'ingresso'; return r}
 function areaOf0(id){var ov=CFG.ents[id]&&CFG.ents[id].room; if(ov) return ov==='_none'?null:mr(ov); if(DEFROOM[id]&&S.areas[DEFROOM[id]]) return DEFROOM[id]; var e=S.reg[id]; if(!e) return null; if(e.ai) return mr(e.ai); var d=e.di&&S.devs[e.di]; return mr((d&&d.area_id)||null)}
@@ -1158,6 +1158,9 @@ function scAct(act,el,id){
   if(!E) return;
   if(act==='sc-back'){S.ed=null; S.view='settings'; render(); return}
   if(act==='sc-set'){var o=E.ents[id]; o.state=el.dataset.v; if(id.indexOf('cover.')===0){if(o.current_position!=null) o.current_position=o.state==='open'?100:0} if(id.indexOf('light.')===0&&o.state==='off'){delete o.brightness} render(); return}
+  if(act==='sc-dym'){var f=E.ents[id]; f.preset_mode=el.dataset.v; if(el.dataset.v==='auto') delete f.percentage; else f.percentage=f.percentage||10; render(); return}
+  if(act==='sc-dys'){var f2=E.ents[id]; f2.preset_mode='manual'; f2.percentage=Math.max(10,Math.min(100,(f2.percentage||10)+10*Number(el.dataset.d))); render(); return}
+  if(act==='sc-dyn'){var nk='switch.'+DYP+'_night_mode'; if(el.dataset.v==='on') E.ents[nk]={state:'on'}; else delete E.ents[nk]; render(); return}
   if(act==='sc-temp'){var t=E.ents[id], s=S.states[id], st=(s&&s.attributes.target_temp_step)||0.5; t.temperature=Math.round(((Number(t.temperature)||(s&&s.attributes.temperature)||20)+st*Number(el.dataset.d))*10)/10; render(); return}
   if(act==='sc-del-el'){delete E.ents[id]; render(); return}
   if(act==='sc-add'){openSheet('sc-add',null,false); setTimeout(function(){var q=$('#scq'); if(q) q.focus()},50); return}
@@ -1174,6 +1177,7 @@ function scAct(act,el,id){
 function defState(id){var s=S.states[id], d=id.split('.')[0], o={state:s?s.state:'on'};
   if(!s||s.state==='unavailable'||s.state==='unknown') o.state=(d==='cover')?'closed':(d==='lock'?'locked':(d==='alarm_control_panel'?'disarmed':'off'));
   if(d==='climate'&&s){if(s.attributes.temperature!=null) o.temperature=s.attributes.temperature}
+  if(id===DYS&&s){o.state=s.state==='on'?'on':'off'; o.preset_mode=s.attributes.preset_mode||'auto'; if(o.preset_mode!=='auto') o.percentage=s.attributes.percentage||10}
   if(d==='light'&&s&&s.state==='on'&&s.attributes.brightness) o.brightness=s.attributes.brightness;
   return o}
 function scInput(el,k,final){
@@ -1190,6 +1194,10 @@ function scControl(id,o){
   var d=id.split('.')[0], s=S.states[id], segb=function(opts){return '<div class="seg">'+opts.map(function(x){return '<button data-act="sc-set" data-id="'+id+'" data-v="'+x[0]+'" class="'+(o.state===x[0]?'sel':'')+'">'+x[1]+'</button>'}).join('')+'</div>'};
   if(d==='light'){var dim=s&&(s.attributes.supported_color_modes||[]).some(function(m){return m!=='onoff'}); var b=o.brightness?Math.round(o.brightness/2.55):100;
     return segb([['on','Acceso'],['off','Spento']])+(dim&&o.state==='on'?'<div class="sbri"><input type="range" min="1" max="100" value="'+b+'" data-in="sc-bri" data-id="'+id+'"><span class="bv">'+b+'%</span></div>':'')}
+  if(id===DYS){var pm=o.preset_mode||'auto', pc=o.percentage||10, nk='switch.'+DYP+'_night_mode', ni=S.ed&&S.ed.ents[nk];
+    return segb([['on','Acceso'],['off','Spento']])+(o.state==='on'?'<div class="seg amseg" style="margin-top:6px"><button data-act="sc-dym" data-id="'+id+'" data-v="auto" class="'+(pm==='auto'?'sel':'')+'">Auto</button><button data-act="sc-dym" data-id="'+id+'" data-v="manual" class="'+(pm!=='auto'?'sel':'')+'">Manuale</button></div>'+
+      (pm!=='auto'?'<div class="stemp"><button class="tbtn" data-act="sc-dys" data-d="-1" data-id="'+id+'">−</button><b>Velocità '+Math.round(pc/10)+'</b><button class="tbtn" data-act="sc-dys" data-d="1" data-id="'+id+'">+</button></div>':'')+
+      '<div class="seg amseg" style="margin-top:6px"><button data-act="sc-dyn" data-id="'+id+'" data-v="off" class="'+(!ni||ni.state!=='on'?'sel':'')+'">Notte no</button><button data-act="sc-dyn" data-id="'+id+'" data-v="on" class="'+(ni&&ni.state==='on'?'sel':'')+'">Notte sì</button></div>':'')}
   if(d==='switch'||d==='fan'||d==='input_boolean') return segb([['on','Acceso'],['off','Spento']]);
   if(d==='cover'){var hasP=!s||s.attributes.current_position!=null||((s.attributes.supported_features||0)&4); var cp=o.current_position!=null?o.current_position:(o.state==='closed'?0:100); return segb([['open','Aperta'],['closed','Chiusa']])+(hasP&&o.state!=='closed'?'<div class="sbri"><input type="range" min="1" max="100" step="1" value="'+cp+'" data-in="sc-pos" data-id="'+id+'"><span class="bv">'+cp+'% aperta</span></div>':'')}
   if(d==='lock') return segb([['locked','Bloccata'],['unlocked','Sbloccata'],['open','Aperta']]);
@@ -1219,7 +1227,7 @@ function vSceneEdit(){
   h+='<h2>Nome</h2><div class="card"><div class="field"><input type="text" class="full" data-in="sc-name" value="'+esc(E.name)+'" placeholder="Nome dello scenario"></div></div>';
   if(E.icon==null) E.icon=(CFG.scIcons||{})[E.cid]||scGuess(E.name);
   h+='<h2>Icona<small>tocca per scegliere</small></h2><div class="card sciw"><div class="scig">'+SCI.map(function(x){return '<button class="sci'+(E.icon===x[0]?' sel':'')+'" data-act="sc-icon" data-k="'+x[0]+'" title="'+x[1]+'">'+sciSvg(x[0])+'<small>'+x[1]+'</small></button>'}).join('')+'</div></div>';
-  var all=ids.slice(); if(!S.edOnly){var seen={}; ids.forEach(function(x){seen[x]=1}); allRoomIds().concat(LOCKS.map(function(l){return l[0]}),shutters(),M.security.filter(function(x){return kind(x)==='alarm'})).forEach(function(id){if(seen[id]||!S.states[id]) return; seen[id]=1; var d=id.split('.')[0]; if(['light','switch','cover','climate','fan','lock','alarm_control_panel'].indexOf(d)<0) return; all.push(id)});}
+  var all=ids.slice(); if(!S.edOnly){var seen={}; ids.forEach(function(x){seen[x]=1}); allRoomIds().concat([DYS],LOCKS.map(function(l){return l[0]}),shutters(),M.security.filter(function(x){return kind(x)==='alarm'})).forEach(function(id){if(seen[id]||!S.states[id]) return; seen[id]=1; var d=id.split('.')[0]; if(['light','switch','cover','climate','fan','lock','alarm_control_panel'].indexOf(d)<0) return; all.push(id)});}
   all.sort(function(a,b){return scRk(a)-scRk(b)||((kind(a)==='light'?0:1)-(kind(b)==='light'?0:1))||((E.ents[a]?0:1)-(E.ents[b]?0:1))||name(a,areaOf(a)).localeCompare(name(b,areaOf(b)))});
   h+='<h2>Elementi<small><button class="lnk" data-act="sc-all">'+(S.edOnly?'Mostra tutti i dispositivi':'Mostra solo quelli nella scena')+'</button> <button class="lnk" data-act="sc-add">Cerca</button></small></h2>';
   if(!S.edOnly) h+='<div class="hint">In chiaro ci sono i dispositivi nella scena, in grigio gli altri: tocca + per aggiungerli, ✕ per toglierli.</div>';
