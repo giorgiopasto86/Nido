@@ -98,7 +98,7 @@ function onReady(){
 function subscribeEntities(){
   var go=function(){
     S.states={};
-    subscribe({type:'subscribe_entities',entity_ids:M.ids.concat([POWER_ID,BST_S,BST_T],PRES.map(function(p){return p[0]}),KIDPW,APIDS,WSIDS,AIDS,M.ringIds,M.autos,M.persons,M.pwAll,Object.keys(DOORC).map(function(k){return DOORC[k]}),M.weather,M.local,M.cams,[].concat.apply([],Object.keys(M.temps).map(function(k){return M.temps[k]})))},applyCompressed).then(function(id){entSub=id});
+    subscribe({type:'subscribe_entities',entity_ids:M.ids.concat([POWER_ID,BST_S,BST_T],PRES.map(function(p){return p[0]}),[BELL_CAM,BELL_EV],KIDPW,APIDS,WSIDS,AIDS,M.ringIds,M.autos,M.persons,M.pwAll,Object.keys(DOORC).map(function(k){return DOORC[k]}),M.weather,M.local,M.cams,[].concat.apply([],Object.keys(M.temps).map(function(k){return M.temps[k]})))},applyCompressed).then(function(id){entSub=id});
   };
   if(entSub){var old=entSub; entSub=null; delete subs[old]; send({type:'unsubscribe_events',subscription:old}).catch(function(){}).then(go)} else go();
 }
@@ -254,6 +254,7 @@ var P={
  settings:'<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>'
 };
 P.refresh='<path d="M20 11a8 8 0 0 0-14.3-4.9L4 8M4 4v4h4M4 13a8 8 0 0 0 14.3 4.9L20 16M20 20v-4h-4"/>';
+P.bell='<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0"/>';
 function svg(k){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+(P[k]||P.plug)+'</svg>'}
 function icon(id){var c=ecfg(id).icon; if(c) return '<span>'+esc(c)+'</span>'; var k=kind(id); if(k==='lock'&&isOn(id)) k='unlock'; return svg(k)}
 
@@ -811,7 +812,7 @@ var GLT=null;
 var energyMonth=null, energyFrom=null, PRICE=0.24, MBASE={m:'2026-12',kwh:117,at:'2026-12-12T04:01:00Z'}, mBased=false;
 function monthSub(){var now=new Date(), m0=new Date(now.getFullYear(),now.getMonth(),1), from=mBased?m0:(energyFrom&&energyFrom>m0?energyFrom:m0), days=(now-from)/86400000, dim=new Date(now.getFullYear(),now.getMonth()+1,0).getDate(); var s=eur(energyMonth)+(from>m0?' dal '+from.getDate()+' '+from.toLocaleDateString('it-IT',{month:'short'}):''); if(days>=1){var est=energyMonth/days*dim; s+=' · stima mese ~'+Math.round(est*PRICE)+' €'} return s}
 function eur(kwh){return (kwh*PRICE).toFixed(2).replace('.',',')+' €'}
-function loadEnergy(){loadHourly();send({type:'recorder/statistic_during_period',statistic_id:'sensor.generale_luce_energia_da_lettura_diretta',calendar:{period:'day'},types:['change']}).then(function(r){GLT=r&&r.change!=null?r.change:null; schedule()}).catch(function(){});send({type:'recorder/statistic_during_period',statistic_id:ENERGY_ID,calendar:{period:'day'},types:['change']}).then(function(r){energyToday=r&&r.change; schedule()}).catch(function(){}); var _n=new Date(), _mk=_n.getFullYear()+'-'+String(_n.getMonth()+1).padStart(2,'0'); if(MBASE&&MBASE.m===_mk){ send({type:'recorder/statistic_during_period',statistic_id:ENERGY_ID,fixed_period:{start_time:MBASE.at,end_time:_n.toISOString()},types:['change']}).then(function(r){energyMonth=MBASE.kwh+((r&&r.change)||0); mBased=true; schedule()}).catch(function(){energyMonth=MBASE.kwh; mBased=true; schedule()}); } else send({type:'recorder/statistic_during_period',statistic_id:ENERGY_ID,calendar:{period:'month'},types:['change']}).then(function(r){energyMonth=r&&r.change; mBased=false; schedule()}).catch(function(){}); var m0=new Date(); m0=new Date(m0.getFullYear(),m0.getMonth(),1); send({type:'recorder/statistics_during_period',start_time:m0.toISOString(),period:'hour',statistic_ids:[ENERGY_ID],types:['change']}).then(function(r){var a=r&&r[ENERGY_ID]; if(a&&a.length){var f=a.find(function(x){return x.change>0})||a[0]; energyFrom=new Date(typeof f.start==='number'?f.start:Date.parse(f.start))} schedule()}).catch(function(){})}
+function loadEnergy(){loadHourly();loadFc();send({type:'recorder/statistic_during_period',statistic_id:'sensor.generale_luce_energia_da_lettura_diretta',calendar:{period:'day'},types:['change']}).then(function(r){GLT=r&&r.change!=null?r.change:null; schedule()}).catch(function(){});send({type:'recorder/statistic_during_period',statistic_id:ENERGY_ID,calendar:{period:'day'},types:['change']}).then(function(r){energyToday=r&&r.change; schedule()}).catch(function(){}); var _n=new Date(), _mk=_n.getFullYear()+'-'+String(_n.getMonth()+1).padStart(2,'0'); if(MBASE&&MBASE.m===_mk){ send({type:'recorder/statistic_during_period',statistic_id:ENERGY_ID,fixed_period:{start_time:MBASE.at,end_time:_n.toISOString()},types:['change']}).then(function(r){energyMonth=MBASE.kwh+((r&&r.change)||0); mBased=true; schedule()}).catch(function(){energyMonth=MBASE.kwh; mBased=true; schedule()}); } else send({type:'recorder/statistic_during_period',statistic_id:ENERGY_ID,calendar:{period:'month'},types:['change']}).then(function(r){energyMonth=r&&r.change; mBased=false; schedule()}).catch(function(){}); var m0=new Date(); m0=new Date(m0.getFullYear(),m0.getMonth(),1); send({type:'recorder/statistics_during_period',start_time:m0.toISOString(),period:'hour',statistic_ids:[ENERGY_ID],types:['change']}).then(function(r){var a=r&&r[ENERGY_ID]; if(a&&a.length){var f=a.find(function(x){return x.change>0})||a[0]; energyFrom=new Date(typeof f.start==='number'?f.start:Date.parse(f.start))} schedule()}).catch(function(){})}
 P.bolt='<path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/>';
 P.sun='<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>';
 P.moon='<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>';
@@ -834,7 +835,7 @@ function vHome(){
   var wtw=w?Number(w.attributes.temperature):null, sunny=wto!=null&&wtw!=null&&!isNaN(wtw)&&wto-wtw>4; if(sunny){wto=null}
   h+=widget('w-out',w?wxIcon(w.state):'cloud','Esterna',wto!=null?fmt(wto):(w?fmt(w.attributes.temperature):'—'),'°',(sunny?'meteo · sensore al sole · ':'')+(w?esc((WX[w.state]||[w.state])[0]):'')+(wto!=null?(who!=null?(w?' · ':'')+'umidità '+who+'%':''):(w&&w.attributes.humidity!=null?' · umidità '+Math.round(w.attributes.humidity)+'%':'')),'temps');
   h+=widget('w-pw '+lvl,'bolt','Consumo casa',pw==null?'—':(pw>=1000?fmt(pw/1000):Math.round(pw)),pw!=null&&pw>=1000?' kW':' W',(energyToday!=null?'oggi '+fmt(energyToday)+' kWh · '+eur(energyToday):'oggi …'),'energy','<div class="wbar"><i style="width:'+pct+'%"></i></div>');
-  h+='</div>';
+  h+='</div>'+fcRow();
   var ids=allRoomIds(), lights=0, clim=0, open=0, sh=shutters(), cov=sh.filter(isOn).length;
   ids.forEach(function(id){var k=kind(id); if(!isOn(id)||ecfg(id).hidden) return; if(k==='light')lights++; else if(k==='climate')clim++;});
   LOCKS.forEach(function(l){if(S.states[l[0]]&&isOn(l[0]))open++});
@@ -845,6 +846,7 @@ function vHome(){
   if(sc.length) h+='<h2>Scenari<small><button class="lnk" data-act="view" data-v="settings">Modifica</button></small></h2><div class="scenes hsc">'+sc.map(function(id){return '<button class="scene'+(scActive(id)?' on':'')+'" data-act="scene" data-id="'+id+'"><i>'+(scIconOf(id)||(ecfg(id).icon?esc(ecfg(id).icon):svg('scene')))+'</i><span>'+esc(name(id))+'</span></button>'}).join('')+'</div>';
   var lk=LOCKS.map(function(l){return l[0]}).filter(function(id){return S.states[id]});
   if(lk.length) h+='<h2>Serrature<small><button class="lnk" data-act="view" data-v="locks">Apri</button></small></h2><div class="lkrow">'+lk.map(lkCard).join('')+'</div>';
+  h+=bellCard();
   var fav=CFG.favorites.filter(function(id){return S.states[id]});
   if(fav.length) h+='<h2>Preferiti</h2><div class="grid favg">'+fav.map(function(id){return tile(id)}).join('')+'</div>';
   return h;
@@ -1334,3 +1336,16 @@ function hashView(){var h=(location.hash||'').slice(1); if(!h) return; if(NAV.so
 hashView(); window.addEventListener('hashchange',hashView);
 applyTheme(); connect();
 })();
+
+/*BELL+FC*/
+var BELL_CAM='camera.portone_scorrevole', BELL_EV='event.bticino_intercom_casa_villarada_telecamera';
+function agoTxt(t){if(!t||isNaN(t)) return 'nessuna chiamata recente'; var d=new Date(t), n=new Date(), hm=d.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}), y=new Date(n); y.setDate(n.getDate()-1);
+  if(d.toDateString()===n.toDateString()){var m=Math.round((n-d)/60000); return m<1?'adesso':m<60?m+' min fa · '+hm:'oggi alle '+hm}
+  if(d.toDateString()===y.toDateString()) return 'ieri alle '+hm; return d.toLocaleDateString('it-IT',{day:'numeric',month:'short'})+' alle '+hm}
+function bellCard(){var c=S.states[BELL_CAM]; if(!c) return ''; var e=S.states[BELL_EV], t=e?Date.parse(e.state):NaN, rec=!isNaN(t)&&Date.now()-t<5*60000;
+  return '<h2>Campanello</h2><div class="bell'+(rec?' ring':'')+'" data-act="cam" data-id="'+BELL_CAM+'"><div class="bimg" data-camslot="'+BELL_CAM+'"></div><div class="btx"><b>'+svg('bell')+'Portone</b><span>Ultima chiamata</span><strong>'+agoTxt(t)+'</strong><small>Tocca per la diretta</small></div></div>'}
+var FC=null, fcT=0;
+function loadFc(){var w='weather.forecast_casa'; if(!S.states[w]) return; send({type:'call_service',domain:'weather',service:'get_forecasts',service_data:{type:'hourly'},target:{entity_id:w},return_response:true}).then(function(r){var x=r&&r.response&&r.response[w]; if(x&&x.forecast){FC=x.forecast; schedule()}}).catch(function(){})}
+function fcRow(){if(!FC) return ''; var now=Date.now(), f=FC.filter(function(x){return Date.parse(x.datetime)>now-30*60000}).slice(0,6); if(!f.length) return '';
+  return '<div class="fcrow">'+f.map(function(x){var d=new Date(x.datetime), pr=x.precipitation_probability!=null?x.precipitation_probability:null, mm=x.precipitation||0;
+    return '<div class="fci"><span>'+String(d.getHours()).padStart(2,'0')+':00</span><i>'+svg(wxIcon(x.condition))+'</i><b>'+Math.round(x.temperature)+'°</b>'+(mm>0||pr>20?'<small>'+(mm>0?fmt(mm)+' mm':pr+'%')+'</small>':'')+'</div>'}).join('')+'</div>'}
