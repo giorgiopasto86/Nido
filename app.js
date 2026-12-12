@@ -1431,7 +1431,11 @@ function vHome(){
   if(lk.length) h+=B('b-lk sp2',L('SERRATURE')+'<div class="bico">'+lk.map(function(id){return '<button class="bic lk '+lkCol(id)+'" data-act="lkopen" data-id="'+id+'"><i>'+svg('lock')+'</i><b>'+esc(LOCKN[id]||name(id))+'</b><small>'+esc(label(id))+'</small></button>'}).join('')+'</div>');
   var fav=CFG.favorites.concat(isIpad()?IPAD_FAV.filter(function(x){return CFG.favorites.indexOf(x)<0}):[]).filter(function(id){return S.states[id]});
   if(fav.length) h+=B('b-fv sp2',L('PREFERITI')+'<div class="bico">'+fav.map(function(id){var k=kind(id), on=isOn(id)&&!na(id); return '<button class="bic bfv '+k+(on?' on':'')+(na(id)?' na':'')+'" data-act="tile" data-id="'+id+'"><i>'+icon(id)+'</i><b>'+esc(name(id))+'</b><small>'+esc(label(id))+'</small></button>'}).join('')+'</div>');
+  var anyD=DECOS.some(function(d){return S.states['binary_sensor.'+d[0]+'_deco_internet_online']});
+  if(anyD){var inet=DECOS.some(function(d){return sv('binary_sensor.'+d[0]+'_deco_internet_online')==='on'}), cl=0; DECOS.forEach(function(d){cl+=nv('sensor.'+d[0]+'_deco_connected_clients')||0}); var ns=sv(NAS+'server_status');
+    var netm=B('b-netm sp4 '+(inet?'ok':'ko'),L('RETE')+'<b class="bmid">'+(inet?'Internet attivo':'Internet assente')+'</b><span class="bs">'+cl+' dispositivi'+(ns?' · NAS '+(/^normal$/i.test(ns)?'ok':esc(ns)):'')+(NETGB.day!=null?' · oggi '+gbTxt(NETGB.day):'')+'</span>','data-act="view" data-v="net"')} else var netm='';
   var ev=evCard(); if(ev) h+=B('b-ev sp4',L('ULTIMI EVENTI')+ev.replace('<h2>Ultimi eventi</h2>',''));
+  h+=netm;
   h+='</div></div>';
   return h;
 }

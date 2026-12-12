@@ -932,3 +932,12 @@ html[data-mode=dark] .nbt{background:#2c2c2e;color:#f5f5f7}html[data-mode=dark] 
 .ngb div{background:#f4f4f6;border-radius:14px;padding:10px 12px}.ngb small{font-size:11px;color:#86868b}.bx .ngb b{display:block;font-size:22px;margin-top:2px}
 html[data-mode=dark] .ngb div{background:#232327}
 @media(max-width:699px){.bx .ngb b{font-size:18px}}
+/*v137 iPad: serrature in riga + blocco Rete sotto*/
+.b-netm .bmid{font-size:16px}.b-netm.ok .bmid{color:#3f6f50}.b-netm.ko .bmid{color:#b03a2e}
+html[data-mode=dark] .b-netm.ok .bmid{color:#8fc19f}
+@container (min-width:720px){
+  .bx.b-lk .bico{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .bx.b-fv,.bx.b-ev{grid-row:span 2}
+  .bx.b-netm{grid-column:span 2}
+}
+@container (min-width:1100px){.bx.b-fv,.bx.b-ev{grid-row:auto}.bx.b-netm{grid-column:span 2}}
