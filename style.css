@@ -1142,3 +1142,17 @@ html[data-mode=dark] .thbx .bst{background:#2e2218!important;border-color:#4a342
 .amseg button.sel,html[data-mode=dark] .amseg button.sel{background:#5f8f6f!important;color:#fff!important;font-weight:600;box-shadow:0 1px 4px rgba(63,111,80,.35)!important}
 .ambrooms button.sel,html[data-mode=dark] .ambrooms button.sel{background:#5f8f6f!important;border-color:#5f8f6f!important;color:#fff!important;font-weight:600}
 .ambrooms button.sel::before{content:"✓ ";font-weight:700}
+/*CLOCK IN ALTO v154*/
+@container (min-width:720px){
+  .bx.b-t{display:none!important}
+  .bx.b-dw,.bx.b-rem{grid-column:span 3!important}
+  .b-clk .clk{gap:8px}
+  .b-clk .bx .ctime,.bx.b-clk .ctime,html.ipad .bx.b-clk .ctime{font-size:34px!important}
+  .b-clk .cwx{display:grid;grid-template-columns:auto auto;column-gap:12px;row-gap:5px}
+  .b-clk .cwx>div{gap:5px}
+  .b-clk .cwx i svg{width:17px;height:17px}
+  .b-clk .cwx i.cti svg{stroke:#5f8f6f}
+  .b-clk .cwx span{font-size:13px;line-height:1.1}
+  .b-clk .cwx small{font-size:9.5px}
+  .b-clk .cwx em{display:none}
+}

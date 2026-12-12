@@ -1414,6 +1414,7 @@ function vHome(){
   var tin=wti!=null?wti:mi, tout=wto!=null?wto:wtw;
   h+=B('b-t',L('DENTRO')+'<b>'+(tin!=null?fmt(tin)+'°':'—')+'</b>','data-act="view" data-v="temps"');
   h+=B('b-t',L('FUORI')+'<b>'+(tout!=null?fmt(tout)+'°':'—')+'</b>'+(w?'<span class="bs">'+esc((WX[w.state]||[w.state])[0])+'</span>':''),'data-act="view" data-v="temps"');
+  h+=B('b-clk sp2',clockBlock(tin,tout),'data-act="wxs"');
   // allarme
   var al=M.security.filter(function(id){return kind(id)==='alarm'&&S.states[id]})[0];
   if(al){var as=S.states[al].state, AL={disarmed:'Disinserito',armed_home:'Inserito in casa',armed_away:'Inserito fuori',armed_night:'Notte',arming:'Inserimento…',pending:'In attesa…',triggered:'ALLARME!'}, opn=LOCKS.filter(function(l){return S.states[l[0]]&&isOn(l[0])}).length;
@@ -1441,7 +1442,7 @@ function vHome(){
     var netm=B('b-netm sp4 '+(inet?'ok':'ko'),L('RETE')+'<b class="bmid">'+(inet?'Internet attivo':'Internet assente')+'</b><span class="bs">'+cl+' dispositivi'+(ns?' · NAS '+(/^normal$/i.test(ns)?'ok':esc(ns)):'')+(NETGB.day!=null?' · oggi '+gbTxt(NETGB.day):'')+'</span>','data-act="view" data-v="net"')} else var netm='';
   var ev=evCard(); if(ev) h+=B('b-ev sp4',L('ULTIMI EVENTI')+ev.replace('<h2>Ultimi eventi</h2>',''));
   h+=netm;
-  h+=B('b-clk sp2',clockBlock(),'data-act="wxs"')+B('b-dw sp2',doorsBlock(),'data-act="view" data-v="alarm"')+B('b-rem sp2',remBlock(),'data-act="rems"');
+  h+=B('b-dw sp2',doorsBlock(),'data-act="view" data-v="alarm"')+B('b-rem sp2',remBlock(),'data-act="rems"');
   h+='</div></div>';
   return h;
 }
@@ -1496,10 +1497,10 @@ if(isIpad()) document.documentElement.classList.add('ipad');
 /*CLOCK+DOORS+REM v144*/
 var FCD=null, AMB_M=[['sensor.ambrogio_tempo_residuo_della_spazzola_principale','spazzola principale'],['sensor.ambrogio_tempo_residuo_della_spazzola_laterale','spazzola laterale'],['sensor.ambrogio_tempo_di_filtraggio_rimanente','filtro'],['sensor.ambrogio_tempo_residuo_del_sensore','sensori'],['sensor.ambrogio_dock_strainer_time_left','filtro della base']];
 function loadFcD(){var w='weather.forecast_casa'; send({type:'call_service',domain:'weather',service:'get_forecasts',service_data:{type:'daily'},target:{entity_id:w},return_response:true}).then(function(r){var x=r&&r.response&&r.response[w]; if(x&&x.forecast){FCD=x.forecast; schedule()}}).catch(function(){})}
-function clockBlock(){var n=new Date(), w=null; for(var k=0;k<M.weather.length;k++){var x=S.states[M.weather[k]]; if(okS(x)&&x.attributes.temperature!=null){w=x;break}}
+function clockBlock(tin,tout){var n=new Date(), w=null; for(var k=0;k<M.weather.length;k++){var x=S.states[M.weather[k]]; if(okS(x)&&x.attributes.temperature!=null){w=x;break}}
   var tm=FCD&&FCD.filter(function(f){var d=new Date(f.datetime); return d.getDate()!==n.getDate()})[0], td=FCD&&FCD.filter(function(f){return new Date(f.datetime).getDate()===n.getDate()})[0];
   var wx=function(c){return esc((WX[c]||[c])[0])};
-  return '<div class="clk"><div><b class="ctime">'+n.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})+'</b><span class="bs">'+n.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'})+'</span></div><div class="cwx">'+
+  return '<div class="clk"><div><b class="ctime">'+n.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})+'</b><span class="bs">'+n.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'})+'</span></div><div class="cwx">'+'<div><i class="cti">'+svg('home')+'</i><span><small>Dentro</small>'+(tin!=null?fmt(tin)+'°':'—')+'</span></div><div><i class="cti">'+svg('climate')+'</i><span><small>Fuori</small>'+(tout!=null?fmt(tout)+'°':'—')+'</span></div>'+
     (w?'<div><i>'+svg(wxIcon(w.state))+'</i><span><small>Oggi</small>'+(td?Math.round(td.templow)+'° / '+Math.round(td.temperature)+'°':fmt(w.attributes.temperature)+'°')+'<em>'+wx(w.state)+'</em></span></div>':'')+
     (tm?'<div><i>'+svg(wxIcon(tm.condition))+'</i><span><small>Domani</small>'+Math.round(tm.templow)+'° / '+Math.round(tm.temperature)+'°<em>'+wx(tm.condition)+(tm.precipitation_probability>30?' · '+tm.precipitation_probability+'% pioggia':'')+'</em></span></div>':'')+'</div></div>'}
 function doorsBlock(){var op=[]; try{ringList().forEach(function(x){if(x.type==='c'&&x.main&&S.states[x.main]&&S.states[x.main].state==='on') op.push(x.name)})}catch(e){}
@@ -1514,9 +1515,9 @@ function remItems(){var R=[];
   return R}
 function remBlock(){var R=remItems();
   return '<small class="bl">PROMEMORIA'+(R.length>4?' · '+R.length:'')+'</small>'+(R.length?'<ul class="rem">'+R.slice(0,4).map(function(r){return '<li>'+esc(r.t)+'</li>'}).join('')+'</ul>':'<b class="bmid dwc">Niente da fare</b><span class="bs">tutto in ordine</span>')}
-function remSheet(){var R=remItems(); if(!R.length) return '<h3>Promemoria</h3><p class="sub" style="margin-top:10px">Tutto in ordine, niente da fare.</p>';
+function remSheet(){var R=remItems(), ri=(CFG.remIgn||[]).length, rl=ri?'<button class="lnk thadv" data-act="remrst">Mostra di nuovo i '+ri+' ignorati</button>':''; if(!R.length) return '<h3>Promemoria</h3><p class="sub" style="margin-top:10px">Tutto in ordine, niente da fare.</p>'+rl;
   var U=R.filter(function(r){return r.a==='upd'&&r.btn&&!r.bat}); var top=U.length>1?'<button class="nbt updall" data-act="updall">Aggiorna tutto ('+U.length+')</button>':'';
-  return '<h3>Promemoria</h3>'+top+'<div class="reml">'+R.map(function(r,i){return '<div class="remr"><i>'+svg(r.ic)+'</i><span><b>'+esc(r.t)+'</b>'+(r.sub||r.note?'<small>'+esc(r.sub||r.note)+'</small>':'')+'</span>'+(r.btn?'<button class="nbt" data-act="remdo" data-i="'+i+'">'+r.btn+'</button>':'')+'</div>'}).join('')+'</div>'}
+  return '<h3>Promemoria</h3>'+top+'<div class="reml">'+R.map(function(r,i){return '<div class="remr"><i>'+svg(r.ic)+'</i><span><b>'+esc(r.t)+'</b>'+(r.sub||r.note?'<small>'+esc(r.sub||r.note)+'</small>':'')+'</span>'+(r.btn?'<button class="nbt" data-act="remdo" data-i="'+i+'">'+r.btn+'</button>':'')+'</div>'}).join('')+'</div>'+rl}
 document.addEventListener('click',function(e){if(e.target.closest('[data-act="rems"]')){openSheet('rem',null,true); return}
   if(e.target.closest('[data-act="updall"]')){var U=remItems().filter(function(r){return r.a==='upd'&&r.btn&&!r.bat}); S.confirm=function(){Promise.all(U.map(function(r){return call('update','install',{entity_id:r.v}).catch(function(){})})).then(function(){toast(U.length+' aggiornamenti avviati')})}; openSheet('confirm',{title:'Installare '+U.length+' aggiornamenti?',text:U.map(function(r){return r.t.replace('Aggiornamento: ','')}).join(', ')+'. Alcuni dispositivi potrebbero riavviarsi e restare offline per qualche minuto.',ok:'Aggiorna tutto'}); return}
   var b=e.target.closest('[data-act="remdo"]'); if(!b) return; var r=remItems()[+b.getAttribute('data-i')]; if(!r) return;
@@ -1572,4 +1573,24 @@ document.addEventListener('click',function(e){
 var AMBPD={}, AMBX={smart_mode:'Smart',custom:'Personalizzata',max_plus:'Max+',slight:'Minima',gentle:'Leggera',moderate:'Abbondante',extreme:'Massima'};
 function ambP(k,v){var p=AMBPD[k]; if(p&&Date.now()<p.u&&p.v!==v) return p.v; return v}
 function ambSet(k,v){AMBPD[k]={v:v,u:Date.now()+8000}; render(); setTimeout(render,8100)}
+
+/*DEVPROB v154: dispositivi scollegati e batterie in Promemoria*/
+var ALLST=null, ALLT=0, DPBAN=/purificatore|dadda|kuga|tucson|tesla|fordpass/i;
+function loadAll(){if(document.hidden||!S.connected||Date.now()-ALLT<600000) return; ALLT=Date.now(); send({type:'get_states'}).then(function(r){var m={}; (r||[]).forEach(function(x){m[x.entity_id]=x}); ALLST=m; render(); try{renderSheet()}catch(_){}}).catch(function(){ALLT=0})}
+setInterval(loadAll,60000); setTimeout(loadAll,8000);
+function agoTxt(ms){var h=ms/3600000; return h<1?Math.round(h*60)+' min':h<48?Math.round(h)+' ore':Math.round(h/24)+' giorni'}
+function devProbs(){var R=[]; if(!ALLST||!S.reg||!S.devs) return R; var ign=CFG.remIgn||[], by={};
+  Object.keys(S.reg).forEach(function(ei){var e=S.reg[ei]; if(e.di) (by[e.di]=by[e.di]||[]).push(ei)});
+  Object.keys(by).forEach(function(di){var d=S.devs[di]; if(!d||d.disabled_by||d.entry_type==='service'||ign.indexOf(di)>=0) return; var nm=d.name_by_user||d.name||''; if(DPBAN.test(nm)) return;
+    var st=by[di].map(function(ei){return ALLST[ei]}).filter(Boolean); if(!st.length) return;
+    var un=st.filter(function(x){return x.state==='unavailable'}), bad=st.every(function(x){return x.state==='unavailable'||x.state==='unknown'});
+    if(bad&&un.length){var lc=Math.max.apply(null,st.map(function(x){return +new Date(x.last_changed)})), age=Date.now()-lc; if(age>1800000) R.push({t:'Scollegato: '+nm,sub:'non risponde da '+agoTxt(age)+(/hub|bridge|deco|router|nas/i.test(nm)?'':' · controlla corrente o batterie'),ic:'wifi',btn:'Ignora',a:'ign',v:di}); return}
+    if(/ring/i.test(d.manufacturer||'')) return;
+    var b=st.filter(function(x){var a=x.attributes||{}; return a.device_class==='battery'&&x.state!=='unavailable'})[0];
+    if(b){var low=b.entity_id.indexOf('binary_sensor.')===0?b.state==='on':(parseFloat(b.state)<20); if(low) R.push({t:'Batteria '+(b.entity_id.indexOf('binary_sensor.')===0?'scarica':Math.round(parseFloat(b.state))+'%')+': '+nm,sub:'da cambiare presto',ic:'alarm',btn:'Ignora',a:'ign',v:di})}});
+  return R}
+var _remItems0=remItems; remItems=function(){var R=_remItems0(); return devProbs().concat(R)};
+document.addEventListener('click',function(e){var b=e.target.closest('[data-act="remdo"]'); if(!b) return; var r=remItems()[+b.getAttribute('data-i')]; if(!r||r.a!=='ign') return;
+  CFG.remIgn=(CFG.remIgn||[]).concat([r.v]); saveCfg(); toast('Non lo segnalo più'); render(); try{renderSheet()}catch(_){}});
+document.addEventListener('click',function(e){if(!e.target.closest('[data-act="remrst"]')) return; CFG.remIgn=[]; saveCfg(); toast('Segnalazioni ripristinate'); render(); try{renderSheet()}catch(_){}});
 })();
