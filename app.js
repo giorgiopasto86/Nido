@@ -188,7 +188,7 @@ function build(){
 function sensOf(map,id){var e=S.reg[id]; if(!e||!e.di) return null; var b=id.split('.')[1]; var exact=map===M.pw?'sensor.'+b+'_potenza':'sensor.'+b+'_oggi'; if(S.reg[exact]&&S.reg[exact].di===e.di) return exact; return map[e.di]||null}
 function numS(sid){var s=sid&&S.states[sid]; if(!s) return null; var v=parseFloat(s.state); if(isNaN(v)) return null; var u=(s.attributes.unit_of_measurement||'').toLowerCase(); if(u==='kw') v*=1000; if(u==='wh') v/=1000; return v}
 function pwOf(id){return numS(sensOf(M.pw,id))}
-var KTD={'switch.smart_switch_23062102673714510d0348e1e9cb156c_outlet':'sensor.smart_switch_23062102673714510d0348e1e9cb156c_consumption','switch.cucina_friggitrice_aria_outlet':'sensor.cucina_friggitrice_aria_consumption','switch.cucina_macchina_del_caffe_cialde_outlet':'sensor.cucina_macchina_del_caffe_cialde_consumption'};
+var KTD={'switch.ambrogio_outlet':'sensor.ambrogio_consumption','switch.smart_switch_23062102673714510d0348e1e9cb156c_outlet':'sensor.smart_switch_23062102673714510d0348e1e9cb156c_consumption','switch.cucina_friggitrice_aria_outlet':'sensor.cucina_friggitrice_aria_consumption','switch.cucina_macchina_del_caffe_cialde_outlet':'sensor.cucina_macchina_del_caffe_cialde_consumption'};
 function tdOf(id){if(id==='switch.generale_luce'&&GLT!=null) return GLT; if(KTD[id]){var v=numS(KTD[id]); return v!=null?v/1000:null} return numS(sensOf(M.td,id))}
 function fW(v){return v>=1000?(v/1000).toFixed(2).replace('.',',')+' kW':Math.round(v)+' W'}
 function fK(v){return (v<10?v.toFixed(2):v.toFixed(1)).replace('.',',')+' kWh'}
