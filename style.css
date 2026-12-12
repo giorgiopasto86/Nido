@@ -928,3 +928,7 @@ html[data-mode=dark] .nstats div{background:#232327}html[data-mode=dark] .nwf .o
 .nbt{all:unset;cursor:pointer;flex:1;text-align:center;padding:9px 0;font-size:13.5px;font-weight:600;border-radius:12px;background:#f2f2f4;color:#1d1d1f}
 .nbt.dan{background:#fbe4e1;color:#b03a2e}
 html[data-mode=dark] .nbt{background:#2c2c2e;color:#f5f5f7}html[data-mode=dark] .nbt.dan{background:#3a1c1a;color:#ff8a7a}
+.ngb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.ngb div{background:#f4f4f6;border-radius:14px;padding:10px 12px}.ngb small{font-size:11px;color:#86868b}.bx .ngb b{display:block;font-size:22px;margin-top:2px}
+html[data-mode=dark] .ngb div{background:#232327}
+@media(max-width:699px){.bx .ngb b{font-size:18px}}
