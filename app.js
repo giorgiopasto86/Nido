@@ -823,10 +823,12 @@ function vHome(){
   var h='<div class="hero"><div><div class="sub">'+(S.connected?'':'<span class="conn off"></span>')+esc(d.charAt(0).toUpperCase()+d.slice(1))+'</div><h1>Casa Pastorelli</h1></div><button class="rfb rfm" data-act="reload">'+svg('refresh')+'</button></div>';
   var t=indoorTemps(), mi=median(t), w=null; for(var i=0;i<M.weather.length;i++){var x=S.states[M.weather[i]]; if(okS(x)&&x.attributes.temperature!=null){w=x;break}}
   var p=S.states[POWER_ID], pw=okS(p)?parseFloat(p.state):null, lvl=pw==null?'':(pw<1500?'ok':pw<3000?'mid':'hi'), pct=pw==null?0:Math.min(100,pw/60);
+  h+=attnBar();
   h+='<div class="wdgs">';
   var wti=wsv(WSI+'temperatura'), wto=wsv(WSO+'temperatura'), whi=wsv(WSI+'umidita'), wco=wsv(WSI+'anidride_carbonica'), who=wsv(WSO+'umidita');
   if(wti!=null) h+=widget('w-in','climate','Interna',fmt(wti),'°',(whi!=null?'umidità '+whi+'%':'')+(wco!=null?' · CO₂ '+Math.round(wco)+' ppm':''),'temps'); else h+=widget('w-in','climate','Interna',mi!=null?fmt(mi):'—','°',t.length?'min '+fmt(Math.min.apply(null,t))+'° · max '+fmt(Math.max.apply(null,t))+'°':'','temps');
-  h+=widget('w-out',w?wxIcon(w.state):'cloud','Esterna',wto!=null?fmt(wto):(w?fmt(w.attributes.temperature):'—'),'°',(w?esc((WX[w.state]||[w.state])[0]):'')+(wto!=null?(who!=null?(w?' · ':'')+'umidità '+who+'%':''):(w&&w.attributes.humidity!=null?' · umidità '+Math.round(w.attributes.humidity)+'%':'')),'temps');
+  var wtw=w?Number(w.attributes.temperature):null, sunny=wto!=null&&wtw!=null&&!isNaN(wtw)&&wto-wtw>4; if(sunny){wto=null}
+  h+=widget('w-out',w?wxIcon(w.state):'cloud','Esterna',wto!=null?fmt(wto):(w?fmt(w.attributes.temperature):'—'),'°',(sunny?'meteo · sensore al sole · ':'')+(w?esc((WX[w.state]||[w.state])[0]):'')+(wto!=null?(who!=null?(w?' · ':'')+'umidità '+who+'%':''):(w&&w.attributes.humidity!=null?' · umidità '+Math.round(w.attributes.humidity)+'%':'')),'temps');
   h+=widget('w-pw '+lvl,'bolt','Consumo casa',pw==null?'—':(pw>=1000?fmt(pw/1000):Math.round(pw)),pw!=null&&pw>=1000?' kW':' W',(energyToday!=null?'oggi '+fmt(energyToday)+' kWh · '+eur(energyToday):'oggi …'),'energy','<div class="wbar"><i style="width:'+pct+'%"></i></div>');
   h+='</div>';
   var ids=allRoomIds(), lights=0, clim=0, open=0, sh=shutters(), cov=sh.filter(isOn).length;
@@ -834,11 +836,11 @@ function vHome(){
   LOCKS.forEach(function(l){if(S.states[l[0]]&&isOn(l[0]))open++});
   var al=M.security.filter(function(id){return kind(id)==='alarm'&&S.states[id]})[0];
   h+=homeCards(al,lights,cov,sh.length,clim,open);
-  h+='<div class="pills"><button class="pill'+(lights?' y':'')+'" data-act="lights">'+svg('light')+'<b>'+lights+'</b> luci accese</button><button class="pill'+(cov?' b':'')+'" data-act="view" data-v="covers">'+svg('cover')+'<b>'+cov+'</b>/'+sh.length+' tapparelle aperte</button><button class="pill'+(open?' r':'')+'" data-act="view" data-v="locks">'+svg(open?'unlock':'lock')+'<b>'+open+'</b> sbloccate</button></div>';
   var sc=M.scenes.filter(function(id){var n=rawName(id); return S.states[id]&&!ecfg(id).hidden&&!(n.indexOf(' ')<0&&n.indexOf('_')>=0)});
-  if(sc.length) h+='<h2>Scenari<small><button class="lnk" data-act="view" data-v="settings">Modifica</button></small></h2><div class="scenes">'+sc.map(function(id){return '<button class="scene'+(scActive(id)?' on':'')+'" data-act="scene" data-id="'+id+'"><i>'+(scIconOf(id)||(ecfg(id).icon?esc(ecfg(id).icon):svg('scene')))+'</i><span>'+esc(name(id))+'</span></button>'}).join('')+'</div>';
+  sc=sc.filter(function(id){return scActive(id)}).concat(sc.filter(function(id){return !scActive(id)}));
+  if(sc.length) h+='<h2>Scenari<small><button class="lnk" data-act="view" data-v="settings">Modifica</button></small></h2><div class="scenes hsc">'+sc.map(function(id){return '<button class="scene'+(scActive(id)?' on':'')+'" data-act="scene" data-id="'+id+'"><i>'+(scIconOf(id)||(ecfg(id).icon?esc(ecfg(id).icon):svg('scene')))+'</i><span>'+esc(name(id))+'</span></button>'}).join('')+'</div>';
   var lk=LOCKS.map(function(l){return l[0]}).filter(function(id){return S.states[id]});
-  if(lk.length) h+='<h2>Serrature<small><button class="lnk" data-act="view" data-v="locks">Apri</button></small></h2><div class="grid">'+lk.map(lkCard).join('')+'</div>';
+  if(lk.length) h+='<h2>Serrature<small><button class="lnk" data-act="view" data-v="locks">Apri</button></small></h2><div class="lkrow">'+lk.map(lkCard).join('')+'</div>';
   var fav=CFG.favorites.filter(function(id){return S.states[id]});
   if(fav.length) h+='<h2>Preferiti</h2><div class="grid favg">'+fav.map(function(id){return tile(id)}).join('')+'</div>';
   return h;
@@ -1305,6 +1307,21 @@ function hourCard(){
     +'<div class="hdet">'+det+'</div></div>'}
 document.addEventListener('click',function(e){var el=e.target.closest('.hchart .hsl'); if(!el) return; hSel=Number(el.dataset.h); schedule()});
 document.addEventListener('pointermove',function(e){if(e.pointerType!=='mouse') return; var el=e.target.closest&&e.target.closest('.hchart .hsl'); if(el&&Number(el.dataset.h)!==hSel){hSel=Number(el.dataset.h); schedule()}});
+
+/*ATTN*/
+function agoMin(ts){var m=Math.round((Date.now()-Date.parse(ts))/60000); return m<1?'adesso':m<60?'da '+m+' min':'da '+Math.floor(m/60)+' h'+(m%60?' '+(m%60)+' min':'')}
+function attnBar(){var A=[];
+  try{
+  var al=M.security.filter(function(id){return kind(id)==='alarm'&&S.states[id]})[0]; if(al&&S.states[al].state==='triggered') A.push(['al','alarm','Allarme scattato!','view','alarm']);
+  LOCKS.forEach(function(l){var s=S.states[l[0]]; if(!s) return; var nm=l[1];
+    if(s.state==='open'||s.state==='opening') A.push(['al',l[0].indexOf('cover.')===0?'garage':'unlock',nm+' aperto','lkopen',l[0],agoMin(s.last_changed)]);
+    var dc=DOORC[l[0]]&&S.states[DOORC[l[0]]]; if(dc&&dc.state==='on') A.push(['wa','door',nm+': porta aperta','lkopen',l[0],agoMin(dc.last_changed)])});
+  var av=S.states[AV]; if(av&&av.state==='error') A.push(['al','vacuum','Ambrogio in errore','view','vacuum']);
+  var low=ringList().filter(function(x){var b=wsv(x.bat); return b!=null&&b<25}); if(low.length) A.push(['wa','alarm',low.length===1?'Batteria bassa: '+esc(low[0].name):low.length+' sensori con batteria bassa','view','alarm']);
+  }catch(e){}
+  if(!A.length) return '';
+  return '<div class="attn">'+A.map(function(a){var act=a[3]==='lkopen'?'data-act="lkopen" data-id="'+a[4]+'"':'data-act="view" data-v="'+a[4]+'"';
+    return '<button class="atn '+a[0]+'" '+act+'><i>'+svg(a[1])+'</i><b>'+a[2]+'</b>'+(a[5]?'<small>'+a[5]+'</small>':'')+'<span class="chev">›</span></button>'}).join('')+'</div>'}
 function hashView(){var h=(location.hash||'').slice(1); if(!h) return; if(NAV.some(function(x){return x[0]===h})||h==='rooms'){S.view=h; S.room=null; if(S.sheet) closeSheet(); if(S.ready){render(); scrollTo(0,0)}}}
 hashView(); window.addEventListener('hashchange',hashView);
 applyTheme(); connect();

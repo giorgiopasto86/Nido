@@ -645,3 +645,28 @@ html[data-mode=dark] .rkv em.on{color:#96cfa8}html[data-mode=dark] .rkr:nth-chil
 .erow.rkk .rkv b{font-size:13px;font-weight:500}
 .erow.rkl .eic{background:#e6f0e9;color:#5f8f6f}
 html[data-mode=dark] .erow.rkk .enm{color:#c7c7cc}html[data-mode=dark] .erow.rkl .eic{background:#27352b;color:#7fb08e}
+
+/*ATTN*/
+.attn{display:flex;flex-direction:column;gap:8px;margin:14px 0 4px}
+.atn{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:14px;font-size:14px}
+.atn i{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;flex:none}
+.atn i svg{width:17px;height:17px}
+.atn b{font-weight:600;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.atn small{font-size:12px;opacity:.8;white-space:nowrap}
+.atn .chev{font-size:20px;opacity:.5;margin-left:2px}
+.atn.al{background:#fdecea;color:#a63b30}.atn.al i{background:#f6d3cf}
+.atn.wa{background:#fdf4e1;color:#93641a}.atn.wa i{background:#f8e5bf}
+html[data-mode=dark] .atn.al{background:#3a1f1c;color:#f0a49b}html[data-mode=dark] .atn.al i{background:#552b26}
+html[data-mode=dark] .atn.wa{background:#3a301c;color:#ecc98a}html[data-mode=dark] .atn.wa i{background:#55452a}
+/*LKROW*/
+.lkrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.lkrow .lkc{flex-direction:column;align-items:center;text-align:center;padding:12px 6px!important;gap:6px!important;min-height:0!important}
+.lkrow .lkc>span:last-child{display:flex;flex-direction:column;align-items:center;min-width:0;max-width:100%}
+.lkrow .lkc b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.lkrow .lkc small{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.lkrow .lkc .ic{width:32px!important;height:32px!important}
+/*HSC*/
+.scenes.hsc{display:flex!important;overflow-x:auto;gap:10px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;padding:2px 2px 8px;margin:0 -2px;scrollbar-width:none}
+.scenes.hsc::-webkit-scrollbar{display:none}
+.scenes.hsc .scene{flex:0 0 auto;min-width:150px;scroll-snap-align:start}
+@media (max-width:699px){.scenes.hsc .scene{min-width:42%}}
