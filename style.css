@@ -1166,3 +1166,16 @@ html[data-mode=dark] .thbx .bst{background:#2e2218!important;border-color:#4a342
   html.ipad[data-mode=dark] .nav button{color:#8e8e93!important}html.ipad[data-mode=dark] .nav button.act{color:#8fc19f!important}html.ipad[data-mode=dark] .nav button.act::after{background:#8fc19f}
 }
 @media(min-width:700px){html.ipad .nav button svg{color:inherit!important;stroke:currentColor!important}}
+/*DYSON v156*/
+@container (min-width:720px){.bx.b-dw,.bx.b-rem{grid-column:span 2!important}}
+.bx.b-dy{display:none;cursor:pointer}@container (min-width:720px){.bx.b-dy{display:flex}}
+.dysw{all:unset;cursor:pointer;width:40px;height:24px;border-radius:12px;background:#e5e5ea;position:relative;flex:none;transition:background .2s}
+.dysw i{position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:left .2s}
+.dysw.on{background:#5f8f6f}.dysw.on i{left:18px}
+.dysw.big{width:52px;height:30px;border-radius:15px}.dysw.big i{width:26px;height:26px}.dysw.big.on i{left:24px}
+.bx .dyq.g,.ths.dys.g b{color:#3f6f50}.bx .dyq.w,.ths.dys.w b{color:#9a6b00}.bx .dyq.a,.ths.dys.a b{color:#b03a2e}
+.ths.dys.w{background:#fdf6e3}.ths.dys.a{background:#fbecea}.ths.dys.g{background:#eef5f0}
+.b-dy .thh{margin-bottom:2px}
+html[data-mode=dark] .dysw{background:#3a3a3c}html[data-mode=dark] .dysw.on{background:#5f8f6f}
+html[data-mode=dark] .bx .dyq.g,html[data-mode=dark] .ths.dys.g b{color:#8fc19f}html[data-mode=dark] .bx .dyq.w,html[data-mode=dark] .ths.dys.w b{color:#f5c35a}html[data-mode=dark] .bx .dyq.a,html[data-mode=dark] .ths.dys.a b{color:#f08a7e}
+html[data-mode=dark] .ths.dys.g{background:#16241c}html[data-mode=dark] .ths.dys.w{background:#3a3220}html[data-mode=dark] .ths.dys.a{background:#3a2220}

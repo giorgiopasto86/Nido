@@ -98,7 +98,7 @@ function onReady(){
 function subscribeEntities(){
   var go=function(){
     S.states={};
-    subscribe({type:'subscribe_entities',entity_ids:M.ids.concat([POWER_ID,BST_S,BST_T],PRES.map(function(p){return p[0]}),[BELL_CAM,BELL_EV,BELL_MOT,BELL_IMG,'sun.sun'],netIds(),[NETGB_ID],Object.keys(S.reg||{}).filter(function(id){return /^update\./.test(id)||/^climate\.tze200/.test(id)}),AMB_M.map(function(x){return x[0]}),Object.keys(KTD).map(function(k){return KTD[k]}),KIDPW,APIDS,WSIDS,AIDS,M.ringIds,M.autos,M.persons,M.pwAll,Object.keys(DOORC).map(function(k){return DOORC[k]}),M.weather,M.local,M.cams,[].concat.apply([],Object.keys(M.temps).map(function(k){return M.temps[k]})))},applyCompressed).then(function(id){entSub=id});
+    subscribe({type:'subscribe_entities',entity_ids:M.ids.concat(DYS_IDS,[POWER_ID,BST_S,BST_T],PRES.map(function(p){return p[0]}),[BELL_CAM,BELL_EV,BELL_MOT,BELL_IMG,'sun.sun'],netIds(),[NETGB_ID],Object.keys(S.reg||{}).filter(function(id){return /^update\./.test(id)||/^climate\.tze200/.test(id)}),AMB_M.map(function(x){return x[0]}),Object.keys(KTD).map(function(k){return KTD[k]}),KIDPW,APIDS,WSIDS,AIDS,M.ringIds,M.autos,M.persons,M.pwAll,Object.keys(DOORC).map(function(k){return DOORC[k]}),M.weather,M.local,M.cams,[].concat.apply([],Object.keys(M.temps).map(function(k){return M.temps[k]})))},applyCompressed).then(function(id){entSub=id});
   };
   if(entSub){var old=entSub; entSub=null; delete subs[old]; send({type:'unsubscribe_events',subscription:old}).catch(function(){}).then(go)} else go();
 }
@@ -403,6 +403,7 @@ function renderSheet(){
   else if(sh.type==='wx') h+=wxSheet();
   else if(sh.type==='rem') h+=remSheet();
   else if(sh.type==='th') h+=thSheet();
+  else if(sh.type==='dys') h+=dySheet();
   else if(sh.type==='sc-add') h+=sheetScAdd();
   else if(sh.type==='confirm') h+='<h3>'+esc(sh.id.title)+'</h3><p class="sub" style="margin:10px 0 20px">'+esc(sh.id.text)+'</p><div class="row"><button class="btn" data-act="close">Annulla</button><button class="btn dan" data-act="confirm-ok">'+esc(sh.id.ok)+'</button></div>';
   $('#sheet').innerHTML=h;
@@ -1442,7 +1443,7 @@ function vHome(){
     var netm=B('b-netm sp4 '+(inet?'ok':'ko'),L('RETE')+'<b class="bmid">'+(inet?'Internet attivo':'Internet assente')+'</b><span class="bs">'+cl+' dispositivi'+(ns?' · NAS '+(/^normal$/i.test(ns)?'ok':esc(ns)):'')+(NETGB.day!=null?' · oggi '+gbTxt(NETGB.day):'')+'</span>','data-act="view" data-v="net"')} else var netm='';
   var ev=evCard(); if(ev) h+=B('b-ev sp4',L('ULTIMI EVENTI')+ev.replace('<h2>Ultimi eventi</h2>',''));
   h+=netm;
-  h+=B('b-dw sp2',doorsBlock(),'data-act="view" data-v="alarm"')+B('b-rem sp2',remBlock(),'data-act="rems"');
+  h+=B('b-dw sp2',doorsBlock(),'data-act="view" data-v="alarm"')+(S.states[DYS]?B('b-dy sp2'+(S.states[DYS].state==='on'?' on':''),dysBlock(),'data-act="dys"'):'')+B('b-rem sp2',remBlock(),'data-act="rems"');
   h+='</div></div>';
   return h;
 }
@@ -1593,4 +1594,29 @@ var _remItems0=remItems; remItems=function(){var R=_remItems0(); return devProbs
 document.addEventListener('click',function(e){var b=e.target.closest('[data-act="remdo"]'); if(!b) return; var r=remItems()[+b.getAttribute('data-i')]; if(!r||r.a!=='ign') return;
   CFG.remIgn=(CFG.remIgn||[]).concat([r.v]); saveCfg(); toast('Non lo segnalo più'); render(); try{renderSheet()}catch(_){}});
 document.addEventListener('click',function(e){if(!e.target.closest('[data-act="remrst"]')) return; CFG.remIgn=[]; saveCfg(); toast('Segnalazioni ripristinate'); render(); try{renderSheet()}catch(_){}});
+
+/*DYSON v156*/
+var DYP='dyson_16v_eu_vga2858a', DYS='fan.'+DYP, DYS_IDS=[DYS,'sensor.'+DYP+'_pm2_5','sensor.'+DYP+'_pm10','sensor.'+DYP+'_air_quality_category','sensor.'+DYP+'_hepa_filter_life','sensor.'+DYP+'_carbon_filter_life','switch.'+DYP+'_night_mode','sensor.'+DYP+'_outdoor_aqi'];
+var DYQ={good:['Aria buona','g'],fair:['Aria discreta','g'],poor:['Aria scarsa','w'],very_poor:['Aria molto scarsa','a'],extremely_poor:['Aria pessima','a'],severe:['Aria pessima','a']};
+function dyv(k){var x=S.states['sensor.'+DYP+'_'+k]; return x&&x.state!=='unavailable'&&x.state!=='unknown'?x.state:null}
+function dyMode(){var f=S.states[DYS]; if(!f) return ''; var a=f.attributes; if(f.state!=='on') return 'Spento'; return (a.preset_mode==='auto'?'Auto':'Velocità '+Math.round((a.percentage||0)/10))+(a.night_mode?' · notte':'')}
+function dysBlock(){var f=S.states[DYS], on=f.state==='on', q=DYQ[dyv('air_quality_category')]||null, pm=dyv('pm2_5');
+  return '<div class="thh"><small class="bl">PURIFICATORE</small><button class="dysw'+(on?' on':'')+'" data-dyt="1" aria-label="Accendi o spegni"><i></i></button></div>'+
+    '<b class="bmid dyq '+(q?q[1]:'')+'">'+(q?q[0]:'—')+'</b><span class="bs">'+(pm!=null?'PM2.5 '+pm+' µg/m³ · ':'')+dyMode()+'</span>'}
+function dySheet(){var f=S.states[DYS]; if(!f) return '<h3>Purificatore</h3>'; var a=f.attributes, on=f.state==='on', q=DYQ[dyv('air_quality_category')]||null, sp=Math.round((a.percentage||0)/10), ni=S.states['switch.'+DYP+'_night_mode'];
+  var h='<h3>Purificatore Dyson</h3><div class="ths dys '+(q?q[1]:'')+'"><div><small>QUALITÀ DELL\'ARIA</small><b>'+(q?q[0].replace('Aria ',''):'—')+'</b><span>PM2.5 '+(dyv('pm2_5')||'—')+' · PM10 '+(dyv('pm10')||'—')+' µg/m³</span></div><button class="dysw big'+(on?' on':'')+'" data-dyt="1"><i></i></button></div>';
+  h+='<div class="field">Modalità<div class="seg amseg"><button class="'+(on&&a.preset_mode==='auto'?'sel':'')+'" data-dym="auto">Auto</button><button class="'+(on&&a.preset_mode!=='auto'?'sel':'')+'" data-dym="manual">Manuale</button></div></div>';
+  h+='<div class="field">Velocità<div class="thr"><button class="thb" data-dys="-1">−</button><span>'+(on&&a.preset_mode!=='auto'?sp:'—')+'</span><button class="thb" data-dys="1">+</button></div></div>';
+  if(ni) h+='<div class="field">Modalità notte<input type="checkbox" class="sw" data-dyn="1"'+(ni.state==='on'?' checked':'')+'></div>';
+  var hf=dyv('hepa_filter_life'), cf=dyv('carbon_filter_life'), oa=S.states['sensor.'+DYP+'_outdoor_aqi'];
+  h+='<p class="sub" style="margin-top:12px">Filtro HEPA '+(hf||'—')+'% · Filtro carboni '+(cf||'—')+'%'+(oa&&oa.state!=='unavailable'?' · Aria fuori: indice '+oa.state:'')+'</p>';
+  return h}
+function dyAfter(){setTimeout(function(){render(); try{renderSheet()}catch(_){}},300)}
+document.addEventListener('click',function(e){
+  var t=e.target.closest('[data-dyt]'); if(t){e.preventDefault(); e.stopPropagation(); var on=S.states[DYS].state==='on'; call('fan',on?'turn_off':'turn_on',{entity_id:DYS}).then(function(){toast(on?'Purificatore spento':'Purificatore acceso')}).catch(function(){toast('Non riuscito')}); return}
+  if(e.target.closest('[data-act="dys"]')){openSheet('dys',null,true); return}
+  var m=e.target.closest('[data-dym]'); if(m){e.stopPropagation(); call('fan','set_preset_mode',{entity_id:DYS,preset_mode:m.getAttribute('data-dym')}).catch(function(){toast('Non riuscito')}); return}
+  var v=e.target.closest('[data-dys]'); if(v){e.stopPropagation(); var a=S.states[DYS].attributes, p=Math.max(10,Math.min(100,(a.percentage||0)+10*(+v.getAttribute('data-dys')))); call('fan','set_percentage',{entity_id:DYS,percentage:p}).catch(function(){toast('Non riuscito')}); return}
+},true);
+document.addEventListener('change',function(e){if(e.target.matches&&e.target.matches('[data-dyn]')) call('switch',e.target.checked?'turn_on':'turn_off',{entity_id:'switch.'+DYP+'_night_mode'})});
 })();
