@@ -601,7 +601,8 @@ function camList(){
     var d=S.devs[k], nm=ecfg(l[0]).name||(d?(d.name_by_user||d.name):rawName(l[0]));
     out.push({id:l[0],name:prettyRoom(nm),ok:okS(S.states[l[0]])});
   });
-  return out.sort(function(a,b){return a.name.localeCompare(b.name)});
+  var CO=['portone','soggiornoingresso','cucina','terrazza','veranda','soggiorno','cucina2','vittoria','studio','bonny','garage'], ck=function(n){var i=CO.indexOf(String(n).toLowerCase().replace(/[^a-z0-9]/g,'')); return i<0?99:i};
+  return out.sort(function(a,b){return (ck(a.name)-ck(b.name))||a.name.localeCompare(b.name)});
 }
 var camImgs={}, camT=Date.now();
 function camUrl(id,stream){var s=S.states[id], t=s&&s.attributes.access_token; return '/api/camera_proxy'+(stream?'_stream':'')+'/'+id+'?token='+encodeURIComponent(t||'')+(stream?'':'&t='+camT)}
