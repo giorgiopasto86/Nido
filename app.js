@@ -98,7 +98,7 @@ function onReady(){
 function subscribeEntities(){
   var go=function(){
     S.states={};
-    subscribe({type:'subscribe_entities',entity_ids:M.ids.concat([POWER_ID,BST_S,BST_T],PRES.map(function(p){return p[0]}),[BELL_CAM,BELL_EV,BELL_MOT,BELL_IMG,'sun.sun'],KIDPW,APIDS,WSIDS,AIDS,M.ringIds,M.autos,M.persons,M.pwAll,Object.keys(DOORC).map(function(k){return DOORC[k]}),M.weather,M.local,M.cams,[].concat.apply([],Object.keys(M.temps).map(function(k){return M.temps[k]})))},applyCompressed).then(function(id){entSub=id});
+    subscribe({type:'subscribe_entities',entity_ids:M.ids.concat([POWER_ID,BST_S,BST_T],PRES.map(function(p){return p[0]}),[BELL_CAM,BELL_EV,BELL_MOT,BELL_IMG,'sun.sun'],Object.keys(KTD).map(function(k){return KTD[k]}),KIDPW,APIDS,WSIDS,AIDS,M.ringIds,M.autos,M.persons,M.pwAll,Object.keys(DOORC).map(function(k){return DOORC[k]}),M.weather,M.local,M.cams,[].concat.apply([],Object.keys(M.temps).map(function(k){return M.temps[k]})))},applyCompressed).then(function(id){entSub=id});
   };
   if(entSub){var old=entSub; entSub=null; delete subs[old]; send({type:'unsubscribe_events',subscription:old}).catch(function(){}).then(go)} else go();
 }
@@ -188,7 +188,8 @@ function build(){
 function sensOf(map,id){var e=S.reg[id]; if(!e||!e.di) return null; var b=id.split('.')[1]; var exact=map===M.pw?'sensor.'+b+'_potenza':'sensor.'+b+'_oggi'; if(S.reg[exact]&&S.reg[exact].di===e.di) return exact; return map[e.di]||null}
 function numS(sid){var s=sid&&S.states[sid]; if(!s) return null; var v=parseFloat(s.state); if(isNaN(v)) return null; var u=(s.attributes.unit_of_measurement||'').toLowerCase(); if(u==='kw') v*=1000; if(u==='wh') v/=1000; return v}
 function pwOf(id){return numS(sensOf(M.pw,id))}
-function tdOf(id){if(id==='switch.generale_luce'&&GLT!=null) return GLT; return numS(sensOf(M.td,id))}
+var KTD={'switch.smart_switch_23062102673714510d0348e1e9cb156c_outlet':'sensor.smart_switch_23062102673714510d0348e1e9cb156c_consumption','switch.cucina_friggitrice_aria_outlet':'sensor.cucina_friggitrice_aria_consumption','switch.cucina_macchina_del_caffe_cialde_outlet':'sensor.cucina_macchina_del_caffe_cialde_consumption'};
+function tdOf(id){if(id==='switch.generale_luce'&&GLT!=null) return GLT; if(KTD[id]){var v=numS(KTD[id]); return v!=null?v/1000:null} return numS(sensOf(M.td,id))}
 function fW(v){return v>=1000?(v/1000).toFixed(2).replace('.',',')+' kW':Math.round(v)+' W'}
 function fK(v){return (v<10?v.toFixed(2):v.toFixed(1)).replace('.',',')+' kWh'}
 function roomName(a){return rcfg(a).name||RNAME[a]||(a==='_none'?'Senza stanza':(S.areas[a]?prettyRoom(S.areas[a].name):a))}
