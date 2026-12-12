@@ -876,3 +876,30 @@ html[data-mode=dark] .bic.bfv.on i{background:#5f8f6f}html[data-mode=dark] .bic.
 /*v132 due quadrati*/
 .b-lk,.b-fv{grid-column:span 2!important}
 .b-lk .bico,.b-fv .bico{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-columns:auto;row-gap:8px;margin-top:8px;overflow:visible}
+/*IPAD v133: griglia per larghezza contenuto*/
+.bwrap{container-type:inline-size}
+.bwrap .bento{grid-template-columns:repeat(4,minmax(0,1fr))}
+@container (min-width:560px){
+  .bwrap .bento{gap:12px}
+  .bx{padding:15px 16px;border-radius:22px}
+  .bx .bl{font-size:11px}
+  .bx b{font-size:24px}.bx .bbig{font-size:44px}.bx .bs{font-size:13px}
+  .bbars{height:80px}
+  .bring{width:86px;height:86px}.bring div{width:70px;height:70px;font-size:18px}
+  .bic i{width:42px;height:42px}.bx .bic b{font-size:11.5px}
+  .bchip{font-size:14px;padding:8px 13px}
+}
+@container (min-width:720px){
+  .bwrap .bento{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .bx.b-sc{grid-column:span 6}
+  .bx.b-ev{grid-column:span 2}
+  .b-sc .bchips{flex-wrap:wrap}
+  .b-ev .evr{font-size:13px;padding:8px 0}.b-ev .evr i{width:26px;height:26px}
+}
+@container (min-width:1100px){
+  .bwrap .bento{grid-template-columns:repeat(8,minmax(0,1fr))}
+  .bx.b-sc{grid-column:span 4}
+  .bx.b-ev{grid-column:span 4}
+}
+.b-en .bbars{flex:1;height:auto;min-height:60px}
+@container (min-width:560px){.b-en .bbars{min-height:80px}}

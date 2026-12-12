@@ -1396,7 +1396,7 @@ function vHome(){
   h+=attnBar();
   var B=function(cls,inner,attrs){return '<div class="bx '+cls+'" '+(attrs||'')+'>'+inner+'</div>'};
   var L=function(t){return '<small class="bl">'+t+'</small>'};
-  h+='<div class="bento">';
+  h+='<div class="bwrap"><div class="bento">';
   // consumo
   var p=S.states[POWER_ID], pw=okS(p)?parseFloat(p.state):null, bars='';
   if(HR&&HR.t){var mx=0, ch=new Date().getHours(); HR.t.forEach(function(v){mx=Math.max(mx,v||0)}); for(var i=0;i<=ch;i++){var v=HR.t[i]||0; bars+='<i style="height:'+Math.max(4,mx?Math.round(v/mx*100):0)+'%"'+(i===ch?' class="now"':'')+'></i>'}}
@@ -1429,7 +1429,7 @@ function vHome(){
   var fav=CFG.favorites.filter(function(id){return S.states[id]});
   if(fav.length) h+=B('b-fv sp2',L('PREFERITI')+'<div class="bico">'+fav.map(function(id){var k=kind(id), on=isOn(id)&&!na(id); return '<button class="bic bfv '+k+(on?' on':'')+(na(id)?' na':'')+'" data-act="tile" data-id="'+id+'"><i>'+icon(id)+'</i><b>'+esc(name(id))+'</b><small>'+esc(label(id))+'</small></button>'}).join('')+'</div>');
   var ev=evCard(); if(ev) h+=B('b-ev sp4',L('ULTIMI EVENTI')+ev.replace('<h2>Ultimi eventi</h2>',''));
-  h+='</div>';
+  h+='</div></div>';
   return h;
 }
 })();
