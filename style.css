@@ -1339,3 +1339,21 @@ html[data-mode=dark] .apxrun small,html[data-mode=dark] .apxs span{color:#aeaeb2
 /*MAC come iPad v180*/
 html.mac main{max-width:1400px;margin-left:auto!important;margin-right:auto!important}
 html.mac .nav button{cursor:pointer}
+/*STORICO v181*/
+.hsbar{display:flex;gap:10px;align-items:center;margin:4px 0 12px}.hsbar .seg{flex:1}.hsbar .hsu{flex:none}
+.hsbar .seg button.sel{background:#5f8f6f!important;color:#fff!important}
+.hsc{padding:14px 16px!important}
+.hsn{display:flex;align-items:center;justify-content:space-between;gap:10px}.hsn b{font-size:15px;text-transform:capitalize}.hsn .tbtn{width:34px;height:34px;padding:0;font-size:20px;line-height:1}.hsn .tbtn[disabled]{opacity:.3}
+.hst{margin-top:8px}.hst b{display:block;font-size:30px;font-weight:700}.hst span{font-size:13px;color:#3f6f50;font-weight:600}
+.hsch{display:flex;align-items:flex-end;gap:6px;height:190px;margin-top:14px;padding-bottom:20px;position:relative}
+.hsch.many{gap:2px}
+.hsb{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;position:relative;cursor:pointer}
+.hsb i{width:100%;background:#a9c4b2;border-radius:4px 4px 0 0;min-height:2px;transition:background .15s}
+.hsb.sel i{background:#5f8f6f}.hsb.fut i{background:#ececef}.hsb:hover i{background:#7fa78d}
+.hsb span{font-size:10px;font-weight:600;color:#3a3a3c;margin-bottom:2px;white-space:nowrap}
+.hsb em{position:absolute;bottom:-18px;font-style:normal;font-size:10px;color:#86868b;white-space:nowrap}
+.hsch.many .hsb em{font-size:8.5px}.hsch.many .hsb:nth-child(odd) em{visibility:hidden}
+.hssel{margin-top:12px;padding:9px 12px;border-radius:12px;background:#eef5f0;font-size:13.5px;text-transform:none}.hssel b{color:#3f6f50}
+html[data-mode=dark] .hsb i{background:#3d5c48}html[data-mode=dark] .hsb.sel i{background:#7fb08e}html[data-mode=dark] .hsb.fut i{background:#2c2c2e}
+html[data-mode=dark] .hsb span{color:#c7c7cc}html[data-mode=dark] .hssel{background:#16241c}html[data-mode=dark] .hst span,html[data-mode=dark] .hssel b{color:#8fc19f}
+.hsbar .seg{flex-wrap:nowrap}.hsbar .seg:not(.hsu) button{flex:1;padding:6px 4px;white-space:nowrap}

@@ -284,10 +284,10 @@ function render(){if(CFG.mode==='sun'||(CFG.mode==='auto'&&isIpad())){var _s=sun
   if(S.drag) return;
   if(!S.ready){ $('#app').innerHTML='<div class="splash"><div class="logo">'+svg('home')+'</div>'+(S.connected?'Carico i dispositivi…':'Connessione a casa…')+'</div>'; return; }
   var v=S.view, body='';
-  if(v==='home') body=vHome(); else if(v==='rooms') body=S.room?vRoom(S.room):vRooms(); else if(v==='climate') body=vClimate(); else if(v==='cams') body=vCams(); else if(v==='temps') body=vTemps(); else if(v==='energy') body=vEnergy(); else if(v==='covers') body=vCovers(); else if(v==='scenes') body=vScenes(); else if(v==='sceneEdit') body=vSceneEdit(); else if(v==='autoEdit') body=vAutoEdit(); else if(v==='vacuum') body=vAmb(); else if(v==='autos') body=vAutos(); else if(v==='locks') body=vLocks(); else if(v==='alarm') body=vAlarm(); else if(v==='net') body=vNet(); else if(v==='appl') body=vAppl(); else body=vSettings();
+  if(v==='home') body=vHome(); else if(v==='rooms') body=S.room?vRoom(S.room):vRooms(); else if(v==='climate') body=vClimate(); else if(v==='cams') body=vCams(); else if(v==='temps') body=vTemps(); else if(v==='energy') body=vEnergy(); else if(v==='covers') body=vCovers(); else if(v==='scenes') body=vScenes(); else if(v==='sceneEdit') body=vSceneEdit(); else if(v==='autoEdit') body=vAutoEdit(); else if(v==='vacuum') body=vAmb(); else if(v==='autos') body=vAutos(); else if(v==='locks') body=vLocks(); else if(v==='alarm') body=vAlarm(); else if(v==='net') body=vNet(); else if(v==='appl') body=vAppl(); else if(v==='hist') body=vHist(); else body=vSettings();
   $('#app').innerHTML=nav()+'<main class="'+(S.edit?'edit':'')+'">'+body+'</main>'; mountCams();
 }
-var NAV=[['home','Casa','home',0],['rooms','Stanze','rooms',0],['covers','Tapparelle','cover',1],['temps','Temperature','climate',1],['energy','Consumi','load',1],['climate','Clima','fan',0],['vacuum','Ambrogio','vacuum',1],['autos','Automazioni','scene',1],['cams','Telecamere','cam',0],['alarm','Allarme','alarm',1],['net','Rete','wifi',1],['settings','Impostazioni','settings',1]];
+var NAV=[['home','Casa','home',0],['rooms','Stanze','rooms',0],['covers','Tapparelle','cover',1],['temps','Temperature','climate',1],['energy','Consumi','load',1],['climate','Clima','fan',0],['vacuum','Ambrogio','vacuum',1],['autos','Automazioni','scene',1],['cams','Telecamere','cam',0],['alarm','Allarme','alarm',1],['net','Rete','wifi',1],['hist','Storico','load',1],['settings','Impostazioni','settings',1]];
 function nav(){
   var extraAct=NAV.some(function(x){return x[3]&&S.view===x[0]});
   return '<nav class="nav"><div class="brand"><i>'+svg('home')+'</i>Nido<button class="rfb" data-act="reload" title="Aggiorna">'+svg('refresh')+'</button></div>'+NAV.map(function(x){return '<button data-act="view" data-v="'+x[0]+'" class="'+(S.view===x[0]?'act ':'')+(x[3]?'mx':'')+'">'+svg(x[2])+'<span>'+x[1]+'</span></button>'}).join('')+'<button data-act="more" class="more'+(extraAct?' act':'')+'"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg><span>Altro</span></button></nav>';
@@ -740,7 +740,7 @@ function vEnergy(){
   var now=devs.map(function(id){return [id,pwOf(id)]}).filter(function(x){return x[1]!=null&&x[1]>=1}).sort(function(a,b){return b[1]-a[1]});
   var day=devs.map(function(id){return [id,tdOf(id)]}).filter(function(x){return x[1]!=null&&x[1]>=0.01}).sort(function(a,b){return b[1]-a[1]});
   var lvl=tot==null?'':(tot<1500?'ok':tot<3000?'mid':'hi');
-  var h=pageHead('Consumi','In tempo reale, dallo Shelly e dalle prese');
+  var h=pageHead('Consumi','In tempo reale, dallo Shelly e dalle prese','<button class="tbtn" data-act="view" data-v="hist">Storico</button>');
   h+='<div class="wdgs">';
   h+=widget('w-out','load','Questo mese',energyMonth!=null?(energyMonth>=100?Math.round(energyMonth):fmt(energyMonth)):'—',' kWh',energyMonth!=null?monthSub():'',null,'');
   h+=widget('w-in','load','Oggi',energyToday!=null?fmt(energyToday):'—',' kWh',energyToday!=null?eur(energyToday)+' · dalla mezzanotte':'',null,'');
@@ -1716,4 +1716,50 @@ function aplCard(a){var k=a[0], run=sv('binary_sensor.ciclo_'+k)==='on'||sv('inp
   if(L.length) h+='<div class="apxl">'+L.slice(-3).reverse().map(function(x){return '<div><span>'+x.s.toLocaleDateString('it-IT',{weekday:'short',day:'numeric'})+'<small>'+x.s.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})+' · '+x.min+' min</small></span><b>'+f2(x.kwh)+' kWh</b></div>'}).join('')+'</div>';
   else if(APLEV) h+='<p class="sub" style="margin:10px 0 0">Nessun ciclo questo mese</p>';
   return h+'</div>'}
+
+/*STORICO v181 (proposta A)*/
+var HS={mode:'week',ref:null,unit:'kwh',sel:null,data:null,devs:null,key:''};
+function hsRange(){var m=HS.mode, r=HS.ref?new Date(HS.ref):new Date(), a, b, per;
+  if(m==='day'){a=new Date(r.getFullYear(),r.getMonth(),r.getDate()); b=new Date(a.getTime()); b.setDate(b.getDate()+1); per='hour'}
+  else if(m==='week'){var wd=(r.getDay()+6)%7; a=new Date(r.getFullYear(),r.getMonth(),r.getDate()-wd); b=new Date(a.getFullYear(),a.getMonth(),a.getDate()+7); per='day'}
+  else if(m==='month'){a=new Date(r.getFullYear(),r.getMonth(),1); b=new Date(r.getFullYear(),r.getMonth()+1,1); per='day'}
+  else {a=new Date(r.getFullYear(),0,1); b=new Date(r.getFullYear()+1,0,1); per='month'}
+  return {a:a,b:b,per:per}}
+function hsSlots(R){var o=[], d=new Date(R.a);
+  while(d<R.b){o.push(new Date(d)); if(R.per==='hour') d=new Date(d.getTime()+3600000); else if(R.per==='day') d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1); else d=new Date(d.getFullYear(),d.getMonth()+1,1)} return o}
+function hsDevList(){var Q='quadro_elettrico', LKS={}; Object.keys(LKIDS).forEach(function(p){LKIDS[p].forEach(function(k){LKS[k]=p})});
+  var list=M.ids.filter(function(id){return /^(switch|light)\./.test(id)&&(sensOf(M.td,id)||KTD[id])});
+  var seen={}, out=[]; list.forEach(function(id){var e=KTD[id]||sensOf(M.td,id); if(id==='switch.generale_luce') e='sensor.generale_luce_energia_da_lettura_diretta'; if(!e||seen[e]) return; if(areaOf(id)!==Q&&kind(id)==='light') return; seen[e]=1; out.push({id:id,e:e,line:areaOf(id)===Q,nm:name(id,areaOf(id)===Q?Q:areaOf(id)),sub:LKS[id]||KIDSET[id]})});
+  Object.keys(KTD).forEach(function(id){if(!seen[KTD[id]]&&S.states[id]){seen[KTD[id]]=1; out.push({id:id,e:KTD[id],nm:name(id,areaOf(id)),sub:KIDSET[id]})}});
+  return out}
+function hsU(e,v){if(v==null) return null; var u=((S.states[e]&&S.states[e].attributes.unit_of_measurement)||'').toLowerCase(); return u==='wh'?v/1000:v}
+function hsLoad(){var R=hsRange(), key=HS.mode+R.a.toISOString()+(HS.sel||''); if(HS.key===key) return; HS.key=key; HS.data=null; HS.devs=null;
+  send({type:'recorder/statistics_during_period',start_time:R.a.toISOString(),end_time:R.b.toISOString(),period:R.per,statistic_ids:[ENERGY_ID],types:['change']}).then(function(r){var m={}; ((r&&r[ENERGY_ID])||[]).forEach(function(p){var ts=typeof p.start==='number'?p.start:Date.parse(p.start); m[ts]=Math.max(0,hsU(ENERGY_ID,p.change)||0)}); if(HS.key===key){HS.data=m; schedule()}}).catch(function(){HS.data={}; schedule()});
+  var D=hsDevList(), sa=R.a, sb=R.b; if(HS.sel!=null){var sl=new Date(HS.sel); sa=sl; sb=R.per==='hour'?new Date(sl.getTime()+3600000):R.per==='day'?new Date(sl.getFullYear(),sl.getMonth(),sl.getDate()+1):new Date(sl.getFullYear(),sl.getMonth()+1,1)}
+  var res=[], left=D.length; if(!left){HS.devs=[]; return}
+  D.forEach(function(d){send({type:'recorder/statistic_during_period',statistic_id:d.e,fixed_period:{start_time:sa.toISOString(),end_time:sb.toISOString()},types:['change']}).then(function(r){var v=hsU(d.e,r&&r.change); if(v!=null&&v>0.005) res.push({nm:d.nm,id:d.id,line:d.line,sub:d.sub,v:v})}).catch(function(){}).then(function(){left--; if(left<=0&&HS.key===key){HS.devs=res.sort(function(a,b){return b.v-a.v}); schedule()}})})}
+function vHist(){hsLoad(); var R=hsRange(), sl=hsSlots(R), now=Date.now(), eu=HS.unit==='eur';
+  var val=function(v){return v==null?'—':eu?fmt(Math.round(v*PRICE*100)/100)+' €':fmt(v>=100?Math.round(v):Math.round(v*10)/10)+' kWh'}, sh=function(v){return eu?fmt(Math.round(v*PRICE*100)/100):fmt(v>=100?Math.round(v):Math.round(v*10)/10)};
+  var M2=['gen','feb','mar','apr','mag','giu','lug','ago','set','ott','nov','dic'], WD=['lun','mar','mer','gio','ven','sab','dom'];
+  var lab=function(d){return R.per==='hour'?String(d.getHours()):R.per==='month'?M2[d.getMonth()]:HS.mode==='week'?WD[(d.getDay()+6)%7]:String(d.getDate())};
+  var title=HS.mode==='day'?R.a.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'}):HS.mode==='week'?R.a.getDate()+' '+M2[R.a.getMonth()]+' – '+new Date(R.b.getTime()-1).getDate()+' '+M2[new Date(R.b.getTime()-1).getMonth()]:HS.mode==='month'?R.a.toLocaleDateString('it-IT',{month:'long',year:'numeric'}):String(R.a.getFullYear());
+  var vals=sl.map(function(d){return HS.data?(HS.data[d.getTime()]!=null?HS.data[d.getTime()]:(d.getTime()>now?null:0)):null}), tot=0, n=0, mx=0; vals.forEach(function(v){if(v!=null){tot+=v; if(v>0) n++; mx=Math.max(mx,v)}});
+  var selV=HS.sel!=null?vals[sl.findIndex(function(d){return d.getTime()===HS.sel})]:null;
+  var h=pageHead('Storico consumi','Totale casa dallo Shelly · tocca una barra per il dettaglio');
+  h+='<div class="hsbar"><div class="seg">'+[['day','Giorno'],['week','Settimana'],['month','Mese'],['year','Anno']].map(function(x){return '<button class="'+(HS.mode===x[0]?'sel':'')+'" data-hsm="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div><div class="seg hsu"><button class="'+(!eu?'sel':'')+'" data-hsu="kwh">kWh</button><button class="'+(eu?'sel':'')+'" data-hsu="eur">€</button></div></div>';
+  h+='<div class="card hsc"><div class="hsn"><button class="tbtn" data-hsn="-1">‹</button><b>'+esc(title)+'</b><button class="tbtn" data-hsn="1"'+(R.b.getTime()>now?' disabled':'')+'>›</button></div>';
+  h+='<div class="hst"><b>'+(HS.data?val(tot):'…')+'</b><span>'+(HS.data?(eu?fmt(Math.round(tot*10)/10)+' kWh':fmt(Math.round(tot*PRICE*100)/100)+' €')+(n>1&&R.per!=='hour'?' · media '+val(tot/n)+(R.per==='day'?' al giorno':' al mese'):''):'carico…')+'</span></div>';
+  h+='<div class="hsch'+(sl.length>16?' many':'')+'">'+sl.map(function(d,i){var v=vals[i], p=mx>0&&v!=null?Math.max(2,Math.round(v/mx*100)):0, t=d.getTime(), cur=HS.sel===t; return '<div class="hsb'+(cur?' sel':'')+(v==null?' fut':'')+'" data-hss="'+t+'">'+(v!=null&&v>0&&sl.length<=16?'<span>'+sh(v)+'</span>':'')+'<i style="height:'+(v==null?3:p)+'%"></i><em>'+lab(d)+'</em></div>'}).join('')+'</div>';
+  if(HS.sel!=null) h+='<div class="hssel">'+new Date(HS.sel).toLocaleString('it-IT',R.per==='hour'?{hour:'2-digit',minute:'2-digit'}:R.per==='day'?{weekday:'long',day:'numeric',month:'long'}:{month:'long',year:'numeric'})+': <b>'+val(selV)+'</b>'+(R.per!=='hour'?' <button class="lnk" data-hsd="'+HS.sel+'">Apri '+(R.per==='day'?'il giorno':'il mese')+' ›</button>':'')+' <button class="lnk" data-hss="'+HS.sel+'">✕</button></div>';
+  h+='</div>';
+  var D=HS.devs, dm=D&&D.length?D[0].v:1;
+  h+='<h2>Chi ha consumato di più<small>'+(HS.sel!=null?'nel periodo selezionato':'nel periodo')+'</small></h2><div class="ecard">'+(D==null?'<div class="hint">Carico…</div>':D.length?D.map(function(x){var p=Math.max(2,Math.round(x.v/dm*100)); return '<div class="erow nwr'+(x.line?' rkl':'')+'" data-act="tile" data-id="'+x.id+'"><span class="eic">'+(x.line?svg('bolt'):icon(x.id))+'</span><span class="enm">'+esc(x.nm)+'<small>'+(x.line?'Linea del quadro':x.sub?'sotto '+esc(name(x.sub,'quadro_elettrico')):'')+'</small></span><span class="rkv"><b>'+val(x.v)+'</b><em>'+(eu?fmt(Math.round(x.v*10)/10)+' kWh':fmt(Math.round(x.v*PRICE*100)/100)+' €')+'</em></span><span class="eb b"><i style="width:'+p+'%"></i></span></div>'}).join(''):'<div class="hint">Nessun dato per questo periodo</div>')+'</div>';
+  h+='<p class="sub" style="margin-top:8px">Lo storico dello Shelly parte dal 6 dicembre 2026. Le linee del quadro comprendono i dispositivi collegati sotto.</p>';
+  return h}
+document.addEventListener('click',function(e){var t=e.target, b;
+  if(b=t.closest('[data-hsm]')){HS.mode=b.getAttribute('data-hsm'); HS.sel=null; render(); return}
+  if(b=t.closest('[data-hsu]')){HS.unit=b.getAttribute('data-hsu'); render(); return}
+  if(b=t.closest('[data-hsn]')){var r=HS.ref?new Date(HS.ref):new Date(), d=+b.getAttribute('data-hsn'); if(HS.mode==='day') r.setDate(r.getDate()+d); else if(HS.mode==='week') r.setDate(r.getDate()+7*d); else if(HS.mode==='month') r=new Date(r.getFullYear(),r.getMonth()+d,1); else r=new Date(r.getFullYear()+d,0,1); HS.ref=r.getTime(); HS.sel=null; render(); return}
+  if(b=t.closest('[data-hsd]')){var v=+b.getAttribute('data-hsd'), R=hsRange(); HS.ref=v; HS.mode=R.per==='day'?'day':'month'; HS.sel=null; render(); return}
+  if(b=t.closest('[data-hss]')){var v2=+b.getAttribute('data-hss'); if(b.classList.contains('fut')) return; HS.sel=HS.sel===v2?null:v2; render(); return}});
 })();
