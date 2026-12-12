@@ -1458,7 +1458,7 @@ function vHome(){
 /*NET rete: NAS UGREEN + Deco (v134)*/
 P.wifi='<path d="M2 8.8a15 15 0 0 1 20 0M5 12.6a10 10 0 0 1 14 0M8.5 16.3a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1"/>';
 P.nas='<rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M4 9h16M4 15h16"/><circle cx="16" cy="6" r=".6"/><circle cx="16" cy="12" r=".6"/><circle cx="16" cy="18" r=".6"/>';
-function netIds(){return Object.keys(S.reg||{}).filter(function(id){return /^(sensor|binary_sensor|button|select|update)\.(ugreen_nas_|(family_room|study_room|garage)_deco_)|^device_tracker\.(family_room|study_room|garage)_deco/.test(id)})}
+function netIds(){return Object.keys(S.reg||{}).filter(function(id){return /^sensor\.ups_/.test(id)||/^(sensor|binary_sensor|button|select|update)\.(ugreen_nas_|(family_room|study_room|garage)_deco_)|^device_tracker\.(family_room|study_room|garage)_deco/.test(id)})}
 var NAS='sensor.ugreen_nas_', DECOS=[['study_room','Studio','principale'],['family_room','Soggiorno',''],['garage','Garage','']];
 function sv(id){var x=S.states[id]; return x&&!/unavailable|unknown/.test(x.state)?x.state:null}
 function nv(id){var v=sv(id); v=v==null?null:parseFloat(v); return isNaN(v)?null:v}
@@ -1484,6 +1484,11 @@ function vNet(){
     var upd=sv(NAS+'update_available');
     h+=B('b-nd sp2',L('DISCO')+'<b class="bmid">'+esc(sv(NAS+'pool_1_disk_1_brand')||'')+' '+(nv(NAS+'pool_1_disk_1_size')!=null?fmt(nv(NAS+'pool_1_disk_1_size'))+' TB':'')+'</b><span class="bs">Stato '+itOk(sv(NAS+'pool_1_disk_1_status')).toLowerCase()+' · '+(nv(NAS+'pool_1_disk_1_power_on_hours')||0)+' ore di lavoro</span><span class="bs">Rete ↓ '+esc(sv(NAS+'overall_lan_download')||'—')+' · ↑ '+esc(sv(NAS+'overall_lan_upload')||'—')+'</span>');
     h+=B('b-na sp2',L('COMANDI NAS')+'<span class="bs">UGOS '+esc(sv(NAS+'ugos_version')||'')+(upd==='True'?' · <em class="nupd">aggiornamento disponibile</em>':'')+'</span><div class="nbtns"><button class="nbt" data-act="nasbtn" data-b="reboot">Riavvia</button><button class="nbt dan" data-act="nasbtn" data-b="shutdown">Spegni</button></div>')}
+  // UPS
+  if(S.states['sensor.ups_dati_di_stato']){var us=sv('sensor.ups_dati_di_stato')||'', ob=/OB/.test(us), lb=/LB/.test(us), uok=/OL/.test(us)&&!ob, rt=nv('sensor.ups_autonomia_della_batteria');
+    var ut=!us?'Non raggiungibile':lb?'Batteria quasi scarica':ob?'Sta andando a batteria':/CHRG/.test(us)?'Online · in carica':'Online';
+    h+=B('b-nas b-ups sp4 '+(uok?'ok':'ko'),'<div class="nhd">'+L('UPS · EATON 5E 700')+'<span class="npill '+(uok?'ok':'ko')+'">'+ut+'</span></div>'+
+      '<div class="nstats">'+[['Batteria',nv('sensor.ups_carica_batterie'),'%'],['Carico',nv('sensor.ups_carico'),'%'],['Autonomia',rt!=null?Math.round(rt/60):null,' min'],['Ingresso',nv('sensor.ups_tensione_di_ingresso'),' V'],['Uscita',nv('sensor.ups_tensione_di_uscita'),' V']].map(function(x){return '<div><small>'+x[0]+'</small><b>'+(x[1]!=null?Math.round(x[1])+x[2]:'—')+'</b></div>'}).join('')+'</div>')}
   // Deco
   DECOS.forEach(function(d){var p='_deco_', on=sv('binary_sensor.'+d[0]+p+'deco_online'); if(on==null&&!S.states['binary_sensor.'+d[0]+p+'deco_online']) return;
     var bh=sv('sensor.'+d[0]+p+'backhaul_type'), BH={wired:'via cavo',band5:'Wi‑Fi 5 GHz',band2_4:'Wi‑Fi 2,4 GHz'};
