@@ -845,10 +845,10 @@ function vHome(){
   var sc=M.scenes.filter(function(id){var n=rawName(id); return S.states[id]&&!ecfg(id).hidden&&!(n.indexOf(' ')<0&&n.indexOf('_')>=0)});
   sc=sc.filter(function(id){return scActive(id)}).concat(sc.filter(function(id){return !scActive(id)}));
   var g='';
-  if(sc.length) g+='<div class="grpl">Scenari<button class="lnk" data-act="view" data-v="settings">Modifica</button></div><div class="scenes hsc">'+sc.map(function(id){return '<button class="scene'+(scActive(id)?' on':'')+'" data-act="scene" data-id="'+id+'"><i>'+(scIconOf(id)||(ecfg(id).icon?esc(ecfg(id).icon):svg('scene')))+'</i><span>'+esc(name(id))+'</span></button>'}).join('')+'</div>';
+  if(sc.length) g+='<div class="grpc"><div class="grpl">Scenari<button class="lnk" data-act="view" data-v="settings">Modifica</button></div><div class="scenes hsc">'+sc.map(function(id){return '<button class="scene'+(scActive(id)?' on':'')+'" data-act="scene" data-id="'+id+'"><i>'+(scIconOf(id)||(ecfg(id).icon?esc(ecfg(id).icon):svg('scene')))+'</i><span>'+esc(name(id))+'</span></button>'}).join('')+'</div></div>';
   var lk=LOCKS.map(function(l){return l[0]}).filter(function(id){return S.states[id]});
-  if(lk.length) g+='<div class="grpl">Serrature<button class="lnk" data-act="view" data-v="locks">Apri</button></div><div class="lkrow">'+lk.map(lkCard).join('')+'</div>';
-  if(g) h+='<h2>Scenari e serrature</h2><div class="grpc">'+g+'</div>';
+  if(lk.length) g+='<div class="grpc"><div class="grpl">Aperture<button class="lnk" data-act="view" data-v="locks">Apri</button></div><div class="lkrow">'+lk.map(lkCard).join('')+'</div></div>';
+  if(g) h+='<div class="grps">'+g+'</div>';
   var fav=CFG.favorites.filter(function(id){return S.states[id]});
   if(fav.length) h+='<h2>Preferiti</h2><div class="grid favg">'+fav.map(function(id){return tile(id)}).join('')+'</div>';
   h+=evCard();

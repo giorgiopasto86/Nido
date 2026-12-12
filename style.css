@@ -733,3 +733,5 @@ html[data-mode=dark] .evr i{background:#24302a}
 .grpl .lnk{text-transform:none;letter-spacing:0;font-weight:500}
 html[data-mode=dark] .grpc{background:#1c1c1e}
 html[data-mode=dark] .grpc .scenes.hsc+.grpl{border-color:rgba(255,255,255,.08)}
+.grps{display:grid;gap:12px;margin-top:16px}
+.grpc .scenes.hsc+.grpl{margin-top:4px;padding-top:0;border-top:0}
