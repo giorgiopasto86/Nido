@@ -767,3 +767,19 @@ html[data-mode=dark] .fav.light.on{background:#3a3220}
 @media(max-width:699px){.fav{padding:8px 8px 7px;gap:5px}.fav i{width:26px;height:26px}.fav i svg{width:15px;height:15px}.fav b{font-size:11.5px}.fav small{font-size:10px}}
 html[data-mode=dark] .rfm{background:#1c1c1e;color:#aeaeb2}
 .fav b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+/*FAVC mini card con levetta*/
+.fav{border-radius:16px;padding:10px 10px 9px!important;gap:7px!important;min-height:84px;justify-content:flex-start}
+.fav .ft{display:flex;justify-content:space-between;align-items:center;width:100%}
+.fav i,.fav.on i{width:auto!important;height:auto!important;background:none!important;border-radius:0}
+.fav i svg{width:20px!important;height:20px!important;stroke:#8e8e93}
+.fav .tg{width:28px;height:16px;border-radius:10px;background:#e5e5ea;position:relative;flex:none;transition:background .2s}
+.fav .tg:after{content:"";position:absolute;width:12px;height:12px;border-radius:50%;background:#fff;top:2px;left:2px;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:left .2s}
+.fav.on .tg{background:#5f8f6f}.fav.on .tg:after{left:14px}
+.fav.on i svg{stroke:#5f8f6f!important}
+.fav.light.on .tg{background:#f5b82e}.fav.light.on i svg{stroke:#c98a00!important}
+.fav.on{background:#eef5f0}.fav.light.on{background:#fff6dd}
+html[data-mode=dark] .fav .tg{background:#3a3a3c}html[data-mode=dark] .fav .tg:after{background:#8e8e93}
+html[data-mode=dark] .fav.on,html[data-mode=dark] .fav.light.on{background:#f5f5f7}
+html[data-mode=dark] .fav.on b{color:#1d1d1f}html[data-mode=dark] .fav.on small{color:#6e6e73}
+html[data-mode=dark] .fav.on .tg:after{background:#fff}
+@media(max-width:699px){.fav{min-height:78px;padding:9px 9px 8px!important}.fav i svg{width:18px!important;height:18px!important}}

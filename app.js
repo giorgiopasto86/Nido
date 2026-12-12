@@ -1386,5 +1386,5 @@ function evCard(){if(!EVS) return ''; var out=[], last={}, pv={};
   return '<h2>Ultimi eventi</h2><div class="evl">'+out.map(function(e){var d=new Date(e.w), n=new Date(), td=d.toDateString()===n.toDateString(); return '<div class="evr"><i>'+svg(e.t[1]==='home'||e.t[1]==='out'?'home':e.t[1])+'</i><span>'+esc(e.t[0])+'</span><time>'+(td?'':'ieri ')+hm(e.w)+'</time></div>'}).join('')+'</div>'}
 /*FAVS*/
 function favChip(id){var s=S.states[eff(id)]; if(!s) return ''; var k=kind(id), on=isOn(id)&&!na(id), w=on?pwOf(id):null;
-  return '<div class="fav '+k+(on?' on':'')+(na(id)?' na':'')+'" data-act="tile" data-id="'+id+'"><i>'+icon(id)+'</i><b>'+esc(name(id))+'</b><small>'+esc(label(id))+(w!=null&&w>=1?' · '+fW(w):'')+'</small></div>'}
+  return '<div class="fav '+k+(on?' on':'')+(na(id)?' na':'')+'" data-act="tile" data-id="'+id+'"><div class="ft"><i>'+icon(id)+'</i><span class="tg"></span></div><b>'+esc(name(id))+'</b><small>'+esc(label(id))+(w!=null&&w>=1?' · '+fW(w):'')+'</small></div>'}
 })();
