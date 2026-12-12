@@ -840,7 +840,6 @@ function vHome(){
   ids.forEach(function(id){var k=kind(id); if(!isOn(id)||ecfg(id).hidden) return; if(k==='light')lights++; else if(k==='climate')clim++;});
   LOCKS.forEach(function(l){if(S.states[l[0]]&&isOn(l[0]))open++});
   var al=M.security.filter(function(id){return kind(id)==='alarm'&&S.states[id]})[0];
-  h+=bellCard();
   h+=homeCards(al,lights,cov,sh.length,clim,open);
   var sc=M.scenes.filter(function(id){var n=rawName(id); return S.states[id]&&!ecfg(id).hidden&&!(n.indexOf(' ')<0&&n.indexOf('_')>=0)});
   sc=sc.filter(function(id){return scActive(id)}).concat(sc.filter(function(id){return !scActive(id)}));
