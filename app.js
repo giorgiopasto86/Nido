@@ -610,7 +610,11 @@ function mountCams(){document.querySelectorAll('[data-camslot]').forEach(functio
 var camQL=[], camQN=0;
 function camQ(img,id){camQL.push([img,id]); camQRun()}
 function camQRun(){while(camQN<4&&camQL.length&&!(S.sheet&&S.sheet.type==='cam')){var x=camQL.shift(), im=x[0]; camQN++; var fin=function(){camQN=Math.max(0,camQN-1); this.onload=this.onerror=null; setTimeout(camQRun,0)}; im.onload=fin; im.onerror=fin; im.src=camUrl(x[1])}}
-setInterval(function(){ if(document.visibilityState!=='visible'||S.sheet) return; camT=Date.now(); Object.keys(camImgs).forEach(function(id){ if(document.querySelector('[data-camslot="'+id+'"]')) camQ(camImgs[id],id)}) },60000);
+setInterval(function(){ if(document.visibilityState!=='visible'||S.sheet) return; camT=Date.now();
+  var ids=Object.keys(camImgs).filter(function(id){return document.querySelector('[data-camslot="'+id+'"]')}); if(!ids.length) return;
+  var nw={}, left=ids.length, done=false, swap=function(){if(done) return; done=true; Object.keys(nw).forEach(function(id){var im=nw[id]; if(!im.naturalWidth) return; var old=camImgs[id]; camImgs[id]=im; document.querySelectorAll('[data-camslot="'+id+'"]').forEach(function(el){var o2=el.querySelector('img'); if(o2) el.replaceChild(im.parentNode?im.cloneNode():im,o2); else el.insertBefore(im,el.firstChild)})})};
+  ids.forEach(function(id){var im=new Image(); im.alt=''; nw[id]=im; var f=function(){left--; if(left<=0) swap()}; im.addEventListener('load',f,{once:true}); im.addEventListener('error',f,{once:true}); camQ(im,id)});
+  setTimeout(swap,25000) },60000);
 function sheetCam(id){var c=camList().filter(function(x){return x.id===id})[0]; return '<div class="top"><h3>'+esc(c?c.name:name(id))+'</h3><button class="tbtn" data-act="close">Chiudi</button></div><div class="livew"><img class="live snap" src="'+snapData(id)+'" alt=""><span class="lbadge">Collegamento live…</span><video class="live strm" autoplay muted playsinline></video></div>'}
 
 /* ---- LIVE TELECAMERE: WebRTC (veloce) con riserva MJPEG ---- */
