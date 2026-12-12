@@ -873,3 +873,6 @@ html[data-mode=dark] .bic.bfv.on i{background:#5f8f6f}html[data-mode=dark] .bic.
 .bx .bic b{font-size:10.5px;font-weight:500}
 .bic small{display:none}
 @media(min-width:1000px){.b-lk,.b-fv{grid-column:span 4}}
+/*v132 due quadrati*/
+.b-lk,.b-fv{grid-column:span 2!important}
+.b-lk .bico,.b-fv .bico{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-columns:auto;row-gap:8px;margin-top:8px;overflow:visible}
