@@ -1179,3 +1179,24 @@ html[data-mode=dark] .thbx .bst{background:#2e2218!important;border-color:#4a342
 html[data-mode=dark] .dysw{background:#3a3a3c}html[data-mode=dark] .dysw.on{background:#5f8f6f}
 html[data-mode=dark] .bx .dyq.g,html[data-mode=dark] .ths.dys.g b{color:#8fc19f}html[data-mode=dark] .bx .dyq.w,html[data-mode=dark] .ths.dys.w b{color:#f5c35a}html[data-mode=dark] .bx .dyq.a,html[data-mode=dark] .ths.dys.a b{color:#f08a7e}
 html[data-mode=dark] .ths.dys.g{background:#16241c}html[data-mode=dark] .ths.dys.w{background:#3a3220}html[data-mode=dark] .ths.dys.a{background:#3a2220}
+/*IPAD LAYOUT v159: Elettrodomestici in alto, Ambrogio+Allarme sotto*/
+.bx.b-amb2,.bx.b-ap2{display:none}
+@container (min-width:720px){
+  .bx.b-vc{display:none!important}
+  .bx.b-amb2,.bx.b-ap2{display:flex;cursor:pointer}
+  .bx.b-al{grid-column:span 1!important}
+  .bwrap .bento>.bx{order:10}
+  .bwrap .bento>.b-en{order:1}.bwrap .bento>.b-ap2{order:2}.bwrap .bento>.b-clk{order:3}
+  .bwrap .bento>.b-amb2{order:4}.bwrap .bento>.b-al{order:5}.bwrap .bento>.b-th{order:6}.bwrap .bento>.b-lt{order:7}
+}
+.b-ap2 .apn{position:absolute;top:10px;right:13px;font-size:11px;color:#86868b}
+.b-ap2{position:relative}
+.apg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.apg>div{display:flex;align-items:center;gap:7px;padding:6px 8px;border-radius:11px;background:#f5f5f7;min-width:0}
+.apg i{width:26px;height:26px;border-radius:50%;background:#fff;display:grid;place-items:center;flex:none;color:#8e8e93}.apg i svg{width:15px;height:15px}
+.apg span{display:flex;flex-direction:column;min-width:0;line-height:1.15}
+.apg b{font-size:12.5px!important;font-weight:600;margin:0!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.apg small{font-size:11px;color:#86868b;white-space:nowrap}
+.apg .on{background:#eef5f0}.apg .on i{background:#5f8f6f;color:#fff}.apg .on small{color:#3f6f50;font-weight:600}
+html[data-mode=dark] .apg>div{background:#232327}html[data-mode=dark] .apg i{background:#2c2c2e}
+html[data-mode=dark] .apg .on{background:#16241c}html[data-mode=dark] .apg .on small{color:#8fc19f}

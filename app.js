@@ -1438,6 +1438,11 @@ function vHome(){
   var AR=APPL.map(function(a){var wv=numS(a[2]), run=a[4]?(S.states[a[4]]&&S.states[a[4]].state==='on')||(wv!=null&&wv>=a[5]):(wv!=null&&wv>=a[5]); return {n:a[0],w:wv,run:run&&wv!=null&&wv>30}}).filter(function(x){return x.run});
   inner+='<div class="bsep" data-act="view" data-v="energy">'+L('ELETTRODOMESTICI')+'<b class="bmid">'+(AR.length?esc(AR.map(function(x){return x.n}).join(', ')):'A riposo')+'</b>'+'<span class="bs">'+(AR.length?'in funzione · '+fW(AR.reduce(function(s2,x){return s2+(x.w||0)},0)):'nessuno in funzione')+'</span></div>';
   h+=B('b-vc sp2',inner);
+  // iPad: Ambrogio ed Elettrodomestici separati (v159)
+  if(av){var VS2={docked:'In base',cleaning:'Sta pulendo',returning:'Torna alla base',idle:'Fermo',paused:'In pausa',error:'Errore'}, bt2=numS(AP+'batteria'); h+=B('b-amb2'+(av.state==='cleaning'?' run':''),L('AMBROGIO')+'<b>'+(VS2[av.state]||esc(av.state))+'</b><span class="bs">'+(bt2!=null?'batteria '+Math.round(bt2)+'%':'')+'</span>','data-act="view" data-v="vacuum"')}
+  var AL2=APPL.map(function(a){var wv=numS(a[2]), run=a[4]?(S.states[a[4]]&&S.states[a[4]].state==='on')||(wv!=null&&wv>=a[5]):(wv!=null&&wv>=a[5]); var k=null; try{k=a[3]?kwhOf(a[3]):null}catch(_){} return {n:a[0],ic:a[1],w:wv,k:k,run:run&&wv!=null&&wv>30,ok:wv!=null}}).filter(function(x){return x.ok});
+  AL2.sort(function(a,b){return (b.run-a.run)||((b.k||0)-(a.k||0))});
+  h+=B('b-ap2 sp2',L('ELETTRODOMESTICI')+'<span class="apn">'+(AR.length?AR.length+' in funzione':'tutti a riposo')+'</span><div class="apg">'+AL2.slice(0,4).map(function(x){return '<div class="'+(x.run?'on':'')+'"><i>'+svg(x.ic)+'</i><span><b>'+esc(x.n)+'</b><small>'+(x.run?fW(x.w):x.k!=null&&x.k>0.01?'oggi '+fmt(Math.round(x.k*100)/100)+' kWh':'spento')+'</small></span></div>'}).join('')+'</div>','data-act="view" data-v="energy"');
   // scene
   var sc=homeScenes();
   if(sc.length) h+=B('b-sc sp4',L('SCENE')+'<button class="lnk bmod" data-act="view" data-v="settings">Modifica</button><div class="bchips">'+sc.map(function(id){return '<button class="bchip'+(scActive(id)?' on':'')+'" data-act="scene" data-id="'+id+'">'+(scIconOf(id)||svg('scene'))+'<span>'+esc(name(id))+'</span></button>'}).join('')+'</div>');
