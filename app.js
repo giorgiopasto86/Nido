@@ -1645,4 +1645,9 @@ document.addEventListener('click',function(e){
 document.addEventListener('change',function(e){if(e.target.matches&&e.target.matches('[data-dyn]')) call('switch',e.target.checked?'turn_on':'turn_off',{entity_id:'switch.'+DYP+'_night_mode'})});
 
 function apSvg(k){return APIC[k]?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+APIC[k]+'</svg>':svg('plug')}
+
+/*AUTOUPD v171: si aggiorna da solo quando esce una versione nuova*/
+function verCheck(){if(document.hidden) return; fetch('ver.js?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=/CASA_V\s*=\s*(\d+)/.exec(t); if(!m) return; var nv2=+m[1]; if(nv2>(+window.CASA_V||0)){var busy=S.sheet||S.ed||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)); if(busy){setTimeout(verCheck,20000); return} try{sessionStorage.setItem('casa_upd',nv2)}catch(_){} location.reload()}}).catch(function(){})}
+setInterval(verCheck,60000); document.addEventListener('visibilitychange',function(){if(!document.hidden) setTimeout(verCheck,1500)});
+setTimeout(function(){try{var u=sessionStorage.getItem('casa_upd'); if(u){sessionStorage.removeItem('casa_upd'); toast('Nido aggiornato alla versione '+u)}}catch(_){}},2500);
 })();
