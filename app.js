@@ -723,8 +723,8 @@ function vEnergy(){
   var lvl=tot==null?'':(tot<1500?'ok':tot<3000?'mid':'hi');
   var h=pageHead('Consumi','In tempo reale, dallo Shelly e dalle prese');
   h+='<div class="wdgs">';
-  h+=widget('w-in','load','Oggi',energyToday!=null?fmt(energyToday):'—',' kWh',energyToday!=null?eur(energyToday)+' · dalla mezzanotte':'',null,'');
   h+=widget('w-out','load','Questo mese',energyMonth!=null?(energyMonth>=100?Math.round(energyMonth):fmt(energyMonth)):'—',' kWh',energyMonth!=null?monthSub():'',null,'');
+  h+=widget('w-in','load','Oggi',energyToday!=null?fmt(energyToday):'—',' kWh',energyToday!=null?eur(energyToday)+' · dalla mezzanotte':'',null,'');
   h+=widget('w-pw '+lvl,'bolt','Casa adesso',tot==null?'—':(tot>=1000?fmt(tot/1000):Math.round(tot)),tot!=null&&tot>=1000?' kW':' W',tot==null?'':(lvl==='ok'?'consumo basso':lvl==='mid'?'consumo medio':'consumo alto')+' · '+eur(tot/1000)+'/ora',null,'<div class="wbar"><i style="width:'+(tot==null?0:Math.min(100,tot/60))+'%"></i></div>');
   h+='</div>';
   h+=applCard();

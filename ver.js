@@ -1,1 +1,1 @@
-window.CASA_V=95;
+window.CASA_V=96;
