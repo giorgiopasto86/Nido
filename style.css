@@ -1336,3 +1336,6 @@ html[data-mode=dark] .apx{background:#17171a;color:#f5f5f7;box-shadow:none;borde
 html[data-mode=dark] .apx.lavatrice{--t:#1a2633}html[data-mode=dark] .apx.lavastoviglie{--t:#16241c}
 html[data-mode=dark] .apxs>div{background:#232327}html[data-mode=dark] .apxc i.z{background:#2c2c2e}
 html[data-mode=dark] .apxrun small,html[data-mode=dark] .apxs span{color:#aeaeb2}
+/*MAC come iPad v180*/
+html.mac main{max-width:1400px;margin-left:auto!important;margin-right:auto!important}
+html.mac .nav button{cursor:pointer}

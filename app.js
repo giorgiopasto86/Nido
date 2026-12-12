@@ -1461,7 +1461,7 @@ function vHome(){
   // serrature
   var lk=LOCKS.map(function(l){return l[0]}).filter(function(id){return S.states[id]});
   if(lk.length) h+=B('b-lk sp2',L('SERRATURE')+'<div class="bico">'+lk.map(function(id){return '<button class="bic lk '+lkCol(id)+'" data-act="lkopen" data-id="'+id+'"><i>'+svg('lock')+'</i><b>'+esc(LOCKN[id]||name(id))+'</b><small>'+esc(label(id))+'</small></button>'}).join('')+'</div>');
-  var fav=CFG.favorites.concat(isIpad()?IPAD_FAV.filter(function(x){return CFG.favorites.indexOf(x)<0}):[]).filter(function(id){return S.states[id]});
+  var fav=CFG.favorites.concat((isIpad()||isMacD())?IPAD_FAV.filter(function(x){return CFG.favorites.indexOf(x)<0}):[]).filter(function(id){return S.states[id]});
   if(fav.length) h+=B('b-fv sp2',L('PREFERITI')+'<div class="bico">'+fav.map(function(id){var k=kind(id), on=isOn(id)&&!na(id); return '<button class="bic bfv '+k+(on?' on':'')+(na(id)?' na':'')+'" data-act="tile" data-id="'+id+'"><i>'+icon(id)+'</i><b>'+esc(name(id))+'</b><small>'+esc(label(id))+'</small></button>'}).join('')+'</div>');
   var anyD=DECOS.some(function(d){return S.states['binary_sensor.'+d[0]+'_deco_internet_online']});
   if(anyD){var inet=DECOS.some(function(d){return sv('binary_sensor.'+d[0]+'_deco_internet_online')==='on'}), cl=0; DECOS.forEach(function(d){cl+=nv('sensor.'+d[0]+'_deco_connected_clients')||0}); var ns=sv(NAS+'server_status');
@@ -1526,7 +1526,8 @@ document.addEventListener('click',function(e){var el=e.target.closest('[data-act
 var NETGB_ID='sensor.study_room_deco_mobile_data_usage', NETGB={};
 function gbTxt(kib){var g=kib/1048576; return g>=1000?fmt(Math.round(g/1024*100)/100)+' TB':(g>=100?fmt(Math.round(g)):fmt(Math.round(g*10)/10))+' GB'}
 function loadNetGB(){['day','month','year'].forEach(function(p){send({type:'recorder/statistic_during_period',statistic_id:NETGB_ID,calendar:{period:p},types:['change']}).then(function(r){NETGB[p]=r&&r.change!=null?Math.max(0,r.change):null; schedule()}).catch(function(){})})}
-if(isIpad()) document.documentElement.classList.add('ipad');
+function isMacD(){var u=navigator.userAgent||''; return /Macintosh/.test(u)&&!(navigator.maxTouchPoints>1)}
+if(isIpad()||isMacD()) document.documentElement.classList.add('ipad'); if(isMacD()) document.documentElement.classList.add('mac');
 /*CLOCK+DOORS+REM v144*/
 var FCD=null, AMB_M=[['sensor.ambrogio_tempo_residuo_della_spazzola_principale','spazzola principale'],['sensor.ambrogio_tempo_residuo_della_spazzola_laterale','spazzola laterale'],['sensor.ambrogio_tempo_di_filtraggio_rimanente','filtro'],['sensor.ambrogio_tempo_residuo_del_sensore','sensori'],['sensor.ambrogio_dock_strainer_time_left','filtro della base']];
 function loadFcD(){var w='weather.forecast_casa'; send({type:'call_service',domain:'weather',service:'get_forecasts',service_data:{type:'daily'},target:{entity_id:w},return_response:true}).then(function(r){var x=r&&r.response&&r.response[w]; if(x&&x.forecast){FCD=x.forecast; schedule()}}).catch(function(){})}
