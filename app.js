@@ -1284,21 +1284,21 @@ function fk2(v){return v>=10?fmt(Math.round(v)):(v>=1?fmt(Math.round(v*10)/10):S
 function hourCard(){
   if(!HR.t) return '<h2>Oggi ora per ora</h2><div class="card hrc"><div class="eempty">Carico i dati…</div></div>';
   var t=HR.t, y=HR.y, ch=new Date().getHours(), mx=0, pk=0, sumT=0, sumY=0;
-  for(var i=0;i<24;i++){mx=Math.max(mx,t[i]||0,y[i]||0); if((t[i]||0)>(t[pk]||0)) pk=i; if(i<=ch){sumT+=t[i]||0; sumY+=y[i]||0}}
+  for(var i=0;i<24;i++){mx=Math.max(mx,t[i]||0); if((t[i]||0)>(t[pk]||0)) pk=i; if(i<=ch){sumT+=t[i]||0; sumY+=y[i]||0}}
   if(mx<=0) mx=0.1; var top=Math.ceil(mx*10)/10, W=(window.innerWidth>=1000?900:(window.innerWidth>=700?640:400)), H=150, L=4, R=4, T=14, B=22, pw=(W-L-R)/24, ph=H-T-B;
   var sel=hSel==null?ch:hSel, g='';
   [0.5,1].forEach(function(f){var yy=T+ph*(1-f); g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+yy+'" y2="'+yy+'" class="hgl"/><text x="'+(W-R)+'" y="'+(yy-3)+'" class="hax" text-anchor="end">'+fk2(top*f)+' kWh</text>'});
   g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+(T+ph)+'" y2="'+(T+ph)+'" class="hbl"/>';
   function bar(x,w,v,cls){if(!v||v<=0) return ''; var h=Math.max(2,v/top*ph), y0=T+ph-h, r=Math.min(4,w/2,h); return '<path class="'+cls+'" d="M'+x+','+(T+ph)+'V'+(y0+r)+'Q'+x+','+y0+' '+(x+r)+','+y0+'H'+(x+w-r)+'Q'+(x+w)+','+y0+' '+(x+w)+','+(y0+r)+'V'+(T+ph)+'Z"/>'}
-  for(var h=0;h<24;h++){var x=L+h*pw, w1=pw-2, w2=Math.max(3,pw*0.5);
-    g+='<g class="hsl'+(h===sel?' sel':'')+'" data-h="'+h+'"><rect x="'+x+'" y="'+T+'" width="'+pw+'" height="'+(ph+B)+'" class="hhit"/>'+bar(x+1,w1,y[h],'hby')+bar(x+(pw-w2)/2,w2,t[h],'hbt'+(h===ch?' cur':''))+'</g>';
+  for(var h=0;h<24;h++){var x=L+h*pw, w1=pw-2, w2=Math.max(3,pw-3);
+    g+='<g class="hsl'+(h===sel?' sel':'')+'" data-h="'+h+'"><rect x="'+x+'" y="'+T+'" width="'+pw+'" height="'+(ph+B)+'" class="hhit"/>'+bar(x+(pw-w2)/2,w2,t[h],'hbt'+(h===ch?' cur':''))+'</g>';
     if(h%6===0) g+='<text x="'+(x+1)+'" y="'+(H-6)+'" class="hax">'+String(h).padStart(2,'0')+'</text>'}
   g+='<text x="'+(W-R)+'" y="'+(H-6)+'" class="hax" text-anchor="end">24</text>';
   var dv=sumY>0?Math.round((sumT-sumY)/sumY*100):null, hl=String(sel).padStart(2,'0')+':00–'+String(sel+1).padStart(2,'0')+':00';
   var st=t[sel], sy=y[sel];
-  var det='<b>'+hl+(sel===ch?' · in corso':'')+'</b><span>Oggi '+(st!=null?fk2(st)+' kWh · '+eur(st):'—')+'</span><span>Ieri '+fk2(sy||0)+' kWh · '+eur(sy||0)+'</span>';
+  var det='<b>'+hl+(sel===ch?' · in corso':'')+'</b><span>Oggi '+(st!=null?fk2(st)+' kWh · '+eur(st):'—')+'</span>';
   return '<h2>Oggi ora per ora<small>'+(t[pk]>0?'picco '+String(pk).padStart(2,'0')+'–'+String(pk+1).padStart(2,'0')+' · '+fk2(t[pk])+' kWh':'')+'</small></h2><div class="card hrc">'
-    +'<div class="hrh"><div><b>'+fk2(sumT)+' kWh</b> fino a ora'+(dv!=null?' · <span class="'+(dv>0?'up':'dn')+'">'+(dv>0?'+':'')+dv+'% vs ieri</span>':'')+'</div><div class="hlg"><i class="lt"></i>Oggi <i class="ly"></i>Ieri</div></div>'
+    +'<div class="hrh"><div><b>'+fk2(sumT)+' kWh</b> fino a ora'+'</div></div>'
     +'<svg class="hchart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Consumo orario di oggi e di ieri">'+g+'</svg>'
     +'<div class="hdet">'+det+'</div></div>'}
 document.addEventListener('click',function(e){var el=e.target.closest('.hchart .hsl'); if(!el) return; hSel=Number(el.dataset.h); schedule()});
