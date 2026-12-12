@@ -765,3 +765,5 @@ html[data-mode=dark] .fav.light.on{background:#3a3220}
 .favs{grid-template-columns:none!important;grid-auto-flow:column;grid-auto-columns:minmax(78px,1fr);overflow-x:auto;scrollbar-width:none;padding:2px 2px 4px;margin:0 -2px}
 .favs::-webkit-scrollbar{display:none}
 @media(max-width:699px){.fav{padding:8px 8px 7px;gap:5px}.fav i{width:26px;height:26px}.fav i svg{width:15px;height:15px}.fav b{font-size:11.5px}.fav small{font-size:10px}}
+html[data-mode=dark] .rfm{background:#1c1c1e;color:#aeaeb2}
+.fav b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
