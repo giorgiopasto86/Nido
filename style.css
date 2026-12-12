@@ -997,3 +997,43 @@ html[data-mode=dark] .b-lt.on{background:#3a3220;border-color:#4a3c18}html[data-
   html.ipad .bx.b-fv,html.ipad .bx.b-ev{grid-row:span 2}
   html.ipad .bx.b-netm{grid-column:span 2}
 }
+/*v142 iPad: tutto in una schermata*/
+@media(min-width:700px){
+  html.ipad .nav{height:52px;padding:4px 16px!important}
+  html.ipad .nav button{height:42px;width:48px}
+  html.ipad #app{padding:62px 20px 12px 20px!important}
+  html.ipad main .hero{display:flex;align-items:center;gap:14px;margin:0 0 8px}
+  html.ipad main .hero>div:first-child{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  html.ipad main .hero .sub{display:none}
+  html.ipad main .hero h1{font-size:24px;margin:0}
+  html.ipad main .hero .prow{margin-top:0}
+  html.ipad main .hero .rfm{width:32px;height:32px;margin-left:auto}
+  html.ipad .attn{margin:0 0 8px}
+}
+@container (min-width:720px){
+  html.ipad .bwrap .bento{gap:9px;margin:6px 0 0}
+  html.ipad .bx{padding:10px 13px;border-radius:18px}
+  html.ipad .bx b{font-size:20px;margin-top:2px}
+  html.ipad .bx .bbig{font-size:34px}
+  html.ipad .bx .bs{font-size:12px;margin-top:1px}
+  html.ipad .b-en .bbars{min-height:40px;padding-top:6px}
+  html.ipad .b-th .bring{width:54px!important;height:54px!important;margin-top:4px}
+  html.ipad .b-th .bring div{width:44px!important;height:44px!important;font-size:13px!important}
+  html.ipad .b-th .bc{margin-top:3px!important}
+  html.ipad .b-vc .bsep{margin-top:6px;padding-top:6px}
+  html.ipad .b-sc .bchips{margin-top:6px}
+  html.ipad .b-sc .bchip{padding:4px 10px 4px 4px}
+  html.ipad .bic i{width:34px;height:34px}
+  html.ipad .bic i svg{width:16px!important;height:16px!important}
+  html.ipad .bico{margin-top:6px!important}
+  html.ipad .b-fv .bico{grid-template-columns:repeat(3,minmax(0,1fr))!important;row-gap:6px}
+  html.ipad .b-ev .evr{padding:5px 0;font-size:12.5px}
+  html.ipad .b-ev .evr i{width:24px;height:24px}
+  html.ipad .b-ev .evr:nth-child(n+5){display:none}
+  html.ipad .b-netm .bmid{font-size:15px}
+}
+@container (min-width:720px){
+  html.ipad .bx .bic b{font-size:11px;margin:0}
+  html.ipad .bx .bmid{font-size:15px}
+  html.ipad .bx .blk b,html.ipad .bx .bchip b{font-size:12.5px}
+}
