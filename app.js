@@ -1391,6 +1391,8 @@ function favChip(id){var s=S.states[eff(id)]; if(!s) return ''; var k=kind(id), 
 /*BENTO home (v128)*/
 function presSun(){var pr=presRow(), su=S.states['sun.sun'], c=''; if(su){var r=Date.parse(su.attributes.next_rising), st=Date.parse(su.attributes.next_setting); if(!isNaN(r)&&!isNaN(st)){var up=st<r; c='<span class="prs sunc">'+svg(up?'moon':'sun')+(up?'tramonto ':'alba ')+hm(up?st:r)+'</span>'}}
   if(!c) return pr; return pr?pr.slice(0,-6)+c+'</div>':'<div class="prow">'+c+'</div>'}
+var IPAD_FAV=['switch.faretti_cucina','switch.led_piano'];
+function isIpad(){var u=navigator.userAgent||''; return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)}
 function vHome(){
   var d=new Date().toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'});
   var h='<div class="hero"><div><div class="sub">'+(S.connected?esc(d.charAt(0).toUpperCase()+d.slice(1)):'<span class="noconn"><span class="conn off"></span>Non connesso, riprovo…</span>')+'</div><h1>Casa Pastorelli</h1>'+presSun()+'</div><button class="rfb rfm" data-act="reload">'+svg('refresh')+'</button></div>';
@@ -1427,7 +1429,7 @@ function vHome(){
   // serrature
   var lk=LOCKS.map(function(l){return l[0]}).filter(function(id){return S.states[id]});
   if(lk.length) h+=B('b-lk sp2',L('SERRATURE')+'<div class="bico">'+lk.map(function(id){return '<button class="bic lk '+lkCol(id)+'" data-act="lkopen" data-id="'+id+'"><i>'+svg('lock')+'</i><b>'+esc(LOCKN[id]||name(id))+'</b><small>'+esc(label(id))+'</small></button>'}).join('')+'</div>');
-  var fav=CFG.favorites.filter(function(id){return S.states[id]});
+  var fav=CFG.favorites.concat(isIpad()?IPAD_FAV.filter(function(x){return CFG.favorites.indexOf(x)<0}):[]).filter(function(id){return S.states[id]});
   if(fav.length) h+=B('b-fv sp2',L('PREFERITI')+'<div class="bico">'+fav.map(function(id){var k=kind(id), on=isOn(id)&&!na(id); return '<button class="bic bfv '+k+(on?' on':'')+(na(id)?' na':'')+'" data-act="tile" data-id="'+id+'"><i>'+icon(id)+'</i><b>'+esc(name(id))+'</b><small>'+esc(label(id))+'</small></button>'}).join('')+'</div>');
   var ev=evCard(); if(ev) h+=B('b-ev sp4',L('ULTIMI EVENTI')+ev.replace('<h2>Ultimi eventi</h2>',''));
   h+='</div></div>';
