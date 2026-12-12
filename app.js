@@ -399,6 +399,7 @@ function renderSheet(){
   else if(sh.type==='lk') h+=sheetLk(sh.id);
   else if(sh.type==='grp') h+=sheetGrp(sh.id);
   else if(sh.type==='netcl') h+=netClients();
+  else if(sh.type==='wx') h+=wxSheet();
   else if(sh.type==='sc-add') h+=sheetScAdd();
   else if(sh.type==='confirm') h+='<h3>'+esc(sh.id.title)+'</h3><p class="sub" style="margin:10px 0 20px">'+esc(sh.id.text)+'</p><div class="row"><button class="btn" data-act="close">Annulla</button><button class="btn dan" data-act="confirm-ok">'+esc(sh.id.ok)+'</button></div>';
   $('#sheet').innerHTML=h;
@@ -1437,7 +1438,7 @@ function vHome(){
     var netm=B('b-netm sp4 '+(inet?'ok':'ko'),L('RETE')+'<b class="bmid">'+(inet?'Internet attivo':'Internet assente')+'</b><span class="bs">'+cl+' dispositivi'+(ns?' · NAS '+(/^normal$/i.test(ns)?'ok':esc(ns)):'')+(NETGB.day!=null?' · oggi '+gbTxt(NETGB.day):'')+'</span>','data-act="view" data-v="net"')} else var netm='';
   var ev=evCard(); if(ev) h+=B('b-ev sp4',L('ULTIMI EVENTI')+ev.replace('<h2>Ultimi eventi</h2>',''));
   h+=netm;
-  h+=B('b-clk sp2',clockBlock())+B('b-dw sp2',doorsBlock(),'data-act="view" data-v="alarm"')+B('b-rem sp2',remBlock());
+  h+=B('b-clk sp2',clockBlock(),'data-act="wxs"')+B('b-dw sp2',doorsBlock(),'data-act="view" data-v="alarm"')+B('b-rem sp2',remBlock());
   h+='</div></div>';
   return h;
 }
@@ -1508,4 +1509,8 @@ function remBlock(){var R=[];
   var up=Object.keys(S.states).filter(function(id){return /^update\./.test(id)&&S.states[id].state==='on'}).length; if(up) R.push(up+(up===1?' aggiornamento':' aggiornamenti')+' in Home Assistant');
   return '<small class="bl">PROMEMORIA</small>'+(R.length?'<ul class="rem">'+R.slice(0,4).map(function(r){return '<li>'+esc(r)+'</li>'}).join('')+'</ul>':'<b class="bmid dwc">Niente da fare</b><span class="bs">tutto in ordine</span>')}
 setInterval(function(){if(document.visibilityState==='visible'&&S.view==='home'&&!S.sheet) schedule()},30000);
+function wxSheet(){if(!FCD) return '<h3>Meteo</h3><p class="sub">Carico le previsioni…</p>';
+  var n=new Date(); return '<h3>Meteo dei prossimi giorni</h3><div class="wxl">'+FCD.slice(0,7).map(function(f,i){var d=new Date(f.datetime), t=d.getDate()===n.getDate()?'Oggi':(i<=1&&d.getDate()!==n.getDate()&&(d-n)<1728e5?'Domani':d.toLocaleDateString('it-IT',{weekday:'long'}));
+    return '<div class="wxr"><b>'+t+'</b><i>'+svg(wxIcon(f.condition))+'</i><span>'+esc((WX[f.condition]||[f.condition])[0])+(f.precipitation_probability>20?' · '+f.precipitation_probability+'% pioggia':(f.precipitation>0?' · '+fmt(f.precipitation)+' mm':''))+'</span><em><small>'+Math.round(f.templow)+'°</small> '+Math.round(f.temperature)+'°</em></div>'}).join('')+'</div>'}
+document.addEventListener('click',function(e){if(e.target.closest('[data-act="wxs"]')){if(!FCD) loadFcD(); openSheet('wx',null,true)}});
 })();
