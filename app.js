@@ -920,13 +920,13 @@ function vAmb(){
   if(w.length) h+='<div class="pills" style="margin-top:12px">'+w.map(function(x){return '<span class="pill r">'+svg('alarm')+esc(x)+'</span>'}).join('')+'</div>';
   h+='<h2>Comandi</h2><div class="ambtn">'+[['start','Avvia','pri'],['pause','Pausa',''],['return_to_base','Torna alla base',''],['locate','Trovalo','']].map(function(b){return '<button class="btn '+b[2]+'" data-act="amb" data-s="'+b[0]+'">'+b[1]+'</button>'}).join('')+'</div>';
   h+='<h2>Tutta la casa</h2><div class="ambtn">'+[['script.ambrogio_solo_aspira','Solo aspira'],['script.ambrogio_aspira_lava','Aspira e lava'],['script.ambrogio_solo_lava','Solo lava']].map(function(b){return '<button class="btn" data-act="amb-run" data-id="'+b[0]+'">'+b[1]+'</button>'}).join('')+'</div>';
-  var sel=AROOMS.filter(function(r){return asv('input_boolean.ambrogio_'+r[0])==='on'}).length;
-  h+='<h2>Stanze<small>'+sel+' selezionate</small></h2><div class="ambrooms">'+AROOMS.filter(function(r){return S.states['input_boolean.ambrogio_'+r[0]]}).map(function(r){var on=asv('input_boolean.ambrogio_'+r[0])==='on'; return '<button class="'+(on?'sel':'')+'" data-act="amb-room" data-id="input_boolean.ambrogio_'+r[0]+'">'+r[1]+'</button>'}).join('')+'</div>';
+  var sel=AROOMS.filter(function(r){return ambP('input_boolean.ambrogio_'+r[0],asv('input_boolean.ambrogio_'+r[0]))==='on'}).length;
+  h+='<h2>Stanze<small>'+sel+' selezionate</small></h2><div class="ambrooms">'+AROOMS.filter(function(r){return S.states['input_boolean.ambrogio_'+r[0]]}).map(function(r){var on=ambP('input_boolean.ambrogio_'+r[0],asv('input_boolean.ambrogio_'+r[0]))==='on'; return '<button class="'+(on?'sel':'')+'" data-act="amb-room" data-id="input_boolean.ambrogio_'+r[0]+'">'+r[1]+'</button>'}).join('')+'</div>';
   h+='<div class="ambtn" style="margin-top:10px"><button class="btn pri" data-act="amb-run" data-id="script.ambrogio_pulisci_stanze_selezionate"'+(sel?'':' disabled')+'>Pulisci le stanze selezionate</button></div>';
-  function selRow(lbl,id,map){var s=S.states[id]; if(!s) return ''; return '<div class="field">'+lbl+'<div class="seg">'+(s.attributes.options||[]).filter(function(o){return map[o]}).map(function(o){return '<button class="'+(s.state===o?'sel':'')+'" data-act="amb-sel" data-id="'+id+'" data-v="'+o+'">'+map[o]+'</button>'}).join('')+'</div></div>'}
+  function selRow(lbl,id,map){var s=S.states[id]; if(!s) return ''; var cv=ambP(id,s.state); if(!map[cv]&&cv&&cv!=='unknown'&&cv!=='off') map[cv]=AMBX[cv]||cv; return '<div class="field">'+lbl+'<div class="seg amseg">'+(s.attributes.options||[]).filter(function(o){return map[o]}).map(function(o){return '<button class="'+(cv===o?'sel':'')+'" data-act="amb-sel" data-id="'+id+'" data-v="'+o+'">'+map[o]+'</button>'}).join('')+'</div></div>'}
   h+='<h2>Impostazioni</h2><div class="card">'+selRow('Modalità','select.ambrogio_cleaning_mode',{vacuum:'Aspira',vac_and_mop:'Aspira e lava',mop:'Lava'});
-  var fs=v.attributes.fan_speed, fl={quiet:'Silenziosa',balanced:'Normale',turbo:'Turbo',max:'Max'};
-  h+='<div class="field">Potenza aspirazione<div class="seg">'+Object.keys(fl).map(function(o){return '<button class="'+(fs===o?'sel':'')+'" data-act="amb-fan" data-v="'+o+'">'+fl[o]+'</button>'}).join('')+'</div></div>';
+  var fs=ambP('fan',v.attributes.fan_speed), fl={quiet:'Silenziosa',balanced:'Normale',turbo:'Turbo',max:'Max'}; if(fs&&!fl[fs]&&fs!=='off') fl[fs]=AMBX[fs]||fs;
+  h+='<div class="field">Potenza aspirazione<div class="seg amseg">'+Object.keys(fl).map(function(o){return '<button class="'+(fs===o?'sel':'')+'" data-act="amb-fan" data-v="'+o+'">'+fl[o]+'</button>'}).join('')+'</div></div>';
   h+=selRow('Acqua mocio','select.ambrogio_intensita_del_mocio',{low:'Poca',medium:'Media',high:'Tanta'})+selRow('Lavaggio','select.ambrogio_modalita_mocio',{fast:'Veloce',standard:'Standard',deep_plus:'Profondo'});
   var dnd=S.states['switch.ambrogio_non_disturbare']; if(dnd) h+='<div class="field">Non disturbare (22–8)<input type="checkbox" class="sw" data-in="amb-dnd"'+(dnd.state==='on'?' checked':'')+'></div>';
   h+='</div>';
@@ -938,9 +938,9 @@ function vAmb(){
 function ambAct(act,el,id){
   if(act==='amb'){var s=el.dataset.s; if(s==='start'){S.confirm=function(){call('vacuum','start',{entity_id:AV})}; openSheet('confirm',{title:'Avviare Ambrogio?',text:'Il robot parte subito.',ok:'Avvia'})} else call('vacuum',s,{entity_id:AV}); return}
   if(act==='amb-run'){var nm={'script.ambrogio_solo_aspira':'aspirare tutta la casa','script.ambrogio_aspira_lava':'aspirare e lavare tutta la casa','script.ambrogio_solo_lava':'lavare tutta la casa','script.ambrogio_pulisci_stanze_selezionate':'pulire le stanze selezionate'}[id]||'avviare'; S.confirm=function(){call('script','turn_on',{entity_id:id}).then(function(){toast('Ambrogio parte')})}; openSheet('confirm',{title:'Ambrogio: '+nm+'?',text:'Il robot parte subito.',ok:'Avvia'}); return}
-  if(act==='amb-room'){call('input_boolean','toggle',{entity_id:id}); return}
-  if(act==='amb-sel'){call('select','select_option',{entity_id:id,option:el.dataset.v}); return}
-  if(act==='amb-fan'){call('vacuum','set_fan_speed',{entity_id:AV,fan_speed:el.dataset.v}); return}
+  if(act==='amb-room'){ambSet(id,ambP(id,asv(id))==='on'?'off':'on'); call('input_boolean','toggle',{entity_id:id}); return}
+  if(act==='amb-sel'){ambSet(id,el.dataset.v); call('select','select_option',{entity_id:id,option:el.dataset.v}); return}
+  if(act==='amb-fan'){ambSet('fan',el.dataset.v); call('vacuum','set_fan_speed',{entity_id:AV,fan_speed:el.dataset.v}); return}
 }
 
 /* ---------- AUTOMAZIONI ---------- */
@@ -1567,4 +1567,9 @@ function thSheet(){var th=S.states[BST_TH]; if(!th) return '<h3>Riscaldamento</h
 document.addEventListener('click',function(e){
   if(e.target.closest('[data-act="th-adv"]')){openSheet('detail',BST_TH,true); return}
   if(e.target.closest('[data-act="th-sched"]')){S.confirm=function(){call('climate','set_preset_mode',{entity_id:BST_TH,preset_mode:'schedule'}).then(function(){toast('Termostato di nuovo sul programma')}).catch(function(){toast('Non riuscito')})}; openSheet('confirm',{title:'Tornare al programma?',text:'Il termostato riprende il programma settimanale e annulla la temperatura impostata a mano.',ok:'Torna al programma'})}});
+
+/*AMBSEL v153*/
+var AMBPD={}, AMBX={smart_mode:'Smart',custom:'Personalizzata',max_plus:'Max+',slight:'Minima',gentle:'Leggera',moderate:'Abbondante',extreme:'Massima'};
+function ambP(k,v){var p=AMBPD[k]; if(p&&Date.now()<p.u&&p.v!==v) return p.v; return v}
+function ambSet(k,v){AMBPD[k]={v:v,u:Date.now()+8000}; render(); setTimeout(render,8100)}
 })();
