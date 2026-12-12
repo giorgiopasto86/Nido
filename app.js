@@ -1701,4 +1701,18 @@ function vAppl(){apMonthLoad(); aplLoad();
     '<div class="aptr apsum"><span class="aptn"><b>Totale</b></span><span></span><span>'+kw(st)+' kWh<small>'+eu(st)+'</small></span><span>'+kw(sm)+' kWh<small>'+eu(sm)+'</small></span></div></div>';
   return h}
 setInterval(function(){if(S.view==='appl'&&!document.hidden){APLT=0; aplLoad(); apMonthLoad()}},300000);
+
+/*APLCARD v179: card cicli più belle*/
+function aplCard(a){var k=a[0], run=sv('binary_sensor.ciclo_'+k)==='on'||sv('input_boolean.'+k+'_sessione_attiva')==='on', w=nv('sensor.'+k+'_potenza'); if(w==null) w=nv('sensor.'+k+'_potenza_diretta');
+  var n=new Date(), d0=new Date(n.getFullYear(),n.getMonth(),n.getDate()), L=(APLEV||[]).filter(function(x){return x.a===k}), T=L.filter(function(x){return x.s>=d0});
+  var sum=function(arr,f){return arr.reduce(function(t,x){return t+x[f]},0)}, f2=function(v){return fmt(Math.round(v*100)/100)};
+  var mk=sum(L,'kwh'), avg=L.length?mk/L.length:null, nd=new Date(n.getFullYear(),n.getMonth()+1,0).getDate(), day=[]; for(var i=0;i<nd;i++) day.push(0); L.forEach(function(x){day[x.s.getDate()-1]+=x.kwh}); var dm=Math.max.apply(null,day.concat([0.01]));
+  var h='<div class="apx '+k+(run?' run':'')+'"><div class="apxh"><div class="apxi"><i>'+apSvg(a[2])+'</i></div><div class="apxt"><b>'+a[1]+'</b><span class="apxp">'+(run?'<i></i>In funzione':'A riposo')+'</span></div><div class="apxn"><b>'+L.length+'</b><small>cicli nel mese</small></div></div>';
+  if(run){var st=S.states['input_datetime.'+k+'_inizio_sessione'], t0=st&&st.attributes.timestamp?st.attributes.timestamp*1000:null, e1=nv('sensor.'+k+'_energia_'+k), e0=nv('input_number.'+k+'_energia_iniziale'), ck=(e1!=null&&e0!=null)?Math.max(0,e1-e0)/((S.states['sensor.'+k+'_energia_'+k]&&/^wh$/i.test(S.states['sensor.'+k+'_energia_'+k].attributes.unit_of_measurement||''))?1000:1):null;
+    h+='<div class="apxrun"><div><small>Adesso</small><b>'+(w!=null?fW(Math.round(w)):'—')+'</b></div><div><small>Da</small><b>'+(t0?Math.round((Date.now()-t0)/60000)+' min':'—')+'</b></div><div><small>Ciclo</small><b>'+(ck!=null?f2(ck)+' kWh':'—')+'</b></div><div><small>Costo</small><b>'+(ck!=null?f2(ck*PRICE)+' €':'—')+'</b></div><span class="apxbar"><i></i></span></div>'}
+  h+='<div class="apxs"><div><small>Oggi</small><b>'+T.length+'<em>'+(T.length===1?' ciclo':' cicli')+'</em></b><span>'+f2(sum(T,'kwh'))+' kWh · '+f2(sum(T,'eur'))+' €</span></div><div><small>Mese</small><b>'+f2(mk)+'<em> kWh</em></b><span>'+f2(sum(L,'eur'))+' €'+(avg!=null?' · media '+f2(avg)+' kWh':'')+'</span></div></div>';
+  h+='<div class="apxc">'+day.map(function(v,i){return '<i class="'+(i===n.getDate()-1?'td':'')+(v>0?'':' z')+'" style="height:'+(v>0?Math.max(10,Math.round(v/dm*100)):6)+'%" title="'+(i+1)+'"></i>'}).join('')+'</div><div class="apxcl"><span>1</span><span>'+nd+'</span></div>';
+  if(L.length) h+='<div class="apxl">'+L.slice(-3).reverse().map(function(x){return '<div><span>'+x.s.toLocaleDateString('it-IT',{weekday:'short',day:'numeric'})+'<small>'+x.s.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})+' · '+x.min+' min</small></span><b>'+f2(x.kwh)+' kWh</b></div>'}).join('')+'</div>';
+  else if(APLEV) h+='<p class="sub" style="margin:10px 0 0">Nessun ciclo questo mese</p>';
+  return h+'</div>'}
 })();
