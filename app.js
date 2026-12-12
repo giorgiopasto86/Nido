@@ -1336,7 +1336,7 @@ function attnBar(){var A=[];
   }catch(e){}
   if(!A.length) return '';
   return '<div class="attn">'+A.map(function(a){var act=a[3]==='lkopen'?'data-act="lkopen" data-id="'+a[4]+'"':'data-act="view" data-v="'+a[4]+'"';
-    return '<button class="atn '+a[0]+'" '+act+'><i>'+svg(a[1])+'</i><b>'+a[2]+'</b>'+(a[5]?'<small>'+a[5]+'</small>':'')+'<span class="chev">›</span></button>'}).join('')+'</div>'}
+    return '<button class="atn '+a[0]+'" '+act+'><i>'+svg(a[1])+'</i><b>'+a[2]+'</b></button>'}).join('')+'</div>'}
 
 /*PRES*/
 var PRES=[['device_tracker.iphone_di_giorgio','Giorgio'],['device_tracker.iphone_17_pro_max_scelby','Michela']];
