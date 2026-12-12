@@ -629,3 +629,13 @@ html[data-mode=dark] .hchart .hgl{stroke:#2c2c30}html[data-mode=dark] .hchart .h
 html[data-mode=dark] .hlg .ly{background:#4a4a50}html[data-mode=dark] .hlg .lt{background:#7fb08e}
 html[data-mode=dark] .hdet{border-top-color:rgba(255,255,255,.08)}
 html[data-mode=dark] .hrh .up{color:#e0bc85}html[data-mode=dark] .hrh .dn{color:#96cfa8}
+
+/*RANK*/
+.erow.rkr{grid-template-columns:18px 30px minmax(0,1fr) auto}
+.erow.rkr .eb{grid-column:3/5}
+.rkn{font-size:12px;font-weight:600;color:#8e8e93;text-align:center;font-variant-numeric:tabular-nums}
+.rkr:nth-child(-n+3) .rkn{color:#5f8f6f}
+.rkv{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.rkv em{font-style:normal;font-size:12px;color:#aeaeb2;font-variant-numeric:tabular-nums}
+.rkv em.on{color:#3f8a57;font-weight:600}
+html[data-mode=dark] .rkv em.on{color:#96cfa8}html[data-mode=dark] .rkr:nth-child(-n+3) .rkn{color:#7fb08e}

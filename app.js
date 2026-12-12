@@ -730,12 +730,10 @@ function vEnergy(){
   h+=applCard();
   h+=hourCard();
   function bars(arr,f,max,cls,showRoom){return arr.map(function(x){var r=areaOf(x[0]), p=max>0?Math.max(3,Math.round(x[1]/max*100)):0; return '<div class="erow" data-act="tile" data-id="'+x[0]+'"><span class="eic">'+icon(x[0])+'</span><span class="enm">'+esc(name(x[0],r))+(showRoom&&r?'<small>'+esc(roomName(r))+'</small>':'')+'</span><b>'+f(x[1])+'</b><span class="eb '+cls+'"><i style="width:'+p+'%"></i></span></div>'+(KIDS[x[0]]?(cls==='o'?kidRows(x[0],max):'<div class="erow ekid z"><span class="eic">↳</span><span class="enm">Baby Brezza, friggitrice e caffè sono già compresi qui</span></div>'):'')}).join('')}
-  if(lines.length){
-    var lw=lines.map(function(id){return [id,pwOf(id)||0]}).sort(function(x,y){return y[1]-x[1]||(tdOf(y[0])||0)-(tdOf(x[0])||0)}), lsum=0; lw.forEach(function(x){lsum+=x[1]});
-    h+='<h2>Linee del quadro</h2><div class="ecard">'+lw.map(function(x){var t=tdOf(x[0]), p=tot?Math.round(x[1]/tot*100):0; return '<div class="erow" data-act="tile" data-id="'+x[0]+'"><span class="eic">'+svg('bolt')+'</span><span class="enm">'+esc(name(x[0],Q))+'<small>'+(t!=null?fK(t)+' oggi · '+eur(t):'')+(tot?(t!=null?' · ':'')+p+'% della casa':'')+'</small></span><b>'+fW(x[1])+'</b><span class="eb g"><i style="width:'+Math.max(3,p)+'%"></i></span></div>'+lkidRows(x[0])}).join('')+'</div>';
-  }
-  h+='<div class="ecols"><div><h2>Chi consuma adesso</h2><div class="ecard">'+(bars(now,fW,now.length?now[0][1]:0,'o',true)||'<div class="eempty">Nessun dispositivo sopra 1 W</div>')+'</div></div>';
-  h+='<div><h2>Consumo di oggi</h2><div class="ecard">'+(bars(day,function(v){return fK(v)+' · '+eur(v)},day.length?day[0][1]:0,'b',true)||'<div class="eempty">Nessun dato per oggi</div>')+'</div></div></div>';
+  var rk={}; devs.forEach(function(id){var t=tdOf(id), w=pwOf(id); if((t!=null&&t>=0.01)||(w!=null&&w>=1)) rk[id]={id:id,t:t||0,w:w}});
+  var R=Object.keys(rk).map(function(k){return rk[k]}).sort(function(x,y){return (y.t-x.t)||((y.w||0)-(x.w||0))}), rmax=R.length?Math.max(R[0].t,0.01):1;
+  h+='<h2>Classifica di oggi<small>kWh da mezzanotte · W adesso</small></h2><div class="ecard rank">'+(R.length?R.map(function(x,n){var r=areaOf(x.id), p=Math.max(3,Math.round(x.t/rmax*100)), on=x.w!=null&&x.w>=1;
+    return '<div class="erow rkr" data-act="tile" data-id="'+x.id+'"><span class="rkn">'+(n+1)+'</span><span class="eic">'+icon(x.id)+'</span><span class="enm">'+esc(name(x.id,r))+'<small>'+(r?esc(roomName(r))+' · ':'')+eur(x.t)+'</small></span><span class="rkv"><b>'+fK(x.t)+'</b><em class="'+(on?'on':'')+'">'+(on?fW(x.w):'spento')+'</em></span><span class="eb b"><i style="width:'+p+'%"></i></span></div>'}).join(''):'<div class="eempty">Nessun dato per oggi</div>')+'</div>';
   return h;
 }
 
