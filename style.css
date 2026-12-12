@@ -735,3 +735,10 @@ html[data-mode=dark] .grpc{background:#1c1c1e}
 html[data-mode=dark] .grpc .scenes.hsc+.grpl{border-color:rgba(255,255,255,.08)}
 .grps{display:grid;gap:12px;margin-top:16px}
 .grpc .scenes.hsc+.grpl{margin-top:4px;padding-top:0;border-top:0}
+/*HC6*/
+.hcards{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+.hcd.hc-lk.warn{background:#fdf4dc}
+.hcd.hc-sc.run i{color:#5f8f6f}
+.sgrp.scenes{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-top:12px}
+.sgrp.lkrow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+html[data-mode=dark] .hcd.hc-lk.warn{background:#3a3220}

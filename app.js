@@ -397,6 +397,7 @@ function renderSheet(){
   else if(sh.type==='more') h+=sheetMore();
   else if(sh.type==='lights') h+=sheetLights();
   else if(sh.type==='lk') h+=sheetLk(sh.id);
+  else if(sh.type==='grp') h+=sheetGrp(sh.id);
   else if(sh.type==='sc-add') h+=sheetScAdd();
   else if(sh.type==='confirm') h+='<h3>'+esc(sh.id.title)+'</h3><p class="sub" style="margin:10px 0 20px">'+esc(sh.id.text)+'</p><div class="row"><button class="btn" data-act="close">Annulla</button><button class="btn dan" data-act="confirm-ok">'+esc(sh.id.ok)+'</button></div>';
   $('#sheet').innerHTML=h;
@@ -844,11 +845,7 @@ function vHome(){
   h+=homeCards(al,lights,cov,sh.length,clim,open);
   var sc=M.scenes.filter(function(id){var n=rawName(id); return S.states[id]&&!ecfg(id).hidden&&!(n.indexOf(' ')<0&&n.indexOf('_')>=0)});
   sc=sc.filter(function(id){return scActive(id)}).concat(sc.filter(function(id){return !scActive(id)}));
-  var g='';
-  if(sc.length) g+='<div class="grpc"><div class="grpl">Scenari<button class="lnk" data-act="view" data-v="settings">Modifica</button></div><div class="scenes hsc">'+sc.map(function(id){return '<button class="scene'+(scActive(id)?' on':'')+'" data-act="scene" data-id="'+id+'"><i>'+(scIconOf(id)||(ecfg(id).icon?esc(ecfg(id).icon):svg('scene')))+'</i><span>'+esc(name(id))+'</span></button>'}).join('')+'</div></div>';
-  var lk=LOCKS.map(function(l){return l[0]}).filter(function(id){return S.states[id]});
-  if(lk.length) g+='<div class="grpc"><div class="grpl">Aperture<button class="lnk" data-act="view" data-v="locks">Apri</button></div><div class="lkrow">'+lk.map(lkCard).join('')+'</div></div>';
-  if(g) h+='<div class="grps">'+g+'</div>';
+
   var fav=CFG.favorites.filter(function(id){return S.states[id]});
   if(fav.length) h+='<h2>Preferiti</h2><div class="grid favg">'+fav.map(function(id){return tile(id)}).join('')+'</div>';
   h+=evCard();
@@ -1280,7 +1277,15 @@ function homeCards(al,lights,cov,nsh,clim,open){
     h+=c('hc-vc'+(cl?' run':vs==='error'?' err':''),'vacuum','Ambrogio',VS[vs]||esc(vs),(bt!=null?'batteria '+Math.round(bt)+'%':'')+(cl&&rm&&rm.state&&rm.state!=='unknown'?' · '+esc(rm.state):''),'data-act="view" data-v="vacuum"')}
   var AL=APPL.map(function(a){var w=numS(a[2]), run=a[4]?(S.states[a[4]]&&S.states[a[4]].state==='on')||(w!=null&&w>=a[5]):(w!=null&&w>=a[5]); return {n:a[0],w:w,run:run&&w!=null&&w>30}}).filter(function(x){return x.run}), aw=AL.reduce(function(s,x){return s+(x.w||0)},0);
   h+=c('hc-ap'+(AL.length?' run':''),'bolt','Consumi',AL.length?AL.length+' in funzione':'A riposo',AL.length?esc(AL.map(function(x){return x.n}).join(', '))+' · '+fW(aw):'nessuno in funzione','data-act="view" data-v="energy"');
+  var sc=homeScenes(), act=sc.filter(scActive);
+  h+=c('hc-sc'+(act.length?' run':''),'scene','Scene',act.length?esc(name(act[0])):'Nessuna attiva',sc.length+' scene · tocca per scegliere','data-act="hgrp" data-g="sc"');
+  var lk=LOCKS.map(function(l){return l[0]}).filter(function(id){return S.states[id]}), op=lk.filter(isOn);
+  h+=c('hc-lk'+(op.length?' warn':''),'lock','Serrature',op.length?op.length+(op.length===1?' aperta':' aperte'):'Tutte chiuse',op.length?esc(op.map(function(id){return LOCKN[id]}).join(', ')):lk.length+' porte','data-act="hgrp" data-g="lk"');
   return h+'</div>'}
+function homeScenes(){var sc=M.scenes.filter(function(id){var n=rawName(id); return S.states[id]&&!ecfg(id).hidden&&!(n.indexOf(' ')<0&&n.indexOf('_')>=0)}); return sc.filter(function(id){return scActive(id)}).concat(sc.filter(function(id){return !scActive(id)}))}
+function sheetGrp(g){if(g==='sc'){var sc=homeScenes(); return '<h3>Scene</h3><div class="scenes sgrp">'+sc.map(function(id){return '<button class="scene'+(scActive(id)?' on':'')+'" data-act="scene" data-id="'+id+'"><i>'+(scIconOf(id)||(ecfg(id).icon?esc(ecfg(id).icon):svg('scene')))+'</i><span>'+esc(name(id))+'</span></button>'}).join('')+'</div><div class="row" style="margin-top:14px"><button class="btn" data-act="view" data-v="settings">Modifica scene</button></div>'}
+  var lk=LOCKS.map(function(l){return l[0]}).filter(function(id){return S.states[id]}); return '<h3>Serrature</h3><div class="lkrow sgrp">'+lk.map(lkCard).join('')+'</div>'}
+document.addEventListener('click',function(e){var el=e.target.closest('[data-act="hgrp"]'); if(el) openSheet('grp',el.getAttribute('data-g'),true)});
 document.addEventListener('click',function(e){var el=e.target.closest('[data-act="hc-th"]'); if(el&&typeof BST_TH!=='undefined') openSheet('detail',BST_TH,true)});
 
 /*HOURLY*/
