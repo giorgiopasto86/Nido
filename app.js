@@ -1486,4 +1486,5 @@ document.addEventListener('click',function(e){var el=e.target.closest('[data-act
 var NETGB_ID='sensor.study_room_deco_mobile_data_usage', NETGB={};
 function gbTxt(kib){var g=kib/1048576; return g>=1000?fmt(Math.round(g/1024*100)/100)+' TB':(g>=100?fmt(Math.round(g)):fmt(Math.round(g*10)/10))+' GB'}
 function loadNetGB(){['day','month','year'].forEach(function(p){send({type:'recorder/statistic_during_period',statistic_id:NETGB_ID,calendar:{period:p},types:['change']}).then(function(r){NETGB[p]=r&&r.change!=null?Math.max(0,r.change):null; schedule()}).catch(function(){})})}
+if(isIpad()) document.documentElement.classList.add('ipad');
 })();
