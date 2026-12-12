@@ -1330,7 +1330,7 @@ function attnBar(){var A=[];
     return '<button class="atn '+a[0]+'" '+act+'><i>'+svg(a[1])+'</i><b>'+a[2]+'</b>'+(a[5]?'<small>'+a[5]+'</small>':'')+'<span class="chev">›</span></button>'}).join('')+'</div>'}
 
 /*PRES*/
-var PRES=[['device_tracker.iphone_di_giorgio','Giorgio'],['device_tracker.iphone_17_pro_max_scelby','Scelby']];
+var PRES=[['device_tracker.iphone_di_giorgio','Giorgio'],['device_tracker.iphone_17_pro_max_scelby','Michela']];
 function presRow(){var o=PRES.filter(function(p){return S.states[p[0]]}).map(function(p){var st=S.states[p[0]].state, h=st==='home'; return '<span class="prs'+(h?' in':'')+'"><i></i>'+p[1]+' · '+(h?'in casa':st==='not_home'?'fuori':esc(st))+'</span>'}); return o.length?'<div class="prow">'+o.join('')+'</div>':''}
 function hashView(){var h=(location.hash||'').slice(1); if(!h) return; if(NAV.some(function(x){return x[0]===h})||h==='rooms'){S.view=h; S.room=null; if(S.sheet) closeSheet(); if(S.ready){render(); scrollTo(0,0)}}}
 hashView(); window.addEventListener('hashchange',hashView);
