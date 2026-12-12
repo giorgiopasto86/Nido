@@ -1286,3 +1286,17 @@ html[data-mode=dark] .camt{background:#2c2c2e}
 html[data-mode=dark] .aplc{background:#232327;color:#f5f5f7}html[data-mode=dark] .aplc.run{background:linear-gradient(160deg,#1d3326,#232327 120%)}
 html[data-mode=dark] .aplh i{background:#2c2c2e}html[data-mode=dark] .aplst>div{background:#2c2c2e}html[data-mode=dark] .aplrun{background:rgba(0,0,0,.25)}
 html[data-mode=dark] .aplh em,html[data-mode=dark] .aplc.run .aplh small{color:#8fc19f}html[data-mode=dark] .apll span{color:#aeaeb2}
+/*PAGINA ELETTRODOMESTICI v178*/
+.apt{padding:4px 14px}
+.aptr{display:grid;grid-template-columns:minmax(0,1.6fr) .8fr 1fr 1fr;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px;font-variant-numeric:tabular-nums}
+.aptr:last-child{border-bottom:0}
+.aptr.aph{font-size:11px;font-weight:600;letter-spacing:.05em;color:#86868b;text-transform:uppercase;padding:8px 0}
+.aptr span{text-align:right}.aptr span:first-child{text-align:left}
+.aptr small{display:block;font-size:11.5px;color:#86868b}
+.aptn{display:flex!important;align-items:center;gap:9px;min-width:0}.aptn i{width:30px;height:30px;border-radius:50%;background:#f2f2f4;display:grid;place-items:center;flex:none;color:#6e6e73}.aptn i svg{width:16px;height:16px}
+.aptn b{font-weight:600;white-space:normal;line-height:1.2}
+.aptr.on .aptn i{background:#5f8f6f;color:#fff}.aptr.on .aptw{color:#3f6f50;font-weight:700}
+.aptw{color:#86868b}
+.aptb{grid-column:1/-1;height:4px!important;margin-top:-2px}
+.apsum{font-weight:700;border-top:2px solid var(--line)}
+html[data-mode=dark] .aptn i{background:#2c2c2e;color:#c7c7cc}html[data-mode=dark] .aptr.on .aptw{color:#8fc19f}

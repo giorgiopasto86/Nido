@@ -284,7 +284,7 @@ function render(){if(CFG.mode==='sun'||(CFG.mode==='auto'&&isIpad())){var _s=sun
   if(S.drag) return;
   if(!S.ready){ $('#app').innerHTML='<div class="splash"><div class="logo">'+svg('home')+'</div>'+(S.connected?'Carico i dispositivi…':'Connessione a casa…')+'</div>'; return; }
   var v=S.view, body='';
-  if(v==='home') body=vHome(); else if(v==='rooms') body=S.room?vRoom(S.room):vRooms(); else if(v==='climate') body=vClimate(); else if(v==='cams') body=vCams(); else if(v==='temps') body=vTemps(); else if(v==='energy') body=vEnergy(); else if(v==='covers') body=vCovers(); else if(v==='scenes') body=vScenes(); else if(v==='sceneEdit') body=vSceneEdit(); else if(v==='autoEdit') body=vAutoEdit(); else if(v==='vacuum') body=vAmb(); else if(v==='autos') body=vAutos(); else if(v==='locks') body=vLocks(); else if(v==='alarm') body=vAlarm(); else if(v==='net') body=vNet(); else body=vSettings();
+  if(v==='home') body=vHome(); else if(v==='rooms') body=S.room?vRoom(S.room):vRooms(); else if(v==='climate') body=vClimate(); else if(v==='cams') body=vCams(); else if(v==='temps') body=vTemps(); else if(v==='energy') body=vEnergy(); else if(v==='covers') body=vCovers(); else if(v==='scenes') body=vScenes(); else if(v==='sceneEdit') body=vSceneEdit(); else if(v==='autoEdit') body=vAutoEdit(); else if(v==='vacuum') body=vAmb(); else if(v==='autos') body=vAutos(); else if(v==='locks') body=vLocks(); else if(v==='alarm') body=vAlarm(); else if(v==='net') body=vNet(); else if(v==='appl') body=vAppl(); else body=vSettings();
   $('#app').innerHTML=nav()+'<main class="'+(S.edit?'edit':'')+'">'+body+'</main>'; mountCams();
 }
 var NAV=[['home','Casa','home',0],['rooms','Stanze','rooms',0],['covers','Tapparelle','cover',1],['temps','Temperature','climate',1],['energy','Consumi','load',1],['climate','Clima','fan',0],['vacuum','Ambrogio','vacuum',1],['autos','Automazioni','scene',1],['cams','Telecamere','cam',0],['alarm','Allarme','alarm',1],['net','Rete','wifi',1],['settings','Impostazioni','settings',1]];
@@ -1669,7 +1669,7 @@ setTimeout(function(){try{var u=sessionStorage.getItem('casa_upd'); if(u){sessio
 var APLC=[['lavatrice','Lavatrice','washer'],['lavastoviglie','Lavastoviglie','dish']], APLEV=null, APLT=0;
 APLC.forEach(function(a){var k=a[0]; DYS_IDS.push('binary_sensor.ciclo_'+k,'input_boolean.'+k+'_sessione_attiva','input_datetime.'+k+'_inizio_sessione','input_number.'+k+'_energia_iniziale','sensor.'+k+'_energia_'+k,'sensor.'+k+'_potenza','sensor.'+k+'_potenza_diretta','sensor.'+k+'_oggi')});
 function aplLoad(){if(Date.now()-APLT<60000&&APLEV) return; APLT=Date.now(); var n=new Date(), m0=new Date(n.getFullYear(),n.getMonth(),1), e=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1);
-  api('GET','calendars/calendar.storico_elettrodomestici?start='+encodeURIComponent(m0.toISOString())+'&end='+encodeURIComponent(e.toISOString())).then(function(r){APLEV=(r||[]).map(function(x){var d={}; try{d=JSON.parse(x.description||'{}')}catch(_){} return {a:d.elettrodomestico,kwh:+d.kwh||0,eur:d.euro!=null?+d.euro:(+d.kwh||0)*PRICE,min:+d.durata_min||0,s:new Date(x.start.dateTime||x.start.date)}}).filter(function(x){return x.a}); try{renderSheet()}catch(_){}}).catch(function(){APLEV=APLEV||[]})}
+  api('GET','calendars/calendar.storico_elettrodomestici?start='+encodeURIComponent(m0.toISOString())+'&end='+encodeURIComponent(e.toISOString())).then(function(r){APLEV=(r||[]).map(function(x){var d={}; try{d=JSON.parse(x.description||'{}')}catch(_){} return {a:d.elettrodomestico,kwh:+d.kwh||0,eur:d.euro!=null?+d.euro:(+d.kwh||0)*PRICE,min:+d.durata_min||0,s:new Date(x.start.dateTime||x.start.date)}}).filter(function(x){return x.a}); try{renderSheet()}catch(_){} if(S.view==='appl') schedule()}).catch(function(){APLEV=APLEV||[]})}
 function aplCard(a){var k=a[0], run=sv('binary_sensor.ciclo_'+k)==='on'||sv('input_boolean.'+k+'_sessione_attiva')==='on', w=nv('sensor.'+k+'_potenza'); if(w==null) w=nv('sensor.'+k+'_potenza_diretta');
   var n=new Date(), d0=new Date(n.getFullYear(),n.getMonth(),n.getDate()), L=(APLEV||[]).filter(function(x){return x.a===k}), T=L.filter(function(x){return x.s>=d0});
   var sum=function(arr,f){return arr.reduce(function(t,x){return t+x[f]},0)}, kw=function(v){return fmt(Math.round(v*100)/100)+' kWh'}, eu=function(v){return fmt(Math.round(v*100)/100)+' €'};
@@ -1681,5 +1681,24 @@ function aplCard(a){var k=a[0], run=sv('binary_sensor.ciclo_'+k)==='on'||sv('inp
   else if(APLEV) h+='<p class="sub" style="margin:8px 0 0">Nessun ciclo questo mese</p>';
   return h+'</div>'}
 function aplSheet(){aplLoad(); var A=APLC.slice().sort(function(a,b){var ra=sv('binary_sensor.ciclo_'+a[0])==='on'?1:0, rb=sv('binary_sensor.ciclo_'+b[0])==='on'?1:0; return rb-ra}); return '<h3>Elettrodomestici</h3>'+(APLEV?'':'<p class="sub">Carico i cicli…</p>')+'<div class="aplg">'+A.map(aplCard).join('')+'</div><button class="lnk thadv" data-act="view" data-v="energy">Apri Consumi</button>'}
-document.addEventListener('click',function(e){if(e.target.closest('[data-act="apl"]')){openSheet('apl',null,true); return} if(e.target.closest('#sheet [data-act="view"][data-v="energy"]')){try{closeSheet()}catch(_){}}},true);
+document.addEventListener('click',function(e){if(e.target.closest('[data-act="apl"]')){e.stopPropagation(); if(S.sheet) closeSheet(); S.view='appl'; S.room=null; render(); scrollTo(0,0); return} if(e.target.closest('#sheet [data-act="view"][data-v="energy"]')){try{closeSheet()}catch(_){}}},true);
+
+/*PAGINA ELETTRODOMESTICI v178*/
+var APEN={fryer:'sensor.cucina_friggitrice_aria_consumption',coffee:'sensor.cucina_macchina_del_caffe_cialde_consumption',bottle:'sensor.smart_switch_23062102673714510d0348e1e9cb156c_consumption'}, APM={}, APMT=0;
+function apEn(a){return a[3]||APEN[a[1]]||null}
+APPL.forEach(function(a){var e=apEn(a); if(e&&DYS_IDS.indexOf(e)<0) DYS_IDS.push(e)});
+function apToday(a){var e=apEn(a); return e?numS(e):null}
+function apMonthLoad(){if(Date.now()-APMT<300000) return; APMT=Date.now(); APPL.forEach(function(a){var e=apEn(a); if(!e) return; send({type:'recorder/statistic_during_period',statistic_id:e,calendar:{period:'month'},types:['change']}).then(function(r){var v=r&&r.change!=null?r.change:null; var u=((S.states[e]&&S.states[e].attributes.unit_of_measurement)||'').toLowerCase(); if(v!=null&&u==='wh') v/=1000; APM[e]=v; schedule()}).catch(function(){})})}
+function vAppl(){apMonthLoad(); aplLoad();
+  var R=APPL.map(function(a){var w=numS(a[2]), e=apEn(a), t=apToday(a), m=e?APM[e]:null; if(m!=null&&t!=null&&m<t) m=t; return {a:a,w:w,t:t,m:m,run:w!=null&&w>30}}).filter(function(x){return S.states[x.a[2]]||apEn(x.a)});
+  var st=0,sm=0; R.forEach(function(x){st+=x.t||0; sm+=x.m||0}); var nr=R.filter(function(x){return x.run}).length;
+  var eu=function(v){return fmt(Math.round(v*PRICE*100)/100)+' €'}, kw=function(v){return v==null?'—':fmt(Math.round(v*100)/100)};
+  var h=pageHead('Elettrodomestici',nr?nr+' in funzione adesso':'Nessuno in funzione adesso','<button class="tbtn" data-act="view" data-v="energy">Consumi</button>');
+  h+='<div class="wdgs">'+widget('w-in','load','Oggi',kw(st),' kWh',eu(st)+' · solo elettrodomestici',null,'')+widget('w-out','load','Questo mese',kw(sm),' kWh',eu(sm)+' · solo elettrodomestici',null,'')+'</div>';
+  h+='<h2>Lavatrice e lavastoviglie</h2>'+(APLEV?'':'<p class="sub">Carico i cicli…</p>')+'<div class="aplg" style="margin-top:0">'+APLC.slice().sort(function(a,b){return (sv('binary_sensor.ciclo_'+b[0])==='on'?1:0)-(sv('binary_sensor.ciclo_'+a[0])==='on'?1:0)}).map(aplCard).join('')+'</div>';
+  var mx=0; R.forEach(function(x){mx=Math.max(mx,x.m||0)}); R.sort(function(a,b){return (b.run-a.run)||((b.m||0)-(a.m||0))});
+  h+='<h2>Consumi per elettrodomestico</h2><div class="ecard apt"><div class="aptr aph"><span></span><span>Adesso</span><span>Oggi</span><span>Mese</span></div>'+R.map(function(x){var p=mx>0?Math.max(2,Math.round((x.m||0)/mx*100)):0; return '<div class="aptr'+(x.run?' on':'')+'"><span class="aptn"><i>'+apSvg(x.a[1])+'</i><b>'+esc(x.a[0])+'</b></span><span class="aptw">'+(x.w!=null?fW(Math.round(x.w)):'—')+'</span><span>'+kw(x.t)+' kWh<small>'+(x.t!=null?eu(x.t):'')+'</small></span><span>'+kw(x.m)+' kWh<small>'+(x.m!=null?eu(x.m):'')+'</small></span><span class="eb b aptb"><i style="width:'+p+'%"></i></span></div>'}).join('')+
+    '<div class="aptr apsum"><span class="aptn"><b>Totale</b></span><span></span><span>'+kw(st)+' kWh<small>'+eu(st)+'</small></span><span>'+kw(sm)+' kWh<small>'+eu(sm)+'</small></span></div></div>';
+  return h}
+setInterval(function(){if(S.view==='appl'&&!document.hidden){APLT=0; aplLoad(); apMonthLoad()}},300000);
 })();
