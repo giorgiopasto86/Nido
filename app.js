@@ -90,6 +90,7 @@ function onReady(){
     S.devs={}; r[2].forEach(function(d){S.devs[d.id]=d});
     S.user=r[3];
     if(r[4]&&r[4].value){CFG=Object.assign(clone(DEF),r[4].value);store('casa_cfg',CFG)}
+    if(r[4]){var _p=cfgReady; cfgReady=true; if(!_p&&cfgDirty&&!(r[4].value)) saveCfg()}
     applyTheme(); build(); subscribeEntities();
   }).catch(function(e){toast('Errore: '+(e.message||e.code||'sconosciuto'))});
 }
@@ -116,8 +117,10 @@ function call(domain,service,data){
 
 /* ---------------- CONFIG ---------------- */
 var saveT=null;
+var cfgReady=false, cfgDirty=false;
 function saveCfg(){
   store('casa_cfg',CFG); clearTimeout(saveT);
+  if(!cfgReady){cfgDirty=true; return}
   saveT=setTimeout(function(){send({type:'frontend/set_user_data',key:CFG_KEY,value:CFG}).catch(function(){})},700);
 }
 function ecfg(id){return CFG.ents[id]||{}}
