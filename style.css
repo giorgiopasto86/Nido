@@ -742,3 +742,4 @@ html[data-mode=dark] .grpc .scenes.hsc+.grpl{border-color:rgba(255,255,255,.08)}
 .sgrp.scenes{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-top:12px}
 .sgrp.lkrow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
 html[data-mode=dark] .hcd.hc-lk.warn{background:#3a3220}
+.hcards .hc-al{order:1}.hcards .hc-th{order:2}.hcards .hc-ap{order:3}.hcards .hc-vc{order:4}.hcards .hc-sc{order:5}.hcards .hc-lk{order:6}
