@@ -1251,3 +1251,5 @@ html[data-mode=dark] .ap0{background:#232327}html[data-mode=dark] .ap0 i{backgro
 .erow.nwr .enm,.e2col .erow .enm{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.25;word-break:break-word}
 .erow.nwr .enm small,.e2col .erow .enm small{white-space:normal!important}
 .erow.nwr .rkv b{font-variant-numeric:tabular-nums}
+/*AP senza sfondo v166*/
+.apg>div,.apg .on,.ap0,html[data-mode=dark] .apg>div,html[data-mode=dark] .apg .on,html[data-mode=dark] .ap0{background:transparent!important;padding-left:0!important}
