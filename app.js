@@ -1425,9 +1425,9 @@ function vHome(){
   if(sc.length) h+=B('b-sc sp4',L('SCENE')+'<button class="lnk bmod" data-act="view" data-v="settings">Modifica</button><div class="bchips">'+sc.map(function(id){return '<button class="bchip'+(scActive(id)?' on':'')+'" data-act="scene" data-id="'+id+'">'+(scIconOf(id)||svg('scene'))+'<span>'+esc(name(id))+'</span></button>'}).join('')+'</div>');
   // serrature
   var lk=LOCKS.map(function(l){return l[0]}).filter(function(id){return S.states[id]});
-  if(lk.length) h+=B('b-lk sp4',L('SERRATURE')+'<div class="blks">'+lk.map(function(id){return '<button class="blk '+lkCol(id)+'" data-act="lkopen" data-id="'+id+'">'+svg('lock')+'<span><b>'+esc(LOCKN[id]||name(id))+'</b> · '+esc(label(id).toLowerCase())+'</span></button>'}).join('')+'</div>');
+  if(lk.length) h+=B('b-lk sp4',L('SERRATURE')+'<div class="bico">'+lk.map(function(id){return '<button class="bic lk '+lkCol(id)+'" data-act="lkopen" data-id="'+id+'"><i>'+svg('lock')+'</i><b>'+esc(LOCKN[id]||name(id))+'</b><small>'+esc(label(id))+'</small></button>'}).join('')+'</div>');
   var fav=CFG.favorites.filter(function(id){return S.states[id]});
-  if(fav.length) h+=B('b-fv sp4',L('PREFERITI')+'<div class="bfvs">'+fav.map(function(id){var k=kind(id), on=isOn(id)&&!na(id), w=on?pwOf(id):null; return '<button class="bfv '+k+(on?' on':'')+(na(id)?' na':'')+'" data-act="tile" data-id="'+id+'"><i>'+icon(id)+'</i><span><b>'+esc(name(id))+'</b><small>'+esc(label(id))+(w!=null&&w>=1?' · '+fW(w):'')+'</small></span><em class="tg"></em></button>'}).join('')+'</div>');
+  if(fav.length) h+=B('b-fv sp4',L('PREFERITI')+'<div class="bico">'+fav.map(function(id){var k=kind(id), on=isOn(id)&&!na(id); return '<button class="bic bfv '+k+(on?' on':'')+(na(id)?' na':'')+'" data-act="tile" data-id="'+id+'"><i>'+icon(id)+'</i><b>'+esc(name(id))+'</b><small>'+esc(label(id))+'</small></button>'}).join('')+'</div>');
   var ev=evCard(); if(ev) h+=B('b-ev sp4',L('ULTIMI EVENTI')+ev.replace('<h2>Ultimi eventi</h2>',''));
   h+='</div>';
   return h;
