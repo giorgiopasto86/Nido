@@ -1200,3 +1200,14 @@ html[data-mode=dark] .ths.dys.g{background:#16241c}html[data-mode=dark] .ths.dys
 .apg .on{background:#eef5f0}.apg .on i{background:#5f8f6f;color:#fff}.apg .on small{color:#3f6f50;font-weight:600}
 html[data-mode=dark] .apg>div{background:#232327}html[data-mode=dark] .apg i{background:#2c2c2e}
 html[data-mode=dark] .apg .on{background:#16241c}html[data-mode=dark] .apg .on small{color:#8fc19f}
+/*AP2 dinamico v160*/
+.b-ap2{justify-content:flex-start}
+.apg{flex:1;align-content:stretch}
+.apg.n1{grid-template-columns:1fr}.apg.n2{grid-template-columns:1fr 1fr}
+.apg.n1>div{padding:8px 12px;gap:12px}.apg.n1 i{width:40px;height:40px}.apg.n1 i svg{width:22px;height:22px}
+.apg.n1 b{font-size:16px!important}.apg.n1 small{font-size:20px!important;font-weight:600!important;margin-top:2px}
+.apg.n2 i{width:32px;height:32px}.apg.n2 b{font-size:14px!important}.apg.n2 small{font-size:15px!important;font-weight:600!important}
+.ap0{flex:1;display:flex;align-items:center;gap:12px;margin-top:8px;padding:8px 12px;border-radius:11px;background:#f5f5f7}
+.ap0 i{width:40px;height:40px;border-radius:50%;background:#fff;display:grid;place-items:center;color:#8e8e93;flex:none}.ap0 i svg{width:20px;height:20px}
+.ap0 span{display:flex;flex-direction:column}.ap0 b{font-size:16px!important;margin:0!important}.ap0 small{font-size:12px;color:#86868b}
+html[data-mode=dark] .ap0{background:#232327}html[data-mode=dark] .ap0 i{background:#2c2c2e}
