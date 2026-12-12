@@ -864,3 +864,12 @@ html[data-mode=dark] .bic.lk.ok i{background:#1d3326}html[data-mode=dark] .bic.l
 html[data-mode=dark] .bic.lk.wa i{background:#4a3c18}html[data-mode=dark] .bic.lk.wa i svg{stroke:#f5c35a}html[data-mode=dark] .bic.lk.wa small{color:#f5c35a}
 html[data-mode=dark] .bic.lk.al i{background:#4a1f1b}html[data-mode=dark] .bic.lk.al i svg{stroke:#ff8a7a}
 html[data-mode=dark] .bic.bfv.on i{background:#5f8f6f}html[data-mode=dark] .bic.bfv.light.on i{background:#f5b82e}
+/*BICO compatto v131*/
+.b-lk,.b-fv{padding:10px 12px 9px!important}
+.b-lk .bico,.b-fv .bico{margin-top:6px;gap:2px}
+.bic{gap:3px}
+.bic i{width:36px;height:36px}
+.bic i svg{width:17px!important;height:17px!important}
+.bx .bic b{font-size:10.5px;font-weight:500}
+.bic small{display:none}
+@media(min-width:1000px){.b-lk,.b-fv{grid-column:span 4}}
