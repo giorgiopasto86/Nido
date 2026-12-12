@@ -131,7 +131,7 @@ function setR(id,k,v){var o=CFG.rooms[id]||{}; if(v===''||v==null||v===false) de
 function applyTheme(){
   if(!CFG.nido){CFG.nido=1; CFG.accent=SAGE; try{saveCfg()}catch(e){}}
   var t=CFG.theme==='auto'?(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'):CFG.theme;
-  var r=document.documentElement; r.dataset.theme=t; r.dataset.size=CFG.size; if(!CFG.mode) CFG.mode='light'; var md=CFG.mode; if(md==='auto') md=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'; r.dataset.mode=md;
+  var r=document.documentElement; r.dataset.theme=t; r.dataset.size=CFG.size; if(!CFG.mode) CFG.mode='light'; var md=CFG.mode; if(md==='sun'||(md==='auto'&&isIpad())){var _su=S.states&&S.states['sun.sun']; md=_su?(_su.state==='below_horizon'?'dark':'light'):(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')} else if(md==='auto') md=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'; r.dataset.mode=md;
   r.style.setProperty('--accent',CFG.accent); if(CFG.radius===22) CFG.radius=16; r.style.setProperty('--radius',CFG.radius+'px');
   $('#bg').className=CFG.bg;
   var m=document.querySelector('meta[name=theme-color]'); if(m) m.content=r.dataset.mode==='dark'?'#0f0f11':'#f5f5f7';
@@ -279,7 +279,7 @@ function label(id){
 /* ---------------- RENDER ---------------- */
 var rq=false;
 function schedule(){ if(rq) return; rq=true; requestAnimationFrame(function(){rq=false; render(); if(S.sheet&&S.sheet.live) renderSheet();}); }
-function render(){
+function render(){if(CFG.mode==='sun'||(CFG.mode==='auto'&&isIpad())){var _s=S.states['sun.sun']; if(_s&&document.documentElement.dataset.mode!==(_s.state==='below_horizon'?'dark':'light')) applyTheme()}
   var a=document.activeElement; if(a&&a.closest&&a.closest('#app')&&(a.type==='text'||a.type==='range'||a.type==='color')) return;
   if(S.drag) return;
   if(!S.ready){ $('#app').innerHTML='<div class="splash"><div class="logo">'+svg('home')+'</div>'+(S.connected?'Carico i dispositivi…':'Connessione a casa…')+'</div>'; return; }
@@ -366,7 +366,7 @@ function seg(key,opts){return '<div class="seg">'+opts.map(function(o){return '<
 function vSettings(){
   var h=pageHead('Impostazioni','<span class="conn'+(S.connected?'':' off')+'"></span>'+(S.connected?'Connesso a Home Assistant':'Non connesso')+(S.user?' · '+esc(S.user.name):''));
   h+='<h2>Aspetto</h2><div class="card">';
-  h+='<div class="field">Tema'+seg('mode',[['light','Chiaro'],['dark','Scuro'],['auto','Automatico']])+'</div>';
+  h+='<div class="field">Tema'+seg('mode',[['light','Chiaro'],['dark','Scuro'],['auto','Automatico'],['sun','Alba/tramonto']])+'</div>';
   
   h+='<div class="field">Colore<div class="colors">'+ACCENTS.map(function(c){return '<button data-act="cfg" data-k="accent" data-v="'+c+'" style="background:'+c+'" class="'+(CFG.accent===c?'sel':'')+'"></button>'}).join('')+'<input type="color" data-in="accent" value="'+esc(CFG.accent)+'"></div></div>';
   
