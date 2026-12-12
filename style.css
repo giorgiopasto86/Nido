@@ -590,5 +590,3 @@ html[data-mode=dark]{--text:#f2f2f4 !important;--muted:#98989d !important;--bg:#
 html[data-mode=dark] .rmc:not(.lit){background:linear-gradient(160deg,color-mix(in srgb,var(--c) 22%,#1e1e20),#1e1e20 120%) !important;border-color:rgba(255,255,255,.06) !important}
 html[data-mode=dark] .rmc:not(.lit) .rmi{color:color-mix(in srgb,var(--c) 70%,#fff) !important}
 
-/*ECOLS2*/
-@media (min-width:700px){.ecols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:16px!important}}
