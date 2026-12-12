@@ -1549,7 +1549,7 @@ function remBlock(){var R=remItems();
   return '<small class="bl">PROMEMORIA'+(R.length>4?' · '+R.length:'')+'</small>'+(R.length?'<ul class="rem">'+R.slice(0,4).map(function(r){return '<li>'+esc(r.t)+'</li>'}).join('')+'</ul>':'<b class="bmid dwc">Niente da fare</b><span class="bs">tutto in ordine</span>')}
 function remSheet(){var R=remItems(), ri=(CFG.remIgn||[]).length, rl=ri?'<button class="lnk thadv" data-act="remrst">Mostra di nuovo i '+ri+' ignorati</button>':''; if(!R.length) return '<h3>Promemoria</h3><p class="sub" style="margin-top:10px">Tutto in ordine, niente da fare.</p>'+rl;
   var U=R.filter(function(r){return r.a==='upd'&&r.btn&&!r.bat}); var top=U.length>1?'<button class="nbt updall" data-act="updall">Aggiorna tutto ('+U.length+')</button>':'';
-  return '<h3>Promemoria</h3>'+top+'<div class="reml">'+R.map(function(r,i){return '<div class="remr"><i>'+svg(r.ic)+'</i><span><b>'+esc(r.t)+'</b>'+(r.sub||r.note?'<small>'+esc(r.sub||r.note)+'</small>':'')+'</span>'+(r.btn?'<button class="nbt" data-act="remdo" data-i="'+i+'">'+r.btn+'</button>':'')+'</div>'}).join('')+'</div>'+rl}
+  return '<h3>Promemoria</h3>'+top+'<button class="lnk thadv" style="margin:8px 0 0" data-act="remack">Azzera: mostra solo i nuovi</button><div class="reml">'+R.map(function(r,i){return '<div class="remr"><i>'+svg(r.ic)+'</i><span><b>'+esc(r.t)+'</b>'+(r.sub||r.note?'<small>'+esc(r.sub||r.note)+'</small>':'')+'</span>'+(r.btn?'<button class="nbt" data-act="remdo" data-i="'+i+'">'+r.btn+'</button>':'')+'</div>'}).join('')+'</div>'+rl}
 document.addEventListener('click',function(e){if(e.target.closest('[data-act="rems"]')){openSheet('rem',null,true); return}
   if(e.target.closest('[data-act="updall"]')){var U=remItems().filter(function(r){return r.a==='upd'&&r.btn&&!r.bat}); S.confirm=function(){Promise.all(U.map(function(r){return call('update','install',{entity_id:r.v}).catch(function(){})})).then(function(){toast(U.length+' aggiornamenti avviati')})}; openSheet('confirm',{title:'Installare '+U.length+' aggiornamenti?',text:U.map(function(r){return r.t.replace('Aggiornamento: ','')}).join(', ')+'. Alcuni dispositivi potrebbero riavviarsi e restare offline per qualche minuto.',ok:'Aggiorna tutto'}); return}
   var b=e.target.closest('[data-act="remdo"]'); if(!b) return; var r=remItems()[+b.getAttribute('data-i')]; if(!r) return;
@@ -1621,7 +1621,13 @@ function devProbs(){var R=[]; if(!ALLST||!S.reg||!S.devs) return R; var ign=CFG.
     var b=st.filter(function(x){var a=x.attributes||{}; return a.device_class==='battery'&&x.state!=='unavailable'})[0];
     if(b){var low=b.entity_id.indexOf('binary_sensor.')===0?b.state==='on':(parseFloat(b.state)<20); if(low) R.push({t:'Batteria '+(b.entity_id.indexOf('binary_sensor.')===0?'scarica':Math.round(parseFloat(b.state))+'%')+': '+nm,sub:'da cambiare presto',ic:'alarm',btn:'Ignora',a:'ign',v:di})}});
   return R}
-var _remItems0=remItems; remItems=function(){var R=_remItems0(); return devProbs().concat(R)};
+var _remItems0=remItems; function remKey(r){if(r.a==='ign') return (/^Scollegato/.test(r.t)?'dev:':'bat:')+r.v; if(r.a==='amb') return 'amb:'+r.v; if(r.a==='upd') return 'upd:'+r.v; return 'x:'+String(r.t).replace(/[\d%.,]+/g,'').trim()}
+function remAll(){var R=devProbs().concat(_remItems0()); R.forEach(function(r){r.k=remKey(r)}); return R}
+remItems=function(){var R=remAll(), ack=CFG.remAck||{};
+  if(ALLST&&typeof cfgReady!=='undefined'&&cfgReady){ if(!CFG.remAckV){CFG.remAckV=1; ack={}; R.forEach(function(r){ack[r.k]=1}); CFG.remAck=ack; saveCfg()}
+    else {var cur={}, ch=false; R.forEach(function(r){cur[r.k]=1}); Object.keys(ack).forEach(function(k){if(!cur[k]){delete ack[k]; ch=true}}); if(ch){CFG.remAck=ack; saveCfg()}}}
+  return R.filter(function(r){return !ack[r.k]})};
+document.addEventListener('click',function(e){if(!e.target.closest('[data-act="remack"]')) return; var ack=CFG.remAck||{}; remAll().forEach(function(r){ack[r.k]=1}); CFG.remAck=ack; saveCfg(); toast('Promemoria azzerati: da ora vedrai solo quelli nuovi'); render(); try{renderSheet()}catch(_){}});
 document.addEventListener('click',function(e){var b=e.target.closest('[data-act="remdo"]'); if(!b) return; var r=remItems()[+b.getAttribute('data-i')]; if(!r||r.a!=='ign') return;
   CFG.remIgn=(CFG.remIgn||[]).concat([r.v]); saveCfg(); toast('Non lo segnalo più'); render(); try{renderSheet()}catch(_){}});
 document.addEventListener('click',function(e){if(!e.target.closest('[data-act="remrst"]')) return; CFG.remIgn=[]; saveCfg(); toast('Segnalazioni ripristinate'); render(); try{renderSheet()}catch(_){}});
