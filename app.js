@@ -1461,6 +1461,8 @@ function vHome(){
   var ev=evCard(); if(ev) h+=B('b-ev sp4',L('ULTIMI EVENTI')+ev.replace('<h2>Ultimi eventi</h2>',''));
   h+=netm;
   h+=B('b-dw sp2',doorsBlock(),'data-act="view" data-v="alarm"')+(S.states[DYS]?B('b-dy sp2'+(S.states[DYS].state==='on'?' on':''),dysBlock(),'data-act="dys"'):'')+B('b-rem sp2',remBlock(),'data-act="rems"');
+  var CL2=[]; try{CL2=camList().filter(function(c){return c.ok})}catch(_){}
+  if(CL2.length) h+=B('b-camr sp6','<div class="camr">'+CL2.map(function(c){return '<div class="camt" data-act="cam" data-id="'+c.id+'" data-camslot="'+c.id+'"><span>'+esc(c.name)+'</span></div>'}).join('')+'</div>');
   h+='</div></div>';
   return h;
 }
