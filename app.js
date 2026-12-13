@@ -855,7 +855,7 @@ function vHome(){
   h+='<div class="wdgs">';
   var wti=wsv(WSI+'temperatura'), wto=wsv(WSO+'temperatura'), whi=wsv(WSI+'umidita'), wco=wsv(WSI+'anidride_carbonica'), who=wsv(WSO+'umidita');
   if(wti!=null) h+=widget('w-in','climate','Interna',fmt(wti),'°',(whi!=null?'umidità '+whi+'%':'')+(wco!=null?' · CO₂ '+Math.round(wco)+' ppm':''),'temps'); else h+=widget('w-in','climate','Interna',mi!=null?fmt(mi):'—','°',t.length?'min '+fmt(Math.min.apply(null,t))+'° · max '+fmt(Math.max.apply(null,t))+'°':'','temps');
-  var wtw=w?Number(w.attributes.temperature):null, sunny=wto!=null&&wtw!=null&&!isNaN(wtw)&&wto-wtw>4; if(sunny){wto=null}
+  var wtw=w?Number(w.attributes.temperature):null, sunny=wto!=null&&wtw!=null&&!isNaN(wtw)&&false; /*v204 solo Netatmo*/
   h+=widget('w-out',w?wxIcon(w.state):'cloud','Esterna',wto!=null?fmt(wto):(w?fmt(w.attributes.temperature):'—'),'°',(sunny?'meteo · sensore al sole · ':'')+(w?esc((WX[w.state]||[w.state])[0]):'')+(wto!=null?(who!=null?(w?' · ':'')+'umidità '+who+'%':''):(w&&w.attributes.humidity!=null?' · umidità '+Math.round(w.attributes.humidity)+'%':'')),'temps');
   h+=widget('w-pw '+lvl,'bolt','Consumo casa',pw==null?'—':(pw>=1000?fmt(pw/1000):Math.round(pw)),pw!=null&&pw>=1000?' kW':' W',(energyToday!=null?'oggi '+fmt(energyToday)+' kWh · '+eur(energyToday):'oggi …'),'energy','<div class="wbar"><i style="width:'+pct+'%"></i></div>');
   h+='</div>'+sunRow();
@@ -1438,7 +1438,7 @@ function vHome(){
   h+=B('b-en sp2 rw2',L('CONSUMO ADESSO')+'<b class="bbig">'+(pw==null?'—':(pw>=1000?fmt(Math.round(pw/100)/10)+'<em> kW</em>':Math.round(pw)+'<em> W</em>'))+'</b><span class="bs">'+(energyToday!=null?'oggi '+fmt(Math.round(energyToday*10)/10)+' kWh · '+eur(energyToday):'oggi …')+'</span>'+(bars?'<div class="bbars">'+bars+'</div>':''),'data-act="view" data-v="energy"');
   // temperature
   var t=indoorTemps(), mi=median(t), w=null; for(var k=0;k<M.weather.length;k++){var x=S.states[M.weather[k]]; if(okS(x)&&x.attributes.temperature!=null){w=x;break}}
-  var wti=wsv(WSI+'temperatura'), wto=wsv(WSO+'temperatura'), wtw=w?Number(w.attributes.temperature):null; if(wto!=null&&wtw!=null&&!isNaN(wtw)&&wto-wtw>4) wto=null;
+  var wti=wsv(WSI+'temperatura'), wto=wsv(WSO+'temperatura'), wtw=w?Number(w.attributes.temperature):null; /*v204 solo Netatmo, meteo solo se non risponde*/
   var tin=wti!=null?wti:mi, tout=wto!=null?wto:wtw;
   h+=B('b-t',L('DENTRO')+'<b>'+(tin!=null?fmt(tin)+'°':'—')+'</b>','data-act="view" data-v="temps"');
   h+=B('b-t',L('FUORI')+'<b>'+(tout!=null?fmt(tout)+'°':'—')+'</b>'+(w?'<span class="bs">'+esc((WX[w.state]||[w.state])[0])+'</span>':''),'data-act="view" data-v="temps"');
