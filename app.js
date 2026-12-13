@@ -1732,7 +1732,7 @@ function aplCard(a){var k=a[0], run=sv('binary_sensor.ciclo_'+k)==='on'||sv('inp
   return h+'</div>'}
 
 /*STORICO v181 (proposta A)*/
-var BASEKW=0.07, HS0=new Date(2026,11,7).getTime(), NEN='sensor.nen_electricity_consumption_ytd', NENLAG=3, NEN0=null; DYS_IDS.push('sensor.nen_electricity_consumption_ytd');
+var BASEKW=0.07, HSLF=0.92, /*v216 come Netatmo: le linee fanno circa il 92% del totale (12/12: 9,05 su 9,86)*/ HS0=new Date(2026,11,7).getTime(), NEN='sensor.nen_electricity_consumption_ytd', NENLAG=3, NEN0=null; DYS_IDS.push('sensor.nen_electricity_consumption_ytd');
 function hsIcon(x){var n=(x.nm+' '+x.id).toLowerCase(), A=[[/lavatrice/,'washer'],[/lavastoviglie/,'dish'],[/forno/,'oven'],[/induzione/,'hob'],[/frigo/,'fridge'],[/friggitrice/,'fryer'],[/caff/,'coffee'],[/brezza|babajm|smart_switch_2306/,'bottle'],[/wallbox|ricarica auto/,'ev']];
   for(var i=0;i<A.length;i++) if(A[i][0].test(n)) return apSvg(A[i][1]);
   var B=[[/prese/,'plug'],[/luce|luci/,'light'],[/tapparell/,'cover'],[/cdz|clima|condiz|mitsubishi|\blg\b/,'climate'],[/domotica|nas|rack|rete/,'nas'],[/multimedia|tv/,'sofa'],[/ambrogio/,'vacuum'],[/cucina/,'kitchen'],[/garage/,'garage']];
@@ -1749,7 +1749,7 @@ function hsRange(){var m=HS.mode, r=HS.ref?new Date(HS.ref):new Date(), a, b, pe
 function hsSlots(R){var o=[], d=new Date(R.a);
   while(d<R.b){o.push(new Date(d)); if(R.per==='hour') d=new Date(d.getTime()+3600000); else if(R.per==='day') d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1); else d=new Date(d.getFullYear(),d.getMonth()+1,1)} return o}
 function hsDevList(){var Q='quadro_elettrico', LKS={}; Object.keys(LKIDS).forEach(function(p){LKIDS[p].forEach(function(k){LKS[k]=p})});
-  var list=M.ids.filter(function(id){return /^(switch|light)\./.test(id)&&(sensOf(M.td,id)||KTD[id])});
+  var list=M.ids.filter(function(id){return /^(switch|light)\./.test(id)&&(sensOf(M.td,id)||KTD[id]||id==='switch.generale_luce')}); /*v216 Generale luce mancava (non ha sensore _oggi)*/
   var seen={}, out=[]; list.forEach(function(id){var e=KTD[id]||sensOf(M.td,id); if(id==='switch.generale_luce') e='sensor.generale_luce_energia_da_lettura_diretta'; if(!e||seen[e]) return; if(areaOf(id)!==Q&&kind(id)==='light') return; seen[e]=1; out.push({id:id,e:e,line:areaOf(id)===Q,nm:name(id,areaOf(id)===Q?Q:areaOf(id)),sub:LKS[id]||KIDSET[id]})});
   Object.keys(KTD).forEach(function(id){if(!seen[KTD[id]]&&S.states[id]){seen[KTD[id]]=1; out.push({id:id,e:KTD[id],nm:name(id,areaOf(id)),sub:KIDSET[id]})}});
   var aft=HS&&hsRange&&(function(){try{var R=hsRange(); return (HS.sel!=null?HS.sel:R.a.getTime())>=GARSW}catch(_){return false}})(); out.forEach(function(x){if(x.id==='switch.prese_garage'){x.sub=aft?'switch.wallbox':null; if(!aft) x.until=GARSW} if(x.id==='switch.wallbox'){x.e=GARN; x.line=true; x.nm='Garage'}});
@@ -1781,10 +1781,10 @@ function vHist0(){hsLoad(); var R=hsRange(), sl=hsSlots(R), now=Date.now(), eu=H
   var D=HS.devs;
   if(D&&D.length&&HS.data){var c0=(HS.mode==='day'||HS.mode==='week'||!NEN0)?HS0:NEN0, c0s=hsSlotOf(R,c0), tt=0;
     if(HS.sel!=null) tt=HS.sel>=c0s&&selV!=null?selV:0; else sl.forEach(function(d,i){if(d.getTime()>=c0s&&vals[i]!=null) tt+=vals[i]});
-    var top=0; D.forEach(function(x){if(!x.sub&&!x.um) top+=x.v}); D=D.filter(function(x){return !x.um}); if(top>0.05&&tt>0){var fk=tt/top; D=D.map(function(x){return Object.assign({},x,{v:x.v*fk})})} /*v215 linee riportate in proporzione al totale (scelta Giorgio: niente voci buchi/non misurato)*/ D.sort(function(a,b){return b.v-a.v})}
+    var top=0; D.forEach(function(x){if(!x.sub&&!x.um) top+=x.v}); D=D.filter(function(x){return !x.um}); if(top>0.05&&tt>0){var fk=HSLF*tt/top; D=D.map(function(x){return Object.assign({},x,{v:x.v*fk})})} /*v215 linee riportate in proporzione al totale (scelta Giorgio: niente voci buchi/non misurato)*/ D.sort(function(a,b){return b.v-a.v})}
   var dm=D&&D.length?D[0].v:1;
   h+='<h2>Chi ha consumato di più<small>'+(HS.sel!=null?'nel periodo selezionato':'nel periodo')+'</small></h2><div class="ecard">'+(D==null?'<div class="hint">Carico…</div>':D.length?D.map(function(x){var p=Math.max(2,Math.round(x.v/dm*100)); if(x.um) return '<div class="erow nwr hsum"><span class="eic">'+svg('stop')+'</span><span class="enm">'+esc(x.nm)+'<small>'+esc(x.ut||'')+'</small></span><span class="rkv"><b>'+val(x.v)+'</b><em>'+(eu?fmt(Math.round(x.v*10)/10)+' kWh':fmt(Math.round(x.v*PRICE*100)/100)+' €')+'</em></span><span class="eb b"><i style="width:'+Math.max(2,Math.round(x.v/dm*100))+'%"></i></span></div>'; return '<div class="erow nwr'+(x.line?' rkl':'')+'" data-act="edet" data-id="'+x.id+'"><span class="eic">'+hsIcon(x)+'</span><span class="enm">'+esc(x.nm)+'<small>'+(x.line?'Linea del quadro':x.sub?'sotto '+esc(name(x.sub,'quadro_elettrico')):'')+'</small></span><span class="rkv"><b>'+val(x.v)+'</b><em>'+(eu?fmt(Math.round(x.v*10)/10)+' kWh':fmt(Math.round(x.v*PRICE*100)/100)+' €')+'</em></span><span class="eb b"><i style="width:'+p+'%"></i></span></div>'}).join(''):'<div class="hint">Nessun dato per questo periodo</div>')+'</div>';
-  h+='<p class="sub" style="margin-top:8px">Il totale viene dal contatore NeN (dati dall’ottobre 2026, arrivano con 3 giorni di ritardo); gli ultimi giorni e l’ora per ora da Shelly + garage. I valori delle linee sono riportati in proporzione al totale, per recuperare i minuti in cui i misuratori Netatmo erano scollegati.</p>';
+  h+='<p class="sub" style="margin-top:8px">Il totale viene dal contatore NeN (dati dall’ottobre 2026, arrivano con 3 giorni di ritardo); gli ultimi giorni e l’ora per ora da Shelly + garage. I valori delle linee sono corretti per i minuti in cui i misuratori Netatmo erano scollegati, come nell’app Netatmo.</p>';
   return h}
 document.addEventListener('click',function(e){var t=e.target, b;
   if(b=t.closest('[data-hsm]')){HS.mode=b.getAttribute('data-hsm'); HS.sel=null; render(); return}
