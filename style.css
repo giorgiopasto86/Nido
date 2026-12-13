@@ -1558,3 +1558,8 @@ html[data-mode=dark] .w-hist .wl i{background:#1f3326!important;color:#8fc09e}
 @container (min-width:720px){.bx.b-remm{display:none!important}}
 /*v218 iPad/Mac: niente barra avvisi in Home (Giorgio: la Home deve stare in una schermata)*/
 html.ipad .attn{display:none!important}
+
+/*v223 Storico figli sotto il padre*/
+.erow.ekid.hsk2{padding-left:46px}.erow.ekid.hsk3{padding-left:64px}
+.erow.ekid .rkv b{font-size:13px;font-weight:500}
+html[data-mode=dark] .erow.ekid .enm{color:#c7c7cc}
