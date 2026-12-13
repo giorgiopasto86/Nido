@@ -1740,24 +1740,3 @@ html[data-mode=dark] .rpavg{border-color:rgba(143,193,159,.6)}html[data-mode=dar
 html[data-mode=dark] .hsb.gas i{background:#2b4560}
 @media(min-width:900px){.rpa{grid-template-columns:1fr 1fr}}
 html[data-mode=dark] .rph .rpk{background:rgba(255,255,255,.12);border:0}html[data-mode=dark] .rph .rpk i{background:rgba(255,255,255,.18);color:#fff}html[data-mode=dark] .rph .rpk small,html[data-mode=dark] .rph .rpk em{color:rgba(255,255,255,.8)}
-/*v242 Elettrodomestici "tutti in fila" (apc4)*/
-.apc4{position:relative;container-type:inline-size}
-.apc4 .apfh{display:block;font-size:12px;font-weight:600;color:#5f8f6f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
-.apf{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin:auto 0;padding-top:8px}
-@container (max-width:300px){.apf{grid-template-columns:repeat(4,1fr);gap:8px 4px}}
-.apfi{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
-.apfi i{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#f2f3f2;color:#b3b9b4}
-.apfi i svg{width:17px;height:17px}
-.apfi small{font-size:10.5px;line-height:1.1;color:#b3b9b4;font-weight:500;white-space:nowrap}
-.apfi.a i{background:#5f8f6f;color:#fff;box-shadow:0 0 0 3px rgba(95,143,111,.18)}
-.apfi.a small{color:#3f6b4f;font-weight:700}
-.b-vc .apc4 .apfh{font-size:11px}
-.b-vc .apf{grid-template-columns:repeat(8,1fr);gap:2px;padding-top:4px;margin:0}
-.b-vc .apfi i{width:20px;height:20px;box-shadow:none!important}.b-vc .apfi i svg{width:12px;height:12px}
-.b-vc .apfi small{display:none}
-html[data-mode=dark] .apfi i{background:#2c2c2e;color:#6e6e73}
-html[data-mode=dark] .apfi.a i{background:#5f8f6f;color:#fff;box-shadow:0 0 0 3px rgba(95,143,111,.3)}
-html[data-mode=dark] .apfi small{color:#6e6e73}html[data-mode=dark] .apfi.a small{color:#9cc9a9}
-html[data-mode=dark] .apc4 .apfh{color:#9cc9a9}
-.apfn{display:none}
-.b-vc .apfn{display:block;font-size:11px;line-height:1.25;color:#86868b;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
