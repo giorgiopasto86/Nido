@@ -1624,3 +1624,24 @@ html[data-mode=dark] .b-vc>div.gon{background:#2f5a3e!important;border-color:#3d
 .apc3 .one em{font-style:normal;font-size:20px;font-weight:600;line-height:1.15;color:#1d1d1f}
 .apc3.gon .one b,.apc3.gon .one em{color:#fff!important}
 html[data-mode=dark] .apc3.gon .one i{background:#e9f1eb;color:#2f5a3e}
+
+/*v234 Termostato: verde quando scalda, dettagli rosso tenue; iPad senza sovrapposizioni*/
+.b-th.thg2 .thc small,.b-th.thg2 .thr span small{color:rgba(255,255,255,.8)!important}
+.b-th.thg2 .thr span,.b-th.thg2 .thc b{color:#fff!important}
+.b-th.thg2 .tht{stroke:rgba(255,255,255,.22)!important}
+.b-th.thg2 .thf{stroke:#f4a28c!important}
+.b-th.thg2 .thm{fill:#fff!important;stroke:#d9573f!important}
+.b-th.thg2 .thst{background:#fbe1da!important;color:#b8432f!important}
+.b-th.thg2 .thb{background:rgba(255,255,255,.92)!important;color:#b8432f!important}
+.b-th.thg2 .thbo span{color:#fff!important}.b-th.thg2 .thoff{background:#fbe1da!important;color:#b8432f!important;border:0}
+html[data-mode=dark] .b-th.thg2 .thf{stroke:#e8907a!important}html[data-mode=dark] .b-th.thg2 .thm{fill:#2f5a3e!important;stroke:#f4a28c!important}
+html[data-mode=dark] .b-th.thg2 .thst,html[data-mode=dark] .b-th.thg2 .thb{background:#f6d5cc!important;color:#9c3524!important}
+@container (min-width:720px){
+  html.ipad .b-th .thh .bl{font-size:9.5px;letter-spacing:.04em}
+  html.ipad .b-th .thst{font-size:10px;padding:1px 6px}
+  html.ipad .thw{max-width:96px;margin-top:0}
+  html.ipad .thc{top:30%}
+  html.ipad .thc b{font-size:18px!important}
+  html.ipad .thc small{font-size:9px}
+  html.ipad .thr{margin-top:-4px!important}
+}
