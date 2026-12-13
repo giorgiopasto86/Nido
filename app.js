@@ -1782,12 +1782,14 @@ function vHist0(){hsLoad(); var R=hsRange(), sl=hsSlots(R), now=Date.now(), eu=H
   if(HS.sel!=null) h+='<div class="hssel">'+new Date(HS.sel).toLocaleString('it-IT',R.per==='hour'?{hour:'2-digit',minute:'2-digit'}:R.per==='day'?{weekday:'long',day:'numeric',month:'long'}:{month:'long',year:'numeric'})+': <b>'+val(selV)+'</b>'+(R.per!=='hour'?' <button class="lnk" data-hsd="'+HS.sel+'">Apri '+(R.per==='day'?'il giorno':'il mese')+' ›</button>':'')+' <button class="lnk" data-hss="'+HS.sel+'">✕</button></div>';
   h+='</div>';
   var D=HS.devs;
-  if(D&&D.length&&HS.data){var c0=(HS.mode==='day'||HS.mode==='week'||!NEN0)?HS0:NEN0, c0s=hsSlotOf(R,c0), tt=0;
+  var NTV=ntOk()?HS.ntv:null; if(ntOk()&&HS.ntv==null&&!HS.nterr) D=null; /*v222 linee dai kWh Netatmo*/
+  if(NTV&&D){var have={}; D=D.map(function(x){have[x.id]=1; return NTV[x.id]!=null?Object.assign({},x,{v:NTV[x.id]}):x}); hsDevList().forEach(function(x){if(!have[x.id]&&NTV[x.id]!=null) D.push({nm:x.nm,id:x.id,line:x.line,sub:x.sub,v:NTV[x.id]})}); D=D.filter(function(x){return x.v>0.005&&!x.um}).sort(function(a,b){return b.v-a.v})}
+  else if(D&&D.length&&HS.data){var c0=(HS.mode==='day'||HS.mode==='week'||!NEN0)?HS0:NEN0, c0s=hsSlotOf(R,c0), tt=0;
     if(HS.sel!=null) tt=HS.sel>=c0s&&selV!=null?selV:0; else sl.forEach(function(d,i){if(d.getTime()>=c0s&&vals[i]!=null) tt+=vals[i]});
     var top=0; D.forEach(function(x){if(!x.sub&&!x.um) top+=x.v}); D=D.filter(function(x){return !x.um}); if(top>0.05&&tt>0){var fk=HSLF*tt/top; D=D.map(function(x){return Object.assign({},x,{v:x.v*fk})})} /*v215 linee riportate in proporzione al totale (scelta Giorgio: niente voci buchi/non misurato)*/ D.sort(function(a,b){return b.v-a.v})}
   var dm=D&&D.length?D[0].v:1;
   h+='<h2>Chi ha consumato di più<small>'+(HS.sel!=null?'nel periodo selezionato':'nel periodo')+'</small></h2><div class="ecard">'+(D==null?'<div class="hint">Carico…</div>':D.length?D.map(function(x){var p=Math.max(2,Math.round(x.v/dm*100)); if(x.um) return '<div class="erow nwr hsum"><span class="eic">'+svg('stop')+'</span><span class="enm">'+esc(x.nm)+'<small>'+esc(x.ut||'')+'</small></span><span class="rkv"><b>'+val(x.v)+'</b><em>'+(eu?fmt(Math.round(x.v*10)/10)+' kWh':fmt(Math.round(x.v*PRICE*100)/100)+' €')+'</em></span><span class="eb b"><i style="width:'+Math.max(2,Math.round(x.v/dm*100))+'%"></i></span></div>'; return '<div class="erow nwr'+(x.line?' rkl':'')+'" data-act="edet" data-id="'+x.id+'"><span class="eic">'+hsIcon(x)+'</span><span class="enm">'+esc(x.nm)+'<small>'+(x.line?'Linea del quadro':x.sub?'sotto '+esc(name(x.sub,'quadro_elettrico')):'')+'</small></span><span class="rkv"><b>'+val(x.v)+'</b><em>'+(eu?fmt(Math.round(x.v*10)/10)+' kWh':fmt(Math.round(x.v*PRICE*100)/100)+' €')+'</em></span><span class="eb b"><i style="width:'+p+'%"></i></span></div>'}).join(''):'<div class="hint">Nessun dato per questo periodo</div>')+'</div>';
-  h+='<p class="sub" style="margin-top:8px">Il totale viene dal contatore NeN (dati dall’ottobre 2026, arrivano con 3 giorni di ritardo); gli ultimi giorni e l’ora per ora da Shelly + garage. I valori delle linee sono corretti per i minuti in cui i misuratori Netatmo erano scollegati, come nell’app Netatmo.</p>';
+  h+='<p class="sub" style="margin-top:8px">Il totale viene dal contatore NeN (dati dall’ottobre 2026, arrivano con 3 giorni di ritardo); gli ultimi giorni e l’ora per ora da Shelly + garage. '+(NTV?'Le linee del quadro e le prese Netatmo vengono direttamente da Netatmo, con gli stessi kWh della sua app.':'I valori delle linee sono corretti per i minuti in cui i misuratori Netatmo erano scollegati, come nell’app Netatmo.')+(HS.nterr?' (Netatmo non risponde: valori da Home Assistant.)':'')+'</p>';
   return h}
 document.addEventListener('click',function(e){var t=e.target, b;
   if(b=t.closest('[data-hsm]')){HS.mode=b.getAttribute('data-hsm'); HS.sel=null; render(); return}
@@ -1926,7 +1928,8 @@ document.addEventListener('click',function(e){var b=e.target.closest('[data-dyr]
 /*NETATMO v219: kWh dei moduli Legrand/BTicino direttamente da Netatmo (dati in CFG.ntx, salvati nei dati utente di HA, non nei file pubblici)*/
 var NT={msg:'',busy:false,mods:null};
 function ntCfg(){return CFG.ntx||{}}
-function ntToken(){var c=ntCfg(); if(c.at&&c.exp&&c.exp>Date.now()+60000) return Promise.resolve(c.at); if(!c.id||!c.sec||!c.rt) return Promise.reject(new Error('mancano i dati Netatmo'));
+function ntToken(){var c=ntCfg(); if(c.at&&c.exp&&c.exp>Date.now()+60000) return Promise.resolve(c.at); if(NT.tp) return NT.tp; NT.tp=ntToken0().then(function(t){NT.tp=null; return t},function(e){NT.tp=null; throw e}); return NT.tp}
+function ntToken0(){var c=ntCfg(); if(!c.id||!c.sec||!c.rt) return Promise.reject(new Error('mancano i dati Netatmo'));
   var b='grant_type=refresh_token&refresh_token='+encodeURIComponent(c.rt)+'&client_id='+encodeURIComponent(c.id)+'&client_secret='+encodeURIComponent(c.sec);
   return fetch('https://api.netatmo.com/oauth2/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:b}).then(function(r){return r.json().then(function(j){if(!r.ok||!j.access_token) throw new Error((j&&(j.error_description||j.error))||('errore '+r.status)); return j})}).then(function(j){var n=Object.assign({},ntCfg(),{at:j.access_token,rt:j.refresh_token||c.rt,exp:Date.now()+(j.expires_in||10800)*1000}); CFG.ntx=n; saveCfg(); return n.at})}
 function ntApi(path,params){return ntToken().then(function(t){var q=Object.keys(params||{}).map(function(k){return k+'='+encodeURIComponent(params[k])}).join('&'); return fetch('https://api.netatmo.com/api/'+path+(q?'?'+q:''),{headers:{Authorization:'Bearer '+t}}).then(function(r){return r.json().then(function(j){if(!r.ok) throw new Error((j&&j.error&&(j.error.message||j.error))||('errore '+r.status)); return j})})})}
@@ -1961,4 +1964,21 @@ document.addEventListener('click',function(e){var b=e.target.closest('[data-act=
   if(a==='nttest'){NT.raw=''; ntTest(); return}
   if(a==='ntcopy'){var ta=document.getElementById('nt-raw'), done=function(){toast('Risultati copiati')}; if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(NT.raw||'').then(done,function(){ta.select(); document.execCommand('copy'); done()}); else{ta.select(); document.execCommand('copy'); done()} return}
   if(a==='ntdel'){S.confirm=function(){CFG.ntx={}; saveCfg(); NT.msg='Dati Netatmo cancellati.'; render()}; openSheet('confirm',{title:'Cancellare i dati Netatmo?',text:'Nido smetterà di leggere i kWh da Netatmo.',ok:'Cancella'})}},true);
+
+/*NETATMO STORICO v222: kWh delle linee direttamente da Netatmo (getmeasure, tipo sum_energy_buy_from_grid, Wh)*/
+var NTF4='sum_energy_buy_from_grid,sum_energy_buy_from_grid$0,sum_energy_buy_from_grid$1,sum_energy_buy_from_grid$2', NTALIAS={'generale lice':'switch.generale_luce','generale luce':'switch.generale_luce','generale garage':'switch.wallbox','macchina del caffe':'switch.macchina_del_caffe'}, NTC={};
+function ntOk(){var c=ntCfg(); return !!(c.id&&c.sec&&c.rt)}
+function ntSlug(n){return n.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,' ').trim()}
+function ntMods(){if(NT.mods&&NT.mods.length) return Promise.resolve(NT.mods); try{var c=JSON.parse(localStorage.getItem('casa_ntmods')||'null'); if(c&&c.t>Date.now()-86400000&&c.m.length){NT.mods=c.m; return Promise.resolve(c.m)}}catch(_){}
+  return ntApi('homesdata',{}).then(function(j){var mods=[]; ((j.body&&j.body.homes)||[]).forEach(function(h){(h.modules||[]).forEach(function(m){mods.push({home:h.id,id:m.id,type:m.type,name:m.name||'',bridge:m.bridge||''})})}); NT.mods=mods; try{localStorage.setItem('casa_ntmods',JSON.stringify({t:Date.now(),m:mods}))}catch(_){} return mods})}
+function ntMap(mods){var o={}; mods.forEach(function(m){if(!m.bridge||!/^(NLP|NLPO|NLPM|NLPD|NLPT|NLPS|NLPB|NLC|NLE)$/.test(m.type)) return; var k=ntSlug(m.name), id=NTALIAS[k]||('switch.'+k.replace(/ /g,'_')); if(S.states[id]) o[id]=m}); return o}
+function ntSum(body,a,b){var t=0, any=false; (body||[]).forEach(function(blk){var st=blk.step_time||86400; (blk.value||[]).forEach(function(v,i){var mid=(blk.beg_time+i*st)*1000, s0=mid-st*500; if(s0<a-1000||s0>=b) return; var x=v[0]!=null?v[0]:((v[1]||0)+(v[2]||0)+(v[3]||0)); if(v[0]!=null||v[1]!=null||v[2]!=null||v[3]!=null) any=true; t+=x||0})}); return any?t/1000:null}
+function ntHsFill(key){var R=hsRange(), ra=R.a.getTime(), rb=R.b.getTime(); if(HS.sel!=null){var sl=new Date(HS.sel); ra=sl.getTime(); rb=R.per==='hour'?ra+3600000:R.per==='day'?new Date(sl.getFullYear(),sl.getMonth(),sl.getDate()+1).getTime():new Date(sl.getFullYear(),sl.getMonth()+1,1).getTime()}
+  rb=Math.min(rb,Date.now()+3600000); var scale=rb-ra<=86400000*1.05?'1hour':'1day', ck=ra+'_'+rb+'_'+scale;
+  if(NTC[ck]&&NTC[ck].t>Date.now()-300000){HS.ntv=NTC[ck].v; return}
+  ntMods().then(function(mods){var map=ntMap(mods), ids=Object.keys(map), out={};
+    return ids.reduce(function(p,id){return p.then(function(){var m=map[id]; return ntApi('getmeasure',{device_id:m.bridge,module_id:m.id,scale:scale,type:NTF4,date_begin:Math.floor(ra/1000),date_end:Math.floor(rb/1000)}).then(function(r){var v=ntSum(r.body,ra,rb); if(v!=null) out[id]=v}).catch(function(){})})},Promise.resolve()).then(function(){if(!ids.length) throw new Error('nessun modulo');
+      NTC[ck]={t:Date.now(),v:out}; if(HS.key===key){HS.ntv=out; HS.nterr=false; schedule()}})
+  }).catch(function(){if(HS.key===key){HS.nterr=true; schedule()}})}
+var _hsLoad0=hsLoad; hsLoad=function(){var k0=HS.key; _hsLoad0(); if(HS.key!==k0){HS.ntv=null; HS.nterr=false; if(ntOk()) ntHsFill(HS.key)}};
 })();
