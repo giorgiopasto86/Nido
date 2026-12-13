@@ -1529,3 +1529,15 @@ html.panel #sheet .row{display:flex;gap:16px;margin-top:14px}html.panel #sheet .
 html.panel[data-mode=dark] #sheet{background:#000!important}
 html.panel[data-mode=dark] .pnal-b:not(.cur),html.panel[data-mode=dark] #sheet .btn{background:#121212!important;border:1px solid #2e2e2e}
 html.panel[data-mode=dark] .pnal-b.cur{background:#1f3326!important;border:1px solid #3f7a52}
+/*v200 Consumi: 4 card, prima = Storico luce e gas*/
+.wdgs.w4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:699px){.wdgs.w4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.w-hist{cursor:pointer;background:linear-gradient(160deg,#fff 50%,#eef4f0)}
+.w-hist .wl i{background:#e6efe8;color:#3f7a52}
+.whic{display:flex;gap:8px;margin:6px 0 4px}
+.whic b{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff}
+.whic b svg{width:22px;height:22px}.whic .el{background:#f5c400}.whic .gas{background:#3d7fc4}
+.w-hist .ws b{color:#1d1d1f;font-weight:650}
+html[data-mode=dark] .w-hist{background:linear-gradient(160deg,#1c1c1e 50%,#1f2a22)!important}
+html[data-mode=dark] .w-hist .ws b{color:#f5f5f7}
+html[data-mode=dark] .w-hist .wl i{background:#1f3326!important;color:#8fc09e}
