@@ -1474,7 +1474,7 @@ function vHome(){
   if(anyD){var inet=DECOS.some(function(d){return sv('binary_sensor.'+d[0]+'_deco_internet_online')==='on'}), cl=0; DECOS.forEach(function(d){cl+=nv('sensor.'+d[0]+'_deco_connected_clients')||0}); var ns=sv(NAS+'server_status');
     var netm=B('b-netm sp4 '+(inet?'ok':'ko'),L('RETE')+'<b class="bmid">'+(inet?'Internet attivo':'Internet assente')+'</b><span class="bs">'+cl+' dispositivi'+(ns?' · NAS '+(/^normal$/i.test(ns)?'ok':esc(ns)):'')+(NETGB.day!=null?' · oggi '+gbTxt(NETGB.day):'')+'</span>','data-act="view" data-v="net"')} else var netm='';
   var ev=evCard(); if(ev) h+=B('b-ev sp4',L('ULTIMI EVENTI')+ev.replace('<h2>Ultimi eventi</h2>',''));
-  h+=netm;
+  h+=netm+B('b-remm sp4',remBlock(),'data-act="rems"'); /*v208 Promemoria sotto Rete su iPhone*/
   h+=B('b-dw sp2',doorsBlock(),'data-act="view" data-v="alarm"')+(S.states[DYS]?B('b-dy sp2'+(S.states[DYS].state==='on'?' on':''),dysBlock(),'data-act="dys"'):'')+B('b-rem sp2',remBlock(),'data-act="rems"');
   var CL2=[]; try{CL2=camList().filter(function(c){return c.ok})}catch(_){}
   if(CL2.length) h+=B('b-camr sp6','<div class="camr">'+CL2.map(function(c){return '<div class="camt" data-act="cam" data-id="'+c.id+'" data-camslot="'+c.id+'"><span>'+esc(c.name)+'</span></div>'}).join('')+'</div>');
