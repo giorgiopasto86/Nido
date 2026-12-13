@@ -1750,7 +1750,8 @@ function hsLoad(){var R=hsRange(), key=HS.mode+R.a.toISOString()+(HS.sel||''); i
   var c0=(HS.mode==='day'||HS.mode==='week'||!NEN0)?HS0:NEN0; if(sa.getTime()<c0) sa=new Date(c0); if(sb.getTime()<=sa.getTime()){HS.devs=[]; return}
   var res=[], left=D.length; if(!left){HS.devs=[]; return}
   D.forEach(function(d){send({type:'recorder/statistic_during_period',statistic_id:d.e,fixed_period:{start_time:sa.toISOString(),end_time:sb.toISOString()},types:['change']}).then(function(r){var v=hsU(d.e,r&&r.change); if(v!=null&&v>0.005) res.push({nm:d.nm,id:d.id,line:d.line,sub:d.sub,v:v})}).catch(function(){}).then(function(){left--; if(left<=0&&HS.key===key){HS.devs=res.sort(function(a,b){return b.v-a.v}); schedule()}})})}
-function vHist(){hsLoad(); var R=hsRange(), sl=hsSlots(R), now=Date.now(), eu=HS.unit==='eur';
+function vHist(){var h=HS.kind==='gas'?vGas():vHist0(); return h.replace('<div class="hsbar">','<div class="hsbar">'+hsKindBar())}
+function vHist0(){hsLoad(); var R=hsRange(), sl=hsSlots(R), now=Date.now(), eu=HS.unit==='eur';
   var val=function(v){return v==null?'—':eu?fmt(Math.round(v*PRICE*100)/100)+' €':fmt(v>=100?Math.round(v):Math.round(v*10)/10)+' kWh'}, sh=function(v){return eu?fmt(Math.round(v*PRICE*100)/100):fmt(v>=100?Math.round(v):Math.round(v*10)/10)};
   var M2=['gen','feb','mar','apr','mag','giu','lug','ago','set','ott','nov','dic'], WD=['lun','mar','mer','gio','ven','sab','dom'];
   var lab=function(d){return R.per==='hour'?String(d.getHours()):R.per==='month'?M2[d.getMonth()]:HS.mode==='week'?WD[(d.getDay()+6)%7]:String(d.getDate())};
@@ -1843,4 +1844,32 @@ document.addEventListener('click',function(e){var el=e.target.closest('[data-act
 function pnalSheet(id){var st=S.states[id]&&S.states[id].state, O=[['alarm_disarm','disarmed','Disinserito','tutti in casa, allarme spento'],['alarm_arm_home','armed_home','Inserito in casa','perimetro attivo, siete in casa'],['alarm_arm_away','armed_away','Inserito fuori','tutto attivo, casa vuota']];
   return '<h3>Allarme</h3><p class="sub" style="margin:4px 0 14px">Scegli la modalità: ti chiedo conferma.</p><div class="pnal">'+O.map(function(o){var cur=st===o[1]; return '<button class="pnal-b'+(cur?' cur':'')+'" data-act="alarm" data-s="'+o[0]+'" data-id="'+id+'"'+(cur?' disabled':'')+'><b>'+o[2]+'</b><small>'+(cur?'attuale':o[3])+'</small></button>'}).join('')+'</div><div class="row" style="margin-top:12px"><button class="btn" data-act="close">Chiudi</button></div>'}
 setInterval(function(){if(S.view==='panel') schedule()},30000);
+
+/*GAS v192: storico gas mensile da NeN, nella pagina Storico (Luce | Gas)*/
+var GAS={ytd:'sensor.nen_gas_consumption_ytd',lm:'sensor.nen_gas_last_month_consumption',pr:'sensor.nen_gas_unit_price',rate:'sensor.nen_gas_monthly_rate',bill:'sensor.nen_gas_last_bill_date',st:'sensor.nen_gas_last_bill_status'}, GS={};
+Object.keys(GAS).forEach(function(k){DYS_IDS.push(GAS[k])});
+function hsKindBar(){return '<div class="hskind seg"><button class="'+(HS.kind!=='gas'?'sel':'')+'" data-hsk="el">Luce</button><button class="'+(HS.kind==='gas'?'sel':'')+'" data-hsk="gas">Gas</button></div>'}
+function gasLoad(y){if(GS[y]) return; GS[y]={loading:1};
+  send({type:'recorder/statistics_during_period',start_time:new Date(y,0,1).toISOString(),end_time:new Date(y+1,0,1).toISOString(),period:'month',statistic_ids:[GAS.ytd],types:['change']}).then(function(r){var m={}; ((r&&r[GAS.ytd])||[]).forEach(function(p){var ts=typeof p.start==='number'?p.start:Date.parse(p.start), d=new Date(ts); m[d.getMonth()]=(m[d.getMonth()]||0)+Math.max(0,p.change||0)}); GS[y]={m:m}; schedule()}).catch(function(){GS[y]={m:{}}; schedule()})}
+function vGas(){var y=HS.gy||new Date().getFullYear(), cy=new Date().getFullYear(); gasLoad(y); var G=GS[y], pr=nv(GAS.pr)||0.39, eu=HS.unit==='eur';
+  var M2=['gen','feb','mar','apr','mag','giu','lug','ago','set','ott','nov','dic'], f1=function(v){return fmt(Math.round(v*10)/10)}, val=function(v){return eu?fmt((v*pr).toFixed(2))+' €':f1(v)+' m³'};
+  var h=pageHead('Storico gas','Contatore NeN · dati mensili, arrivano con la lettura');
+  h+='<div class="hsbar"><div class="seg hsu"><button class="'+(!eu?'sel':'')+'" data-hsu="kwh">m³</button><button class="'+(eu?'sel':'')+'" data-hsu="eur">€</button></div></div>';
+  h+='<div class="card hsc"><div class="hsn"><button class="tbtn" data-gsy="-1">‹</button><b>'+y+'</b><button class="tbtn" data-gsy="1"'+(y>=cy?' disabled':'')+'>›</button></div>';
+  var m=G&&G.m, known=0, mx=0, first=null; if(m) for(var i=0;i<12;i++){if(m[i]!=null){known+=m[i]; mx=Math.max(mx,m[i]); if(first==null) first=i}}
+  var ytd=y===cy?nv(GAS.ytd):null, tot=ytd!=null?ytd:known, rest=ytd!=null&&ytd-known>0.5?ytd-known:0;
+  h+='<div class="hst"><b>'+(G&&G.m?val(tot):'…')+'</b><span>'+(G&&G.m?(eu?f1(tot)+' m³':fmt((tot*pr).toFixed(2))+' €')+' · da inizio anno':'carico…')+'</span></div>';
+  h+='<div class="hsch">'+M2.map(function(l,i){var v=m?m[i]:null, fut=y===cy&&i>new Date().getMonth(), p=mx>0&&v!=null?Math.max(2,Math.round(v/mx*100)):0; return '<div class="hsb gas'+(v==null?' fut':'')+'">'+(v!=null&&v>0?'<span>'+(eu?fmt((v*pr).toFixed(1)):f1(v))+'</span>':'')+'<i style="height:'+(v==null?3:p)+'%"></i><em>'+l+'</em></div>'}).join('')+'</div>';
+  if(rest) h+='<div class="hsnote">'+(first!=null?'Gen – '+M2[Math.max(0,first-1)]:'Da gennaio')+': <b>'+val(rest)+'</b> dal contatore (solo il totale, i mesi singoli in HA ci sono da ottobre 2026). È già compreso nel totale.</div>';
+  h+='<div class="hsnote">Il valore di un mese è quello arrivato con la lettura NeN in quel mese, quindi può riferirsi in parte al mese prima.</div></div>';
+  var bill=sv(GAS.bill), rate=nv(GAS.rate), lm=nv(GAS.lm);
+  h+='<h2>Contratto gas</h2><div class="ecard">'+
+    '<div class="gasrow"><span class="enm">Ultimo mese<small>dal contatore</small></span><span class="rkv"><b>'+(lm!=null?f1(lm)+' m³':'—')+'</b><em>'+(lm!=null?fmt((lm*pr).toFixed(2))+' €':'')+'</em></span></div>'+
+    '<div class="gasrow"><span class="enm">Prezzo<small>materia prima</small></span><span class="rkv"><b>'+fmt(pr)+' €/m³</b></span></div>'+
+    '<div class="gasrow"><span class="enm">Rata mensile<small>NeN</small></span><span class="rkv"><b>'+(rate!=null?fmt(rate.toFixed(2))+' €':'—')+'</b></span></div>'+
+    '<div class="gasrow"><span class="enm">Ultima bolletta<small>'+esc({EMITTED:'emessa',PAID:'pagata'}[sv(GAS.st)]||sv(GAS.st)||'')+'</small></span><span class="rkv"><b>'+(bill&&bill!=='unknown'?new Date(bill).toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric'}):'—')+'</b></span></div></div>';
+  return h}
+document.addEventListener('click',function(e){var b;
+  if(b=e.target.closest('[data-hsk]')){HS.kind=b.getAttribute('data-hsk'); render(); return}
+  if(b=e.target.closest('[data-gsy]')){HS.gy=(HS.gy||new Date().getFullYear())+(+b.getAttribute('data-gsy')); render(); return}});
 })();
