@@ -1792,4 +1792,17 @@ html[data-mode=dark] .xmsl{color:#d9c7a8}
 html.xm-caps .bwrap .bento>.bx::before{content:"";position:absolute;left:10px;right:10px;top:-6px;height:12px;background:#fff;border-radius:10px 10px 8px 8px;box-shadow:0 1px 2px rgba(120,150,180,.35);pointer-events:none;z-index:2}
 html.xm-caps[data-mode=dark] .bwrap .bento>.bx::before{background:#e9eef4}
 html.xm-caps .bwrap .bento>.bx::before{top:-9px;height:16px;left:8px;right:8px;border-radius:14px 14px 10px 10px;box-shadow:0 3px 5px rgba(90,130,170,.35),inset 0 -3px 0 rgba(170,195,220,.5)}
-.xmsl svg{transform:scaleX(-1)} /*v254 renne davanti, slitta dietro*/
+/*v256 renne nuove disegnate verso destra*/
+/*v255 NATALE iPad: stelline, cometa, palline*/
+#xml u.xst{position:absolute;color:#e2b84a;animation:xstw ease-in-out infinite alternate}
+#xml u.xst svg{width:100%;height:100%;display:block;fill:currentColor;filter:drop-shadow(0 0 4px #f2c14e)}
+@keyframes xstw{from{opacity:.15;transform:scale(.6) rotate(0)}to{opacity:1;transform:scale(1.1) rotate(20deg)}}
+.xco{position:absolute;left:0;top:0;width:220px;height:3px;animation:xco 22s linear infinite;transform-origin:right center}
+.xco span{position:absolute;inset:0;border-radius:3px;background:linear-gradient(90deg,transparent,#f2c14ecc 55%,#fff6d0);box-shadow:0 0 8px #f2c14e}
+.xco span::after{content:"";position:absolute;right:-6px;top:-5px;width:13px;height:13px;border-radius:50%;background:#fff6d0;box-shadow:0 0 14px 6px #f2c14e}
+@keyframes xco{0%{transform:translate(-240px,40px) rotate(14deg);opacity:0}2%{opacity:1}14%{transform:translate(70vw,32vh) rotate(14deg);opacity:1}16%{opacity:0}100%{transform:translate(70vw,32vh) rotate(14deg);opacity:0}}
+s.xba{position:absolute;top:0;width:2px;background:#9a9a9a;transform-origin:top center;animation:xbas 3.2s ease-in-out infinite alternate;text-decoration:none}
+s.xba span{position:absolute;left:-13px;bottom:-26px;width:28px;height:28px;border-radius:50%;box-shadow:0 3px 8px rgba(0,0,0,.25)}
+s.xba span::before{content:"";position:absolute;left:10px;top:-5px;width:8px;height:6px;background:#c9a24a;border-radius:2px}
+@keyframes xbas{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+.xmsl{width:280px}
