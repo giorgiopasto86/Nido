@@ -498,7 +498,7 @@ document.addEventListener('click',function(e){
       tempT[id]=setTimeout(function(){call('climate','set_temperature',{entity_id:id,temperature:nv}).then(function(){setTimeout(function(){delete pendT[id];renderSheet()},1500)})},700);
       break;
     case 'hvac': call('climate','set_hvac_mode',{entity_id:id,hvac_mode:el.dataset.m}); break;
-    case 'boost': if(boostOn()){S.confirm=function(){call('switch','turn_off',{entity_id:BST_S}).then(function(){toast('Boost terminato')})}; openSheet('confirm',{title:'Terminare il Boost?',text:'Il riscaldamento torna come prima.',ok:'Termina'})} else {S.confirm=function(){call('switch','turn_on',{entity_id:BST_S}).then(function(){toast('Boost avviato per 60 minuti')})}; openSheet('confirm',{title:'Avviare il Boost?',text:'Riscaldamento al massimo per 60 minuti, poi torna come prima.',ok:'Avvia'})} break;
+    case 'boost': if(boostOn()){var sw=S.states[BST_S]; S.confirm=function(){(sw&&sw.state==='on'?call('switch','turn_off',{entity_id:BST_S}):call('climate','set_preset_mode',{entity_id:BST_TH,preset_mode:'schedule'})).then(function(){toast('Boost terminato')})}; openSheet('confirm',{title:'Terminare il Boost?',text:'Il riscaldamento torna come prima.',ok:'Termina'})} else {S.confirm=function(){call('switch','turn_on',{entity_id:BST_S}).then(function(){toast('Boost avviato per 60 minuti')})}; openSheet('confirm',{title:'Avviare il Boost?',text:'Riscaldamento al massimo per 60 minuti, poi torna come prima.',ok:'Avvia'})} break;
     case 'lock':
       if(isOn(id)) call('lock','lock',{entity_id:id});
       else { S.confirm=function(){call('lock','unlock',{entity_id:id})}; openSheet('confirm',{title:'Aprire '+name(id)+'?',text:'La serratura verrà sbloccata.',ok:'Apri'}); }
@@ -1002,10 +1002,12 @@ function vAutos(){var all=auList(), sh=auShown(), byA={}; all.forEach(function(e
 
 /* ---- BOOST RISCALDAMENTO (comando di HA) ---- */
 var BST_S='switch.boost_riscaldamento', BST_T='timer.riscaldamento_boost', BST_TH='climate.ingresso_ingresso';
-function boostOn(){var s=S.states[BST_S]; return s&&s.state==='on'}
+function boostNat(){var c=S.states[BST_TH]; return !!(c&&c.attributes&&c.attributes.preset_mode==='boost')}
+function boostOn(){var s=S.states[BST_S]; return !!(s&&s.state==='on')||boostNat()}
+function boostSince(){var c=S.states[BST_TH]; if(!boostNat()||!c.last_changed) return null; return Math.max(0,Math.round((Date.now()-new Date(c.last_changed))/60000))}
 function boostLeft(){var t=S.states[BST_T]; if(!t||t.state!=='active'||!t.attributes.finishes_at) return null; return Math.max(0,Math.round((new Date(t.attributes.finishes_at)-Date.now())/60000))}
 function boostBox(id){if(id!==BST_TH||!S.states[BST_S]) return ''; var on=boostOn(), l=boostLeft();
-  return '<div class="bst'+(on?' on':'')+'"><span class="bi">'+svg('heat')+'</span><span class="bt"><b>Boost riscaldamento</b><small>'+(on?(l!=null?'Si spegne tra '+l+' min (alle '+new Date(Date.now()+l*60000).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})+')':'Attivo'):'Riscalda al massimo per 60 minuti')+'</small></span><button class="tbtn'+(on?' thoff':'')+'" data-act="boost">'+(on?'Spegni boost':'Avvia')+'</button></div>'}
+  return '<div class="bst'+(on?' on':'')+'"><span class="bi">'+svg('heat')+'</span><span class="bt"><b>Boost riscaldamento</b><small>'+(on?(l!=null?'Si spegne tra '+l+' min (alle '+new Date(Date.now()+l*60000).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})+')':(boostSince()!=null?'Attivo da '+boostSince()+' min (avviato dal termostato)':'Attivo')):'Riscalda al massimo per 60 minuti')+'</small></span><button class="tbtn'+(on?' thoff':'')+'" data-act="boost">'+(on?'Spegni boost':'Avvia')+'</button></div>'}
 function settingsAutos(){
   var all=auList(), on=all.filter(function(id){return S.states[id].state==='on'}).length;
   return '<h2>Automazioni<small>'+on+' attive su '+all.length+' · <button class="lnk" data-act="au-new">+ Nuova automazione</button></small></h2><input type="text" class="search" data-in="au-q" placeholder="Cerca automazione" value="'+esc(S.auQ||'')+'"><div class="card" id="aulist">'+auRows()+'</div>';
@@ -1584,7 +1586,7 @@ function thCard(th,cur,tg,heat){var a=th.attributes, mn=10, mx=30, t=THP!=null?T
   var md=bo?'Boost attivo':pm==='away'?'Fuori casa':pm==='frost_guard'?'Antigelo':pm==='manual'?'Manuale':th.state==='auto'||pm==='schedule'?'Programma':'Manuale';
   var g='<svg class="thg" viewBox="0 4 100 74"><path d="'+arc+'" pathLength="100" class="tht"/>'+(cur!=null?'<path d="'+arc+'" pathLength="100" class="thf" stroke-dasharray="'+pc.toFixed(1)+' 200"/>':'')+(mk?'<circle cx="'+mk[0]+'" cy="'+mk[1]+'" r="5.5" class="thm"/>':'')+'</svg>';
   return '<div class="thh"><small class="bl">TERMOSTATO</small>'+'<em class="thst">'+st+'</em></div><div class="thw">'+g+'<div class="thc"><b>'+(cur!=null?fmt(cur)+'°':'—')+'</b><small>'+esc(md)+'</small></div></div>'+
-    (bo?'<div class="thr thbo"><span><small>boost</small>'+(boostLeft()!=null?'finisce tra '+boostLeft()+' min':'attivo')+'</span><button class="tbtn thoff" data-act="boost">Spegni</button></div>':'<div class="thr"><button class="thb" data-th="-1" aria-label="Abbassa">−</button><span><small>obiettivo</small>'+(t!=null?fmt(t)+'°':'—')+'</span><button class="thb" data-th="1" aria-label="Alza">+</button></div>')}
+    (bo?'<div class="thr thbo"><span><small>boost</small>'+(boostLeft()!=null?'finisce tra '+boostLeft()+' min':(boostSince()!=null?'attivo da '+boostSince()+' min':'attivo'))+'</span><button class="tbtn thoff" data-act="boost">Spegni</button></div>':'<div class="thr"><button class="thb" data-th="-1" aria-label="Abbassa">−</button><span><small>obiettivo</small>'+(t!=null?fmt(t)+'°':'—')+'</span><button class="thb" data-th="1" aria-label="Alza">+</button></div>')}
 document.addEventListener('click',function(e){var b=e.target.closest('.thb'); if(!b) return; e.preventDefault(); e.stopPropagation();
   var th=S.states[BST_TH]; if(!th) return; var a=th.attributes, stp=a.target_temp_step||0.5, base=THP!=null?THP:a.temperature; if(base==null) return;
   THP=Math.max(a.min_temp||7,Math.min(a.max_temp||30,Math.round((base+(+b.getAttribute('data-th'))*stp)/stp)*stp)); render(); try{renderSheet()}catch(_){}
