@@ -2003,7 +2003,7 @@ function thMini(th,cur,tg,heat){var a=th.attributes, t=THP!=null?THP:tg, bo=boos
 
 /*PANNELLO NOTTE v239: dalle 23 all'alba (o dopo Buonanotte) il Sonoff mostra solo l'ora, scura. Tocco = pannello normale per 1 minuto.
   PNN_MODE: 'A' solo ora, 'B' + fuori/allarme/avviso, 'C' come B e se la cam Soggiorno vede qualcuno si schiarisce con 2 tasti*/
-var PNN_MODE='C', PNN_NEAR=['binary_sensor.soggiorno_persona','binary_sensor.soggiorno_movimento','binary_sensor.sensore_salone','binary_sensor.soggiorno_ingresso_persona'], PNN_BN='scene.buonanotte', PNW=0, PNN_FORCE=null;
+var PNN_MODE='A', PNN_NEAR=['binary_sensor.soggiorno_persona','binary_sensor.soggiorno_movimento','binary_sensor.sensore_salone','binary_sensor.soggiorno_ingresso_persona'], PNN_BN='scene.buonanotte', PNW=0, PNN_FORCE=null;
 PNN_NEAR.concat([PNN_BN]).forEach(function(x){DYS_IDS.push(x)});
 function pnHour(){var z=PTZ(), d=new Date(), p=d.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:z}).split(':'); return +p[0]+(+p[1])/60}
 function pnNight(){if(PNN_FORCE!=null) return PNN_FORCE; var h=pnHour(), dark=sunSt()==='below_horizon';
