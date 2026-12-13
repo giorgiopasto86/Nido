@@ -1832,6 +1832,8 @@ function hsData(R,key){var CUT=R.per==='hour'?HS0:hsCut(), m={}, nen={}, est={},
   HS.rest=null; HS.from=null; HS.dayOnly=null; HS.nenDay=null;
   if(R.per==='hour'&&R.a.getTime()>=HS0&&R.a.getTime()<hsCut()) jobs.push(nenDays(R.a,R.b).then(function(dm){var x=dm[R.a.getTime()]; if(x) HS.nenDay=x}).catch(function(){}));
   if(R.b.getTime()>CUT) jobs.push(sendGS({type:'recorder/statistics_during_period',start_time:new Date(aS).toISOString(),end_time:R.b.toISOString(),period:R.per,statistic_ids:[ENERGY_ID],types:['change']}).then(function(r){((r&&r[ENERGY_ID])||[]).forEach(function(p){var ts=typeof p.start==='number'?p.start:Date.parse(p.start), k=hsSlotOf(R,Math.max(ts,aS)); m[k]=(m[k]||0)+Math.max(0,hsU(ENERGY_ID,p.change)||0)})}));
+  var _n=new Date(), _h0=new Date(_n.getFullYear(),_n.getMonth(),_n.getDate(),_n.getHours()).getTime(); /*v213 ora in corso: le statistiche orarie arrivano solo a ora finita, uso quelle a 5 minuti*/
+  if(R.b.getTime()>_h0&&R.a.getTime()<=_h0&&_h0>=CUT) jobs.push(sendGS({type:'recorder/statistics_during_period',start_time:new Date(_h0).toISOString(),period:'5minute',statistic_ids:[ENERGY_ID],types:['change']}).then(function(r){var t=0; ((r&&r[ENERGY_ID])||[]).forEach(function(p){var ts=typeof p.start==='number'?p.start:Date.parse(p.start); if(ts>=_h0) t+=Math.max(0,hsU(ENERGY_ID,p.change)||0)}); if(t>0){var k=hsSlotOf(R,_h0); m[k]=(m[k]||0)+t}}).catch(function(){}));
   if(R.a.getTime()<CUT){var nb=new Date(Math.min(R.b.getTime(),CUT)), yr=R.per==='month'&&R.a.getFullYear()===new Date().getFullYear(), na=R.a;
     jobs.push(nenDays(na,yr?new Date():nb).then(function(dm){var ks=Object.keys(dm).map(Number).sort(function(x,y){return x-y}); if(ks.length){NEN0=NEN0==null?ks[0]:Math.min(NEN0,ks[0]); HS.from=ks[0]}
       var used=0; ks.forEach(function(t){var x=dm[t]; if(t<CUT){var k=hsSlotOf(R,t); if(R.per==='hour'){HS.dayOnly=(HS.dayOnly||0)+x.v; return} m[k]=(m[k]||0)+x.v; nen[k]=1; if(x.est) est[k]=1}});
@@ -1839,6 +1841,7 @@ function hsData(R,key){var CUT=R.per==='hour'?HS0:hsCut(), m={}, nen={}, est={},
         if(ld&&!isNaN(ytd)&&ks.length){var ldd=new Date(ld.getFullYear(),ld.getMonth(),ld.getDate()).getTime(); ks.forEach(function(t){if(t<=ldd) used+=dm[t].v}); var rest=ytd-used; if(rest>1) HS.rest={v:rest,to:ks[0]}}}
     }).catch(function(){}))}
   Promise.all(jobs).then(function(){if(HS.key===key){HS.data=m; HS.nen=nen; HS.est=est; schedule()}}).catch(function(){if(HS.key===key){HS.data=m; HS.nen=nen; HS.est=est; schedule()}})}
+setInterval(function(){try{if(S.view==='hist'&&HS.kind!=='gas'&&!document.hidden&&!S.sheet){var R=hsRange(); if(R.b.getTime()>Date.now()){HS.key=null; schedule()}}}catch(_){}},300000); /*v213 aggiorna lo Storico del periodo in corso ogni 5 min*/
 function hsCut(){var st=S.states[NEN], ld=st&&st.attributes.latest_date?new Date(st.attributes.latest_date):null; if(!ld) return HS0; var c=new Date(ld.getFullYear(),ld.getMonth(),ld.getDate()+1).getTime(); return Math.max(HS0,c)}
 
 /*PANNELLO SONOFF v187 (index.html#panel): luci, scene giorno/sera, Garage/Condominio/Allarme, avviso. Tema da alba/tramonto*/
