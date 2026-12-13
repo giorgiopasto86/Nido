@@ -2186,6 +2186,18 @@ var _vHomeX=vHome; vHome=function(){var h=_vHomeX(); setTimeout(xmLayer,0); if(!
 var _rndX=render; render=function(){_rndX.apply(this,arguments); if(S.view!=='home'&&S.view!=='panel'){var L=document.getElementById('xml'); if(L&&L.innerHTML) xmLayer()}};
 window.xmDeco=function(o){Object.assign(XD,o); var L=document.getElementById('xml'); if(L) L.innerHTML=''; xmLayer()};
 window.xmTest=function(k){PNX=k; var L=document.getElementById('xml'); if(L) L.innerHTML=''; render()};
+
+/*SUONI PANNELLO v259: il pannello Sonoff (#panel) suona quando HA lancia l'evento nido_suono {tipo:'sirena'}. Audio sintetizzato (WebAudio), sbloccato dal primo tocco*/
+var SND={ctx:null,ws:null};
+function sndCtx(){if(!SND.ctx){var A=window.AudioContext||window.webkitAudioContext; if(!A) return null; SND.ctx=new A()} if(SND.ctx.state==='suspended') SND.ctx.resume(); return SND.ctx}
+['touchstart','pointerdown','click'].forEach(function(ev){document.addEventListener(ev,function(){if(S.view==='panel') sndCtx()},{passive:true,capture:true})});
+function sirena(sec){var c=sndCtx(); if(!c) return; sec=sec||8; var t=c.currentTime+.05, o=c.createOscillator(), g=c.createGain(), f=c.createBiquadFilter(); o.type='sawtooth'; f.type='lowpass'; f.frequency.value=2200;
+  for(var k=0;k<sec/0.6;k++){o.frequency.setValueAtTime(k%2?587:440,t+k*0.6)} g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.35,t+.08); g.gain.setValueAtTime(.35,t+sec-.2); g.gain.linearRampToValueAtTime(0,t+sec);
+  o.connect(f); f.connect(g); g.connect(c.destination); o.start(t); o.stop(t+sec+.05)}
+function sndSub(){if(S.view!=='panel'||!S.ws||S.ws.readyState!==1||SND.ws===S.ws) return; SND.ws=S.ws;
+  subscribe({type:'subscribe_events',event_type:'nido_suono'},function(ev){var d=(ev&&ev.data)||{}; if(!d.tipo||d.tipo==='sirena'||d.tipo==='carabinieri') sirena(+d.secondi||8)}).catch(function(){SND.ws=null})}
+setInterval(sndSub,3000);
+window.sirena=sirena;
 })();
 
 /*PERSONE v239: passaggi di persone a casa vuota (dall'automazione HA PV_AUTO)*/
