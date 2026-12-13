@@ -1578,3 +1578,15 @@ html[data-mode=dark] .amb3 .apb{background:#24382b}html[data-mode=dark] .amb3 .a
 .b-vc .amb3m .abt{right:0;top:0}
 .b-vc .amb3m .apb{left:0;right:0;bottom:0}
 .b-vc .amb3m .bs{padding-bottom:0}
+
+/*v229 card attive verdi (Elettrodomestici, Ambrogio)*/
+.bx.gon,html[data-mode=dark] .bx.gon{background:#5f8f6f!important;border-color:#5f8f6f!important}
+html[data-mode=dark] .bx.gon{background:#2f5a3e!important;border-color:#3d6e4e!important}
+.bx.gon .bl,.bx.gon b,.bx.gon .bs,.bx.gon .abt,.bx.gon .apn,.bx.gon small{color:#fff!important}
+.gon .apb{background:rgba(255,255,255,.3)!important}.gon .apb i{background:#fff!important}
+.bx.gon .apg>div{background:rgba(255,255,255,.16)!important}.bx.gon .apg i{background:#fff!important;color:#5f8f6f!important}
+.b-vc>div.gon{background:#5f8f6f;border-radius:12px;margin-left:-8px;margin-right:-8px;padding-left:8px;padding-right:8px}
+html[data-mode=dark] .b-vc>div.gon{background:#2f5a3e}
+.b-vc>div.gon .bl,.b-vc>div.gon b,.b-vc>div.gon .bs,.b-vc>div.gon .abt{color:#fff!important}
+.b-vc>.amb3m.gon{padding-top:6px;margin-top:-6px}.b-vc>.amb3m.gon .abt{right:8px;top:6px}.b-vc>.amb3m.gon .apb{left:8px;right:8px;bottom:4px}.b-vc>.amb3m.gon{padding-bottom:10px;margin-bottom:-4px}
+.b-vc>.bsep.gon{border-top-color:transparent;padding-bottom:6px;margin-bottom:-6px}
