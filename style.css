@@ -1556,3 +1556,5 @@ html[data-mode=dark] .w-hist .wl i{background:#1f3326!important;color:#8fc09e}
 /*v208 Promemoria sotto Rete (iPhone)*/
 .b-remm{cursor:pointer}.b-remm .rem li{font-size:13.5px}
 @container (min-width:720px){.bx.b-remm{display:none!important}}
+/*v218 iPad/Mac: niente barra avvisi in Home (Giorgio: la Home deve stare in una schermata)*/
+html.ipad .attn{display:none!important}
