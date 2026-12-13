@@ -1461,3 +1461,30 @@ html[data-mode=dark] .hsb.gas i{background:#b9783a}html[data-mode=dark] .hsb.gas
 html[data-mode=dark] .pn-sc2.day{background:#2a2110;color:#f5cf7a;border-color:#4a3a18}html[data-mode=dark] .pn-sc2.night{background:#161a33;color:#b8c1ff;border-color:#2c3466}
 .pn-sc2.on,html[data-mode=dark] .pn-sc2.on{background:#5f8f6f!important;color:#fff!important;border:2px solid #9cc7a8!important}.pn-sc2.on .pn-big em,.pn-sc2.on .pn-pill{background:#fff!important;color:#3f7a52!important}
 html.panel[data-mode=dark] .pn-li.on i{background:#4a3d14;color:#f2d27a}
+/*DYSON GRAFICO v194*/
+.dyc{margin-top:14px;background:rgba(127,127,127,.07);border-radius:16px;padding:12px}
+.dych{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.dych .seg button{padding:5px 10px;font-size:13px}
+.dysvg{width:100%;height:auto;display:block}.dysvg text{font-size:9px;fill:#86868b}
+.dyg{stroke:rgba(127,127,127,.18);stroke-width:1}.dyw{stroke:#5f8f6f;stroke-width:1;stroke-dasharray:4 3}
+.dy25{fill:none;stroke:#c2603a;stroke-width:2;stroke-linejoin:round}.dy10{fill:none;stroke:#e0a33c;stroke-width:1.4;stroke-linejoin:round;opacity:.8}.dya{fill:#c2603a;opacity:.12}
+.dyl{display:flex;gap:12px;font-size:12px;color:#86868b;margin-top:4px}.dyl i{display:inline-block;width:10px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.k25{background:#c2603a}.k10{background:#e0a33c}.kw{background:#5f8f6f}
+/*v195 card scene pannello, versione curata*/
+.pn-sc3{position:relative;overflow:hidden;border-radius:24px;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;padding:14px!important;min-height:0;text-align:left!important;border:0!important;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.pn-sc3.day{background:linear-gradient(160deg,#ffe2b0 0%,#ffd08a 45%,#f6a868 100%);color:#5a3412}
+.pn-sc3.night{background:linear-gradient(160deg,#2b3470 0%,#1c2250 55%,#11153a 100%);color:#e8ebff}
+.pn-sc3 .sky{position:absolute;border-radius:50%}
+.pn-sc3 .sky.sun{width:62px;height:62px;right:-8px;top:-8px;background:radial-gradient(circle,#fff6d6 0%,#ffd75a 45%,rgba(255,200,80,0) 72%)}
+.pn-sc3 .sky.moon{width:34px;height:34px;right:14px;top:12px;background:#f3f0d8;box-shadow:inset -8px -4px 0 0 #d9d4b0, 0 0 18px rgba(243,240,216,.35)}
+.pn-sc3 .stars{position:absolute;inset:0;background-image:radial-gradient(1.4px 1.4px at 22% 18%,#fff 60%,transparent),radial-gradient(1px 1px at 48% 30%,#fff 60%,transparent),radial-gradient(1.2px 1.2px at 62% 12%,#fff 60%,transparent),radial-gradient(1px 1px at 35% 42%,#cfd6ff 60%,transparent),radial-gradient(1.3px 1.3px at 12% 50%,#fff 60%,transparent);opacity:.8}
+.pn-sc3 .pn-ic{position:absolute;left:14px;top:14px;width:48px;height:48px;border-radius:16px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.45);backdrop-filter:blur(6px)}
+.pn-sc3.night .pn-ic{background:rgba(255,255,255,.12)}
+.pn-sc3 .pn-ic svg{width:28px;height:28px;stroke-width:2}
+.pn-sc3 .pn-t{position:relative}.pn-sc3 b{display:block;font-size:26px;font-weight:750;letter-spacing:-.5px;line-height:1}
+.pn-sc3 small{display:block;font-size:14px;font-weight:600;opacity:.75;margin-top:3px}
+.pn-sc3 .pn-on{position:absolute;right:12px;bottom:14px;font-size:11px;font-weight:700;padding:4px 9px;border-radius:99px;background:#fff;color:#3f7a52}
+.pn-sc3.on{box-shadow:0 0 0 3px #7fbf8f,0 4px 16px rgba(95,143,111,.45)}
+html[data-mode=dark] .pn-sc3.day{background:linear-gradient(160deg,#8a5a24 0%,#6b3f1a 55%,#4a2a12 100%);color:#ffe7c2}
+html[data-mode=dark] .pn-sc3.day .pn-ic{background:rgba(255,255,255,.14)}
+html[data-mode=dark] .pn-sc3{box-shadow:none}
+html[data-mode=dark] .pn-sc3.on{box-shadow:0 0 0 3px #7fbf8f}
