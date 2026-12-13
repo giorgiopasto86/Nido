@@ -1365,3 +1365,5 @@ html[data-mode=dark] .hsb.nen i{background:#3d5a46!important}
 html[data-mode=dark] .hsnote{color:rgba(255,255,255,.6)}
 .hsk{display:inline-block;width:10px;height:10px;border-radius:3px;background:#b9d0c0;margin-right:6px;vertical-align:-1px}
 html[data-mode=dark] .hsk{background:#3d5a46}
+.hsb i{background:#86ab93}.hsb.nen i{background:#c6d8cc!important}.hsb.sel i,.hsb.nen.sel i{background:#4f7d5f!important}.hsk{background:#c6d8cc}
+html[data-mode=dark] .hsb i{background:#5b8a6b}html[data-mode=dark] .hsb.nen i{background:#34503e!important}html[data-mode=dark] .hsb.sel i,html[data-mode=dark] .hsb.nen.sel i{background:#8fc09e!important}
