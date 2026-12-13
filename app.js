@@ -830,7 +830,7 @@ function vAlarm(){
 }
 function vCams(){
   var cl=camList(), ok=cl.filter(function(c){return c.ok}).length;
-  return pageHead('Telecamere',ok+' attive su '+cl.length)+'<h2>Reolink</h2><div class="cams big">'+cl.map(function(c){return '<div class="cam'+(c.ok?'':' off')+'" data-act="cam" data-id="'+c.id+'"'+(c.ok?' data-camslot="'+c.id+'"':'')+'><span>'+esc(c.name)+'</span></div>'}).join('')+'</div>';
+  return pageHead('Telecamere',ok+' attive su '+cl.length)+'<h2>Reolink</h2><div class="cams big">'+cl.map(function(c){return '<div class="cam'+(c.ok?'':' off')+'" data-act="cam" data-id="'+c.id+'"'+(c.ok?' data-camslot="'+c.id+'"':'')+'><span>'+esc(c.name)+'</span></div>'}).join('')+'</div>'+pvSection();
 }
 function vRooms(){return pageHead('Stanze',visibleRooms().length+' stanze')+'<h2>Tutte</h2>'+roomCards()}
 
@@ -2050,3 +2050,26 @@ document.addEventListener('click',function(e){var el=e.target.closest('[data-act
   else if(a==='osp-rev'){S.confirm=function(){OSP_L=null; api('POST','states/'+OSP_E,{state:'revocato',attributes:{friendly_name:'Nido ospite',icon:'mdi:account-key'}}).then(function(){toast('Link ospite revocato')},function(){toast('Errore: revoca non riuscita')})}; openSheet('confirm',{title:'Revocare il link ospite?',text:'Il link smette subito di aprire le porte.',ok:'Revoca'})}
 });
 })();
+
+/*PERSONE v239: passaggi di persone a casa vuota (dall'automazione HA PV_AUTO)*/
+var PV_AUTO='automation.nido_persona_vista_a_casa_vuota', PV=null, PVT=0, PVIMG={}, PVIT=0;
+function pvCam(slug){var sid='binary_sensor.'+slug+'_persona', di=(S.reg[sid]||{}).di, cl=camList();
+  for(var i=0;i<cl.length;i++){if(di&&(S.reg[cl[i].id]||{}).di===di) return cl[i]}
+  return {id:'camera.'+slug, name:prettyRoom(slug.replace(/_/g,' ')), ok:false}}
+function loadPV(){PVT=Date.now(); send({type:'logbook/get_events',start_time:new Date(Date.now()-7*864e5).toISOString(),entity_ids:[PV_AUTO]}).then(function(r){
+    PV=(r||[]).map(function(x){var m=/binary_sensor\.([a-z0-9_]+)_persona/.exec((x.source||'')+' '+(x.message||'')); if(!m) return null; return {slug:m[1], w:typeof x.when==='number'?x.when*1000:Date.parse(x.when)}}).filter(Boolean).sort(function(a,b){return b.w-a.w}).slice(0,12);
+    if(Date.now()-PVIT>60000){PVIT=Date.now(); var seen={}; PV.forEach(function(e){if(seen[e.slug]) return; seen[e.slug]=1;
+      send({type:'media_source/resolve_media',media_content_id:'media-source://media_source/local/nido_persona_'+e.slug+'.jpg'}).then(function(m){if(m&&m.url){PVIMG[e.slug]=m.url; schedule()}}).catch(function(){})})}
+    schedule()}).catch(function(){PV=PV||[]})}
+function pvWhen(w){var d=new Date(w), t=d.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Rome'}), k=function(x){return x.toLocaleDateString('it-IT',{timeZone:'Europe/Rome'})}, n=new Date();
+  if(k(d)===k(n)) return 'oggi '+t; if(k(d)===k(new Date(n-864e5))) return 'ieri '+t; return d.toLocaleDateString('it-IT',{weekday:'short',day:'numeric',month:'short',timeZone:'Europe/Rome'})+' '+t}
+function pvSection(){
+  if(!S.states[PV_AUTO]) return '';
+  if(Date.now()-PVT>60000) setTimeout(loadPV,0);
+  var h='<h2>Persone viste mentre eravate fuori</h2>';
+  if(!PV) return h+'<div class="card pvn">Carico…</div>';
+  if(!PV.length) return h+'<div class="card pvn">Nessuna persona negli ultimi 7 giorni. Ti avviso sull’iPhone con la foto quando succede.</div>';
+  var first={};
+  return h+'<div class="pvl">'+PV.map(function(e){var c=pvCam(e.slug), img=!first[e.slug]&&PVIMG[e.slug]; first[e.slug]=1;
+    return '<div class="pvi card" data-act="cam" data-id="'+c.id+'">'+(img?'<img src="'+esc(img)+'" alt="">':'<span class="pvic">'+svg('cam')+'</span>')+'<div><b>'+esc(c.name)+'</b><span>'+esc(pvWhen(e.w))+'</span></div></div>'}).join('')+'</div>';
+}

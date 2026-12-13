@@ -1688,3 +1688,10 @@ html[data-mode=dark] .tcm .tct{color:#f5f5f7}
 html[data-mode=dark] .ospb{background:hsla(240,3%,14%,1)}html[data-mode=dark] .ospb i{background:#24322a}html[data-mode=dark] .ospb.on{background:#1f2b23;border-color:#2f4537}html[data-mode=dark] .ospb.on b{color:#a9cdb4}
 .osph{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 #sheet .field input#osp-n{width:60%}
+/*PERSONE v239*/
+.pvl{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.pvi{display:flex;align-items:center;gap:12px;padding:8px;border-radius:14px;cursor:pointer}
+.pvi img,.pvic{width:96px;height:54px;border-radius:9px;object-fit:cover;flex:none;background:rgba(95,143,111,.12);display:flex;align-items:center;justify-content:center;color:#5f8f6f}
+.pvic svg{width:22px;height:22px}
+.pvi b{display:block;font-weight:600}.pvi span{font-size:13px;opacity:.65}
+.pvn{padding:14px;font-size:14px;opacity:.75}
