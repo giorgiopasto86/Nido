@@ -1438,3 +1438,7 @@ html.panel[data-mode=dark] .pn-w{background:#2a2216!important}
 .pnal-b b{font-size:17px}.pnal-b small{font-size:13px;color:#86868b}
 .pnal-b.cur{background:#e6efe8;color:#3f7a52}.pnal-b.cur small{color:#3f7a52}
 html[data-mode=dark] .pnal-b{background:#1c1c1e}html[data-mode=dark] .pnal-b.cur{background:#1f3326;color:#8fc09e}html[data-mode=dark] .pnal-b.cur small{color:#8fc09e}
+/*v191 pannello: contorno card*/
+html.panel[data-mode=dark] .pn-li,html.panel[data-mode=dark] .pn-sb,html.panel[data-mode=dark] .pn-kb{border:1px solid #2e2e2e!important}
+html.panel[data-mode=dark] .pn-sb.on{border-color:#7fa866!important}
+html.panel[data-mode=light] .pn-li,html.panel[data-mode=light] .pn-sb,html.panel[data-mode=light] .pn-kb{border:1px solid #e3e3e6!important}
