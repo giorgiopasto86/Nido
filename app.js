@@ -1718,7 +1718,7 @@ function aplCard(a){var k=a[0], run=sv('binary_sensor.ciclo_'+k)==='on'||sv('inp
   return h+'</div>'}
 
 /*STORICO v181 (proposta A)*/
-var HS0=Date.parse('2026-12-06T14:00:00Z');
+var HS0=new Date(2026,11,7).getTime(), NEN='sensor.nen_electricity_consumption_ytd', NENLAG=3, NEN0=null; DYS_IDS.push('sensor.nen_electricity_consumption_ytd');
 function hsIcon(x){var n=(x.nm+' '+x.id).toLowerCase(), A=[[/lavatrice/,'washer'],[/lavastoviglie/,'dish'],[/forno/,'oven'],[/induzione/,'hob'],[/frigo/,'fridge'],[/friggitrice/,'fryer'],[/caff/,'coffee'],[/brezza|babajm|smart_switch_2306/,'bottle'],[/wallbox|ricarica auto/,'ev']];
   for(var i=0;i<A.length;i++) if(A[i][0].test(n)) return apSvg(A[i][1]);
   var B=[[/prese/,'plug'],[/luce|luci/,'light'],[/tapparell/,'cover'],[/cdz|clima|condiz|mitsubishi|\blg\b/,'climate'],[/domotica|nas|rack|rete/,'nas'],[/multimedia|tv/,'sofa'],[/ambrogio/,'vacuum'],[/cucina/,'kitchen'],[/garage/,'garage']];
@@ -1742,9 +1742,9 @@ function hsDevList(){var Q='quadro_elettrico', LKS={}; Object.keys(LKIDS).forEac
   return out}
 function hsU(e,v){if(v==null) return null; var u=((S.states[e]&&S.states[e].attributes.unit_of_measurement)||'').toLowerCase(); return u==='wh'?v/1000:v}
 function hsLoad(){var R=hsRange(), key=HS.mode+R.a.toISOString()+(HS.sel||''); if(HS.key===key) return; HS.key=key; HS.data=null; HS.devs=null;
-  sendGS({type:'recorder/statistics_during_period',start_time:R.a.toISOString(),end_time:R.b.toISOString(),period:R.per,statistic_ids:[ENERGY_ID],types:['change']}).then(function(r){var m={}; ((r&&r[ENERGY_ID])||[]).forEach(function(p){var ts=typeof p.start==='number'?p.start:Date.parse(p.start); m[ts]=Math.max(0,hsU(ENERGY_ID,p.change)||0)}); if(HS.key===key){HS.data=m; schedule()}}).catch(function(){HS.data={}; schedule()});
+  hsData(R,key);
   var D=hsDevList(), sa=R.a, sb=R.b; if(HS.sel!=null){var sl=new Date(HS.sel); sa=sl; sb=R.per==='hour'?new Date(sl.getTime()+3600000):R.per==='day'?new Date(sl.getFullYear(),sl.getMonth(),sl.getDate()+1):new Date(sl.getFullYear(),sl.getMonth()+1,1)}
-  if(sa.getTime()<HS0) sa=new Date(HS0); if(sb.getTime()<=sa.getTime()){HS.devs=[]; return}
+  var c0=(HS.mode==='day'||HS.mode==='week'||!NEN0)?HS0:NEN0; if(sa.getTime()<c0) sa=new Date(c0); if(sb.getTime()<=sa.getTime()){HS.devs=[]; return}
   var res=[], left=D.length; if(!left){HS.devs=[]; return}
   D.forEach(function(d){send({type:'recorder/statistic_during_period',statistic_id:d.e,fixed_period:{start_time:sa.toISOString(),end_time:sb.toISOString()},types:['change']}).then(function(r){var v=hsU(d.e,r&&r.change); if(v!=null&&v>0.005) res.push({nm:d.nm,id:d.id,line:d.line,sub:d.sub,v:v})}).catch(function(){}).then(function(){left--; if(left<=0&&HS.key===key){HS.devs=res.sort(function(a,b){return b.v-a.v}); schedule()}})})}
 function vHist(){hsLoad(); var R=hsRange(), sl=hsSlots(R), now=Date.now(), eu=HS.unit==='eur';
@@ -1752,18 +1752,19 @@ function vHist(){hsLoad(); var R=hsRange(), sl=hsSlots(R), now=Date.now(), eu=HS
   var M2=['gen','feb','mar','apr','mag','giu','lug','ago','set','ott','nov','dic'], WD=['lun','mar','mer','gio','ven','sab','dom'];
   var lab=function(d){return R.per==='hour'?String(d.getHours()):R.per==='month'?M2[d.getMonth()]:HS.mode==='week'?WD[(d.getDay()+6)%7]:String(d.getDate())};
   var title=HS.mode==='day'?R.a.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'}):HS.mode==='week'?R.a.getDate()+' '+M2[R.a.getMonth()]+' – '+new Date(R.b.getTime()-1).getDate()+' '+M2[new Date(R.b.getTime()-1).getMonth()]:HS.mode==='month'?R.a.toLocaleDateString('it-IT',{month:'long',year:'numeric'}):String(R.a.getFullYear());
-  var vals=sl.map(function(d){return HS.data?(HS.data[d.getTime()]!=null?HS.data[d.getTime()]:(d.getTime()>now?null:0)):null}), tot=0, n=0, mx=0; vals.forEach(function(v){if(v!=null){tot+=v; if(v>0) n++; mx=Math.max(mx,v)}});
+  var d0=HS.from!=null?Math.min(HS.from,HS0):HS0, vals=sl.map(function(d){var t=d.getTime(), e=R.per==='hour'?t+3600000:R.per==='day'?t+86400000:new Date(d.getFullYear(),d.getMonth()+1,1).getTime(); return HS.data?(HS.data[t]!=null?HS.data[t]:(t>now||e<=d0||HS.dayOnly!=null?null:0)):null}), tot=0, n=0, mx=0; vals.forEach(function(v){if(v!=null){tot+=v; if(v>0) n++; mx=Math.max(mx,v)}}); if(HS.data&&HS.dayOnly!=null) tot+=HS.dayOnly; if(HS.data&&HS.rest) tot+=HS.rest.v;
   var selV=HS.sel!=null?vals[sl.findIndex(function(d){return d.getTime()===HS.sel})]:null;
   var h=pageHead('Storico consumi','Totale casa: Shelly + garage · tocca una barra per il dettaglio');
   h+='<div class="hsbar"><div class="seg">'+[['day','Giorno'],['week','Settimana'],['month','Mese'],['year','Anno']].map(function(x){return '<button class="'+(HS.mode===x[0]?'sel':'')+'" data-hsm="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div><div class="seg hsu"><button class="'+(!eu?'sel':'')+'" data-hsu="kwh">kWh</button><button class="'+(eu?'sel':'')+'" data-hsu="eur">€</button></div></div>';
   h+='<div class="card hsc"><div class="hsn"><button class="tbtn" data-hsn="-1">‹</button><b>'+esc(title)+'</b><button class="tbtn" data-hsn="1"'+(R.b.getTime()>now?' disabled':'')+'>›</button></div>';
-  h+='<div class="hst"><b>'+(HS.data?val(tot):'…')+'</b><span>'+(HS.data?(eu?fmt(Math.round(tot*10)/10)+' kWh':fmt(Math.round(tot*PRICE*100)/100)+' €')+(n>1&&R.per!=='hour'?' · media '+val(tot/n)+(R.per==='day'?' al giorno':' al mese'):''):'carico…')+'</span></div>';
-  h+='<div class="hsch'+(sl.length>16?' many':'')+'">'+sl.map(function(d,i){var v=vals[i], p=mx>0&&v!=null?Math.max(2,Math.round(v/mx*100)):0, t=d.getTime(), cur=HS.sel===t; return '<div class="hsb'+(cur?' sel':'')+(v==null?' fut':'')+'" data-hss="'+t+'">'+(v!=null&&v>0&&sl.length<=16?'<span>'+sh(v)+'</span>':'')+'<i style="height:'+(v==null?3:p)+'%"></i><em>'+lab(d)+'</em></div>'}).join('')+'</div>';
+  h+='<div class="hst"><b>'+(HS.data?val(tot):'…')+'</b><span>'+(HS.data?(eu?fmt(Math.round(tot*10)/10)+' kWh':fmt(Math.round(tot*PRICE*100)/100)+' €')+(n>1&&R.per!=='hour'&&!HS.rest?' · media '+val(tot/n)+(R.per==='day'?' al giorno':' al mese'):''):'carico…')+'</span></div>';
+  h+='<div class="hsch'+(sl.length>16?' many':'')+'">'+sl.map(function(d,i){var v=vals[i], p=mx>0&&v!=null?Math.max(2,Math.round(v/mx*100)):0, t=d.getTime(), cur=HS.sel===t; return '<div class="hsb'+(cur?' sel':'')+(v==null?' fut':'')+(HS.nen&&HS.nen[t]?' nen':'')+'" data-hss="'+t+'">'+(v!=null&&v>0&&sl.length<=16?'<span>'+sh(v)+'</span>':'')+'<i style="height:'+(v==null?3:p)+'%"></i><em>'+lab(d)+'</em></div>'}).join('')+'</div>';
+  if(HS.data){var nn=HS.nen&&Object.keys(HS.nen).length, ne=HS.est&&Object.keys(HS.est).length, M3=['gen','feb','mar','apr','mag','giu','lug','ago','set','ott','nov','dic']; if(HS.dayOnly!=null) h+='<div class="hsnote">Per questo giorno c\'è solo il totale del contatore NeN: <b>'+val(HS.dayOnly)+'</b>. Il dettaglio ora per ora c\'è dal 7 dicembre.</div>'; if(HS.rest){var rt=new Date(HS.rest.to-86400000); h+='<div class="hsnote">1 gen – '+rt.getDate()+' '+M3[rt.getMonth()]+': <b>'+val(HS.rest.v)+'</b> dal contatore NeN (solo il totale, senza mese per mese). È già compreso nel totale.</div>'} if(nn) h+='<div class="hsnote"><i class="hsk"></i>Barre chiare: contatore NeN'+(ne?', alcuni giorni stimati perché arrivano accorpati':'')+'. Dal 7 dicembre: Shelly + garage.</div>'}
   if(HS.sel!=null) h+='<div class="hssel">'+new Date(HS.sel).toLocaleString('it-IT',R.per==='hour'?{hour:'2-digit',minute:'2-digit'}:R.per==='day'?{weekday:'long',day:'numeric',month:'long'}:{month:'long',year:'numeric'})+': <b>'+val(selV)+'</b>'+(R.per!=='hour'?' <button class="lnk" data-hsd="'+HS.sel+'">Apri '+(R.per==='day'?'il giorno':'il mese')+' ›</button>':'')+' <button class="lnk" data-hss="'+HS.sel+'">✕</button></div>';
   h+='</div>';
   var D=HS.devs, dm=D&&D.length?D[0].v:1;
   h+='<h2>Chi ha consumato di più<small>'+(HS.sel!=null?'nel periodo selezionato':'nel periodo')+'</small></h2><div class="ecard">'+(D==null?'<div class="hint">Carico…</div>':D.length?D.map(function(x){var p=Math.max(2,Math.round(x.v/dm*100)); return '<div class="erow nwr'+(x.line?' rkl':'')+'" data-act="tile" data-id="'+x.id+'"><span class="eic">'+hsIcon(x)+'</span><span class="enm">'+esc(x.nm)+'<small>'+(x.line?'Linea del quadro':x.sub?'sotto '+esc(name(x.sub,'quadro_elettrico')):'')+'</small></span><span class="rkv"><b>'+val(x.v)+'</b><em>'+(eu?fmt(Math.round(x.v*10)/10)+' kWh':fmt(Math.round(x.v*PRICE*100)/100)+' €')+'</em></span><span class="eb b"><i style="width:'+p+'%"></i></span></div>'}).join(''):'<div class="hint">Nessun dato per questo periodo</div>')+'</div>';
-  h+='<p class="sub" style="margin-top:8px">I dati partono dal 6 dicembre 2026 (arrivo dello Shelly): anche la classifica conta solo da lì. Le linee del quadro comprendono già i dispositivi collegati sotto.</p>';
+  h+='<p class="sub" style="margin-top:8px">Prima del 7 dicembre il totale viene dal contatore NeN (dati dall’ottobre 2026), dopo da Shelly + garage. Le linee del quadro comprendono già i dispositivi collegati sotto.</p>';
   return h}
 document.addEventListener('click',function(e){var t=e.target, b;
   if(b=t.closest('[data-hsm]')){HS.mode=b.getAttribute('data-hsm'); HS.sel=null; render(); return}
@@ -1782,4 +1783,29 @@ function sendGS(q){var id=q.statistic_ids[0], q2=Object.assign({},q,{statistic_i
   return send(q2).then(function(r){if(!r) return r; var m={}, base=r[id]||[]; base.forEach(function(p){var ts=typeof p.start==='number'?p.start:Date.parse(p.start); m[ts]=Object.assign({},p,{change:Math.max(0,p.change||0)})});
     GAR_E.forEach(function(e){(r[e]||[]).forEach(function(p){var ts=typeof p.start==='number'?p.start:Date.parse(p.start), c=Math.max(0,p.change||0)*GARU[e]; if(m[ts]) m[ts].change+=c; else if(base.length&&ts>=(typeof base[0].start==='number'?base[0].start:Date.parse(base[0].start))) m[ts]={start:ts,change:c}})});
     var o={}; o[id]=Object.keys(m).map(Number).sort(function(x,y){return x-y}).map(function(k){return m[k]}); return o})}
+
+/*NEN v184: prima del 7/12 il totale viene dal contatore NeN (dato giornaliero con 3 giorni di ritardo, giorni accorpati ridistribuiti)*/
+function hsSlotOf(R,ts){var d=new Date(ts); return R.per==='hour'?new Date(d.getFullYear(),d.getMonth(),d.getDate(),d.getHours()).getTime():R.per==='day'?new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime():new Date(d.getFullYear(),d.getMonth(),1).getTime()}
+function nenDays(a,b){ // giorni (mezzanotte locale) -> kWh, gia spostati del ritardo
+  var qa=new Date(Math.min(new Date(a.getFullYear(),a.getMonth(),a.getDate()+NENLAG-6).getTime(),new Date(2026,9,1).getTime())), qb=new Date(b.getFullYear(),b.getMonth(),b.getDate()+NENLAG+6);
+  return send({type:'recorder/statistics_during_period',start_time:qa.toISOString(),end_time:qb.toISOString(),period:'day',statistic_ids:[NEN],types:['change']}).then(function(r){
+    var pts=((r&&r[NEN])||[]).map(function(p){var ts=typeof p.start==='number'?p.start:Date.parse(p.start), d=new Date(ts); d=new Date(d.getFullYear(),d.getMonth(),d.getDate()-NENLAG); return {t:d.getTime(),v:Math.max(0,p.change||0),raw:p.change||0,est:false}});
+    var cut=-1; pts.forEach(function(x,i){if(x.raw<-20) cut=i}); if(cut>=0) pts=pts.slice(cut+1); // dopo una correzione grossa del contatore i giorni prima non sono affidabili
+    // ridistribuisce i giorni a zero che precedono un valore accorpato (o lo seguono)
+    var med=pts.map(function(x){return x.v}).filter(function(v){return v>0}).sort(function(x,y){return x-y}); med=med.length?med[Math.floor(med.length/2)]:0;
+    var o=pts.map(function(x){return x.v}), cl=o.map(function(){return false}), grp=[];
+    for(var i=0;i<o.length;i++) if(med>0&&o[i]>1.6*med){var j=i; while(j>0&&o[j-1]===0&&!cl[j-1]){j--; cl[j]=true} grp[i]=[j,i]}
+    for(var i2=0;i2<o.length;i2++) if(grp[i2]&&grp[i2][0]===i2){var k=i2; while(k<o.length-1&&o[k+1]===0&&!cl[k+1]){k++; cl[k]=true} grp[i2]=[i2,k]}
+    grp.forEach(function(g,i){if(!g) return; var n=g[1]-g[0]+1; if(n>1){var v=o[i]/n; for(var q=g[0];q<=g[1];q++){pts[q].v=v; pts[q].est=true}}});
+    var m={}; pts.forEach(function(x){if(x.t>=a.getTime()&&x.t<b.getTime()) m[x.t]=x}); return m})}
+function hsData(R,key){var m={}, nen={}, est={}, jobs=[], aS=Math.max(R.a.getTime(),HS0);
+  HS.rest=null; HS.from=null; HS.dayOnly=null;
+  if(R.b.getTime()>HS0) jobs.push(sendGS({type:'recorder/statistics_during_period',start_time:new Date(aS).toISOString(),end_time:R.b.toISOString(),period:R.per,statistic_ids:[ENERGY_ID],types:['change']}).then(function(r){((r&&r[ENERGY_ID])||[]).forEach(function(p){var ts=typeof p.start==='number'?p.start:Date.parse(p.start), k=hsSlotOf(R,Math.max(ts,aS)); m[k]=(m[k]||0)+Math.max(0,hsU(ENERGY_ID,p.change)||0)})}));
+  if(R.a.getTime()<HS0){var nb=new Date(Math.min(R.b.getTime(),HS0)), yr=R.per==='month'&&R.a.getFullYear()===new Date().getFullYear(), na=R.a;
+    jobs.push(nenDays(na,yr?new Date():nb).then(function(dm){var ks=Object.keys(dm).map(Number).sort(function(x,y){return x-y}); if(ks.length){NEN0=NEN0==null?ks[0]:Math.min(NEN0,ks[0]); HS.from=ks[0]}
+      var used=0; ks.forEach(function(t){var x=dm[t]; if(t<HS0){var k=hsSlotOf(R,t); if(R.per==='hour'){HS.dayOnly=(HS.dayOnly||0)+x.v; return} m[k]=(m[k]||0)+x.v; nen[k]=1; if(x.est) est[k]=1}});
+      if(yr){var st=S.states[NEN], ld=st&&st.attributes.latest_date?new Date(st.attributes.latest_date):null, ytd=st?parseFloat(st.state):NaN;
+        if(ld&&!isNaN(ytd)&&ks.length){var ldd=new Date(ld.getFullYear(),ld.getMonth(),ld.getDate()).getTime(); ks.forEach(function(t){if(t<=ldd) used+=dm[t].v}); var rest=ytd-used; if(rest>1) HS.rest={v:rest,to:ks[0]}}}
+    }).catch(function(){}))}
+  Promise.all(jobs).then(function(){if(HS.key===key){HS.data=m; HS.nen=nen; HS.est=est; schedule()}}).catch(function(){if(HS.key===key){HS.data=m; HS.nen=nen; HS.est=est; schedule()}})}
 })();

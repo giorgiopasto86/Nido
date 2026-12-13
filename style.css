@@ -1357,3 +1357,11 @@ html.mac .nav button{cursor:pointer}
 html[data-mode=dark] .hsb i{background:#3d5c48}html[data-mode=dark] .hsb.sel i{background:#7fb08e}html[data-mode=dark] .hsb.fut i{background:#2c2c2e}
 html[data-mode=dark] .hsb span{color:#c7c7cc}html[data-mode=dark] .hssel{background:#16241c}html[data-mode=dark] .hst span,html[data-mode=dark] .hssel b{color:#8fc19f}
 .hsbar .seg{flex-wrap:nowrap}.hsbar .seg:not(.hsu) button{flex:1;padding:6px 4px;white-space:nowrap}
+/*NEN v184*/
+.hsb.nen i{background:#b9d0c0!important}
+html[data-mode=dark] .hsb.nen i{background:#3d5a46!important}
+.hsnote{font-size:12px;color:#6e6e73;margin-top:8px;line-height:1.35}
+.hsnote b{color:inherit}
+html[data-mode=dark] .hsnote{color:rgba(255,255,255,.6)}
+.hsk{display:inline-block;width:10px;height:10px;border-radius:3px;background:#b9d0c0;margin-right:6px;vertical-align:-1px}
+html[data-mode=dark] .hsk{background:#3d5a46}
