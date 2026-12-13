@@ -1460,7 +1460,7 @@ function vHome(){
   inner+='<div class="bsep" data-act="apl">'+L('ELETTRODOMESTICI')+'<b class="bmid">'+(AR.length?esc(AR.map(function(x){return x.n}).join(', ')):'A riposo')+'</b>'+'<span class="bs">'+(AR.length?'in funzione · '+fW(AR.reduce(function(s2,x){return s2+(x.w||0)},0)):'nessuno in funzione')+'</span></div>';
   h+=B('b-vc sp2',inner);
   // iPad: Ambrogio ed Elettrodomestici separati (v159)
-  if(av){var VS2={docked:'In base',cleaning:'Sta pulendo',returning:'Torna alla base',idle:'Fermo',paused:'In pausa',error:'Errore'}, bt2=numS(AP+'batteria'); var AMH=B('b-amb2'+(av.state==='cleaning'?' run':''),L('AMBROGIO')+'<b>'+(VS2[av.state]||esc(av.state))+'</b><span class="bs">'+(bt2!=null?'batteria '+Math.round(bt2)+'%':'')+'</span>','data-act="view" data-v="vacuum"'); h+=AMH}
+  if(av){var VS2={docked:'In base',cleaning:'Sta pulendo',returning:'Torna alla base',idle:'Fermo',paused:'In pausa',error:'Errore'}, bt2=numS(AP+'batteria'); var AMH=B('b-amb2 amb3'+(av.state==='cleaning'?' run':''),L('AMBROGIO')+(bt2!=null?'<span class="abt">'+svg('batt3')+Math.round(bt2)+'%</span>':'')+'<b>'+(VS2[av.state]||esc(av.state))+'</b><span class="bs">'+esc(ambSub(av.state))+'</span><div class="apb"><i style="width:'+(av.state==='cleaning'?Math.max(2,Math.min(100,numS(AP+'avanzamento_della_pulizia')||0)):0)+'%"></i></div>','data-act="view" data-v="vacuum"'); h+=AMH}
   var AL2=APPL.map(function(a){var wv=numS(a[2]), run=a[4]?(S.states[a[4]]&&S.states[a[4]].state==='on')||(wv!=null&&wv>=a[5]):(wv!=null&&wv>=a[5]); var k=null; try{k=a[3]?kwhOf(a[3]):null}catch(_){} return {n:a[0],ic:a[1],w:wv,k:k,run:run&&wv!=null&&wv>30,ok:wv!=null}}).filter(function(x){return x.ok});
   var RN=AL2.filter(function(x){return x.w!=null&&x.w>30}).sort(function(a,b){return b.w-a.w}), nr=RN.length, cls='n'+Math.max(1,Math.min(4,nr));
   var APH=B('b-ap2 sp2',L('ELETTRODOMESTICI')+'<span class="apn">'+(nr?nr+' in funzione · '+fW(RN.reduce(function(t,x){return t+x.w},0)):'')+'</span>'+(nr?'<div class="apg '+cls+'">'+RN.slice(0,4).map(function(x){return '<div class="on"><i>'+apSvg(x.ic)+'</i><span><b>'+esc(x.n)+'</b><small>'+fW(Math.round(x.w))+'</small></span></div>'}).join('')+'</div>':'<div class="ap0"><i>'+svg('bolt')+'</i><span><b>A riposo</b><small>nessuno sopra i 30 W</small></span></div>'),'data-act="apl"'); h+=APH; h+='<div class="bx bmid2 sp2 rw2"><div class="mtop">'+APH+'</div><div class="mrow">'+(typeof AMH!=='undefined'&&AMH?AMH:'')+(typeof ALH!=='undefined'&&ALH?ALH:'')+'</div></div>';
@@ -1984,4 +1984,12 @@ function ntHsFill(key){var R=hsRange(), ra=R.a.getTime(), rb=R.b.getTime(); if(H
       NTC[ck]={t:Date.now(),v:out}; if(HS.key===key){HS.ntv=out; HS.nterr=false; schedule()}})
   }).catch(function(){if(HS.key===key){HS.nterr=true; schedule()}})}
 var _hsLoad0=hsLoad; hsLoad=function(){var k0=HS.key; _hsLoad0(); if(HS.key!==k0){HS.ntv=null; HS.nterr=false; if(ntOk()) ntHsFill(HS.key)}};
+
+/*AMBROGIO CARD v224 (stile B scelto da Giorgio): batteria in alto a destra, stanza · m² · minuti, barra di avanzamento*/
+P.batt3='<rect x="2" y="7" width="17" height="10" rx="2.5"/><rect x="4.5" y="9.5" width="10" height="5" rx="1" fill="currentColor" stroke="none"/><path d="M21.5 10.5v3"/>';
+function ambSub(st){var g=function(k){var x=S.states[AP+k]; return x&&x.state!=='unavailable'&&x.state!=='unknown'?x.state:null};
+  if(st==='error'){var e=g('avviso_robot_italiano'); return e&&e!=='Nessun problema'?e:'controlla il robot'}
+  if(st==='cleaning'||st==='paused'||st==='returning'){var r=g('current_room'), a=parseFloat(g('area_di_pulizia')), m=parseFloat(g('tempo_di_pulizie')), o=[]; if(st==='returning') o.push('torna alla base'); if(r) o.push(r); if(!isNaN(a)&&a>0) o.push(fmt(Math.round(a*10)/10)+' m²'); if(!isNaN(m)&&m>0) o.push(Math.round(m)+' min'); return o.join(' · ')}
+  var f=g('fine_dell_ultima_pulizia'); if(!f) return ''; var d=new Date(f); if(isNaN(d)) return ''; var t=new Date(), d0=new Date(t.getFullYear(),t.getMonth(),t.getDate()), dd=new Date(d.getFullYear(),d.getMonth(),d.getDate()), n=Math.round((d0-dd)/86400000);
+  return 'ultima pulizia '+(n===0?'oggi alle '+d.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}):n===1?'ieri':n<7?d.toLocaleDateString('it-IT',{weekday:'long'}):d.toLocaleDateString('it-IT',{day:'numeric',month:'short'}))}
 })();

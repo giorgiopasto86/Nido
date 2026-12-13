@@ -1563,3 +1563,12 @@ html.ipad .attn{display:none!important}
 .erow.ekid.hsk2{padding-left:46px}.erow.ekid.hsk3{padding-left:64px}
 .erow.ekid .rkv b{font-size:13px;font-weight:500}
 html[data-mode=dark] .erow.ekid .enm{color:#c7c7cc}
+
+/*v224 card Ambrogio stile B*/
+.bx.amb3{position:relative}
+.amb3 .abt{position:absolute;right:12px;top:8px;font-size:11px;color:#86868b;display:flex;align-items:center;gap:3px;font-variant-numeric:tabular-nums}
+.amb3 .abt svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.5}
+.amb3 .bs{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-bottom:7px}
+.amb3 .apb{position:absolute;left:12px;right:12px;bottom:6px;height:4px;border-radius:2px;background:#e8efe9;overflow:hidden}
+.amb3 .apb i{display:block;height:100%;border-radius:2px;background:#5f8f6f;transition:width .6s}
+html[data-mode=dark] .amb3 .apb{background:#24382b}html[data-mode=dark] .amb3 .apb i{background:#8fc19f}
