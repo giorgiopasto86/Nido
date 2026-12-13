@@ -410,6 +410,7 @@ function renderSheet(){
   else if(sh.type==='th') h+=thSheet();
   else if(sh.type==='dys') h+=dySheet();
   else if(sh.type==='apl') h+=aplSheet();
+  else if(sh.type==='osp') h+=ospSheet();
   else if(sh.type==='sc-add') h+=sheetScAdd();
   else if(sh.type==='confirm') h+='<h3>'+esc(sh.id.title)+'</h3><p class="sub" style="margin:10px 0 20px">'+esc(sh.id.text)+'</p><div class="row"><button class="btn" data-act="close">Annulla</button><button class="btn dan" data-act="confirm-ok">'+esc(sh.id.ok)+'</button></div>';
   $('#sheet').innerHTML=h;
@@ -789,7 +790,7 @@ function pageHead(t,sub,act){return '<div class="top phead"><div><h1>'+t+'</h1><
 function lkBtns(id){var d=id.split('.')[0]; if(d==='lock') return [['open','Apri'],['lock','Blocca'],['unlock','Sblocca']]; if(/2207182603322261070148e1e99a6ce1/.test(id)) return [['open_cover','Apri'],['close_cover','Chiudi']]; return [['open_cover','Apri']]}
 function lkCol(id){if(na(id)) return 'na'; var st=S.states[id].state; if(st==='open'||st==='opening') return 'al'; if(st==='unlocked'||st==='unlocking') return 'wa'; return 'ok'}
 function lkCard(id){return '<div class="lkc '+lkCol(id)+'" data-act="lkopen" data-id="'+id+'"><span class="ic">'+icon(id)+'</span><span><b>'+esc(name(id,'_lk'))+'</b><small>'+esc(label(id))+'</small></span></div>'}
-function sheetLk(id){return '<h3>'+esc(name(id,'_lk'))+'</h3><p class="sub" style="margin:4px 0 16px">'+esc(label(id))+'</p><div class="lkbig">'+lkBtns(id).map(function(b){return '<button class="lkx '+(b[0]==='open'||b[0]==='open_cover'?'al':b[0]==='unlock'?'wa':'ok')+'" data-act="lk" data-s="'+b[0]+'" data-id="'+id+'">'+b[1]+'</button>'}).join('')+'</div><div class="row" style="margin-top:10px"><button class="btn" data-act="close">Annulla</button></div>'}
+function sheetLk(id){return '<h3>'+esc(name(id,'_lk'))+'</h3><p class="sub" style="margin:4px 0 16px">'+esc(label(id))+'</p><div class="lkbig">'+lkBtns(id).map(function(b){return '<button class="lkx '+(b[0]==='open'||b[0]==='open_cover'?'al':b[0]==='unlock'?'wa':'ok')+'" data-act="lk" data-s="'+b[0]+'" data-id="'+id+'">'+b[1]+'</button>'}).join('')+'</div>'+(OSP_DOORS.indexOf(id)>=0?ospBtn():'')+'<div class="row" style="margin-top:10px"><button class="btn" data-act="close">Annulla</button></div>'}
 function litLights(){var seen={}; return allRoomIds().filter(function(id){if(seen[id]) return false; seen[id]=1; return kind(id)==='light'&&isOn(id)&&!na(id)&&!ecfg(id).hidden})}
 function sheetLights(){var ids=litLights(), g={}, order=[]; ids.forEach(function(id){var r=areaOf(id)||'_none'; if(!g[r]){g[r]=[];order.push(r)} g[r].push(id)}); order.sort(function(a,b){var ia=M.rooms.indexOf(a),ib=M.rooms.indexOf(b); return (ia<0?999:ia)-(ib<0?999:ib)});
   var h='<h3>Luci accese</h3><div class="sub" style="margin:2px 0 12px">'+(ids.length?ids.length+(ids.length===1?' luce accesa':' luci accese')+' in '+order.length+(order.length===1?' stanza':' stanze')+' · tocca per spegnere':'Tutte le luci sono spente')+'</div>';
@@ -829,7 +830,7 @@ function vAlarm(){
 }
 function vCams(){
   var cl=camList(), ok=cl.filter(function(c){return c.ok}).length;
-  return pageHead('Telecamere',ok+' attive su '+cl.length)+'<h2>Reolink</h2><div class="cams big">'+cl.map(function(c){return '<div class="cam'+(c.ok?'':' off')+'" data-act="cam" data-id="'+c.id+'"'+(c.ok?' data-camslot="'+c.id+'"':'')+'><span>'+esc(c.name)+'</span></div>'}).join('')+'</div>';
+  return pageHead('Telecamere',ok+' attive su '+cl.length)+'<h2>Reolink</h2><div class="cams big">'+cl.map(function(c){return '<div class="cam'+(c.ok?'':' off')+'" data-act="cam" data-id="'+c.id+'"'+(c.ok?' data-camslot="'+c.id+'"':'')+'><span>'+esc(c.name)+'</span></div>'}).join('')+'</div>'+pvSection();
 }
 function vRooms(){return pageHead('Stanze',visibleRooms().length+' stanze')+'<h2>Tutte</h2>'+roomCards()}
 
@@ -1318,7 +1319,7 @@ function homeCards(al,lights,cov,nsh,clim,open){
   return h+'</div>'}
 function homeScenes(){var sc=M.scenes.filter(function(id){var n=rawName(id); return S.states[id]&&!ecfg(id).hidden&&!(n.indexOf(' ')<0&&n.indexOf('_')>=0)}); return sc.filter(function(id){return scActive(id)}).concat(sc.filter(function(id){return !scActive(id)}))}
 function sheetGrp(g){if(g==='sc'){var sc=homeScenes(); return '<h3>Scene</h3><div class="scenes sgrp">'+sc.map(function(id){return '<button class="scene'+(scActive(id)?' on':'')+'" data-act="scene" data-id="'+id+'"><i>'+(scIconOf(id)||(ecfg(id).icon?esc(ecfg(id).icon):svg('scene')))+'</i><span>'+esc(name(id))+'</span></button>'}).join('')+'</div><div class="row" style="margin-top:14px"><button class="btn" data-act="view" data-v="settings">Modifica scene</button></div>'}
-  var lk=LOCKS.map(function(l){return l[0]}).filter(function(id){return S.states[id]}); return '<h3>Serrature</h3><div class="lkrow sgrp">'+lk.map(lkCard).join('')+'</div>'}
+  var lk=LOCKS.map(function(l){return l[0]}).filter(function(id){return S.states[id]}); return '<h3>Serrature</h3><div class="lkrow sgrp">'+lk.map(lkCard).join('')+'</div>'+ospBtn()}
 document.addEventListener('click',function(e){var el=e.target.closest('[data-act="hgrp"]'); if(el) openSheet('grp',el.getAttribute('data-g'),true)});
 document.addEventListener('click',function(e){var el=e.target.closest('[data-act="hc-th"]'); if(el&&!e.target.closest('.thb')&&typeof BST_TH!=='undefined') openSheet('th',null,true)});
 
@@ -2000,4 +2001,102 @@ function ambSub(st,short){var g=function(k){var x=S.states[AP+k]; return x&&x.st
 function thMini(th,cur,tg,heat){var a=th.attributes, t=THP!=null?THP:tg, bo=boostOn(), off=th.state==='off', st=bo?'Boost':off?'Spento':heat?'Scalda':'Pausa';
   return '<div class="tcm'+(heat||bo?' gon':'')+'" data-act="hc-th"><div class="thh"><small class="bl">TERMOSTATO</small><em class="thst">'+st+'</em></div>'+
     '<div class="tcr"><b>'+(cur!=null?fmt(cur)+'°':'—')+'</b>'+(bo?'<span class="tcb">'+(boostLeft()!=null?'ancora '+boostLeft()+' min':'attivo')+'</span><button class="tbtn thoff" data-act="boost">Spegni</button>':'<button class="thb" data-th="-1" aria-label="Abbassa">−</button><span class="tct">'+(t!=null?fmt(t)+'°':'—')+'</span><button class="thb" data-th="1" aria-label="Alza">+</button>')+'</div></div>'}
+
+/*OSPITI v239: link ospite temporaneo (solo Portone e Condominio). Il controllo vero lo fa l'automazione HA "Nido · Ospite"
+  (webhook + stato sensor.nido_ospite scritto via REST: attributi codice/scadenza/nome; non sopravvive a un riavvio di HA = link revocato). Nei file nessun segreto: l'id del webhook
+  si legge dalla config dell'automazione (solo utenti loggati), il codice nasce qui a caso e va solo nel link.*/
+var OSP_DOORS=['lock.portone_casa_scelby','cover.smart_garage_door_2203183036623636103348e1e98c2d0a_garage'];
+var OSP_A='automation.nido_ospite', OSP_E='sensor.nido_ospite', OSP_H=3, OSP_N='', OSP_W=null, OSP_L=null;
+function ospOk(){return !!S.states[OSP_A]}
+function ospEnd(){var t=S.states[OSP_E]; return t&&t.attributes.scadenza?t.attributes.scadenza*1000:0}
+function ospActive(){var k=S.states[OSP_E]; return !!(k&&k.state==='attivo'&&String(k.attributes.codice||'').length>=20&&ospEnd()>Date.now())}
+function ospHM(t){var d=new Date(t), n=new Date(); var hm=d.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}); return d.toDateString()===n.toDateString()?'oggi alle '+hm:d.toLocaleDateString('it-IT',{weekday:'long'})+' alle '+hm}
+function ospBtn(){if(!ospOk()) return ''; var a=ospActive(); return '<button class="ospb'+(a?' on':'')+'" data-act="osp"><i>'+svg('lock')+'</i><span><b>'+(a?'Link ospite attivo':'Link ospite')+'</b><small>'+(a?'fino a '+ospHM(ospEnd()):'Portone e Condominio per qualche ora')+'</small></span></button>'}
+function ospSheet(){
+  if(!ospOk()) return '<h3>Link ospite</h3><p class="sub">In Home Assistant manca l’automazione "Nido · Ospite".</p>';
+  var h='<h3>Link ospite</h3>';
+  if(ospActive()){
+    h+='<p class="sub" style="margin:4px 0 16px">Chi ha il link può aprire <b>Portone</b> e <b>Condominio</b> fino a <b>'+ospHM(ospEnd())+'</b>. Ogni apertura ti arriva come notifica.</p>'+
+      '<div class="lkbig">'+(OSP_L?'<button class="btn pri" data-act="osp-share">Condividi di nuovo</button>':'')+'<button class="lkx al" data-act="osp-rev">Revoca subito</button></div>';
+  } else {
+    h+='<p class="sub" style="margin:4px 0 14px">Crea un link da mandare all’ospite: apre solo Portone e Condominio e smette di funzionare da solo.</p>'+
+      '<div class="osph">'+[1,3,6,12,24].map(function(n){return '<button class="tbtn'+(OSP_H===n?' sel':'')+'" data-act="osp-h" data-h="'+n+'">'+n+(n===1?' ora':' ore')+'</button>'}).join('')+'</div>'+
+      '<div class="field"><span>Nome ospite (facoltativo)</span><input type="text" id="osp-n" maxlength="30" value="'+esc(OSP_N)+'" placeholder="es. Marco"></div>'+
+      '<div class="lkbig" style="margin-top:12px"><button class="btn pri" data-act="osp-new">Crea link ('+OSP_H+(OSP_H===1?' ora':' ore')+') e condividi</button></div>';
+  }
+  return h+'<div class="row" style="margin-top:10px"><button class="btn" data-act="close">Chiudi</button></div>';
+}
+function ospRnd(){var b=new Uint8Array(18); crypto.getRandomValues(b); return btoa(String.fromCharCode.apply(null,b)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function ospHook(){if(OSP_W) return Promise.resolve(OSP_W);
+  return send({type:'automation/config',entity_id:OSP_A}).then(function(r){var c=(r&&r.config)||r||{}; var t=[].concat(c.triggers||c.trigger||[]).filter(function(x){return x.webhook_id})[0]; if(!t) throw new Error('webhook non trovato'); OSP_W=t.webhook_id; return OSP_W})}
+function ospShare(url,end){
+  var txt='Ciao'+(OSP_N?' '+OSP_N:'')+'! Con questo link puoi aprire il portone del condominio e la porta di casa fino a '+ospHM(end)+':';
+  if(navigator.share) return navigator.share({title:'Accesso a casa',text:txt,url:url}).catch(function(){});
+  return (navigator.clipboard?navigator.clipboard.writeText(txt+' '+url):Promise.reject()).then(function(){toast('Link copiato')},function(){prompt('Copia il link',url)});
+}
+function ospNew(){
+  var nI=document.getElementById('osp-n'); OSP_N=nI?nI.value.trim():OSP_N;
+  var code=ospRnd(), end=Date.now()+OSP_H*3600000; end=Math.floor(end/60000)*60000;
+  ospHook().then(function(w){
+    return api('POST','states/'+OSP_E,{state:'attivo',attributes:{friendly_name:'Nido ospite',icon:'mdi:account-key',codice:code,scadenza:Math.floor(end/1000),nome:OSP_N}})
+      .then(function(){OSP_L=location.origin+'/local/casa/ospite.html#w='+encodeURIComponent(w)+'&k='+code+'&s='+Math.floor(end/1000)+(OSP_N?'&n='+encodeURIComponent(OSP_N):''); renderSheet(); return ospShare(OSP_L,end)});
+  }).catch(function(e){toast('Errore: '+(e&&e.message||'link non creato'))});
+}
+document.addEventListener('click',function(e){var el=e.target.closest('[data-act^="osp"]'); if(!el) return; var a=el.getAttribute('data-act');
+  if(a==='osp') openSheet('osp',null,true);
+  else if(a==='osp-h'){var nI=document.getElementById('osp-n'); if(nI) OSP_N=nI.value.trim(); OSP_H=+el.getAttribute('data-h'); renderSheet()}
+  else if(a==='osp-new') ospNew();
+  else if(a==='osp-share'&&OSP_L) ospShare(OSP_L,ospEnd());
+  else if(a==='osp-rev'){S.confirm=function(){OSP_L=null; api('POST','states/'+OSP_E,{state:'revocato',attributes:{friendly_name:'Nido ospite',icon:'mdi:account-key'}}).then(function(){toast('Link ospite revocato')},function(){toast('Errore: revoca non riuscita')})}; openSheet('confirm',{title:'Revocare il link ospite?',text:'Il link smette subito di aprire le porte.',ok:'Revoca'})}
+});
+/*PANNELLO NOTTE v239: dalle 23 all'alba (o dopo Buonanotte) il Sonoff mostra solo l'ora, scura. Tocco = pannello normale per 1 minuto.
+  PNN_MODE: 'A' solo ora, 'B' + fuori/allarme/avviso, 'C' come B e se la cam Soggiorno vede qualcuno si schiarisce con 2 tasti*/
+var PNN_MODE='A', PNN_NEAR=['binary_sensor.soggiorno_persona','binary_sensor.soggiorno_movimento','binary_sensor.sensore_salone','binary_sensor.soggiorno_ingresso_persona'], PNN_BN='scene.buonanotte', PNW=0, PNN_FORCE=null;
+PNN_NEAR.concat([PNN_BN]).forEach(function(x){DYS_IDS.push(x)});
+function pnHour(){var z=PTZ(), d=new Date(), p=d.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:z}).split(':'); return +p[0]+(+p[1])/60}
+function pnNight(){if(PNN_FORCE!=null) return PNN_FORCE; var h=pnHour(), dark=sunSt()==='below_horizon';
+  if(h>=23) return true; if(dark&&h<12) return true; /*dopo mezzanotte fino all'alba*/
+  var b=S.states[PNN_BN], t=b&&Date.parse(b.state); if(dark&&t&&!isNaN(t)&&Date.now()-t<10*3600000&&new Date(t).getHours()>=20) return true; /*Buonanotte attivata stasera*/
+  return false}
+var PNN_SEEN=0; function pnNear(){if(PNN_NEAR.some(function(id){var s=S.states[id]; return s&&s.state==='on'})) PNN_SEEN=Date.now(); return Date.now()-PNN_SEEN<90000} /*resta chiaro 90 s dopo l'ultimo movimento*/
+function vPanelNight(){var n=new Date(), z=PTZ(), near=PNN_MODE==='C'&&pnNear();
+  var h='<div class="pnn'+(near?' near':'')+'" data-act="pnwake"><div class="pnn-c"><b>'+n.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit',timeZone:z})+'</b><small>'+n.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long',timeZone:z})+'</small>';
+  if(PNN_MODE!=='A'){var to=wsv(WSO+'temperatura'), al=M.security.filter(function(id){return kind(id)==='alarm'&&S.states[id]})[0], as=al?S.states[al].state:null, ALN={disarmed:'Allarme spento',armed_home:'Allarme in casa',armed_away:'Allarme fuori casa',armed_night:'Allarme notte',triggered:'ALLARME!'}, R=[];
+    if(to!=null) R.push('Fuori '+fmt(Math.round(to))+'°'); if(as&&ALN[as]) R.push(ALN[as]);
+    if(R.length) h+='<div class="pnn-r">'+R.map(esc).join('<i>·</i>')+'</div>';
+    var W=[]; LOCKS.forEach(function(l){var s=S.states[l[0]]; if(!s) return; if(s.state==='open'||s.state==='opening') W.push(l[1]+' aperto'); else if(s.state==='unlocked') W.push(l[1]+' sbloccata')});
+    try{ringList().forEach(function(x){if(x.type==='c'&&x.main&&S.states[x.main]&&S.states[x.main].state==='on') W.push(x.name.replace(/^Contatto /,'')+' aperta')})}catch(e){}
+    if(W.length) h+='<div class="pnn-w">'+esc(W.slice(0,2).join(' · '))+(W.length>2?' …':'')+'</div>';
+    if(near){var li='switch.led_ingresso', ls=S.states[eff(li)], lon=ls&&isOn(li);
+      h+='<div class="pnn-b"><button class="'+(lon?'on':'')+'" data-act="toggle" data-id="'+li+'">Led ingresso<small>'+(lon?'Accesa':'Spenta')+'</small></button>'+(al?'<button data-act="pnl-al" data-id="'+al+'">Allarme<small>'+esc((ALN[as]||as||'').replace(/^Allarme /,''))+'</small></button>':'')+'</div>'}}
+  return h+'</div><div class="pnn-h">tocca per il pannello</div></div>'}
+var _vPanel0=vPanel; vPanel=function(){var nt=pnNight()&&Date.now()>PNW; document.documentElement.classList.toggle('pnight',nt); if(nt&&S.sheet&&S.sheet.type!=='pnal'&&S.sheet.type!=='confirm'){try{closeSheet()}catch(e){}} return nt?vPanelNight():_vPanel0()};
+document.addEventListener('click',function(e){if(S.view!=='panel') return; var w=e.target.closest('[data-act="pnwake"]'); if(w&&!e.target.closest('button')){e.stopPropagation(); PNW=Date.now()+60000; render(); setTimeout(schedule,61000); return}
+  if(pnNight()&&Date.now()<=PNW){PNW=Date.now()+60000; clearTimeout(window._pnwT); window._pnwT=setTimeout(schedule,61000)}},true); /*ogni tocco sul pannello sveglio allunga di 1 minuto*/
+setInterval(function(){if(S.view==='panel'&&pnNight()) schedule()},15000);
+window.pnnTest=function(on,mode){PNN_FORCE=on; if(mode) PNN_MODE=mode; PNW=0; render()}; /*prova: pnnTest(true,'C'), pnnTest(null) per tornare automatico*/
+
 })();
+
+/*PERSONE v239: passaggi di persone a casa vuota (dall'automazione HA PV_AUTO)*/
+var PV_AUTO='automation.nido_persona_vista_a_casa_vuota', PV=null, PVT=0, PVIMG={}, PVIT=0;
+function pvCam(slug){var sid='binary_sensor.'+slug+'_persona', di=(S.reg[sid]||{}).di, cl=camList();
+  for(var i=0;i<cl.length;i++){if(di&&(S.reg[cl[i].id]||{}).di===di) return cl[i]}
+  return {id:'camera.'+slug, name:prettyRoom(slug.replace(/_/g,' ')), ok:false}}
+function loadPV(){PVT=Date.now(); send({type:'logbook/get_events',start_time:new Date(Date.now()-7*864e5).toISOString(),entity_ids:[PV_AUTO]}).then(function(r){
+    PV=(r||[]).map(function(x){var m=/binary_sensor\.([a-z0-9_]+)_persona/.exec((x.source||'')+' '+(x.message||'')); if(!m) return null; return {slug:m[1], w:typeof x.when==='number'?x.when*1000:Date.parse(x.when)}}).filter(Boolean).sort(function(a,b){return b.w-a.w}).slice(0,12);
+    if(Date.now()-PVIT>60000){PVIT=Date.now(); var seen={}; PV.forEach(function(e){if(seen[e.slug]) return; seen[e.slug]=1;
+      send({type:'media_source/resolve_media',media_content_id:'media-source://media_source/local/nido_persona_'+e.slug+'.jpg'}).then(function(m){if(m&&m.url){PVIMG[e.slug]=m.url; schedule()}}).catch(function(){})})}
+    schedule()}).catch(function(){PV=PV||[]})}
+function pvWhen(w){var d=new Date(w), t=d.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Rome'}), k=function(x){return x.toLocaleDateString('it-IT',{timeZone:'Europe/Rome'})}, n=new Date();
+  if(k(d)===k(n)) return 'oggi '+t; if(k(d)===k(new Date(n-864e5))) return 'ieri '+t; return d.toLocaleDateString('it-IT',{weekday:'short',day:'numeric',month:'short',timeZone:'Europe/Rome'})+' '+t}
+function pvSection(){
+  if(!S.states[PV_AUTO]) return '';
+  if(Date.now()-PVT>60000) setTimeout(loadPV,0);
+  var h='<h2>Persone viste mentre eravate fuori</h2>';
+  if(!PV) return h+'<div class="card pvn">Carico…</div>';
+  if(!PV.length) return h+'<div class="card pvn">Nessuna persona negli ultimi 7 giorni. Ti avviso sull’iPhone con la foto quando succede.</div>';
+  var first={};
+  return h+'<div class="pvl">'+PV.map(function(e){var c=pvCam(e.slug), img=!first[e.slug]&&PVIMG[e.slug]; first[e.slug]=1;
+    return '<div class="pvi card" data-act="cam" data-id="'+c.id+'">'+(img?'<img src="'+esc(img)+'" alt="">':'<span class="pvic">'+svg('cam')+'</span>')+'<div><b>'+esc(c.name)+'</b><span>'+esc(pvWhen(e.w))+'</span></div></div>'}).join('')+'</div>';
+}
