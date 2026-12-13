@@ -1847,25 +1847,26 @@ function pnalSheet(id){var st=S.states[id]&&S.states[id].state, O=[['alarm_disar
 setInterval(function(){if(S.view==='panel') schedule()},30000);
 
 /*GAS v192: storico gas mensile da NeN, nella pagina Storico (Luce | Gas)*/
+var GAS_MAN={2026:[49,41,41,28,8,7,7,7,8,10,19]}; // m³ mese per mese dati da Giorgio (bollette), gen-nov 2026
 var GAS={ytd:'sensor.nen_gas_consumption_ytd',lm:'sensor.nen_gas_last_month_consumption',pr:'sensor.nen_gas_unit_price',rate:'sensor.nen_gas_monthly_rate',bill:'sensor.nen_gas_last_bill_date',st:'sensor.nen_gas_last_bill_status'}, GS={};
 Object.keys(GAS).forEach(function(k){DYS_IDS.push(GAS[k])});
 function hsKindBar(){return '<div class="hskind seg"><button class="'+(HS.kind!=='gas'?'sel':'')+'" data-hsk="el">Luce</button><button class="'+(HS.kind==='gas'?'sel':'')+'" data-hsk="gas">Gas</button></div>'}
 function gasLoad(y){if(GS[y]) return; GS[y]={loading:1};
-  send({type:'recorder/statistics_during_period',start_time:new Date(y,0,1).toISOString(),end_time:new Date(y+1,0,1).toISOString(),period:'month',statistic_ids:[GAS.ytd],types:['change']}).then(function(r){var m={}; ((r&&r[GAS.ytd])||[]).forEach(function(p){var ts=typeof p.start==='number'?p.start:Date.parse(p.start), d=new Date(ts); m[d.getMonth()]=(m[d.getMonth()]||0)+Math.max(0,p.change||0)}); GS[y]={m:m}; schedule()}).catch(function(){GS[y]={m:{}}; schedule()})}
+  send({type:'recorder/statistics_during_period',start_time:new Date(y,1,1).toISOString(),end_time:new Date(y+1,1,1).toISOString(),period:'month',statistic_ids:[GAS.ytd],types:['change']}).then(function(r){var m={}; ((r&&r[GAS.ytd])||[]).forEach(function(p){var ts=typeof p.start==='number'?p.start:Date.parse(p.start), d=new Date(ts); var mm=d.getMonth()-1; if(mm>=0) m[mm]=(m[mm]||0)+Math.max(0,p.change||0)}); var man=GAS_MAN[y]||[]; man.forEach(function(v,i){if(v!=null) m[i]=v}); GS[y]={m:m,man:man.length}; schedule()}).catch(function(){GS[y]={m:{}}; schedule()})}
 function vGas(){var y=HS.gy||new Date().getFullYear(), cy=new Date().getFullYear(); gasLoad(y); var G=GS[y], pr=nv(GAS.pr)||0.39, eu=HS.unit==='eur';
   var M2=['gen','feb','mar','apr','mag','giu','lug','ago','set','ott','nov','dic'], f1=function(v){return fmt(Math.round(v*10)/10)}, val=function(v){return eu?fmt((v*pr).toFixed(2))+' €':f1(v)+' m³'};
-  var h=pageHead('Storico gas','Contatore NeN · dati mensili, arrivano con la lettura');
+  var h=pageHead('Storico gas','Mese per mese · bollette e contatore NeN');
   h+='<div class="hsbar"><div class="seg hsu"><button class="'+(!eu?'sel':'')+'" data-hsu="kwh">m³</button><button class="'+(eu?'sel':'')+'" data-hsu="eur">€</button></div></div>';
   h+='<div class="card hsc"><div class="hsn"><button class="tbtn" data-gsy="-1">‹</button><b>'+y+'</b><button class="tbtn" data-gsy="1"'+(y>=cy?' disabled':'')+'>›</button></div>';
   var m=G&&G.m, known=0, mx=0, first=null; if(m) for(var i=0;i<12;i++){if(m[i]!=null){known+=m[i]; mx=Math.max(mx,m[i]); if(first==null) first=i}}
-  var ytd=y===cy?nv(GAS.ytd):null, tot=ytd!=null?ytd:known, rest=ytd!=null&&ytd-known>0.5?ytd-known:0;
+  var tot=known, rest=0;
   h+='<div class="hst"><b>'+(G&&G.m?val(tot):'…')+'</b><span>'+(G&&G.m?(eu?f1(tot)+' m³':fmt((tot*pr).toFixed(2))+' €')+' · da inizio anno':'carico…')+'</span></div>';
   h+='<div class="hsch">'+M2.map(function(l,i){var v=m?m[i]:null, fut=y===cy&&i>new Date().getMonth(), p=mx>0&&v!=null?Math.max(2,Math.round(v/mx*100)):0; return '<div class="hsb gas'+(v==null?' fut':'')+'">'+(v!=null&&v>0?'<span>'+(eu?fmt((v*pr).toFixed(1)):f1(v))+'</span>':'')+'<i style="height:'+(v==null?3:p)+'%"></i><em>'+l+'</em></div>'}).join('')+'</div>';
   if(rest) h+='<div class="hsnote">'+(first!=null?'Gen – '+M2[Math.max(0,first-1)]:'Da gennaio')+': <b>'+val(rest)+'</b> dal contatore (solo il totale, i mesi singoli in HA ci sono da ottobre 2026). È già compreso nel totale.</div>';
-  h+='<div class="hsnote">Il valore di un mese è quello arrivato con la lettura NeN in quel mese, quindi può riferirsi in parte al mese prima.</div></div>';
+  h+='<div class="hsnote">'+(G&&G.man?'Gennaio – '+M2[G.man-1]+': valori delle tue bollette. ':'')+'I mesi successivi arrivano da NeN con la lettura del mese dopo, quindi il mese in corso compare a inizio del mese successivo.</div></div>';
   var bill=sv(GAS.bill), rate=nv(GAS.rate), lm=nv(GAS.lm);
   h+='<h2>Contratto gas</h2><div class="ecard">'+
-    '<div class="gasrow"><span class="enm">Ultimo mese<small>dal contatore</small></span><span class="rkv"><b>'+(lm!=null?f1(lm)+' m³':'—')+'</b><em>'+(lm!=null?fmt((lm*pr).toFixed(2))+' €':'')+'</em></span></div>'+
+    '<div class="gasrow"><span class="enm">Ultimo dato NeN<small>consumo mensile letto dal contatore</small></span><span class="rkv"><b>'+(lm!=null?f1(lm)+' m³':'—')+'</b><em>'+(lm!=null?fmt((lm*pr).toFixed(2))+' €':'')+'</em></span></div>'+
     '<div class="gasrow"><span class="enm">Prezzo<small>materia prima</small></span><span class="rkv"><b>'+fmt(pr)+' €/m³</b></span></div>'+
     '<div class="gasrow"><span class="enm">Rata mensile<small>NeN</small></span><span class="rkv"><b>'+(rate!=null?fmt(rate.toFixed(2))+' €':'—')+'</b></span></div>'+
     '<div class="gasrow"><span class="enm">Ultima bolletta<small>'+esc({EMITTED:'emessa',PAID:'pagata'}[sv(GAS.st)]||sv(GAS.st)||'')+'</small></span><span class="rkv"><b>'+(bill&&bill!=='unknown'?new Date(bill).toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric'}):'—')+'</b></span></div></div>';
