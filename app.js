@@ -2157,7 +2157,7 @@ window.pnnTest=function(on,mode){PNN_FORCE=on; if(mode) PNN_MODE=mode; PNW=0; re
 
 
 /*NATALE v240 sul pannello Sonoff (1 dic - 6 gen): PNX 'snow' neve, 'lights' lucine in alto, 'tree' alberello; conto alla rovescia sotto la data. Di notte niente.*/
-var PNX='both', XD={ground:1,tree:1,sleigh:1,caps:1};
+var PNX='both', XD={ground:1,tree:1,sleigh:1,caps:0};
 function xmD(){var p=new Date().toLocaleDateString('en-CA',{timeZone:PTZ()}).split('-'); return new Date(+p[0],+p[1]-1,+p[2])} /*data in ora italiana: il Sonoff ha il fuso cinese*/
 function xmOn(){var d=xmD(); return (d.getMonth()===11)||(d.getMonth()===0&&d.getDate()<=6)}
 function xmTxt(){var d=xmD(), m=d.getMonth(), g=d.getDate(); if(m===0) return 'Buon anno!'; if(g===25) return 'Buon Natale!'; if(g>25) return 'Buone feste'; if(g===24) return 'Domani è Natale'; var n=25-g; return 'Mancano '+n+' giorni a Natale'}
