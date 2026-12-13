@@ -282,12 +282,13 @@ function schedule(){ if(rq) return; rq=true; requestAnimationFrame(function(){rq
 function render(){if(CFG.mode==='sun'||(CFG.mode==='auto'&&isIpad())){var _s=sunSt(); if(_s&&document.documentElement.dataset.mode!==(_s==='below_horizon'?'dark':'light')) applyTheme()}
   var a=document.activeElement; if(a&&a.closest&&a.closest('#app')&&(a.type==='text'||a.type==='range'||a.type==='color')) return;
   if(S.drag) return;
+  if(S.view!=='panel'&&Date.now()-(SCRT||0)<350){clearTimeout(render._t); render._t=setTimeout(schedule,400); return} /*v202 non ridisegnare mentre scorri*/
   if(!S.ready){ $('#app').innerHTML='<div class="splash"><div class="logo">'+svg('home')+'</div>'+(S.connected?'Carico i dispositivi…':'Connessione a casa…')+'</div>'; return; }
   var v=S.view, body='';
   if(v==='home') body=vHome(); else if(v==='rooms') body=S.room?vRoom(S.room):vRooms(); else if(v==='climate') body=vClimate(); else if(v==='cams') body=vCams(); else if(v==='temps') body=vTemps(); else if(v==='energy') body=vEnergy(); else if(v==='covers') body=vCovers(); else if(v==='scenes') body=vScenes(); else if(v==='sceneEdit') body=vSceneEdit(); else if(v==='autoEdit') body=vAutoEdit(); else if(v==='vacuum') body=vAmb(); else if(v==='autos') body=vAutos(); else if(v==='locks') body=vLocks(); else if(v==='alarm') body=vAlarm(); else if(v==='net') body=vNet(); else if(v==='appl') body=vAppl(); else if(v==='hist') body=vHist(); else body=vSettings();
   if(v==='panel'){var _r=document.documentElement, _md=sunSt()==='below_horizon'?'dark':'light'; _r.classList.add('panel'); if(_r.dataset.mode!==_md) _r.dataset.mode=_md; $('#app').innerHTML='<main class="pnl">'+vPanel()+'</main>'; return}
   document.documentElement.classList.remove('panel');
-  $('#app').innerHTML=nav()+'<main class="'+(S.edit?'edit':'')+'">'+body+'</main>'; mountCams();
+  var _y=scrollY; $('#app').innerHTML=nav()+'<main class="'+(S.edit?'edit':'')+'">'+body+'</main>'; mountCams(); if(_y&&Math.abs(scrollY-_y)>2) scrollTo(0,_y);
 }
 var NAV=[['home','Casa','home',0],['rooms','Stanze','rooms',0],['covers','Tapparelle','cover',1],['temps','Temperature','climate',1],['energy','Consumi','load',1],['climate','Clima','fan',0],['vacuum','Ambrogio','vacuum',1],['autos','Automazioni','scene',1],['cams','Telecamere','cam',0],['alarm','Allarme','alarm',1],['net','Rete','wifi',1],['hist','Storico luce e gas','load',1],['settings','Impostazioni','settings',1]];
 function nav(){
@@ -1669,7 +1670,9 @@ document.addEventListener('change',function(e){if(e.target.matches&&e.target.mat
 function apSvg(k){return APIC[k]?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+APIC[k]+'</svg>':svg('plug')}
 
 /*AUTOUPD v171: si aggiorna da solo quando esce una versione nuova*/
-function verCheck(){if(document.hidden) return; fetch('ver.js?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=/CASA_V\s*=\s*(\d+)/.exec(t); if(!m) return; var nv2=+m[1]; if(nv2>(+window.CASA_V||0)){var busy=S.sheet||S.ed||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)); if(busy){setTimeout(verCheck,20000); return} try{sessionStorage.setItem('casa_upd',nv2)}catch(_){} location.reload()}}).catch(function(){})}
+function verCheck(){if(document.hidden) return; fetch('ver.js?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=/CASA_V\s*=\s*(\d+)/.exec(t); if(!m) return; var nv2=+m[1]; if(nv2>(+window.CASA_V||0)){var busy=S.sheet||S.ed||(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)); if(busy||Date.now()-LASTSCR<20000){setTimeout(verCheck,20000); return} try{sessionStorage.setItem('casa_upd',nv2); sessionStorage.setItem('casa_pos',JSON.stringify({v:S.view,r:S.room,y:scrollY}))}catch(_){} location.reload()}}).catch(function(){})}
+var LASTSCR=0, SCRT=0; window.addEventListener('scroll',function(){LASTSCR=SCRT=Date.now()},{passive:true}); window.addEventListener('touchstart',function(){LASTSCR=Date.now()},{passive:true}); /*v202 niente ricarica mentre scorri*/
+(function(){var p=null; try{p=JSON.parse(sessionStorage.getItem('casa_pos')||'null'); sessionStorage.removeItem('casa_pos')}catch(_){} if(!p||location.hash) return; var n=0, t=setInterval(function(){if(++n>40){clearInterval(t); return} if(!S.ready) return; clearInterval(t); if(p.v&&p.v!=='panel'){S.view=p.v; S.room=p.r||null; render()} setTimeout(function(){scrollTo(0,p.y||0)},400)},250)})();
 setInterval(verCheck,60000); document.addEventListener('visibilitychange',function(){if(!document.hidden) setTimeout(verCheck,1500)});
 setTimeout(function(){try{var u=sessionStorage.getItem('casa_upd'); if(u){sessionStorage.removeItem('casa_upd'); toast('Nido aggiornato alla versione '+u)}}catch(_){}},2500);
 
