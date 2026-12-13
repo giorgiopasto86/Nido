@@ -2010,7 +2010,7 @@ function pvCam(slug){var sid='binary_sensor.'+slug+'_persona', di=(S.reg[sid]||{
 function loadPV(){PVT=Date.now(); send({type:'logbook/get_events',start_time:new Date(Date.now()-7*864e5).toISOString(),entity_ids:[PV_AUTO]}).then(function(r){
     PV=(r||[]).map(function(x){var m=/binary_sensor\.([a-z0-9_]+)_persona/.exec((x.source||'')+' '+(x.message||'')); if(!m) return null; return {slug:m[1], w:typeof x.when==='number'?x.when*1000:Date.parse(x.when)}}).filter(Boolean).sort(function(a,b){return b.w-a.w}).slice(0,12);
     if(Date.now()-PVIT>60000){PVIT=Date.now(); var seen={}; PV.forEach(function(e){if(seen[e.slug]) return; seen[e.slug]=1;
-      send({type:'media_source/resolve_media',media_content_id:'media-source://media_source/local/nido_persona_'+e.slug+'.jpg'}).then(function(m){if(m&&m.url){PVIMG[e.slug]=m.url+(m.url.indexOf('?')<0?'?':'&')+'t='+e.w; schedule()}}).catch(function(){})})}
+      send({type:'media_source/resolve_media',media_content_id:'media-source://media_source/local/nido_persona_'+e.slug+'.jpg'}).then(function(m){if(m&&m.url){PVIMG[e.slug]=m.url; schedule()}}).catch(function(){})})}
     schedule()}).catch(function(){PV=PV||[]})}
 function pvWhen(w){var d=new Date(w), t=d.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Rome'}), k=function(x){return x.toLocaleDateString('it-IT',{timeZone:'Europe/Rome'})}, n=new Date();
   if(k(d)===k(n)) return 'oggi '+t; if(k(d)===k(new Date(n-864e5))) return 'ieri '+t; return d.toLocaleDateString('it-IT',{weekday:'short',day:'numeric',month:'short',timeZone:'Europe/Rome'})+' '+t}
