@@ -285,6 +285,8 @@ function render(){if(CFG.mode==='sun'||(CFG.mode==='auto'&&isIpad())){var _s=sun
   if(!S.ready){ $('#app').innerHTML='<div class="splash"><div class="logo">'+svg('home')+'</div>'+(S.connected?'Carico i dispositivi…':'Connessione a casa…')+'</div>'; return; }
   var v=S.view, body='';
   if(v==='home') body=vHome(); else if(v==='rooms') body=S.room?vRoom(S.room):vRooms(); else if(v==='climate') body=vClimate(); else if(v==='cams') body=vCams(); else if(v==='temps') body=vTemps(); else if(v==='energy') body=vEnergy(); else if(v==='covers') body=vCovers(); else if(v==='scenes') body=vScenes(); else if(v==='sceneEdit') body=vSceneEdit(); else if(v==='autoEdit') body=vAutoEdit(); else if(v==='vacuum') body=vAmb(); else if(v==='autos') body=vAutos(); else if(v==='locks') body=vLocks(); else if(v==='alarm') body=vAlarm(); else if(v==='net') body=vNet(); else if(v==='appl') body=vAppl(); else if(v==='hist') body=vHist(); else body=vSettings();
+  if(v==='panel'){var _r=document.documentElement, _md=sunSt()==='below_horizon'?'dark':'light'; _r.classList.add('panel'); if(_r.dataset.mode!==_md) _r.dataset.mode=_md; $('#app').innerHTML='<main class="pnl">'+vPanel()+'</main>'; return}
+  document.documentElement.classList.remove('panel');
   $('#app').innerHTML=nav()+'<main class="'+(S.edit?'edit':'')+'">'+body+'</main>'; mountCams();
 }
 var NAV=[['home','Casa','home',0],['rooms','Stanze','rooms',0],['covers','Tapparelle','cover',1],['temps','Temperature','climate',1],['energy','Consumi','load',1],['climate','Clima','fan',0],['vacuum','Ambrogio','vacuum',1],['autos','Automazioni','scene',1],['cams','Telecamere','cam',0],['alarm','Allarme','alarm',1],['net','Rete','wifi',1],['hist','Storico','load',1],['settings','Impostazioni','settings',1]];
@@ -1366,7 +1368,7 @@ function attnBar(){var A=[];
 /*PRES*/
 var PRES=[['device_tracker.iphone_di_giorgio','Giorgio'],['device_tracker.iphone_17_pro_max_scelby','Michela']];
 function presRow(){var o=PRES.filter(function(p){return S.states[p[0]]}).map(function(p){var st=S.states[p[0]].state, h=st==='home'; return '<span class="prs'+(h?' in':'')+'"><i></i>'+p[1]+' · '+(h?'in casa':st==='not_home'?'fuori':esc(st))+'</span>'}); return o.length?'<div class="prow">'+o.join('')+'</div>':''}
-function hashView(){var h=(location.hash||'').slice(1); if(!h) return; if(NAV.some(function(x){return x[0]===h})||h==='rooms'){S.view=h; S.room=null; if(S.sheet) closeSheet(); if(S.ready){render(); scrollTo(0,0)}}}
+function hashView(){var h=(location.hash||'').slice(1); if(!h) return; if(NAV.some(function(x){return x[0]===h})||h==='rooms'||h==='panel'){S.view=h; S.room=null; if(S.sheet) closeSheet(); if(S.ready){render(); scrollTo(0,0)}}}
 hashView(); window.addEventListener('hashchange',hashView);
 applyTheme(); connect();
 /*BELL+FC*/
@@ -1816,4 +1818,26 @@ function hsData(R,key){var CUT=R.per==='hour'?HS0:hsCut(), m={}, nen={}, est={},
     }).catch(function(){}))}
   Promise.all(jobs).then(function(){if(HS.key===key){HS.data=m; HS.nen=nen; HS.est=est; schedule()}}).catch(function(){if(HS.key===key){HS.data=m; HS.nen=nen; HS.est=est; schedule()}})}
 function hsCut(){var st=S.states[NEN], ld=st&&st.attributes.latest_date?new Date(st.attributes.latest_date):null; if(!ld) return HS0; var c=new Date(ld.getFullYear(),ld.getMonth(),ld.getDate()+1).getTime(); return Math.max(HS0,c)}
+
+/*PANNELLO SONOFF v187 (index.html#panel): luci, scene giorno/sera, Garage/Condominio/Allarme, avviso. Tema da alba/tramonto*/
+var PNL_L=[['light.piantana_flos','Piantana Flos'],['switch.flos_mobile_sala','Flos mobile'],['switch.led_ingresso','Led ingresso'],['switch.led_piano','Led piano']];
+var PNL_S=[['scene.esco_giorno','Esco','giorno','out'],['scene.entro_giorno','Entro','giorno','in'],['scene.esco_sera','Esco','sera','out'],['scene.entro_sera','Entro','sera','in']];
+var PNL_K=['cover.smart_garage_door_2207182603322261070148e1e99a6ce1_garage_1','cover.smart_garage_door_2203183036623636103348e1e98c2d0a_garage'];
+var PIC={out:'<path d="M10 4H5v16h5"/><path d="M13 12h8M18 9l3 3-3 3"/>',inn:'<path d="M14 4h5v16h-5"/><path d="M3 12h9M9 9l3 3-3 3"/>',bulb:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9V16h7v-2.1A6 6 0 0 0 12 3z"/>',garage:'<path d="M3 21V9l9-5 9 5v12"/><path d="M7 21v-8h10v8M7 16h10"/>',gate:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 12h.01M15 3v18"/>',shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',warn:'<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.01"/>'};
+function psv(k){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+PIC[k]+'</svg>'}
+function vPanel(){var n=new Date(), p=S.states[POWER_ID], pw=p&&!isNaN(parseFloat(p.state))?Math.round(parseFloat(p.state)+garW()):null;
+  var h='<div class="pn-top"><div class="pn-clk"><b>'+n.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})+'</b><small>'+n.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'})+'</small></div><div class="pn-en"><b><i></i>'+(pw!=null?(pw>=1000?fmt(Math.round(pw/100)/10)+' kW':pw+' W'):'—')+'</b><small>'+(energyToday!=null?'oggi '+eur(energyToday):'')+'</small></div></div>';
+  h+='<div class="pn-l">'+PNL_L.map(function(l){var id=l[0], s=S.states[eff(id)], on=s&&isOn(id), x=na(id); return '<button class="pn-li'+(on?' on':'')+(x?' na':'')+'" data-act="toggle" data-id="'+id+'"><i>'+psv('bulb')+'</i><b>'+esc(l[1])+'</b><small>'+(x?'non disp.':on?(s.attributes.brightness?Math.round(s.attributes.brightness/2.55)+'%':'Accesa'):'Spenta')+'</small></button>'}).join('')+'</div>';
+  h+='<div class="pn-sc">'+PNL_S.map(function(x){var a=false; try{a=scActive(x[0])}catch(e){} return '<button class="pn-sb'+(a?' on':'')+'" data-act="scene" data-id="'+x[0]+'"><i>'+psv(x[3]==='out'?'out':'inn')+'</i><span><b>'+x[1]+'</b><small>'+x[2]+(a?' · attiva':'')+'</small></span></button>'}).join('')+'</div>';
+  var al=M.security.filter(function(id){return kind(id)==='alarm'&&S.states[id]})[0], as=al?S.states[al].state:null, ALN={disarmed:'Disinserito',armed_home:'In casa',armed_away:'Fuori casa',armed_night:'Notte',arming:'Inserimento…',pending:'In attesa…',triggered:'ALLARME!'};
+  h+='<div class="pn-k">'+PNL_K.map(function(id){var s=S.states[id]; if(!s) return ''; var c=lkCol(id); return '<button class="pn-kb '+c+'" data-act="lkopen" data-id="'+id+'"><i>'+psv(id.indexOf('garage_1')>0?'garage':'gate')+'</i><b>'+esc(LOCKN[id]||name(id))+'</b><small>'+esc(label(id))+'</small></button>'}).join('')+
+    (al?'<button class="pn-kb '+(as==='triggered'?'al':as==='disarmed'?'off':'ok')+'" data-act="pnl-al" data-id="'+al+'"><i>'+psv('shield')+'</i><b>Allarme</b><small>'+esc(ALN[as]||as)+'</small></button>':'')+'</div>';
+  var W=[]; LOCKS.forEach(function(l){var s=S.states[l[0]]; if(!s) return; if(s.state==='open'||s.state==='opening') W.push(l[1]+' aperto'); else if(s.state==='unlocked') W.push(l[1]+' sbloccata')});
+  try{ringList().forEach(function(x){if(x.type==='c'&&x.main&&S.states[x.main]&&S.states[x.main].state==='on') W.push(x.name.replace(/^Contatto /,'')+' aperta')})}catch(e){}
+  var lo=0; try{lo=litLights().length}catch(e){} if(lo) W.push(lo+(lo===1?' luce accesa':' luci accese'));
+  if(W.length) h+='<button class="pn-w" data-act="lights">'+psv('warn')+'<span>'+esc(W.slice(0,3).join(' · '))+(W.length>3?' …':'')+'</span></button>';
+  return h}
+document.addEventListener('click',function(e){var el=e.target.closest('[data-act="pnl-al"]'); if(!el) return; var id=el.dataset.id, st=S.states[id]&&S.states[id].state, off=st==='disarmed', svc=off?'alarm_arm_away':'alarm_disarm';
+  S.confirm=function(){call('alarm_control_panel',svc,{entity_id:id})}; openSheet('confirm',{title:off?'Inserire l\'allarme fuori casa?':'Disinserire l\'allarme?',text:'Allarme di casa',ok:off?'Inserisci':'Disinserisci'})});
+setInterval(function(){if(S.view==='panel') schedule()},30000);
 })();
