@@ -1460,7 +1460,7 @@ function vHome(){
   h+=B('b-vc sp2',inner2+inner); /*v236 iPhone: Elettrodomestici sopra, Ambrogio sotto; termostato a destra*/
   var th=S.states[BST_TH]; if(th){var a=th.attributes, cur=a.current_temperature, tg=a.temperature, heat=a.hvac_action==='heating'||boostOn(), pc=cur!=null?Math.max(0,Math.min(100,Math.round((cur-10)/20*100))):0;
     h+=B('b-th sp2'+(heat||boostOn()?' heat gon thg2':'')+(th.state==='off'?' off':''),thCard(th,cur,tg,heat),'data-act="hc-th"')
-    h+=(S.states[DYS]?B('b-dyi sp4'+(S.states[DYS].state==='on'?' gon':''),dysBlock(),'data-act="dys"'):'')}
+}
   // iPad: Ambrogio ed Elettrodomestici separati (v159)
   if(av){var VS2={docked:'In base',cleaning:'Sta pulendo',returning:'Torna alla base',idle:'Fermo',paused:'In pausa',error:'Errore'}, bt2=numS(AP+'batteria'); var AMH=B('b-amb2 amb3'+(av.state==='cleaning'?' run':'')+(/^(cleaning|returning)$/.test(av.state)?' gon':''),L('AMBROGIO')+(bt2!=null?'<span class="abt">'+svg('batt3')+Math.round(bt2)+'%</span>':'')+'<b>'+(VS2[av.state]||esc(av.state))+'</b><span class="bs">'+esc(ambSub(av.state))+'</span><div class="apb"><i style="width:'+(av.state==='cleaning'?Math.max(2,Math.min(100,numS(AP+'avanzamento_della_pulizia')||0)):0)+'%"></i></div>','data-act="view" data-v="vacuum"'); h+=AMH}
   var AL2=APPL.map(function(a){var wv=numS(a[2]), run=a[4]?(S.states[a[4]]&&S.states[a[4]].state==='on')||(wv!=null&&wv>=a[5]):(wv!=null&&wv>=a[5]); var k=null; try{k=a[3]?kwhOf(a[3]):null}catch(_){} return {n:a[0],ic:a[1],w:wv,k:k,run:run&&wv!=null&&wv>30,ok:wv!=null}}).filter(function(x){return x.ok});
@@ -1474,6 +1474,7 @@ function vHome(){
   if(lk.length) h+=B('b-lk sp2',L('SERRATURE')+'<div class="bico">'+lk.map(function(id){return '<button class="bic lk '+lkCol(id)+'" data-act="lkopen" data-id="'+id+'"><i>'+svg('lock')+'</i><b>'+esc(LOCKN[id]||name(id))+'</b><small>'+esc(label(id))+'</small></button>'}).join('')+'</div>');
   var fav=CFG.favorites.concat((isIpad()||isMacD())?IPAD_FAV.filter(function(x){return CFG.favorites.indexOf(x)<0}):[]).filter(function(id){return S.states[id]});
   if(fav.length) h+=B('b-fv sp2',L('PREFERITI')+'<div class="bico">'+fav.map(function(id){var k=kind(id), on=isOn(id)&&!na(id); return '<button class="bic bfv '+k+(on?' on':'')+(na(id)?' na':'')+'" data-act="tile" data-id="'+id+'"><i>'+icon(id)+'</i><b>'+esc(name(id))+'</b><small>'+esc(label(id))+'</small></button>'}).join('')+'</div>');
+  h+=(S.states[DYS]?B('b-dyi sp4'+(S.states[DYS].state==='on'?' gon':''),dysBlock(),'data-act="dys"'):''); /*v238 iPhone: purificatore sotto Serrature*/
   var anyD=DECOS.some(function(d){return S.states['binary_sensor.'+d[0]+'_deco_internet_online']});
   if(anyD){var inet=DECOS.some(function(d){return sv('binary_sensor.'+d[0]+'_deco_internet_online')==='on'}), cl=0; DECOS.forEach(function(d){cl+=nv('sensor.'+d[0]+'_deco_connected_clients')||0}); var ns=sv(NAS+'server_status');
     var netm=B('b-netm sp4 '+(inet?'ok':'ko'),L('RETE')+'<b class="bmid">'+(inet?'Internet attivo':'Internet assente')+'</b><span class="bs">'+cl+' dispositivi'+(ns?' · NAS '+(/^normal$/i.test(ns)?'ok':esc(ns)):'')+(NETGB.day!=null?' · oggi '+gbTxt(NETGB.day):'')+'</span>','data-act="view" data-v="net"')} else var netm='';
