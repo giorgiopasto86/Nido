@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#f5f5f2">
+<link rel="apple-touch-icon" href="icon-180.png?v=2">
+<link rel="icon" href="icon.svg">
+<title>Casa Pastorelli · Ospite</title>
+<!--
+  Pagina ospite di Nido. Non contiene segreti: il link che Giorgio condivide
+  porta dopo il # l'id del webhook (w), il codice temporaneo (k) e la scadenza (s).
+  Il controllo vero (codice giusto e non scaduto) lo fa Home Assistant
+  nell'automazione "Nido · Ospite" (codice e scadenza in sensor.nido_ospite); questa pagina invia solo la richiesta.
+-->
+<style>
+:root{--sal:#5f8f6f;--sal2:#e4eee7;--tx:#1d1d1f;--mu:#6e6e73;--bg:#f5f5f2;--card:#fff;--ln:rgba(0,0,0,.08)}
+@media (prefers-color-scheme:dark){:root{--tx:#f2f2f2;--mu:#a1a1a6;--bg:#111312;--card:#1c1f1d;--sal2:#24322a;--ln:rgba(255,255,255,.1)}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif}
+.w{max-width:440px;margin:0 auto;padding:calc(28px + env(safe-area-inset-top)) 20px calc(28px + env(safe-area-inset-bottom));min-height:100vh;display:flex;flex-direction:column}
+.hd{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.lg{width:44px;height:44px;border-radius:12px;background:var(--sal);display:flex;align-items:center;justify-content:center}
+.lg svg{width:26px;height:26px}
+h1{font-size:24px;margin:0;font-weight:700;letter-spacing:-.3px}
+.sub{color:var(--mu);font-size:15px;margin:14px 0 22px}
+.btn{width:100%;border:1px solid var(--ln);background:var(--card);color:var(--tx);border-radius:20px;padding:22px 20px;margin-bottom:14px;display:flex;align-items:center;gap:16px;font:inherit;text-align:left;cursor:pointer}
+.btn .ic{width:54px;height:54px;border-radius:50%;background:var(--sal2);display:flex;align-items:center;justify-content:center;flex:none}
+.btn .ic svg{width:28px;height:28px;stroke:var(--sal);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.btn b{display:block;font-size:20px;font-weight:600}
+.btn span{color:var(--mu);font-size:14px}
+.btn.arm{background:var(--sal);border-color:var(--sal);color:#fff}
+.btn.arm span{color:rgba(255,255,255,.85)}
+.btn.arm .ic{background:rgba(255,255,255,.2)}.btn.arm .ic svg{stroke:#fff}
+.btn:disabled{opacity:.45}
+.msg{min-height:24px;text-align:center;font-size:15px;color:var(--mu);margin-top:4px}
+.msg.ok{color:var(--sal);font-weight:600}
+.ft{margin-top:auto;padding-top:24px;color:var(--mu);font-size:13px;text-align:center}
+.end{text-align:center;margin-top:40px}
+.end b{display:block;font-size:20px;margin-bottom:8px}
+</style>
+</head>
+<body>
+<div class="w" id="w">
+  <div class="hd">
+    <div class="lg"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg></div>
+    <h1>Casa Pastorelli</h1>
+  </div>
+  <div id="body"></div>
+  <div class="ft">Accesso ospite temporaneo · Nido</div>
+</div>
+<script>
+(function(){
+  var q={}; location.hash.replace(/^#/,'').split('&').forEach(function(p){var i=p.indexOf('='); if(i>0) q[p.slice(0,i)]=decodeURIComponent(p.slice(i+1))});
+  var W=q.w||'', K=q.k||'', S=parseInt(q.s||'0',10)*1000, N=q.n||'';
+  var body=document.getElementById('body');
+  var DOORS=[
+    {a:'condominio',t:'Portone condominio',d:'L\u2019ingresso del palazzo',
+     ic:'<path d="M4 21V5l8-2 8 2v16"/><path d="M9 21v-6h6v6"/><path d="M8 8h1M15 8h1M8 11h1M15 11h1"/>'},
+    {a:'portone',t:'Porta di casa',d:'La porta d’ingresso dell’appartamento',
+     ic:'<rect x="6" y="3" width="12" height="18" rx="1.5"/><circle cx="14.5" cy="12" r=".9"/>'}
+  ];
+  function fmt(t){var d=new Date(t); return d.toLocaleString('it-IT',{weekday:'long',hour:'2-digit',minute:'2-digit'})}
+  function ended(txt){body.innerHTML='<div class="end"><b>Link non più attivo</b><div class="sub">'+txt+'</div></div>'}
+  if(!/^[A-Za-z0-9_-]{16,}$/.test(W)||!/^[A-Za-z0-9_-]{20,}$/.test(K)||!S){ended('Il link non è completo. Chiedi a chi te l’ha mandato di inviarlo di nuovo.');return}
+  function draw(){
+    if(Date.now()>S){ended('L’accesso è scaduto. Se ti serve ancora, chiedi un nuovo link.');return}
+    body.innerHTML='<div class="sub">'+(N?'Ciao '+esc(N)+'! ':'')+'Puoi aprire queste porte fino a <b>'+fmt(S)+'</b>. Tocca una volta per scegliere, poi di nuovo per aprire.</div>'+
+      DOORS.map(function(x){return '<button class="btn" data-a="'+x.a+'"><div class="ic"><svg viewBox="0 0 24 24">'+x.ic+'</svg></div><div><b>'+x.t+'</b><span>'+x.d+'</span></div></button>'}).join('')+
+      '<div class="msg" id="msg"></div>';
+    Array.prototype.forEach.call(body.querySelectorAll('.btn'),function(b){b.onclick=function(){tap(b)}});
+  }
+  function esc(s){return String(s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
+  var armT=null;
+  function msg(t,ok){var m=document.getElementById('msg'); if(m){m.textContent=t; m.className='msg'+(ok?' ok':'')}}
+  function tap(b){
+    if(Date.now()>S){draw();return}
+    if(!b.classList.contains('arm')){
+      Array.prototype.forEach.call(body.querySelectorAll('.btn'),function(x){x.classList.remove('arm'); x.querySelector('span').textContent=DOORS.filter(function(d){return d.a===x.dataset.a})[0].d});
+      b.classList.add('arm'); b.querySelector('span').textContent='Tocca di nuovo per aprire'; msg('');
+      clearTimeout(armT); armT=setTimeout(function(){draw()},5000); return;
+    }
+    clearTimeout(armT);
+    var all=body.querySelectorAll('.btn'); Array.prototype.forEach.call(all,function(x){x.disabled=true});
+    b.querySelector('span').textContent='Apertura in corso…';
+    fetch('/api/webhook/'+encodeURIComponent(W),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({k:K,a:b.dataset.a}),cache:'no-store',credentials:'omit'})
+      .then(function(r){ if(!r.ok) throw 0; msg('Comando inviato: '+(b.dataset.a==='portone'?'la porta':'il portone')+' si sta aprendo.',true)})
+      .catch(function(){ msg('Non riesco a contattare la casa. Riprova tra poco.') })
+      .then(function(){ setTimeout(function(){ draw(); },4000) });
+  }
+  draw(); setInterval(function(){ if(Date.now()>S) draw() },30000);
+})();
+</script>
+</body>
+</html>
