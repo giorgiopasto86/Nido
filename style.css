@@ -1488,3 +1488,12 @@ html[data-mode=dark] .pn-sc3.day{background:linear-gradient(160deg,#8a5a24 0%,#6
 html[data-mode=dark] .pn-sc3.day .pn-ic{background:rgba(255,255,255,.14)}
 html[data-mode=dark] .pn-sc3{box-shadow:none}
 html[data-mode=dark] .pn-sc3.on{box-shadow:0 0 0 3px #7fbf8f}
+/*v196 card scene pannello: A card salvia (scelta di Giorgio)*/
+.pn-sa{position:relative;border-radius:22px!important;background:#eef4f0;border:1px solid #d3e3d8!important;padding:14px!important;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;text-align:left!important;min-height:0;color:#1d1d1f}
+.pn-sa .i{width:50px;height:50px;border-radius:50%;background:#dbe9df;color:#3f7a52;display:flex;align-items:center;justify-content:center}.pn-sa .i svg{width:28px;height:28px;stroke-width:1.9}
+.pn-sa .dn{position:absolute;top:14px;right:14px;color:#3f7a52;opacity:.85;display:flex}.pn-sa .dn svg{width:22px;height:22px}
+.pn-sa b{display:block;font-size:24px;font-weight:750;line-height:1.1}.pn-sa small{font-size:13px;font-weight:600;color:#3f7a52}
+html[data-mode=dark] .pn-sa{background:#121a15;border-color:#2a3a2f!important;color:#f5f5f7}
+html[data-mode=dark] .pn-sa .i{background:#1f3326;color:#8fc09e}html[data-mode=dark] .pn-sa .dn,html[data-mode=dark] .pn-sa small{color:#8fc09e}
+.pn-sa.on,html[data-mode=dark] .pn-sa.on{background:#5f8f6f;border-color:#8fc09e!important;color:#fff}
+.pn-sa.on .i,html[data-mode=dark] .pn-sa.on .i{background:rgba(255,255,255,.22);color:#fff}.pn-sa.on .dn,.pn-sa.on small,html[data-mode=dark] .pn-sa.on .dn,html[data-mode=dark] .pn-sa.on small{color:#fff}
