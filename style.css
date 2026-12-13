@@ -1778,3 +1778,17 @@ html.ipad:not(.panel) #xml b{top:4px;width:9px;height:12px;margin-left:-4.5px;bo
 html.ipad:not(.panel) .hero h1 .xmc{background:#c0392b;color:#fff;font-size:14px;padding:5px 13px 5px 9px}
 html.ipad:not(.panel) .hero h1 .xmc svg{color:#ffd76a!important;animation:xmt 1.6s ease-in-out infinite alternate}
 html.ipad[data-mode=dark]:not(.panel) .hero h1 .xmc{background:#9e2a20;color:#fff}
+/*v249 NATALE iPad: decorazioni extra*/
+html.ipad:not(.panel) #xml b{width:11px;height:15px;margin-left:-5.5px}
+.xmg{position:absolute;left:0;right:0;bottom:0;width:100%;height:34px}.xmg path{fill:#fff;filter:drop-shadow(0 -1px 3px rgba(120,150,180,.35))}
+html[data-mode=dark] .xmg path{fill:#e9eef4}
+.xmtr{position:absolute;right:14px;bottom:10px;width:92px;height:120px}.xmtr svg{width:100%;height:100%;overflow:visible}
+.xmtr .t1{fill:#3f7d52}.xmtr .tk{fill:#7a5536}.xmtr .st{fill:#f2c14e;filter:drop-shadow(0 0 4px #f2c14e)}
+.xmtr circle{animation:xmt 1.4s ease-in-out infinite alternate}
+.xmsl{position:absolute;top:44px;left:0;width:240px;color:#6d4c33;animation:xmsl 38s linear infinite;opacity:.9}
+html[data-mode=dark] .xmsl{color:#d9c7a8}
+.xmsl svg{width:100%;display:block}
+@keyframes xmsl{0%{transform:translate(-260px,30px)}40%{transform:translate(calc(100vw + 20px),-10px)}100%{transform:translate(calc(100vw + 20px),-10px)}}
+html.xm-caps .bwrap .bento>.bx::before{content:"";position:absolute;left:10px;right:10px;top:-6px;height:12px;background:#fff;border-radius:10px 10px 8px 8px;box-shadow:0 1px 2px rgba(120,150,180,.35);pointer-events:none;z-index:2}
+html.xm-caps[data-mode=dark] .bwrap .bento>.bx::before{background:#e9eef4}
+html.xm-caps .bwrap .bento>.bx::before{top:-9px;height:16px;left:8px;right:8px;border-radius:14px 14px 10px 10px;box-shadow:0 3px 5px rgba(90,130,170,.35),inset 0 -3px 0 rgba(170,195,220,.5)}
