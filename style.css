@@ -1607,3 +1607,20 @@ html[data-mode=dark] .apc3.gon .li i{background:#e9f1eb;color:#2f5a3e}
 .b-vc>.bsep.gon.apc3{justify-content:flex-start}
 /*v232 Luci accese verde*/
 .bx.b-lt.gon b,.bx.b-lt.gon b em{color:#fff!important}
+
+/*v233 iPhone: Ambrogio ed Elettrodomestici = due card separate uguali*/
+.bx.b-vc{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;gap:8px!important;cursor:default}
+.b-vc>div,.b-vc>div.gon,.b-vc>.bsep.gon,.b-vc>.amb3m.gon{flex:1 1 0;min-height:0;margin:0!important;padding:11px 12px!important;border-radius:18px!important;background:#fff;border:1px solid rgba(0,0,0,.04)!important;box-shadow:0 1px 3px rgba(0,0,0,.06);cursor:pointer;justify-content:flex-start}
+html[data-mode=dark] .b-vc>div{background:#17171a;border-color:#232327!important;box-shadow:none}
+.b-vc>div.gon{background:#5f8f6f!important;border-color:#5f8f6f!important}
+html[data-mode=dark] .b-vc>div.gon{background:#2f5a3e!important;border-color:#3d6e4e!important}
+.b-vc>.amb3m,.b-vc>.amb3m.gon{padding-bottom:20px!important}
+.b-vc>.amb3m .abt,.b-vc>.amb3m.gon .abt{right:12px!important;top:11px!important}
+.b-vc>.amb3m .apb,.b-vc>.amb3m.gon .apb{left:12px!important;right:12px!important;bottom:10px!important}
+.apc3 .one{display:flex;align-items:center;gap:10px;margin-top:8px;min-width:0}
+.apc3 .one i{width:38px;height:38px;border-radius:50%;background:#fff;color:#5f8f6f;display:grid;place-items:center;flex:none}.apc3 .one i svg{width:21px;height:21px}
+.apc3 .one span{display:flex;flex-direction:column;min-width:0}
+.apc3 .one b{font-size:14px!important;margin:0!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.apc3 .one em{font-style:normal;font-size:20px;font-weight:600;line-height:1.15;color:#1d1d1f}
+.apc3.gon .one b,.apc3.gon .one em{color:#fff!important}
+html[data-mode=dark] .apc3.gon .one i{background:#e9f1eb;color:#2f5a3e}
