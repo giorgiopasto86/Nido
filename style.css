@@ -1671,3 +1671,8 @@ html[data-mode=dark] .tcm .tct{color:#f5f5f7}
 @container (min-width:720px){html.ipad .thw{max-width:92px}html.ipad .thr{margin-top:-14px!important}html.ipad .thc{top:28%}}
 .tcm .thb{flex:none}
 @container (min-width:720px){html.ipad .thw{max-width:102px}html.ipad .thr{margin-top:-18px!important}html.ipad .thc{top:32%}html.ipad .thc b{font-size:17px!important}}
+/*v236 iPhone: termostato grande a destra, purificatore riga larga*/
+@container (max-width:719px){.bwrap .bento>.b-th{display:flex!important}.bwrap .bento>.b-thd{display:none!important}}
+.bwrap .bento>.b-dyi{display:none}
+@container (max-width:719px){.bwrap .bento>.b-dyi{display:flex!important}}
+.b-dyi .bmid{font-size:17px!important}.bx.gon .dyq{color:#fff!important}.bx.gon .dysw.on{background:rgba(255,255,255,.45)}
