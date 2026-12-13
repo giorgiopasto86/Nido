@@ -738,7 +738,7 @@ function applCard(){
     return '<div class="apc'+(x.run?' run':'')+'"><div class="aph"><span class="api"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+APIC[a[1]]+'</svg></span><span class="apw">'+(x.w!=null?fW(x.w):'—')+'</span></div><b>'+esc(a[0])+'</b><div class="aps">'+(x.run?'<i></i>'+a[6]:(a[7]||'Spento'))+'</div><div class="apt">'+(x.t!=null?'Oggi '+fK(x.t)+' · '+eur(x.t):'&nbsp;')+'</div></div>'}).join('')+'</div>';
 }
 function vEnergy(){
-  var tot=numS(POWER_ID);
+  var tot=numS(POWER_ID); if(tot!=null) tot=tot*SHK+garW();
   var list=M.ids.filter(function(id){return /^(switch|light)\./.test(id)&&(sensOf(M.pw,id)||sensOf(M.td,id))});
   var seen={}; list=list.filter(function(id){var k=sensOf(M.pw,id)||sensOf(M.td,id); if(seen[k]) return false; seen[k]=1; return true});
   var Q='quadro_elettrico', lines=list.filter(function(id){return areaOf(id)===Q}), devs=list.filter(function(id){return areaOf(id)!==Q&&!KIDSET[id]});
@@ -831,7 +831,7 @@ function vCams(){
 }
 function vRooms(){return pageHead('Stanze',visibleRooms().length+' stanze')+'<h2>Tutte</h2>'+roomCards()}
 
-var POWER_ID='sensor.shellyem_c4d8d50022e5_channel_1_potenza', ENERGY_ID='sensor.shellyem_c4d8d50022e5_channel_1_energia', energyToday=null, energyT=null;
+var SHK=1.04, POWER_ID='sensor.shellyem_c4d8d50022e5_channel_1_potenza', /*v211 Shelly +4% per tornare con il contatore NeN (scelta Giorgio)*/ ENERGY_ID='sensor.shellyem_c4d8d50022e5_channel_1_energia', energyToday=null, energyT=null;
 var GLT=null;
 var energyMonth=null, energyFrom=null, PRICE=0.24, MBASE={m:'2026-12',kwh:117,at:'2026-12-12T04:01:00Z'}, mBased=false;
 function monthSub(){var now=new Date(), m0=new Date(now.getFullYear(),now.getMonth(),1), from=mBased?m0:(energyFrom&&energyFrom>m0?energyFrom:m0), days=(now-from)/86400000, dim=new Date(now.getFullYear(),now.getMonth()+1,0).getDate(); var s=eur(energyMonth)+(from>m0?' dal '+from.getDate()+' '+from.toLocaleDateString('it-IT',{month:'short'}):''); if(days>=1){var est=energyMonth/days*dim; s+=' · stima mese ~'+Math.round(est*PRICE)+' €'} return s}
@@ -851,7 +851,7 @@ function vHome(){
   var d=new Date().toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'});
   var h='<div class="hero"><div><div class="sub">'+(S.connected?esc(d.charAt(0).toUpperCase()+d.slice(1)):'<span class="noconn"><span class="conn off"></span>Non connesso, riprovo…</span>')+'</div><h1>Casa Pastorelli</h1>'+presRow()+'</div><button class="rfb rfm" data-act="reload">'+svg('refresh')+'</button></div>';
   var t=indoorTemps(), mi=median(t), w=null; for(var i=0;i<M.weather.length;i++){var x=S.states[M.weather[i]]; if(okS(x)&&x.attributes.temperature!=null){w=x;break}}
-  var p=S.states[POWER_ID], pw=okS(p)?parseFloat(p.state)+garW():null, lvl=pw==null?'':(pw<1500?'ok':pw<3000?'mid':'hi'), pct=pw==null?0:Math.min(100,pw/60);
+  var p=S.states[POWER_ID], pw=okS(p)?parseFloat(p.state)*SHK+garW():null, lvl=pw==null?'':(pw<1500?'ok':pw<3000?'mid':'hi'), pct=pw==null?0:Math.min(100,pw/60);
   h+=attnBar();
   h+='<div class="wdgs">';
   var wti=wsv(WSI+'temperatura'), wto=wsv(WSO+'temperatura'), whi=wsv(WSI+'umidita'), wco=wsv(WSI+'anidride_carbonica'), who=wsv(WSO+'umidita');
@@ -1434,7 +1434,7 @@ function vHome(){
   var L=function(t){return '<small class="bl">'+t+'</small>'};
   h+='<div class="bwrap"><div class="bento">';
   // consumo
-  var p=S.states[POWER_ID], pw=okS(p)?parseFloat(p.state)+garW():null, bars='';
+  var p=S.states[POWER_ID], pw=okS(p)?parseFloat(p.state)*SHK+garW():null, bars='';
   if(HR&&HR.t){var nd=new Date(), stale=new Date(HR.at).toDateString()!==nd.toDateString(); if(stale&&(!window._hrRe||Date.now()-window._hrRe>60000)){window._hrRe=Date.now(); setTimeout(loadHourly,0)} var tt=stale?[]:HR.t, mx=0, ch=nd.getHours(); tt.forEach(function(v){mx=Math.max(mx,v||0)}); for(var i=0;i<24;i++){var v=i<=ch?(tt[i]||0):0; bars+='<i style="height:'+(i>ch?100:Math.max(4,mx?Math.round(v/mx*100):0))+'%"'+(i===ch?' class="now"':i>ch?' class="fut"':'')+'></i>'}}
   h+=B('b-en sp2 rw2',L('CONSUMO ADESSO')+'<b class="bbig">'+(pw==null?'—':(pw>=1000?fmt(Math.round(pw/100)/10)+'<em> kW</em>':Math.round(pw)+'<em> W</em>'))+'</b><span class="bs">'+(energyToday!=null?'oggi '+fmt(Math.round(energyToday*10)/10)+' kWh · '+eur(energyToday):'oggi …')+'</span>'+(bars?'<div class="bbars">'+bars+'</div>':''),'data-act="view" data-v="energy"');
   // temperature
@@ -1805,9 +1805,9 @@ function garQ(q,e){var a=null,b=null; if(q.calendar){a=calStart(q.calendar.perio
   if(a&&a.getTime()>=GARSW) return null; var e2=b&&b.getTime()<GARSW?b:new Date(GARSW); q2.fixed_period={end_time:e2.toISOString()}; if(a) q2.fixed_period.start_time=a.toISOString(); return q2}
 function garU(e){return e===GARN?0.001:GARU[e]}
 function sendG(q){var ps=[send(q)].concat(GAR_E.concat([GARN]).map(function(e){var q2=garQ(q,e); if(!q2) return Promise.resolve(null); return send(q2).then(function(r){return r&&r.change!=null?{change:Math.max(0,r.change)*garU(e)}:null}).catch(function(){return null})}));
-  return Promise.all(ps).then(function(a){var r=a[0]; if(!r||r.change==null) return r; var o=Object.assign({},r); a.slice(1).forEach(function(g){if(g) o.change+=g.change}); return o})}
+  return Promise.all(ps).then(function(a){var r=a[0]; if(!r||r.change==null) return r; var o=Object.assign({},r); if(q.statistic_id===ENERGY_ID) o.change*=SHK; a.slice(1).forEach(function(g){if(g) o.change+=g.change}); return o})}
 function sendGS(q){var id=q.statistic_ids[0], ALL=GAR_E.concat([GARN]), q2=Object.assign({},q,{statistic_ids:[id].concat(ALL)});
-  return send(q2).then(function(r){if(!r) return r; var m={}, base=r[id]||[], b0=base.length?(typeof base[0].start==='number'?base[0].start:Date.parse(base[0].start)):null; base.forEach(function(p){var ts=typeof p.start==='number'?p.start:Date.parse(p.start); m[ts]=Object.assign({},p,{change:Math.max(0,p.change||0)})});
+  return send(q2).then(function(r){if(!r) return r; var m={}, base=r[id]||[], b0=base.length?(typeof base[0].start==='number'?base[0].start:Date.parse(base[0].start)):null; base.forEach(function(p){var ts=typeof p.start==='number'?p.start:Date.parse(p.start); m[ts]=Object.assign({},p,{change:Math.max(0,p.change||0)*(id===ENERGY_ID?SHK:1)})});
     ALL.forEach(function(e){(r[e]||[]).forEach(function(p){var ts=typeof p.start==='number'?p.start:Date.parse(p.start), te=typeof p.end==='number'?p.end:Date.parse(p.end||'')||ts; if(e!==GARN&&ts>=GARSW) return; if(e===GARN&&te<=GARSW) return; var c=Math.max(0,p.change||0)*garU(e); if(e!==GARN&&te>GARSW&&te>ts) c*=(GARSW-ts)/(te-ts); if(m[ts]) m[ts].change+=c; else if(b0!=null&&ts>=b0) m[ts]={start:ts,change:c}})});
     var o={}; o[id]=Object.keys(m).map(Number).sort(function(x,y){return x-y}).map(function(k){return m[k]}); return o})}
 
@@ -1847,7 +1847,7 @@ var PNL_K=['cover.smart_garage_door_2207182603322261070148e1e99a6ce1_garage_1','
 var PIC={out:'<path d="M10 4H5v16h5"/><path d="M13 12h8M18 9l3 3-3 3"/>',inn:'<path d="M14 4h5v16h-5"/><path d="M3 12h9M9 9l3 3-3 3"/>',bulb:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9V16h7v-2.1A6 6 0 0 0 12 3z"/>',garage:'<path d="M3 21V9l9-5 9 5v12"/><path d="M7 21v-8h10v8M7 16h10"/>',gate:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 12h.01M15 3v18"/>',shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',warn:'<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.01"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',moon:'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>'};
 function PTZ(){var z=S.haTZ||(S.config&&S.config.time_zone)||'Europe/Rome'; try{new Date().toLocaleTimeString('it-IT',{timeZone:z}); return z}catch(e){return undefined}}
 function psv(k){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+PIC[k]+'</svg>'}
-function vPanel(){var n=new Date(), p=S.states[POWER_ID], pw=p&&!isNaN(parseFloat(p.state))?Math.round(parseFloat(p.state)+garW()):null;
+function vPanel(){var n=new Date(), p=S.states[POWER_ID], pw=p&&!isNaN(parseFloat(p.state))?Math.round(parseFloat(p.state)*SHK+garW()):null;
   var h='<div class="pn-top"><div class="pn-clk"><b>'+n.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit',timeZone:PTZ()})+'</b><small>'+n.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long',timeZone:PTZ()})+'</small></div><div class="pn-en"><b><i></i>'+(pw!=null?(pw>=1000?fmt(Math.round(pw/100)/10)+' kW':pw+' W'):'—')+'</b><small>'+(energyToday!=null?'oggi '+eur(energyToday):'')+'</small></div></div>';
   h+='<div class="pn-sc v2">'+PNL_S.map(function(x){var a=false; try{a=scActive(x[0])}catch(e){} var day=x[2]==='giorno', out=x[3]==='out'; return '<button class="pn-sa'+(a?' on':'')+'" data-act="scene" data-id="'+x[0]+'"><span class="i">'+psv(out?'out':'inn')+'</span><span class="dn">'+psv(day?'sun':'moon')+'</span><span class="t"><b>'+(out?'Esco':'Entro')+'</b><small>'+(day?'di giorno':'di sera')+(a?' · attiva':'')+'</small></span></button>'}).join('')+'</div>';
   h+='<div class="pn-l">'+PNL_L.map(function(l){var id=l[0], s=S.states[eff(id)], on=s&&isOn(id), x=na(id); return '<button class="pn-li'+(on?' on':'')+(x?' na':'')+'" data-act="toggle" data-id="'+id+'"><i>'+psv('bulb')+'</i><b>'+esc(l[1])+'</b><small>'+(x?'non disp.':on?(s.attributes.brightness?Math.round(s.attributes.brightness/2.55)+'%':'Accesa'):'Spenta')+'</small></button>'}).join('')+'</div>';
