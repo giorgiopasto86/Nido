@@ -1410,3 +1410,10 @@ html[data-mode=dark] .pn-w{background:#3a3020!important;color:#ecd08a!important}
 html.panel body,html.panel #app{margin:0!important;padding:0!important}
 .pn-kb{display:flex;flex-direction:column;align-items:center;text-align:center!important;gap:2px;padding:9px 6px}
 .pn-kb i{grid-row:auto}.pn-kb svg{width:22px;height:22px}.pn-kb b,.pn-kb small{max-width:100%}
+/*v188 pannello scene*/
+.pn-sb{position:relative}.pn-dn{position:absolute;top:14px;right:14px;display:flex}.pn-dn svg{width:24px;height:24px}
+.pn-sb.day .pn-dn{color:#d9a21b}.pn-sb.night .pn-dn{color:#6f7fb3}
+.pn-sb.night i{background:#e8ebf5;color:#55659a}
+html[data-mode=dark] .pn-sb.night i{background:#252b3d;color:#a9b6e0}html[data-mode=dark] .pn-sb.night .pn-dn{color:#a9b6e0}html[data-mode=dark] .pn-sb.day .pn-dn{color:#f0c14b}
+.pn-sb.on .pn-dn{color:#fff!important}.pn-sb.on.night i{background:rgba(255,255,255,.2);color:#fff}
+.pn-sb b{font-size:19px}.pn-sb small{display:block;margin-top:2px}
