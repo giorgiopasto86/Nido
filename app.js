@@ -2000,4 +2000,32 @@ function ambSub(st,short){var g=function(k){var x=S.states[AP+k]; return x&&x.st
 function thMini(th,cur,tg,heat){var a=th.attributes, t=THP!=null?THP:tg, bo=boostOn(), off=th.state==='off', st=bo?'Boost':off?'Spento':heat?'Scalda':'Pausa';
   return '<div class="tcm'+(heat||bo?' gon':'')+'" data-act="hc-th"><div class="thh"><small class="bl">TERMOSTATO</small><em class="thst">'+st+'</em></div>'+
     '<div class="tcr"><b>'+(cur!=null?fmt(cur)+'°':'—')+'</b>'+(bo?'<span class="tcb">'+(boostLeft()!=null?'ancora '+boostLeft()+' min':'attivo')+'</span><button class="tbtn thoff" data-act="boost">Spegni</button>':'<button class="thb" data-th="-1" aria-label="Abbassa">−</button><span class="tct">'+(t!=null?fmt(t)+'°':'—')+'</span><button class="thb" data-th="1" aria-label="Alza">+</button>')+'</div></div>'}
+
+/*PANNELLO NOTTE v239: dalle 23 all'alba (o dopo Buonanotte) il Sonoff mostra solo l'ora, scura. Tocco = pannello normale per 1 minuto.
+  PNN_MODE: 'A' solo ora, 'B' + fuori/allarme/avviso, 'C' come B e se la cam Soggiorno vede qualcuno si schiarisce con 2 tasti*/
+var PNN_MODE='C', PNN_NEAR=['binary_sensor.soggiorno_persona','binary_sensor.soggiorno_movimento','binary_sensor.sensore_salone','binary_sensor.soggiorno_ingresso_persona'], PNN_BN='scene.buonanotte', PNW=0, PNN_FORCE=null;
+PNN_NEAR.concat([PNN_BN]).forEach(function(x){DYS_IDS.push(x)});
+function pnHour(){var z=PTZ(), d=new Date(), p=d.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:z}).split(':'); return +p[0]+(+p[1])/60}
+function pnNight(){if(PNN_FORCE!=null) return PNN_FORCE; var h=pnHour(), dark=sunSt()==='below_horizon';
+  if(h>=23) return true; if(dark&&h<12) return true; /*dopo mezzanotte fino all'alba*/
+  var b=S.states[PNN_BN], t=b&&Date.parse(b.state); if(dark&&t&&!isNaN(t)&&Date.now()-t<10*3600000&&new Date(t).getHours()>=20) return true; /*Buonanotte attivata stasera*/
+  return false}
+var PNN_SEEN=0; function pnNear(){if(PNN_NEAR.some(function(id){var s=S.states[id]; return s&&s.state==='on'})) PNN_SEEN=Date.now(); return Date.now()-PNN_SEEN<90000} /*resta chiaro 90 s dopo l'ultimo movimento*/
+function vPanelNight(){var n=new Date(), z=PTZ(), near=PNN_MODE==='C'&&pnNear();
+  var h='<div class="pnn'+(near?' near':'')+'" data-act="pnwake"><div class="pnn-c"><b>'+n.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit',timeZone:z})+'</b><small>'+n.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long',timeZone:z})+'</small>';
+  if(PNN_MODE!=='A'){var to=wsv(WSO+'temperatura'), al=M.security.filter(function(id){return kind(id)==='alarm'&&S.states[id]})[0], as=al?S.states[al].state:null, ALN={disarmed:'Allarme spento',armed_home:'Allarme in casa',armed_away:'Allarme fuori casa',armed_night:'Allarme notte',triggered:'ALLARME!'}, R=[];
+    if(to!=null) R.push('Fuori '+fmt(Math.round(to))+'°'); if(as&&ALN[as]) R.push(ALN[as]);
+    if(R.length) h+='<div class="pnn-r">'+R.map(esc).join('<i>·</i>')+'</div>';
+    var W=[]; LOCKS.forEach(function(l){var s=S.states[l[0]]; if(!s) return; if(s.state==='open'||s.state==='opening') W.push(l[1]+' aperto'); else if(s.state==='unlocked') W.push(l[1]+' sbloccata')});
+    try{ringList().forEach(function(x){if(x.type==='c'&&x.main&&S.states[x.main]&&S.states[x.main].state==='on') W.push(x.name.replace(/^Contatto /,'')+' aperta')})}catch(e){}
+    if(W.length) h+='<div class="pnn-w">'+esc(W.slice(0,2).join(' · '))+(W.length>2?' …':'')+'</div>';
+    if(near){var li='switch.led_ingresso', ls=S.states[eff(li)], lon=ls&&isOn(li);
+      h+='<div class="pnn-b"><button class="'+(lon?'on':'')+'" data-act="toggle" data-id="'+li+'">Led ingresso<small>'+(lon?'Accesa':'Spenta')+'</small></button>'+(al?'<button data-act="pnl-al" data-id="'+al+'">Allarme<small>'+esc((ALN[as]||as||'').replace(/^Allarme /,''))+'</small></button>':'')+'</div>'}}
+  return h+'</div><div class="pnn-h">tocca per il pannello</div></div>'}
+var _vPanel0=vPanel; vPanel=function(){var nt=pnNight()&&Date.now()>PNW; document.documentElement.classList.toggle('pnight',nt); if(nt&&S.sheet&&S.sheet.type!=='pnal'&&S.sheet.type!=='confirm'){try{closeSheet()}catch(e){}} return nt?vPanelNight():_vPanel0()};
+document.addEventListener('click',function(e){if(S.view!=='panel') return; var w=e.target.closest('[data-act="pnwake"]'); if(w&&!e.target.closest('button')){e.stopPropagation(); PNW=Date.now()+60000; render(); setTimeout(schedule,61000); return}
+  if(pnNight()&&Date.now()<=PNW){PNW=Date.now()+60000; clearTimeout(window._pnwT); window._pnwT=setTimeout(schedule,61000)}},true); /*ogni tocco sul pannello sveglio allunga di 1 minuto*/
+setInterval(function(){if(S.view==='panel'&&pnNight()) schedule()},15000);
+window.pnnTest=function(on,mode){PNN_FORCE=on; if(mode) PNN_MODE=mode; PNW=0; render()}; /*prova: pnnTest(true,'C'), pnnTest(null) per tornare automatico*/
+
 })();

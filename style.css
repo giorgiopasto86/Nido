@@ -1678,3 +1678,16 @@ html[data-mode=dark] .tcm .tct{color:#f5f5f7}
 .b-dyi .bmid{font-size:17px!important}.bx.gon .dyq{color:#fff!important}.bx.gon .dysw.on{background:rgba(255,255,255,.45)}
 /*v237 iPad boost: niente scritte sopra l'arco*/
 @container (min-width:720px){html.ipad .b-th .thbo{flex-direction:row!important;justify-content:center!important;margin-top:-8px!important}html.ipad .b-th .thbo span{display:none!important}html.ipad .b-th .thbo .thoff{width:auto!important;padding:3px 14px!important;font-size:12px!important;min-height:0!important}}
+/*v239 PANNELLO NOTTE*/
+html.pnight,html.pnight body{background:#000!important}
+.pnn{position:fixed;inset:0;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:default;-webkit-tap-highlight-color:transparent}
+.pnn-c{display:flex;flex-direction:column;align-items:center;transition:transform .6s}
+.pnn-c>b{font-size:min(30vw,128px);font-weight:300;letter-spacing:-.03em;line-height:1;color:#6f6556;font-variant-numeric:tabular-nums;transition:color .8s}
+.pnn-c>small{font-size:17px;margin-top:10px;color:#4f483e;transition:color .8s}
+.pnn-r{display:flex;gap:12px;margin-top:30px;font-size:15px;color:#5d5547;transition:color .8s}.pnn-r i{font-style:normal;opacity:.6}
+.pnn-w{margin-top:22px;color:#8a6a2c;font-size:15px;border:1px solid #2a2216;padding:9px 16px;border-radius:14px}
+.pnn-b{display:flex;gap:12px;margin-top:34px}
+.pnn-b button{width:min(38vw,150px);height:86px;background:#050505;border:1px solid #242424;border-radius:18px;color:#a39883;font:inherit;font-size:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.pnn-b button small{font-size:12px;color:#625a4c}.pnn-b button.on{border-color:#5c4c1e;color:#e0c470}
+.pnn.near .pnn-c>b{color:#b9ad98}.pnn.near .pnn-c>small{color:#7a7060}.pnn.near .pnn-r{color:#8e8470}
+.pnn-h{position:absolute;bottom:22px;font-size:12px;color:#2f2b25}.pnn.near .pnn-h{color:#4a443a}
