@@ -2158,8 +2158,9 @@ window.pnnTest=function(on,mode){PNN_FORCE=on; if(mode) PNN_MODE=mode; PNW=0; re
 
 /*NATALE v240 sul pannello Sonoff (1 dic - 6 gen): PNX 'snow' neve, 'lights' lucine in alto, 'tree' alberello; conto alla rovescia sotto la data. Di notte niente.*/
 var PNX='both', XD={ground:1,tree:1,sleigh:1,caps:1};
-function xmOn(){var d=new Date(); return (d.getMonth()===11)||(d.getMonth()===0&&d.getDate()<=6)}
-function xmTxt(){var d=new Date(), m=d.getMonth(), g=d.getDate(); if(m===0) return 'Buon anno!'; if(g===25) return 'Buon Natale!'; if(g>25) return 'Buone feste'; if(g===24) return 'Domani è Natale'; var n=25-g; return 'Mancano '+n+' giorni a Natale'}
+function xmD(){var p=new Date().toLocaleDateString('en-CA',{timeZone:PTZ()}).split('-'); return new Date(+p[0],+p[1]-1,+p[2])} /*data in ora italiana: il Sonoff ha il fuso cinese*/
+function xmOn(){var d=xmD(); return (d.getMonth()===11)||(d.getMonth()===0&&d.getDate()<=6)}
+function xmTxt(){var d=xmD(), m=d.getMonth(), g=d.getDate(); if(m===0) return 'Buon anno!'; if(g===25) return 'Buon Natale!'; if(g>25) return 'Buone feste'; if(g===24) return 'Domani è Natale'; var n=25-g; return 'Mancano '+n+' giorni a Natale'}
 var XTREE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5l1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2-1.6-1.5 2.2-.3z"/><path d="M12 8l-4 5h2l-4 5h12l-4-5h2z"/><path d="M12 18v3.5"/></svg>';
 function xmIpadOn(){var r=document.documentElement; if(!r.classList.contains('ipad')||r.classList.contains('mac')||r.classList.contains('panel')||S.view!=='home') return false; var h=pnHour(); return !(h>=23||(sunSt()==='below_horizon'&&h<12))} /*iPad: solo in Home, di notte niente*/
 function xmLayer(){var r=document.documentElement, on=xmOn()&&xmIpadOn() /*v248 Giorgio: sul Sonoff niente neve/lucine, resta solo la scritta*/, L=document.getElementById('xml');
