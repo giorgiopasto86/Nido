@@ -186,7 +186,8 @@ function build(){
   M.rooms=ids;
 }
 function sensOf(map,id){var e=S.reg[id]; if(!e||!e.di) return null; var b=id.split('.')[1]; var exact=map===M.pw?'sensor.'+b+'_potenza':'sensor.'+b+'_oggi'; if(S.reg[exact]&&S.reg[exact].di===e.di) return exact; return map[e.di]||null}
-function numS(sid){var s=sid&&S.states[sid]; if(!s) return null; var v=parseFloat(s.state); if(isNaN(v)) return null; var u=(s.attributes.unit_of_measurement||'').toLowerCase(); if(u==='kw') v*=1000; if(u==='wh') v/=1000; return v}
+var NUMC={}; /*v212 se un sensore (Netatmo) va non disponibile per poco, uso l'ultimo valore per 5 minuti*/
+function numS(sid){var s=sid&&S.states[sid]; if(!s) return null; var v=parseFloat(s.state); if(isNaN(v)){var c=NUMC[sid]; return c&&Date.now()-c[1]<300000&&/^(unavailable|unknown)$/.test(s.state)?c[0]:null} var u=(s.attributes.unit_of_measurement||'').toLowerCase(); if(u==='kw') v*=1000; if(u==='wh') v/=1000; NUMC[sid]=[v,Date.now()]; return v}
 function pwOf(id){return numS(sensOf(M.pw,id))}
 var KTD={'switch.ambrogio_outlet':'sensor.ambrogio_consumption','switch.smart_switch_23062102673714510d0348e1e9cb156c_outlet':'sensor.smart_switch_23062102673714510d0348e1e9cb156c_consumption','switch.cucina_friggitrice_aria_outlet':'sensor.cucina_friggitrice_aria_consumption','switch.cucina_macchina_del_caffe_cialde_outlet':'sensor.cucina_macchina_del_caffe_cialde_consumption'};
 function tdOf(id){if(id==='switch.generale_luce'&&GLT!=null) return GLT; if(KTD[id]){return numS(KTD[id])} return numS(sensOf(M.td,id))}
