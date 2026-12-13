@@ -1766,3 +1766,15 @@ html.ipad:not(.panel) #xml b{top:6px;width:7px;height:10px}
 html.ipad:not(.panel) #xml{z-index:60}
 html.ipad[data-mode=light] #xml i{background:#aebfd1}
 html.ipad:not(.panel) .xmw{height:12px}html.ipad:not(.panel) #xml b{top:2px;width:6px;height:9px;margin-left:-3px;box-shadow:0 0 6px 1px currentColor}
+/*v248 NATALE iPad più evidente*/
+#xml em{position:absolute;top:-40px;color:#fff;opacity:.85;animation:xmf linear infinite,xmr ease-in-out infinite alternate}
+#xml em svg{width:100%;height:100%;display:block}
+@keyframes xmr{from{rotate:-25deg;margin-left:-14px}to{rotate:25deg;margin-left:14px}}
+html.ipad[data-mode=light] #xml i{background:#8fb0cf;box-shadow:0 0 3px rgba(80,120,160,.35)}
+html.ipad[data-mode=light] #xml em{color:#7fa5c9}
+html.ipad[data-mode=dark] #xml i{background:#fff;box-shadow:0 0 4px rgba(255,255,255,.6)}
+html.ipad:not(.panel) .xmw{height:16px}html.ipad:not(.panel) .xmw path{stroke-width:1}
+html.ipad:not(.panel) #xml b{top:4px;width:9px;height:12px;margin-left:-4.5px;box-shadow:0 0 12px 3px currentColor}
+html.ipad:not(.panel) .hero h1 .xmc{background:#c0392b;color:#fff;font-size:14px;padding:5px 13px 5px 9px}
+html.ipad:not(.panel) .hero h1 .xmc svg{color:#ffd76a!important;animation:xmt 1.6s ease-in-out infinite alternate}
+html.ipad[data-mode=dark]:not(.panel) .hero h1 .xmc{background:#9e2a20;color:#fff}
