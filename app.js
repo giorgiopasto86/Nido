@@ -289,7 +289,7 @@ function render(){if(CFG.mode==='sun'||(CFG.mode==='auto'&&isIpad())){var _s=sun
   document.documentElement.classList.remove('panel');
   $('#app').innerHTML=nav()+'<main class="'+(S.edit?'edit':'')+'">'+body+'</main>'; mountCams();
 }
-var NAV=[['home','Casa','home',0],['rooms','Stanze','rooms',0],['covers','Tapparelle','cover',1],['temps','Temperature','climate',1],['energy','Consumi','load',1],['climate','Clima','fan',0],['vacuum','Ambrogio','vacuum',1],['autos','Automazioni','scene',1],['cams','Telecamere','cam',0],['alarm','Allarme','alarm',1],['net','Rete','wifi',1],['hist','Storico','load',1],['settings','Impostazioni','settings',1]];
+var NAV=[['home','Casa','home',0],['rooms','Stanze','rooms',0],['covers','Tapparelle','cover',1],['temps','Temperature','climate',1],['energy','Consumi','load',1],['climate','Clima','fan',0],['vacuum','Ambrogio','vacuum',1],['autos','Automazioni','scene',1],['cams','Telecamere','cam',0],['alarm','Allarme','alarm',1],['net','Rete','wifi',1],['hist','Storico luce e gas','load',1],['settings','Impostazioni','settings',1]];
 function nav(){
   var extraAct=NAV.some(function(x){return x[3]&&S.view===x[0]});
   return '<nav class="nav"><div class="brand"><i>'+svg('home')+'</i>Nido<button class="rfb" data-act="reload" title="Aggiorna">'+svg('refresh')+'</button></div>'+NAV.map(function(x){return '<button data-act="view" data-v="'+x[0]+'" class="'+(S.view===x[0]?'act ':'')+(x[3]?'mx':'')+'">'+svg(x[2])+'<span>'+x[1]+'</span></button>'}).join('')+'<button data-act="more" class="more'+(extraAct?' act':'')+'"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg><span>Altro</span></button></nav>';
@@ -743,7 +743,7 @@ function vEnergy(){
   var now=devs.map(function(id){return [id,pwOf(id)]}).filter(function(x){return x[1]!=null&&x[1]>=1}).sort(function(a,b){return b[1]-a[1]});
   var day=devs.map(function(id){return [id,tdOf(id)]}).filter(function(x){return x[1]!=null&&x[1]>=0.01}).sort(function(a,b){return b[1]-a[1]});
   var lvl=tot==null?'':(tot<1500?'ok':tot<3000?'mid':'hi');
-  var h=pageHead('Consumi','In tempo reale, dallo Shelly e dalle prese','<button class="tbtn" data-act="view" data-v="hist">Storico</button>');
+  var h=pageHead('Consumi','In tempo reale, dallo Shelly e dalle prese','<button class="tbtn" data-act="view" data-v="hist">Storico luce e gas</button>');
   h+='<div class="wdgs">';
   h+=widget('w-out','load','Questo mese',energyMonth!=null?(energyMonth>=100?Math.round(energyMonth):fmt(energyMonth)):'—',' kWh',energyMonth!=null?monthSub():'',null,'');
   h+=widget('w-in','load','Oggi',energyToday!=null?fmt(energyToday):'—',' kWh',energyToday!=null?eur(energyToday)+' · dalla mezzanotte':'',null,'');
@@ -1614,7 +1614,7 @@ function ambP(k,v){var p=AMBPD[k]; if(p&&Date.now()<p.u&&p.v!==v) return p.v; re
 function ambSet(k,v){AMBPD[k]={v:v,u:Date.now()+8000}; render(); setTimeout(render,8100)}
 
 /*DEVPROB v154: dispositivi scollegati e batterie in Promemoria*/
-var ALLST=null, ALLT=0, DPBAN=/purificatore|dadda|kuga|tucson|tesla|fordpass/i;
+var ALLST=null, ALLT=0, DPBAN=/purificatore|dadda|kuga|tucson|tesla|fordpass|sky ?q/i;
 function loadAll(){if(document.hidden||!S.connected||Date.now()-ALLT<600000) return; ALLT=Date.now(); send({type:'get_states'}).then(function(r){var m={}; (r||[]).forEach(function(x){m[x.entity_id]=x}); ALLST=m; render(); try{renderSheet()}catch(_){}}).catch(function(){ALLT=0})}
 setInterval(loadAll,60000); setTimeout(loadAll,8000);
 function agoTxt(ms){var h=ms/3600000; return h<1?Math.round(h*60)+' min':h<48?Math.round(h)+' ore':Math.round(h/24)+' giorni'}
@@ -1753,7 +1753,7 @@ function hsLoad(){var R=hsRange(), key=HS.mode+R.a.toISOString()+(HS.sel||''); i
   var c0=(HS.mode==='day'||HS.mode==='week'||!NEN0)?HS0:NEN0; if(sa.getTime()<c0) sa=new Date(c0); if(sb.getTime()<=sa.getTime()){HS.devs=[]; return}
   var res=[], left=D.length; if(!left){HS.devs=[]; return}
   D.forEach(function(d){send({type:'recorder/statistic_during_period',statistic_id:d.e,fixed_period:{start_time:sa.toISOString(),end_time:sb.toISOString()},types:['change']}).then(function(r){var v=hsU(d.e,r&&r.change); if(v!=null&&v>0.005) res.push({nm:d.nm,id:d.id,line:d.line,sub:d.sub,v:v})}).catch(function(){}).then(function(){left--; if(left<=0&&HS.key===key){HS.devs=res.sort(function(a,b){return b.v-a.v}); schedule()}})})}
-function vHist(){var h=HS.kind==='gas'?vGas():vHist0(); return h.replace('<div class="hsbar">','<div class="hsbar">'+hsKindBar())}
+function vHist(){var h=HS.kind==='gas'?vGas():vHist0(); return h.replace('<div class="hsbar">',hsKindBar()+'<div class="hsbar">')}
 function vHist0(){hsLoad(); var R=hsRange(), sl=hsSlots(R), now=Date.now(), eu=HS.unit==='eur';
   var val=function(v){return v==null?'—':eu?fmt(Math.round(v*PRICE*100)/100)+' €':fmt(v>=100?Math.round(v):Math.round(v*10)/10)+' kWh'}, sh=function(v){return eu?fmt(Math.round(v*PRICE*100)/100):fmt(v>=100?Math.round(v):Math.round(v*10)/10)};
   var M2=['gen','feb','mar','apr','mag','giu','lug','ago','set','ott','nov','dic'], WD=['lun','mar','mer','gio','ven','sab','dom'];
@@ -1761,7 +1761,7 @@ function vHist0(){hsLoad(); var R=hsRange(), sl=hsSlots(R), now=Date.now(), eu=H
   var title=HS.mode==='day'?R.a.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'}):HS.mode==='week'?R.a.getDate()+' '+M2[R.a.getMonth()]+' – '+new Date(R.b.getTime()-1).getDate()+' '+M2[new Date(R.b.getTime()-1).getMonth()]:HS.mode==='month'?R.a.toLocaleDateString('it-IT',{month:'long',year:'numeric'}):String(R.a.getFullYear());
   var d0=HS.from!=null?Math.min(HS.from,HS0):HS0, vals=sl.map(function(d){var t=d.getTime(), e=R.per==='hour'?t+3600000:R.per==='day'?t+86400000:new Date(d.getFullYear(),d.getMonth()+1,1).getTime(); return HS.data?(HS.data[t]!=null?HS.data[t]:(t>now||e<=d0||HS.dayOnly!=null?null:0)):null}), tot=0, n=0, mx=0; vals.forEach(function(v){if(v!=null){tot+=v; if(v>0) n++; mx=Math.max(mx,v)}}); if(HS.data&&HS.dayOnly!=null) tot+=HS.dayOnly; if(HS.data&&HS.rest) tot+=HS.rest.v;
   var selV=HS.sel!=null?vals[sl.findIndex(function(d){return d.getTime()===HS.sel})]:null;
-  var h=pageHead('Storico consumi','Contatore NeN, ultimi giorni Shelly + garage · tocca una barra');
+  var h=pageHead('Storico luce e gas','Luce: contatore NeN, ultimi giorni Shelly + garage · tocca una barra');
   h+='<div class="hsbar"><div class="seg">'+[['day','Giorno'],['week','Settimana'],['month','Mese'],['year','Anno']].map(function(x){return '<button class="'+(HS.mode===x[0]?'sel':'')+'" data-hsm="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div><div class="seg hsu"><button class="'+(!eu?'sel':'')+'" data-hsu="kwh">kWh</button><button class="'+(eu?'sel':'')+'" data-hsu="eur">€</button></div></div>';
   h+='<div class="card hsc"><div class="hsn"><button class="tbtn" data-hsn="-1">‹</button><b>'+esc(title)+'</b><button class="tbtn" data-hsn="1"'+(R.b.getTime()>now?' disabled':'')+'>›</button></div>';
   h+='<div class="hst"><b>'+(HS.data?val(tot):'…')+'</b><span>'+(HS.data?(eu?fmt(Math.round(tot*10)/10)+' kWh':fmt(Math.round(tot*PRICE*100)/100)+' €')+(n>1&&R.per!=='hour'&&!HS.rest?' · media '+val(tot/n)+(R.per==='day'?' al giorno':' al mese'):''):'carico…')+'</span></div>';
@@ -1852,12 +1852,14 @@ setInterval(function(){if(S.view==='panel') schedule()},30000);
 var GAS_MAN={2026:[49,41,41,28,8,7,7,7,8,10,19]}; // m³ mese per mese dati da Giorgio (bollette), gen-nov 2026
 var GAS={ytd:'sensor.nen_gas_consumption_ytd',lm:'sensor.nen_gas_last_month_consumption',pr:'sensor.nen_gas_unit_price',rate:'sensor.nen_gas_monthly_rate',bill:'sensor.nen_gas_last_bill_date',st:'sensor.nen_gas_last_bill_status'}, GS={};
 Object.keys(GAS).forEach(function(k){DYS_IDS.push(GAS[k])});
-function hsKindBar(){return '<div class="hskind seg"><button class="'+(HS.kind!=='gas'?'sel':'')+'" data-hsk="el">Luce</button><button class="'+(HS.kind==='gas'?'sel':'')+'" data-hsk="gas">Gas</button></div>'}
+P.flame='<path d="M12 22c4 0 7-2.8 7-7 0-3.2-2-5.6-3.6-7.4-.4 1.8-1.4 3-2.6 3.4.3-3.3-1-6.4-3.8-8-.2 3-1.8 5-3.2 6.6C4.6 11.1 5 12.6 5 15c0 4.2 3 7 7 7z"/><path d="M12 22c-1.7 0-3-1.2-3-3 0-1.6 1.2-2.6 2-3.6.2 1 .8 1.6 1.6 1.8.2-.8.6-1.6 1.2-2 .8 1 1.2 2.2 1.2 3.8 0 1.8-1.3 3-3 3z"/>';
+function hsKindBar(){var g=HS.kind==='gas'; /*v199 scelta luce/gas grande*/
+  return '<div class="hsk2"><button class="hsk2b el'+(g?'':' sel')+'" data-hsk="el"><i>'+svg('bolt')+'</i><span><b>Luce</b><small>Elettricità</small></span></button><button class="hsk2b gas'+(g?' sel':'')+'" data-hsk="gas"><i>'+svg('flame')+'</i><span><b>Gas</b><small>Metano</small></span></button></div>'}
 function gasLoad(y){if(GS[y]) return; GS[y]={loading:1};
   send({type:'recorder/statistics_during_period',start_time:new Date(y,1,1).toISOString(),end_time:new Date(y+1,1,1).toISOString(),period:'month',statistic_ids:[GAS.ytd],types:['change']}).then(function(r){var m={}; ((r&&r[GAS.ytd])||[]).forEach(function(p){var ts=typeof p.start==='number'?p.start:Date.parse(p.start), d=new Date(ts); var mm=d.getMonth()-1; if(mm>=0) m[mm]=(m[mm]||0)+Math.max(0,p.change||0)}); var man=GAS_MAN[y]||[]; man.forEach(function(v,i){if(v!=null) m[i]=v}); GS[y]={m:m,man:man.length}; schedule()}).catch(function(){GS[y]={m:{}}; schedule()})}
 function vGas(){var y=HS.gy||new Date().getFullYear(), cy=new Date().getFullYear(); gasLoad(y); var G=GS[y], pr=nv(GAS.pr)||0.39, eu=HS.unit==='eur';
   var M2=['gen','feb','mar','apr','mag','giu','lug','ago','set','ott','nov','dic'], f1=function(v){return fmt(Math.round(v*10)/10)}, val=function(v){return eu?fmt((v*pr).toFixed(2))+' €':f1(v)+' m³'};
-  var h=pageHead('Storico gas','Mese per mese · bollette e contatore NeN');
+  var h=pageHead('Storico luce e gas','Gas: mese per mese · bollette e contatore NeN');
   h+='<div class="hsbar"><div class="seg hsu"><button class="'+(!eu?'sel':'')+'" data-hsu="kwh">m³</button><button class="'+(eu?'sel':'')+'" data-hsu="eur">€</button></div></div>';
   h+='<div class="card hsc"><div class="hsn"><button class="tbtn" data-gsy="-1">‹</button><b>'+y+'</b><button class="tbtn" data-gsy="1"'+(y>=cy?' disabled':'')+'>›</button></div>';
   var m=G&&G.m, known=0, mx=0, first=null; if(m) for(var i=0;i<12;i++){if(m[i]!=null){known+=m[i]; mx=Math.max(mx,m[i]); if(first==null) first=i}}
