@@ -1678,3 +1678,11 @@ html[data-mode=dark] .tcm .tct{color:#f5f5f7}
 .b-dyi .bmid{font-size:17px!important}.bx.gon .dyq{color:#fff!important}.bx.gon .dysw.on{background:rgba(255,255,255,.45)}
 /*v237 iPad boost: niente scritte sopra l'arco*/
 @container (min-width:720px){html.ipad .b-th .thbo{flex-direction:row!important;justify-content:center!important;margin-top:-8px!important}html.ipad .b-th .thbo span{display:none!important}html.ipad .b-th .thbo .thoff{width:auto!important;padding:3px 14px!important;font-size:12px!important;min-height:0!important}}
+
+/*PERSONE v239*/
+.pvl{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.pvi{display:flex;align-items:center;gap:12px;padding:8px;border-radius:14px;cursor:pointer}
+.pvi img,.pvic{width:96px;height:54px;border-radius:9px;object-fit:cover;flex:none;background:rgba(95,143,111,.12);display:flex;align-items:center;justify-content:center;color:#5f8f6f}
+.pvic svg{width:22px;height:22px}
+.pvi b{display:block;font-weight:600}.pvi span{font-size:13px;opacity:.65}
+.pvn{padding:14px;font-size:14px;opacity:.75}
