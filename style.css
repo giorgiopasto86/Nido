@@ -1806,3 +1806,9 @@ s.xba span{position:absolute;left:-13px;bottom:-26px;width:28px;height:28px;bord
 s.xba span::before{content:"";position:absolute;left:10px;top:-5px;width:8px;height:6px;background:#c9a24a;border-radius:2px}
 @keyframes xbas{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
 .xmsl{width:280px}
+/*v256 Babbo Natale che si affaccia*/
+.xsa{position:absolute;left:28px;bottom:0;width:120px;height:130px;transform:translateY(105%);animation:xsa 45s ease-in-out infinite;animation-delay:6s}
+.xsa svg{width:100%;height:100%;display:block;filter:drop-shadow(0 2px 6px rgba(0,0,0,.25))}
+.xsa .arm{transform-origin:98px 112px;animation:xsw .5s ease-in-out infinite alternate}
+@keyframes xsa{0%,100%{transform:translateY(105%)}4%,14%{transform:translateY(0)}18%{transform:translateY(105%)}}
+@keyframes xsw{from{transform:rotate(-14deg)}to{transform:rotate(16deg)}}
