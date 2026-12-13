@@ -1792,3 +1792,4 @@ html[data-mode=dark] .xmsl{color:#d9c7a8}
 html.xm-caps .bwrap .bento>.bx::before{content:"";position:absolute;left:10px;right:10px;top:-6px;height:12px;background:#fff;border-radius:10px 10px 8px 8px;box-shadow:0 1px 2px rgba(120,150,180,.35);pointer-events:none;z-index:2}
 html.xm-caps[data-mode=dark] .bwrap .bento>.bx::before{background:#e9eef4}
 html.xm-caps .bwrap .bento>.bx::before{top:-9px;height:16px;left:8px;right:8px;border-radius:14px 14px 10px 10px;box-shadow:0 3px 5px rgba(90,130,170,.35),inset 0 -3px 0 rgba(170,195,220,.5)}
+.xmsl svg{transform:scaleX(-1)} /*v254 renne davanti, slitta dietro*/
