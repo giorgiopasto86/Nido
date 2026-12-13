@@ -1592,3 +1592,16 @@ html[data-mode=dark] .b-vc>div.gon{background:#2f5a3e}
 .b-vc>.bsep.gon{border-top-color:transparent;padding-bottom:6px;margin-bottom:-6px}
 /*v230 Elettrodomestici verde riempie tutta la metà bassa (iPhone)*/
 .b-vc>.bsep.gon{flex:1;margin:8px -12px -12px!important;padding:11px 12px 12px!important;border-radius:0 0 18px 18px;justify-content:center}
+
+/*v231 Elettrodomestici iPhone stile C (elenco con W)*/
+.apc3 .li{display:flex;align-items:center;gap:7px;margin-top:6px;font-size:13px;min-width:0}
+.apc3 .li i{width:24px;height:24px;border-radius:50%;background:#fff;color:#5f8f6f;display:grid;place-items:center;flex:none}.apc3 .li i svg{width:14px;height:14px}
+.apc3 .li span{flex:1;min-width:0;font-weight:600;color:#1d1d1f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.apc3 .li em{font-style:normal;font-weight:600;color:#1d1d1f;white-space:nowrap}
+.apc3 .li.g i{background:#f0f0f2;color:#aeaeb2}.apc3 .li.g span{font-weight:400;color:#86868b;font-size:12px}
+.apc3.gon .li span,.apc3.gon .li em,.apc3.gon .lim{color:#fff!important}
+.apc3 .lim{font-size:11px;margin-top:3px;color:#86868b}
+html[data-mode=dark] .apc3 .li span,html[data-mode=dark] .apc3 .li em{color:#f5f5f7}
+html[data-mode=dark] .apc3 .li.g i{background:#2c2c2e;color:#8e8e93}html[data-mode=dark] .apc3 .li.g span{color:#8e8e93}
+html[data-mode=dark] .apc3.gon .li i{background:#e9f1eb;color:#2f5a3e}
+.b-vc>.bsep.gon.apc3{justify-content:flex-start}
