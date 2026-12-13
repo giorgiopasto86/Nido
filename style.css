@@ -1426,3 +1426,15 @@ html.panel[data-mode=dark] .pn-sb.night i{background:#2c2a3a;color:#b9b3e0}
 html.panel[data-mode=dark] .pn-li i{background:#34302a;color:#a8a196}
 html.panel[data-mode=dark] .pn-kb.ok i,html.panel[data-mode=dark] .pn-kb.ok small{color:#a9c98a}
 html.panel .pn-en i{background:#7a9a5c}
+/*v190 pannello: nero + allarme 3 opzioni*/
+html.panel[data-mode=dark],html.panel[data-mode=dark] body{background:#000}
+html.panel[data-mode=dark] .pn-li,html.panel[data-mode=dark] .pn-sb,html.panel[data-mode=dark] .pn-kb{background:#121212}
+html.panel[data-mode=dark] .pn-li i{background:#1e1e1e;color:#9a9a9a}
+html.panel[data-mode=dark] .pn-sb i{background:#1b2416}
+html.panel[data-mode=dark] .pn-sb.night i{background:#1b1a26}
+html.panel[data-mode=dark] .pn-w{background:#2a2216!important}
+.pnal{display:flex;flex-direction:column;gap:8px}
+.pnal-b{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:14px 16px;border-radius:16px;border:0;background:#f2f2f4;font-family:inherit;color:inherit;text-align:left}
+.pnal-b b{font-size:17px}.pnal-b small{font-size:13px;color:#86868b}
+.pnal-b.cur{background:#e6efe8;color:#3f7a52}.pnal-b.cur small{color:#3f7a52}
+html[data-mode=dark] .pnal-b{background:#1c1c1e}html[data-mode=dark] .pnal-b.cur{background:#1f3326;color:#8fc09e}html[data-mode=dark] .pnal-b.cur small{color:#8fc09e}

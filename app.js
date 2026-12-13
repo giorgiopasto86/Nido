@@ -400,6 +400,7 @@ function renderSheet(){
   else if(sh.type==='more') h+=sheetMore();
   else if(sh.type==='lights') h+=sheetLights();
   else if(sh.type==='lk') h+=sheetLk(sh.id);
+  else if(sh.type==='pnal') h+=pnalSheet(sh.id);
   else if(sh.type==='grp') h+=sheetGrp(sh.id);
   else if(sh.type==='netcl') h+=netClients();
   else if(sh.type==='wx') h+=wxSheet();
@@ -1838,7 +1839,8 @@ function vPanel(){var n=new Date(), p=S.states[POWER_ID], pw=p&&!isNaN(parseFloa
   var lo=0; try{lo=litLights().length}catch(e){} if(lo) W.push(lo+(lo===1?' luce accesa':' luci accese'));
   if(W.length) h+='<button class="pn-w" data-act="lights">'+psv('warn')+'<span>'+esc(W.slice(0,3).join(' · '))+(W.length>3?' …':'')+'</span></button>';
   return h}
-document.addEventListener('click',function(e){var el=e.target.closest('[data-act="pnl-al"]'); if(!el) return; var id=el.dataset.id, st=S.states[id]&&S.states[id].state, off=st==='disarmed', svc=off?'alarm_arm_away':'alarm_disarm';
-  S.confirm=function(){call('alarm_control_panel',svc,{entity_id:id})}; openSheet('confirm',{title:off?'Inserire l\'allarme fuori casa?':'Disinserire l\'allarme?',text:'Allarme di casa',ok:off?'Inserisci':'Disinserisci'})});
+document.addEventListener('click',function(e){var el=e.target.closest('[data-act="pnl-al"]'); if(!el) return; openSheet('pnal',el.dataset.id,true)});
+function pnalSheet(id){var st=S.states[id]&&S.states[id].state, O=[['alarm_disarm','disarmed','Disinserito','tutti in casa, allarme spento'],['alarm_arm_home','armed_home','Inserito in casa','perimetro attivo, siete in casa'],['alarm_arm_away','armed_away','Inserito fuori','tutto attivo, casa vuota']];
+  return '<h3>Allarme</h3><p class="sub" style="margin:4px 0 14px">Scegli la modalità: ti chiedo conferma.</p><div class="pnal">'+O.map(function(o){var cur=st===o[1]; return '<button class="pnal-b'+(cur?' cur':'')+'" data-act="alarm" data-s="'+o[0]+'" data-id="'+id+'"'+(cur?' disabled':'')+'><b>'+o[2]+'</b><small>'+(cur?'attuale':o[3])+'</small></button>'}).join('')+'</div><div class="row" style="margin-top:12px"><button class="btn" data-act="close">Chiudi</button></div>'}
 setInterval(function(){if(S.view==='panel') schedule()},30000);
 })();
