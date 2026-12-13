@@ -2028,4 +2028,21 @@ document.addEventListener('click',function(e){if(S.view!=='panel') return; var w
 setInterval(function(){if(S.view==='panel'&&pnNight()) schedule()},15000);
 window.pnnTest=function(on,mode){PNN_FORCE=on; if(mode) PNN_MODE=mode; PNW=0; render()}; /*prova: pnnTest(true,'C'), pnnTest(null) per tornare automatico*/
 
+
+/*NATALE v240 sul pannello Sonoff (1 dic - 6 gen): PNX 'snow' neve, 'lights' lucine in alto, 'tree' alberello; conto alla rovescia sotto la data. Di notte niente.*/
+var PNX='both';
+function xmOn(){var d=new Date(); return (d.getMonth()===11)||(d.getMonth()===0&&d.getDate()<=6)}
+function xmTxt(){var d=new Date(), m=d.getMonth(), g=d.getDate(); if(m===0) return 'Buon anno!'; if(g===25) return 'Buon Natale!'; if(g>25) return 'Buone feste'; if(g===24) return 'Domani è Natale'; var n=25-g; return 'Mancano '+n+' giorni a Natale'}
+var XTREE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5l1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2-1.6-1.5 2.2-.3z"/><path d="M12 8l-4 5h2l-4 5h12l-4-5h2z"/><path d="M12 18v3.5"/></svg>';
+function xmLayer(){var r=document.documentElement, on=xmOn()&&r.classList.contains('panel')&&!r.classList.contains('pnight'), L=document.getElementById('xml');
+  r.classList.toggle('xm-snow',on&&(PNX==='snow'||PNX==='both')); r.classList.toggle('xm-lights',on&&(PNX==='lights'||PNX==='both')); r.classList.toggle('xm-tree',on&&PNX==='tree');
+  if(!on||PNX==='tree'){if(L) L.innerHTML=''; return} if(L&&L.dataset.k===PNX&&L.innerHTML) return;
+  if(!L){L=document.createElement('div'); L.id='xml'; document.body.appendChild(L)} L.dataset.k=PNX; var h='';
+  if(PNX==='snow'||PNX==='both'){for(var i=0;i<34;i++){var sz=(2+Math.random()*4).toFixed(1); h+='<i style="left:'+(Math.random()*100).toFixed(1)+'%;width:'+sz+'px;height:'+sz+'px;animation-duration:'+(9+Math.random()*10).toFixed(1)+'s,'+(3+Math.random()*3).toFixed(1)+'s;animation-delay:-'+(Math.random()*18).toFixed(1)+'s,-'+(Math.random()*3).toFixed(1)+'s;opacity:'+(.35+Math.random()*.5).toFixed(2)+'"></i>'}}
+  if(PNX==='lights'||PNX==='both'){var C=['#e05a4f','#f2c14e','#6fb07a','#7fb6e0'], n=11, path='M0 6 '; for(var k=0;k<n;k++){var x0=k*100/n, x1=(k+1)*100/n; path+='Q'+((x0+x1)/2).toFixed(1)+' 20 '+x1.toFixed(1)+' 6 '}
+    h+='<svg class="xmw" viewBox="0 0 100 24" preserveAspectRatio="none"><path d="'+path+'"/></svg>'; for(var k=0;k<n;k++){var x=(k+.5)*100/n; h+='<b style="left:'+x.toFixed(1)+'%;background:'+C[k%4]+';color:'+C[k%4]+';animation-delay:-'+(k*0.37%1.6).toFixed(2)+'s"></b>'}}
+  L.innerHTML=h}
+var _vPanelX=vPanel; vPanel=function(){var h=_vPanelX(); setTimeout(xmLayer,0); if(!xmOn()||document.documentElement.classList.contains('pnight')) return h;
+  var chip='<span class="xmc">'+XTREE+'<span>'+xmTxt()+'</span></span>', i=h.indexOf('</div><div class="pn-en">'); return i>0?h.slice(0,i)+chip+h.slice(i):h};
+window.xmTest=function(k){PNX=k; var L=document.getElementById('xml'); if(L) L.innerHTML=''; render()};
 })();

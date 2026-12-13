@@ -1691,3 +1691,20 @@ html.pnight,html.pnight body{background:#000!important}
 .pnn-b button small{font-size:12px;color:#625a4c}.pnn-b button.on{border-color:#5c4c1e;color:#e0c470}
 .pnn.near .pnn-c>b{color:#b9ad98}.pnn.near .pnn-c>small{color:#7a7060}.pnn.near .pnn-r{color:#8e8470}
 .pnn-h{position:absolute;bottom:22px;font-size:12px;color:#2f2b25}.pnn.near .pnn-h{color:#4a443a}
+/*v240 NATALE pannello*/
+#xml{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden;display:none}
+html.panel.xm-snow #xml,html.panel.xm-lights #xml{display:block}
+html.pnight #xml{display:none!important}
+#xml i{position:absolute;top:-10px;border-radius:50%;background:#fff;animation:xmf linear infinite,xms ease-in-out infinite alternate}
+html.panel[data-mode=light] #xml i{background:#c9d6e3}
+@keyframes xmf{to{transform:translateY(110vh)}}
+@keyframes xms{from{margin-left:-8px}to{margin-left:8px}}
+.xmw{position:absolute;top:0;left:0;width:100%;height:24px}.xmw path{fill:none;stroke:#3a3a3a;stroke-width:.6;vector-effect:non-scaling-stroke}
+html.panel[data-mode=light] .xmw path{stroke:#9a9a9a}
+#xml b{position:absolute;top:8px;width:9px;height:13px;margin-left:-4.5px;border-radius:50% 50% 45% 45%;box-shadow:0 0 10px 2px currentColor;animation:xmt 1.6s ease-in-out infinite alternate}
+@keyframes xmt{from{opacity:1}to{opacity:.35;box-shadow:0 0 2px 0 currentColor}}
+html.xm-lights .pnl{padding-top:22px!important}
+.xmc{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:4px 11px 4px 8px;border-radius:20px;font-size:13px;font-weight:600;background:rgba(190,60,50,.12);color:#b8453c}
+.xmc svg{width:16px;height:16px;color:#4f8a5b}
+html.panel[data-mode=dark] .xmc{background:#2a1513;color:#e88a7e}html.panel[data-mode=dark] .xmc svg{color:#7fbf8a}
+html.xm-tree .xmc svg{animation:xmt 1.8s ease-in-out infinite alternate;color:#e2b84a!important}
