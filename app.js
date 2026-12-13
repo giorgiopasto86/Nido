@@ -1453,7 +1453,7 @@ function vHome(){
   // termostato
   var th=S.states[BST_TH]; if(th){var a=th.attributes, cur=a.current_temperature, tg=a.temperature, heat=a.hvac_action==='heating'||boostOn(), pc=cur!=null?Math.max(0,Math.min(100,Math.round((cur-10)/20*100))):0;
     h+=B('b-th sp2'+(heat?' heat':'')+(th.state==='off'?' off':''),thCard(th,cur,tg,heat),'data-act="hc-th"')}
-  var ll=litLights(); h+=B('b-lt'+(ll.length?' on':''),L('LUCI')+'<b>'+(ll.length?ll.length:'Spente')+(ll.length?'<em> accese</em>':'')+'</b><span class="bs">'+(ll.length?esc(ll.slice(0,2).map(function(id){return name(id)}).join(', '))+(ll.length>2?'…':''):'tutto spento')+'</span>','data-act="lights"');
+  var ll=litLights(); h+=B('b-lt'+(ll.length?' on gon':''),L('LUCI')+'<b>'+(ll.length?ll.length:'Spente')+(ll.length?'<em> accese</em>':'')+'</b><span class="bs">'+(ll.length?esc(ll.slice(0,2).map(function(id){return name(id)}).join(', '))+(ll.length>2?'…':''):'tutto spento')+'</span>','data-act="lights"');
   // ambrogio + elettrodomestici
   var av=S.states[AV], inner='';
   if(av){var VS={docked:'In base',cleaning:'Sta pulendo',returning:'Torna alla base',idle:'Fermo',paused:'In pausa',error:'Errore'}, bt=numS(AP+'batteria'); inner+='<div class="amb3 amb3m'+(/^(cleaning|returning)$/.test(av.state)?' gon':'')+'" data-act="view" data-v="vacuum">'+L('AMBROGIO')+(bt!=null?'<span class="abt">'+svg('batt3')+Math.round(bt)+'%</span>':'')+'<b>'+(VS[av.state]||esc(av.state))+'</b><span class="bs">'+esc(ambSub(av.state))+'</span><div class="apb"><i style="width:'+(av.state==='cleaning'?Math.max(2,Math.min(100,numS(AP+'avanzamento_della_pulizia')||0)):0)+'%"></i></div></div>'} /*v228 stile B anche su iPhone*/

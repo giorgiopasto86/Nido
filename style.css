@@ -1605,3 +1605,5 @@ html[data-mode=dark] .apc3 .li span,html[data-mode=dark] .apc3 .li em{color:#f5f
 html[data-mode=dark] .apc3 .li.g i{background:#2c2c2e;color:#8e8e93}html[data-mode=dark] .apc3 .li.g span{color:#8e8e93}
 html[data-mode=dark] .apc3.gon .li i{background:#e9f1eb;color:#2f5a3e}
 .b-vc>.bsep.gon.apc3{justify-content:flex-start}
+/*v232 Luci accese verde*/
+.bx.b-lt.gon b,.bx.b-lt.gon b em{color:#fff!important}
