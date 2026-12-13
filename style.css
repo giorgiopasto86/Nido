@@ -1417,3 +1417,12 @@ html.panel body,html.panel #app{margin:0!important;padding:0!important}
 html[data-mode=dark] .pn-sb.night i{background:#252b3d;color:#a9b6e0}html[data-mode=dark] .pn-sb.night .pn-dn{color:#a9b6e0}html[data-mode=dark] .pn-sb.day .pn-dn{color:#f0c14b}
 .pn-sb.on .pn-dn{color:#fff!important}.pn-sb.on.night i{background:rgba(255,255,255,.2);color:#fff}
 .pn-sb b{font-size:19px}.pn-sb small{display:block;margin-top:2px}
+/*v189 pannello: toni più caldi (lo schermo del Sonoff tende al blu)*/
+html.panel[data-mode=dark],html.panel[data-mode=dark] body{background:#100f0d}
+html.panel[data-mode=dark] .pn-li,html.panel[data-mode=dark] .pn-sb,html.panel[data-mode=dark] .pn-kb{background:#25221d}
+html.panel[data-mode=dark] .pn-sb.on,html.panel .pn-sb.on{background:#6f9256}
+html.panel[data-mode=dark] .pn-sb i{background:#2f3a24;color:#a9c98a}
+html.panel[data-mode=dark] .pn-sb.night i{background:#2c2a3a;color:#b9b3e0}
+html.panel[data-mode=dark] .pn-li i{background:#34302a;color:#a8a196}
+html.panel[data-mode=dark] .pn-kb.ok i,html.panel[data-mode=dark] .pn-kb.ok small{color:#a9c98a}
+html.panel .pn-en i{background:#7a9a5c}
