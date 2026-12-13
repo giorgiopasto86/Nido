@@ -1715,6 +1715,7 @@ function vAppl(){apMonthLoad(); aplLoad();
   h+='<h2>Consumi per elettrodomestico</h2><div class="ecard apt"><div class="aptr aph"><span></span><span>Adesso</span><span>Oggi</span><span>Mese</span></div>'+R.map(function(x){var p=mx>0?Math.max(2,Math.round((x.m||0)/mx*100)):0; return '<div class="aptr'+(x.run?' on':'')+'"><span class="aptn"><i>'+apSvg(x.a[1])+'</i><b>'+esc(x.a[0])+'</b></span><span class="aptw">'+(x.w!=null?fW(Math.round(x.w)):'—')+'</span><span>'+kw(x.t)+' kWh<small>'+(x.t!=null?eu(x.t):'')+'</small></span><span>'+kw(x.m)+' kWh<small>'+(x.m!=null?eu(x.m):'')+'</small></span><span class="eb b aptb"><i style="width:'+p+'%"></i></span></div>'}).join('')+
     '<div class="aptr apsum"><span class="aptn"><b>Totale</b></span><span></span><span>'+kw(st)+' kWh<small>'+eu(st)+'</small></span><span>'+kw(sm)+' kWh<small>'+eu(sm)+'</small></span></div></div>';
   return h}
+setInterval(function(){if(S.view==='rep'&&!document.hidden&&!S.sheet){var c=repCur(), x=REP.d[repKey(c.y,c.m)]; if(x&&x.prov){delete REP.d[repKey(c.y,c.m)]; schedule()}}},1800000); /*v225 report: ricarica ogni 30 min (arrivo dati NeN)*/
 setInterval(function(){if(S.view==='appl'&&!document.hidden){APLT=0; aplLoad(); apMonthLoad()}},300000);
 
 /*APLCARD v179: card cicli più belle*/
@@ -2017,7 +2018,7 @@ function vReport(){var c=repCur(), y=c.y, m=c.m, E=repElec(y,m), pm=m?m-1:11, py
   h+='<div class="card hsc rpn"><div class="hsn"><button class="tbtn" data-rpn="-1">‹</button><b>'+MN.charAt(0).toUpperCase()+MN.slice(1)+' '+y+'</b><button class="tbtn" data-rpn="1"'+(cur||fut?' disabled':'')+'>›</button></div></div>';
   if(E.loading){return h+'<div class="hint">Preparo il report…</div>'}
   var nd=new Date(y,m+1,0).getDate(), avg=E.n?E.tot/E.n:null, avgP=Ep.n>=7?Ep.tot/Ep.n:null, avgY=Ey.n>=20?Ey.tot/Ey.n:null, el=E.tot*PRICE, gv=G.v, ge=gv!=null?gv*pr:null;
-  var fin=new Date(y,m+1,NENLAG+1), stat=cur?'Mese in corso: '+E.n+' giorni su '+nd:E.prov?'Provvisorio: il dato definitivo del contatore arriva verso il '+fin.getDate()+' '+MESI[fin.getMonth()]:'Definitivo: contatore NeN';
+  var fin=new Date(y,m+1,NENLAG+1), stat=cur?'Mese in corso: '+E.n+' giorni su '+nd:E.prov?'Quasi definitivo: ultimi giorni da Shelly, si aggiorna da solo verso il '+fin.getDate()+' '+MESI[fin.getMonth()]:'Definitivo: contatore NeN';
   /*riquadro principale*/
   h+='<div class="rph"><div class="rpht"><small>'+(cur?'Fin qui a ':'A ')+MN+' hai speso circa</small><b>'+(gv!=null?eu(el+ge):eu(el))+'</b><span class="rpst'+(E.prov||cur?' prov':'')+'"><i></i>'+esc(stat)+'</span></div>'+
     '<div class="rphs"><div class="rpk el"><i>'+svg('bolt')+'</i><span><small>Luce</small><b>'+eu(el)+'</b><em>'+k1(E.tot)+' kWh</em></span></div>'+
@@ -2054,8 +2055,8 @@ function vReport(){var c=repCur(), y=c.y, m=c.m, E=repElec(y,m), pm=m?m-1:11, py
   h+='<div class="row" style="margin-top:12px"><button class="btn" data-act="view" data-v="hist">Apri lo Storico</button></div>';
   return h}
 document.addEventListener('click',function(e){var b=e.target.closest('[data-rpn]'); if(b){var c=repCur(), d=new Date(c.y,c.m+(+b.getAttribute('data-rpn')),1); REP.y=d.getFullYear(); REP.m=d.getMonth(); render(); return}
-  b=e.target.closest('[data-act="rep"]'); if(b){e.stopPropagation(); REP.y=null; S.view='rep'; S.room=null; render(); scrollTo(0,0)}},true);
-function repHash(){var h=(location.hash||'').slice(1), mm=/^rep(?:=(\d{4})-(\d{1,2}))?$/.exec(h); if(!mm) return; if(mm[1]){REP.y=+mm[1]; REP.m=+mm[2]-1} else REP.y=null; S.view='rep'; S.room=null; if(S.sheet) try{closeSheet()}catch(_){} if(S.ready){render(); scrollTo(0,0)}}
+  b=e.target.closest('[data-act="rep"]'); if(b){e.stopPropagation(); REP.y=null; REP.d={}; REP.cy={}; S.view='rep'; S.room=null; render(); scrollTo(0,0)}},true);
+function repHash(){var h=(location.hash||'').slice(1), mm=/^rep(?:=(\d{4})-(\d{1,2}))?$/.exec(h); if(!mm) return; if(mm[1]){REP.y=+mm[1]; REP.m=+mm[2]-1} else REP.y=null; REP.d={}; REP.cy={}; S.view='rep'; S.room=null; if(S.sheet) try{closeSheet()}catch(_){} if(S.ready){render(); scrollTo(0,0)}}
 repHash(); window.addEventListener('hashchange',repHash);
 /*ingresso dallo Storico*/
 var _vHist1=vHist; vHist=function(){var d=repDef(), h=_vHist1(); return h.replace('<div class="hsk2">','<button class="rpcta" data-act="rep"><i>'+svg('report')+'</i><span><b>Report di '+MESI[d.m]+'</b><small>Quanto hai speso di luce e gas, in breve</small></span><em>›</em></button><div class="hsk2">')};
