@@ -2161,7 +2161,8 @@ var PNX='both';
 function xmOn(){var d=new Date(); return (d.getMonth()===11)||(d.getMonth()===0&&d.getDate()<=6)}
 function xmTxt(){var d=new Date(), m=d.getMonth(), g=d.getDate(); if(m===0) return 'Buon anno!'; if(g===25) return 'Buon Natale!'; if(g>25) return 'Buone feste'; if(g===24) return 'Domani è Natale'; var n=25-g; return 'Mancano '+n+' giorni a Natale'}
 var XTREE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5l1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2-1.6-1.5 2.2-.3z"/><path d="M12 8l-4 5h2l-4 5h12l-4-5h2z"/><path d="M12 18v3.5"/></svg>';
-function xmLayer(){var r=document.documentElement, on=xmOn()&&r.classList.contains('panel')&&!r.classList.contains('pnight'), L=document.getElementById('xml');
+function xmIpadOn(){var r=document.documentElement; if(!r.classList.contains('ipad')||r.classList.contains('mac')||r.classList.contains('panel')||S.view!=='home') return false; var h=pnHour(); return !(h>=23||(sunSt()==='below_horizon'&&h<12))} /*iPad: solo in Home, di notte niente*/
+function xmLayer(){var r=document.documentElement, on=xmOn()&&((r.classList.contains('panel')&&!r.classList.contains('pnight'))||xmIpadOn()), L=document.getElementById('xml');
   r.classList.toggle('xm-snow',on&&(PNX==='snow'||PNX==='both')); r.classList.toggle('xm-lights',on&&(PNX==='lights'||PNX==='both')); r.classList.toggle('xm-tree',on&&PNX==='tree');
   if(!on||PNX==='tree'){if(L) L.innerHTML=''; return} if(L&&L.dataset.k===PNX&&L.innerHTML) return;
   if(!L){L=document.createElement('div'); L.id='xml'; document.body.appendChild(L)} L.dataset.k=PNX; var h='';
@@ -2171,6 +2172,8 @@ function xmLayer(){var r=document.documentElement, on=xmOn()&&r.classList.contai
   L.innerHTML=h}
 var _vPanelX=vPanel; vPanel=function(){var h=_vPanelX(); setTimeout(xmLayer,0); if(!xmOn()||document.documentElement.classList.contains('pnight')) return h;
   var chip='<span class="xmc">'+XTREE+'<span>'+xmTxt()+'</span></span>', i=h.indexOf('</div><div class="pn-en">'); return i>0?h.slice(0,i)+chip+h.slice(i):h};
+var _vHomeX=vHome; vHome=function(){var h=_vHomeX(); setTimeout(xmLayer,0); if(!xmOn()||!xmIpadOn()) return h; return h.replace('<h1>Casa Pastorelli</h1>','<h1>Casa Pastorelli<span class="xmc">'+XTREE+'<span>'+xmTxt()+'</span></span></h1>')};
+var _rndX=render; render=function(){_rndX.apply(this,arguments); if(S.view!=='home'&&S.view!=='panel'){var L=document.getElementById('xml'); if(L&&L.innerHTML) xmLayer()}};
 window.xmTest=function(k){PNX=k; var L=document.getElementById('xml'); if(L) L.innerHTML=''; render()};
 })();
 

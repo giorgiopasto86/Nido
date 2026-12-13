@@ -1757,3 +1757,12 @@ html[data-mode=dark] .rpavg{border-color:rgba(143,193,159,.6)}html[data-mode=dar
 html[data-mode=dark] .hsb.gas i{background:#2b4560}
 @media(min-width:900px){.rpa{grid-template-columns:1fr 1fr}}
 html[data-mode=dark] .rph .rpk{background:rgba(255,255,255,.12);border:0}html[data-mode=dark] .rph .rpk i{background:rgba(255,255,255,.18);color:#fff}html[data-mode=dark] .rph .rpk small,html[data-mode=dark] .rph .rpk em{color:rgba(255,255,255,.8)}
+/*v246 NATALE iPad Home*/
+html.ipad.xm-snow #xml,html.ipad.xm-lights #xml{display:block}
+html.ipad:not(.panel) .hero h1 .xmc{margin:0 0 0 12px;vertical-align:middle;font-size:13px;letter-spacing:0;position:relative;top:-3px}
+html.ipad[data-mode=dark] .xmc{background:#2a1513;color:#e88a7e}html.ipad[data-mode=dark] .xmc svg{color:#7fbf8a}
+html.ipad[data-mode=light] #xml i{background:#c9d6e3}html.ipad[data-mode=light] .xmw path{stroke:#9a9a9a}
+html.ipad:not(.panel) #xml b{top:6px;width:7px;height:10px}
+html.ipad:not(.panel) #xml{z-index:60}
+html.ipad[data-mode=light] #xml i{background:#aebfd1}
+html.ipad:not(.panel) .xmw{height:12px}html.ipad:not(.panel) #xml b{top:2px;width:6px;height:9px;margin-left:-3px;box-shadow:0 0 6px 1px currentColor}
