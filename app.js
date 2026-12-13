@@ -286,7 +286,7 @@ function render(){if(CFG.mode==='sun'||(CFG.mode==='auto'&&isIpad())){var _s=sun
   if(S.view!=='panel'&&Date.now()-(SCRT||0)<350){clearTimeout(render._t); render._t=setTimeout(schedule,400); return} /*v202 non ridisegnare mentre scorri*/
   if(!S.ready){ $('#app').innerHTML='<div class="splash"><div class="logo">'+svg('home')+'</div>'+(S.connected?'Carico i dispositivi…':'Connessione a casa…')+'</div>'; return; }
   var v=S.view, body='';
-  try{if(v==='home') body=vHome(); else if(v==='rooms') body=S.room?vRoom(S.room):vRooms(); else if(v==='climate') body=vClimate(); else if(v==='cams') body=vCams(); else if(v==='temps') body=vTemps(); else if(v==='energy') body=vEnergy(); else if(v==='covers') body=vCovers(); else if(v==='scenes') body=vScenes(); else if(v==='sceneEdit') body=vSceneEdit(); else if(v==='autoEdit') body=vAutoEdit(); else if(v==='vacuum') body=vAmb(); else if(v==='autos') body=vAutos(); else if(v==='locks') body=vLocks(); else if(v==='alarm') body=vAlarm(); else if(v==='net') body=vNet(); else if(v==='appl') body=vAppl(); else if(v==='hist') body=vHist(); else body=vSettings();}catch(_err){body='<div class="card" style="margin:16px;padding:14px"><b>Errore in questa pagina</b><p class="sub">'+esc(String(_err&&_err.message||_err))+' · versione '+window.CASA_V+'</p></div>'; console.error(_err)} /*v227*/
+  try{if(v==='home') body=vHome(); else if(v==='rooms') body=S.room?vRoom(S.room):vRooms(); else if(v==='climate') body=vClimate(); else if(v==='cams') body=vCams(); else if(v==='temps') body=vTemps(); else if(v==='energy') body=vEnergy(); else if(v==='covers') body=vCovers(); else if(v==='scenes') body=vScenes(); else if(v==='sceneEdit') body=vSceneEdit(); else if(v==='autoEdit') body=vAutoEdit(); else if(v==='vacuum') body=vAmb(); else if(v==='autos') body=vAutos(); else if(v==='locks') body=vLocks(); else if(v==='alarm') body=vAlarm(); else if(v==='net') body=vNet(); else if(v==='appl') body=vAppl(); else if(v==='hist') body=vHist(); else if(v==='rep') body=vReport(); else body=vSettings();}catch(_err){body='<div class="card" style="margin:16px;padding:14px"><b>Errore in questa pagina</b><p class="sub">'+esc(String(_err&&_err.message||_err))+' · versione '+window.CASA_V+'</p></div>'; console.error(_err)} /*v227*/
   if(v==='panel'){var _r=document.documentElement, _md=sunSt()==='below_horizon'?'dark':'light'; _r.classList.add('panel'); if(_r.dataset.mode!==_md) _r.dataset.mode=_md; $('#app').innerHTML='<main class="pnl">'+vPanel()+'</main>'; return}
   document.documentElement.classList.remove('panel');
   var _y=scrollY; $('#app').innerHTML=nav()+'<main class="'+(S.edit?'edit':'')+'">'+body+'</main>'; mountCams(); if(_y&&Math.abs(scrollY-_y)>2) scrollTo(0,_y);
@@ -829,7 +829,7 @@ function vAlarm(){
 }
 function vCams(){
   var cl=camList(), ok=cl.filter(function(c){return c.ok}).length;
-  return pageHead('Telecamere',ok+' attive su '+cl.length)+'<h2>Reolink</h2><div class="cams big">'+cl.map(function(c){return '<div class="cam'+(c.ok?'':' off')+'" data-act="cam" data-id="'+c.id+'"'+(c.ok?' data-camslot="'+c.id+'"':'')+'><span>'+esc(c.name)+'</span></div>'}).join('')+'</div>';
+  return pageHead('Telecamere',ok+' attive su '+cl.length)+'<h2>Reolink</h2><div class="cams big">'+cl.map(function(c){return '<div class="cam'+(c.ok?'':' off')+'" data-act="cam" data-id="'+c.id+'"'+(c.ok?' data-camslot="'+c.id+'"':'')+'><span>'+esc(c.name)+'</span></div>'}).join('')+'</div>'+pvSection();
 }
 function vRooms(){return pageHead('Stanze',visibleRooms().length+' stanze')+'<h2>Tutte</h2>'+roomCards()}
 
@@ -1632,8 +1632,10 @@ function devProbs(){var R=[]; if(!ALLST||!S.reg||!S.devs) return R; var ign=CFG.
     var un=st.filter(function(x){return x.state==='unavailable'}), bad=st.every(function(x){return x.state==='unavailable'||x.state==='unknown'});
     if(bad&&un.length){var lc=Math.max.apply(null,st.map(function(x){return +new Date(x.last_changed)})), age=Date.now()-lc; if(age>1800000) R.push({t:'Scollegato: '+nm,sub:'non risponde da '+agoTxt(age)+(/hub|bridge|deco|router|nas/i.test(nm)?'':' · controlla corrente o batterie'),ic:'wifi',btn:'Ignora',a:'ign',v:di}); return}
     if(/ring/i.test(d.manufacturer||'')) return;
-    var b=st.filter(function(x){var a=x.attributes||{}; return a.device_class==='battery'&&x.state!=='unavailable'})[0];
-    if(b){var low=b.entity_id.indexOf('binary_sensor.')===0?b.state==='on':(parseFloat(b.state)<20); if(low) R.push({t:'Batteria '+(b.entity_id.indexOf('binary_sensor.')===0?'scarica':Math.round(parseFloat(b.state))+'%')+': '+nm,sub:'da cambiare presto',ic:'alarm',btn:'Ignora',a:'ign',v:di})}});
+    /*v243: guarda TUTTE le batterie del dispositivo (Nuki: 20% + "Battery critical" on non veniva segnalato perche' si leggeva solo la prima)*/
+    var bs=st.filter(function(x){var a=x.attributes||{}; return a.device_class==='battery'&&x.state!=='unavailable'&&x.state!=='unknown'}), bb=bs.filter(function(x){return x.entity_id.indexOf('binary_sensor.')===0}), bn=bs.filter(function(x){return x.entity_id.indexOf('binary_sensor.')<0&&!isNaN(parseFloat(x.state))});
+    var pc=bn.length?Math.min.apply(null,bn.map(function(x){return parseFloat(x.state)})):null, crit=bb.some(function(x){return x.state==='on'});
+    if(crit||(pc!==null&&pc<20)) R.push({t:'Batteria '+(crit?'scarica'+(pc!==null?' ('+Math.round(pc)+'%)':''):Math.round(pc)+'%')+': '+nm,sub:'da cambiare presto',ic:'alarm',btn:'Ignora',a:'ign',v:di})});
   return R}
 var _remItems0=remItems; function remKey(r){if(r.a==='ign') return (/^Scollegato/.test(r.t)?'dev:':'bat:')+r.v; if(r.a==='amb') return 'amb:'+r.v; if(r.a==='upd') return 'upd:'+r.v; return 'x:'+String(r.t).replace(/[\d%.,]+/g,'').trim()}
 function remAll(){var R=devProbs().concat(_remItems0()); R.forEach(function(r){r.k=remKey(r)}); return R}
@@ -1718,6 +1720,7 @@ function vAppl(){apMonthLoad(); aplLoad();
   h+='<h2>Consumi per elettrodomestico</h2><div class="ecard apt"><div class="aptr aph"><span></span><span>Adesso</span><span>Oggi</span><span>Mese</span></div>'+R.map(function(x){var p=mx>0?Math.max(2,Math.round((x.m||0)/mx*100)):0; return '<div class="aptr'+(x.run?' on':'')+'"><span class="aptn"><i>'+apSvg(x.a[1])+'</i><b>'+esc(x.a[0])+'</b></span><span class="aptw">'+(x.w!=null?fW(Math.round(x.w)):'—')+'</span><span>'+kw(x.t)+' kWh<small>'+(x.t!=null?eu(x.t):'')+'</small></span><span>'+kw(x.m)+' kWh<small>'+(x.m!=null?eu(x.m):'')+'</small></span><span class="eb b aptb"><i style="width:'+p+'%"></i></span></div>'}).join('')+
     '<div class="aptr apsum"><span class="aptn"><b>Totale</b></span><span></span><span>'+kw(st)+' kWh<small>'+eu(st)+'</small></span><span>'+kw(sm)+' kWh<small>'+eu(sm)+'</small></span></div></div>';
   return h}
+setInterval(function(){if(S.view==='rep'&&!document.hidden&&!S.sheet){var c=repCur(), x=REP.d[repKey(c.y,c.m)]; if(x&&x.prov){delete REP.d[repKey(c.y,c.m)]; schedule()}}},1800000); /*v225 report: ricarica ogni 30 min (arrivo dati NeN)*/
 setInterval(function(){if(S.view==='appl'&&!document.hidden){APLT=0; aplLoad(); apMonthLoad()}},300000);
 
 /*APLCARD v179: card cicli più belle*/
@@ -1964,7 +1967,7 @@ function ntSection(){var c=ntCfg(), ok=!!(c.id&&c.sec&&c.rt);
     '<div class="field">Refresh token<input type="text" id="nt-rt" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="'+(c.rt?'salvato ••••':'incolla qui')+'"></div>'+
     '<div class="row" style="margin-top:10px"><button class="btn pri" data-act="ntsave">Salva</button><button class="btn" data-act="nttest"'+(ok&&!NT.busy?'':' disabled')+'>Prova collegamento</button>'+(ok?'<button class="btn" data-act="ntdel">Cancella</button>':'')+'</div>'+
     (NT.msg?'<p class="sub ntmsg" style="margin-top:10px;word-break:break-word">'+esc(NT.msg)+'</p>':'')+(NT.raw?'<textarea id="nt-raw" readonly style="width:100%;box-sizing:border-box;height:260px;margin-top:8px;font:12px/1.4 ui-monospace,Menlo,monospace;border-radius:10px;padding:8px;border:1px solid rgba(128,128,128,.3);background:transparent;color:inherit">'+esc(NT.raw)+'</textarea><div class="row" style="margin-top:8px"><button class="btn" data-act="ntcopy">Copia risultati</button></div>':'')+'</div>'}
-var _vSet0=vSettings; vSettings=function(){return _vSet0()+ntSection()+'<p class="sub" style="text-align:center;margin:18px 0 8px">Nido versione '+window.CASA_V+'</p>'};
+var _vSet0=vSettings; vSettings=function(){return _vSet0()+ospSection()+ntSection()+'<p class="sub" style="text-align:center;margin:18px 0 8px">Nido versione '+window.CASA_V+'</p>'};
 document.addEventListener('click',function(e){var b=e.target.closest('[data-act="ntsave"],[data-act="nttest"],[data-act="ntdel"],[data-act="ntcopy"]'); if(!b) return; e.stopPropagation(); var a=b.getAttribute('data-act');
   if(a==='ntsave'){var c=Object.assign({},ntCfg()), v=function(id){var x=document.getElementById(id); return x?x.value.trim():''}; if(v('nt-id')) c.id=v('nt-id'); if(v('nt-sec')) c.sec=v('nt-sec'); if(v('nt-rt')){c.rt=v('nt-rt'); c.at=null; c.exp=0} CFG.ntx=c; saveCfg(); document.activeElement&&document.activeElement.blur&&document.activeElement.blur(); NT.msg='Salvato.'; toast('Dati Netatmo salvati'); render(); return}
   if(a==='nttest'){NT.raw=''; ntTest(); return}
@@ -1988,6 +1991,85 @@ function ntHsFill(key){var R=hsRange(), ra=R.a.getTime(), rb=R.b.getTime(); if(H
   }).catch(function(){if(HS.key===key){HS.nterr=true; schedule()}})}
 var _hsLoad0=hsLoad; hsLoad=function(){var k0=HS.key; _hsLoad0(); if(HS.key!==k0){HS.ntv=null; HS.nterr=false; if(ntOk()) ntHsFill(HS.key)}};
 
+/*REPORT MENSILE v224: pagina "Report del mese" luce e gas (S.view='rep', #rep o #rep=AAAA-MM)*/
+P.report='<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 17v-3M13 17v-5M16 17v-2"/>';
+var MESI=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
+var REP={y:null,m:null,d:{},cy:{}};
+function repDef(){var n=new Date(); return {y:n.getMonth()?n.getFullYear():n.getFullYear()-1,m:(n.getMonth()+11)%12}} /*di base l'ultimo mese finito; il mese in corso con ›*/
+function repCur(){if(REP.y==null){var d=repDef(); REP.y=d.y; REP.m=d.m} return {y:REP.y,m:REP.m}}
+function repKey(y,m){return y+'-'+m}
+function repElec(y,m){var k=repKey(y,m); if(REP.d[k]) return REP.d[k]; var o=REP.d[k]={loading:1}; var a=new Date(y,m,1), b=new Date(y,m+1,1), CUT=hsCut(), days={}, nen={}, est={}, miss=[], jobs=[];
+  if(a.getTime()<CUT) jobs.push(nenDays(a,new Date(Math.min(b.getTime(),CUT))).then(function(dm){Object.keys(dm).forEach(function(t){t=+t; if(t<CUT){if(dm[t].v<=0.05){miss.push(t); return} days[t]=dm[t].v; nen[t]=1; if(dm[t].est) est[t]=1}})}).catch(function(){}));
+  if(b.getTime()>CUT){var aS=Math.max(a.getTime(),CUT), R={a:a,b:b,per:'day'}; jobs.push(sendGS({type:'recorder/statistics_during_period',start_time:new Date(aS).toISOString(),end_time:b.toISOString(),period:'day',statistic_ids:[ENERGY_ID],types:['change']}).then(function(r){((r&&r[ENERGY_ID])||[]).forEach(function(p){var ts=typeof p.start==='number'?p.start:Date.parse(p.start), kk=hsSlotOf(R,Math.max(ts,aS)); days[kk]=(days[kk]||0)+Math.max(0,hsU(ENERGY_ID,p.change)||0)})}).catch(function(){}))}
+  Promise.all(jobs).then(function(){var t=0,n=0; Object.keys(days).forEach(function(x){t+=days[x]; n++}); REP.d[k]={days:days,nen:nen,est:est,miss:miss.sort(),tot:t,n:n,prov:b.getTime()>CUT,cut:CUT}; if(S.view==='rep') schedule()});
+  return o}
+function repLines(y,m){var k='L'+repKey(y,m); if(REP.d[k]) return REP.d[k]; var o=REP.d[k]={loading:1}; var a=new Date(y,m,1).getTime(), b=Math.min(new Date(y,m+1,1).getTime(),Date.now()); /*v226 tutte le voci della classifica Storico (linee, dispositivi, prese figlie)*/
+  var D=hsDevList(), out={}, src='ha', pgPre=null; /*v227 Generale garage sempre padre di Prese garage; prima del 13/12 09:57 = prese garage (ricariche auto escluse)*/
+  D.forEach(function(d){if(d.id==='switch.prese_garage'){d.sub='switch.wallbox'; delete d.until} if(d.id==='switch.wallbox'){d.nm='Generale garage'; d.line=true; d.e=GARN}}); if(!D.some(function(d){return d.id==='switch.wallbox'})) D.push({id:'switch.wallbox',e:GARN,nm:'Generale garage',line:true});
+  var fin=function(){var pg=out['switch.prese_garage']||0; if(b<=GARSW) out['switch.wallbox']=pg||null; else if(a<GARSW) out['switch.wallbox']=(out['switch.wallbox']||0)+(pgPre||0); var L=D.map(function(d){return {id:d.id,nm:d.nm,line:d.line,sub:d.sub,v:out[d.id]}}).filter(function(x){return x.v!=null&&x.v>0.05}); REP.d[k]={list:L,src:src}; if(S.view==='rep') schedule()};
+  var ha=function(){if(b<=a){fin(); return Promise.resolve()} var J=[]; if(a<GARSW&&b>GARSW) J.push(send({type:'recorder/statistic_during_period',statistic_id:'sensor.prese_garage_oggi',fixed_period:{start_time:new Date(a).toISOString(),end_time:new Date(GARSW).toISOString()},types:['change']}).then(function(r){pgPre=hsU('sensor.prese_garage_oggi',r&&r.change)}).catch(function(){})); return Promise.all(J.concat(D.map(function(d){var sa=a, eb=b; if(d.id==='switch.wallbox'){if(b<=GARSW) return null; sa=Math.max(a,GARSW)} if(eb<=sa) return null; return send({type:'recorder/statistic_during_period',statistic_id:d.e,fixed_period:{start_time:new Date(sa).toISOString(),end_time:new Date(eb).toISOString()},types:['change']}).then(function(r){var v=hsU(d.e,r&&r.change); if(v!=null&&v>0.005) out[d.id]=v}).catch(function(){})})))};
+  var nt=function(){if(!ntOk()) return Promise.resolve(); return ntMods().then(function(mods){var map=ntMap(mods), ids=Object.keys(map), got=0;
+    if(a<GARSW) ids=ids.filter(function(id){return id!=='switch.wallbox'}); /*prima del cambio il modulo misurava le ricariche auto*/
+    return ids.reduce(function(p,id){return p.then(function(){var mm=map[id]; return ntApi('getmeasure',{device_id:mm.bridge,module_id:mm.id,scale:'1day',type:NTF4,date_begin:Math.floor(a/1000),date_end:Math.floor(b/1000)}).then(function(r){var v=ntSum(r.body,a,b); if(v!=null){out[id]=v; got++; if(!D.some(function(d){return d.id===id})) D.push({id:id,nm:name(id,areaOf(id)),line:areaOf(id)==='quadro_elettrico'})}}).catch(function(){})})},Promise.resolve()).then(function(){if(got) src='nt'})}).catch(function(){})};
+  ha().then(nt).then(fin);
+  return o}
+function repTree(L){var byId={}, kids={}, ord=[]; L.forEach(function(x){byId[x.id]=x}); L.forEach(function(x){if(x.sub&&byId[x.sub]&&x.sub!==x.id) (kids[x.sub]=kids[x.sub]||[]).push(x)});
+  var put=function(x,lv){ord.push(Object.assign({},x,{lv:lv})); (kids[x.id]||[]).sort(function(a,b){return b.v-a.v}).forEach(function(c){if(lv<3) put(c,lv+1)})};
+  L.filter(function(x){return !(x.sub&&byId[x.sub]&&x.sub!==x.id)}).sort(function(a,b){return b.v-a.v}).forEach(function(x){put(x,0)}); return ord}
+function repCycles(y,m){var k=repKey(y,m); if(REP.cy[k]) return REP.cy[k]; var o=REP.cy[k]={loading:1}; var a=new Date(y,m,1), b=new Date(y,m+1,1);
+  api('GET','calendars/calendar.storico_elettrodomestici?start='+encodeURIComponent(a.toISOString())+'&end='+encodeURIComponent(b.toISOString())).then(function(r){var c={}; (r||[]).forEach(function(x){var d={}; try{d=JSON.parse(x.description||'{}')}catch(_){} var e=d.elettrodomestico; if(e!=='lavatrice'&&e!=='lavastoviglie') return; if((+d.kwh||0)<0.05) return; var z=c[e]=c[e]||{n:0,kwh:0}; z.n++; z.kwh+=+d.kwh||0}); REP.cy[k]=c; if(S.view==='rep') schedule()}).catch(function(){REP.cy[k]={}});
+  return o}
+function repGas(y,m){gasLoad(y); var G=GS[y]; if(!G||G.loading) return {loading:1}; var v=G.m&&G.m[m]; return {v:v!=null?v:null}}
+function repPct(a,b){if(a==null||b==null||b<=0) return null; return Math.round((a/b-1)*100)}
+function repCmp(p,what){if(p==null) return ''; if(Math.abs(p)<3) return 'circa come '+what; return (p>0?'+':'−')+Math.abs(p)+'% rispetto a '+what}
+function vReport(){var c=repCur(), y=c.y, m=c.m, E=repElec(y,m), pm=m?m-1:11, py=m?y:y-1, Ep=repElec(py,pm), Ey=repElec(y-1,m), L=repLines(y,m), C=repCycles(y,m), G=repGas(y,m), Gp=repGas(py,pm), Gy=repGas(y-1,m), pr=nv(GAS.pr)||0.39;
+  var e2=function(v){return (Math.round(v*100)/100).toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2})}, eu=function(v){return e2(v)+' €'}, k1=function(v){return fmt(v>=100?Math.round(v):Math.round(v*10)/10)}, MN=MESI[m], now=new Date(), cur=y===now.getFullYear()&&m===now.getMonth(), fut=new Date(y,m,1)>now;
+  var h=pageHead('Report del mese','Luce e gas, in parole semplici');
+  h+='<div class="card hsc rpn"><div class="hsn"><button class="tbtn" data-rpn="-1">‹</button><b>'+MN.charAt(0).toUpperCase()+MN.slice(1)+' '+y+'</b><button class="tbtn" data-rpn="1"'+(cur||fut?' disabled':'')+'>›</button></div></div>';
+  if(E.loading){return h+'<div class="hint">Preparo il report…</div>'}
+  var nd=new Date(y,m+1,0).getDate(), avg=E.n?E.tot/E.n:null, avgP=Ep.n>=7?Ep.tot/Ep.n:null, avgY=Ey.n>=20?Ey.tot/Ey.n:null, el=E.tot*PRICE, gv=G.v, ge=gv!=null?gv*pr:null;
+  var fin=new Date(y,m+1,NENLAG+1), stat=cur?'Mese in corso: '+E.n+' giorni su '+nd:E.prov?'Quasi definitivo: ultimi giorni da Shelly, si aggiorna da solo verso il '+fin.getDate()+' '+MESI[fin.getMonth()]:'Definitivo: contatore NeN';
+  /*riquadro principale*/
+  h+='<div class="rph"><div class="rpht"><small>'+(cur?'Fin qui a ':'A ')+MN+' hai speso circa</small><b>'+(gv!=null?eu(el+ge):eu(el))+'</b><span class="rpst'+(E.prov||cur?' prov':'')+'"><i></i>'+esc(stat)+'</span></div>'+
+    '<div class="rphs"><div class="rpk el"><i>'+svg('bolt')+'</i><span><small>Luce</small><b>'+eu(el)+'</b><em>'+k1(E.tot)+' kWh</em></span></div>'+
+    '<div class="rpk gas"><i>'+svg('flame')+'</i><span><small>Gas</small><b>'+(ge!=null?eu(ge):'—')+'</b><em>'+(gv!=null?k1(gv)+' m³':G.loading?'carico…':'arriva il mese dopo')+'</em></span></div></div></div>';
+  /*in breve*/
+  var T=[]; if(avg!=null) T.push('Ogni giorno la casa ha usato in media <b>'+k1(avg)+' kWh</b> di luce, cioè circa <b>'+eu(avg*PRICE)+'</b> al giorno.');
+  var pP=repPct(avg,avgP); if(pP!=null) T.push(Math.abs(pP)<3?'Rispetto a '+MESI[pm]+' i consumi di luce sono <b>quasi uguali</b>.':'Rispetto a '+MESI[pm]+' hai usato <b>il '+Math.abs(pP)+'% '+(pP>0?'in più':'in meno')+'</b> di luce al giorno ('+k1(avgP)+' kWh al giorno a '+MESI[pm]+').');
+  var pY=repPct(avg,avgY); if(pY!=null) T.push('Rispetto a '+MN+' '+(y-1)+': <b>'+(pY>0?'+':'−')+Math.abs(pY)+'%</b>.');
+  var tree=L.list?repTree(L.list):[], top=tree.filter(function(x){return !x.lv}); var tl=top.filter(function(x){return x.id!=='switch.wallbox'||top.length<2})[0];
+  if(tl&&E.tot>0) T.push('Chi consuma di più è <b>'+esc(tl.nm)+'</b>: '+k1(tl.v)+' kWh, circa '+Math.round(tl.v/E.tot*100)+'% del totale.');
+  if(gv!=null){var gpP=repPct(gv,Gp.v); T.push('Gas: <b>'+k1(gv)+' m³</b>'+(Gp.v!=null&&gpP!=null&&Math.abs(gpP)>=3?', '+(gpP>0?'più':'meno')+' di '+MESI[pm]+' ('+k1(Gp.v)+' m³)'+(gpP>40&&m>=9?': è partito il riscaldamento':''):'')+'.')}
+  else if(!G.loading) T.push('Il gas di '+MN+' arriva con la lettura del mese dopo: compare qui appena c’è.');
+  if(T.length) h+='<h2>In breve</h2><div class="card rpb">'+T.map(function(t){return '<p>'+t+'</p>'}).join('')+'</div>';
+  /*luce giorno per giorno*/
+  var sl=[], mx=0, hi=null, lo=null; for(var i=1;i<=nd;i++){var t=new Date(y,m,i).getTime(), v=E.days[t]; sl.push({d:i,t:t,v:v}); if(v!=null){mx=Math.max(mx,v); if(!E.est[t]&&v>0.3){if(!hi||v>hi.v) hi={d:i,t:t,v:v}; if(!lo||v<lo.v) lo={d:i,t:t,v:v}}}}
+  var wd=function(x){return new Date(x.t).toLocaleDateString('it-IT',{weekday:'long',day:'numeric'})};
+  h+='<h2>Luce giorno per giorno<small>'+k1(E.tot)+' kWh · '+eu(el)+'</small></h2><div class="card hsc"><div class="hsch many rpch">'+sl.map(function(x){var p=mx>0&&x.v!=null?Math.max(2,Math.round(x.v/mx*100)):0, we=[0,6].indexOf(new Date(x.t).getDay())>=0; return '<div class="hsb'+(x.v==null?' fut':'')+(hi&&x.t===hi.t?' sel':'')+(we?' we':'')+'"><i style="height:'+(x.v==null?3:p)+'%"></i><em>'+x.d+'</em></div>'}).join('')+'</div>';
+  if(avg!=null&&mx>0) h=h.replace('<div class="hsch many rpch">','<div class="hsch many rpch"><span class="rpavg" style="bottom:calc(20px + '+(avg/mx*100*0.84).toFixed(1)+'%)"><em>media '+k1(avg)+'</em></span>');
+  h+='<div class="rpd">'+(hi?'<div><small>Giorno con più consumo</small><b>'+esc(wd(hi))+'</b><span>'+k1(hi.v)+' kWh · '+eu(hi.v*PRICE)+'</span></div>':'')+(lo?'<div><small>Giorno più leggero</small><b>'+esc(wd(lo))+'</b><span>'+k1(lo.v)+' kWh · '+eu(lo.v*PRICE)+'</span></div>':'')+'</div>';
+  if(E.miss&&E.miss.length) h+='<div class="hsnote">'+(E.miss.length===1?'Il '+new Date(E.miss[0]).getDate()+' '+MN+' il contatore non ha mandato il dato: quel giorno manca dal totale.':'Il contatore non ha mandato il dato di '+E.miss.length+' giorni ('+E.miss.map(function(t){return new Date(t).getDate()}).join(', ')+' '+MN+'): mancano dal totale, che quindi è un po’ più basso del vero.')+'</div>';
+  if(Object.keys(E.est).length) h+='<div class="hsnote">Alcuni giorni il contatore li manda insieme: lì il valore è diviso a metà (stima). Il totale del mese è giusto.</div>';
+  h+='</div>';
+  /*chi ha consumato*/
+  h+='<h2>Dove va la luce<small>chi ha consumato di più</small></h2><div class="ecard">';
+  if(L.loading) h+='<div class="hint">Carico…</div>'; else if(!tree.length) h+='<div class="hint">Nessun dato per questo mese</div>';
+  else {var dm=top.length?top[0].v:1; h+=tree.map(function(x){var p=Math.max(2,Math.round(x.v/dm*100)); return '<div class="erow nwr'+(x.line?' rkl':'')+(x.lv?' ekid hsk'+x.lv:'')+'" data-act="edet" data-id="'+x.id+'"><span class="eic">'+(x.lv?'↳':x.id==='switch.wallbox'?svg('garage'):hsIcon(x))+'</span><span class="enm">'+esc(x.nm)+(x.lv?'':'<small>'+(x.line?'Linea del quadro · ':'')+(E.tot>0?(x.v/E.tot<0.01?'meno dell’1%':Math.round(x.v/E.tot*100)+'%')+' del totale':'')+'</small>')+'</span><span class="rkv"><b>'+k1(x.v)+' kWh</b><em>'+eu(x.v*PRICE)+'</em></span><span class="eb b"><i style="width:'+p+'%"></i></span></div>'}).join('')}
+  h+='</div>';
+  /*elettrodomestici*/
+  var cyc=C.loading?null:C; if(cyc&&(cyc.lavatrice||cyc.lavastoviglie)){h+='<h2>Lavaggi</h2><div class="rpa">'+[['lavatrice','Lavatrice','washer'],['lavastoviglie','Lavastoviglie','dish']].map(function(a){var z=cyc[a[0]]; return '<div class="rpk '+a[0]+'"><i>'+apSvg(a[2])+'</i><span><small>'+a[1]+'</small><b>'+(z?z.n:0)+(z&&z.n===1?' lavaggio':' lavaggi')+'</b><em>'+(z?k1(z.kwh)+' kWh · '+eu(z.kwh*PRICE):'—')+'</em></span></div>'}).join('')+'</div>'}
+  /*gas*/
+  var GY=GS[y]&&GS[y].m||{}, gmx=0; for(var j=0;j<12;j++) if(GY[j]!=null) gmx=Math.max(gmx,GY[j]);
+  h+='<h2>Gas<small>'+(gv!=null?k1(gv)+' m³ · '+eu(ge):'')+'</small></h2><div class="card hsc"><div class="hsch rpg">'+MESI.map(function(l,j){var v=GY[j], p=gmx>0&&v!=null?Math.max(2,Math.round(v/gmx*100)):0; return '<div class="hsb gas'+(v==null?' fut':'')+(j===m&&v!=null?' sel':'')+'">'+(v!=null&&v>0?'<span>'+k1(v)+'</span>':'')+'<i style="height:'+(v==null?3:p)+'%"></i><em>'+l.slice(0,3)+'</em></div>'}).join('')+'</div><div class="hsnote">m³ mese per mese nel '+y+'. Prezzo '+e2(pr)+' €/m³ (solo materia prima).</div></div>';
+  h+='<p class="sub" style="margin-top:10px">Luce a '+e2(PRICE)+' €/kWh. Totale luce dal contatore NeN'+(E.prov?' (gli ultimi giorni da Shelly + garage, finché arriva il dato NeN)':'')+'. '+(L.src==='nt'?'Linee e prese Netatmo direttamente da Netatmo, il resto da Home Assistant.':'Linee e dispositivi da Home Assistant.')+' Ricariche auto escluse.</p>';
+  h+='<div class="row" style="margin-top:12px"><button class="btn" data-act="view" data-v="hist">Apri lo Storico</button></div>';
+  return h}
+document.addEventListener('click',function(e){var b=e.target.closest('[data-rpn]'); if(b){var c=repCur(), d=new Date(c.y,c.m+(+b.getAttribute('data-rpn')),1); REP.y=d.getFullYear(); REP.m=d.getMonth(); render(); return}
+  b=e.target.closest('[data-act="rep"]'); if(b){e.stopPropagation(); REP.y=null; REP.d={}; REP.cy={}; S.view='rep'; S.room=null; render(); scrollTo(0,0)}},true);
+function repHash(){var h=(location.hash||'').slice(1), mm=/^rep(?:=(\d{4})-(\d{1,2}))?$/.exec(h); if(!mm) return; if(mm[1]){REP.y=+mm[1]; REP.m=+mm[2]-1} else REP.y=null; REP.d={}; REP.cy={}; S.view='rep'; S.room=null; if(S.sheet) try{closeSheet()}catch(_){} if(S.ready){render(); scrollTo(0,0)}}
+repHash(); window.addEventListener('hashchange',repHash);
+/*ingresso dallo Storico*/
+var _vHist1=vHist; vHist=function(){var d=repDef(), h=_vHist1(); return h.replace('<div class="hsk2">','<button class="rpcta" data-act="rep"><i>'+svg('report')+'</i><span><b>Report di '+MESI[d.m]+'</b><small>Quanto hai speso di luce e gas, in breve</small></span><em>›</em></button><div class="hsk2">')};
 /*AMBROGIO CARD v224 (stile B scelto da Giorgio): batteria in alto a destra, stanza · m² · minuti, barra di avanzamento*/
 P.batt3='<rect x="2" y="7" width="17" height="10" rx="2.5"/><rect x="4.5" y="9.5" width="10" height="5" rx="1" fill="currentColor" stroke="none"/><path d="M21.5 10.5v3"/>';
 function ambSub(st,short){var g=function(k){var x=S.states[AP+k]; return x&&x.state!=='unavailable'&&x.state!=='unknown'?x.state:null};
@@ -2001,6 +2083,51 @@ function thMini(th,cur,tg,heat){var a=th.attributes, t=THP!=null?THP:tg, bo=boos
   return '<div class="tcm'+(heat||bo?' gon':'')+'" data-act="hc-th"><div class="thh"><small class="bl">TERMOSTATO</small><em class="thst">'+st+'</em></div>'+
     '<div class="tcr"><b>'+(cur!=null?fmt(cur)+'°':'—')+'</b>'+(bo?'<span class="tcb">'+(boostLeft()!=null?'ancora '+boostLeft()+' min':'attivo')+'</span><button class="tbtn thoff" data-act="boost">Spegni</button>':'<button class="thb" data-th="-1" aria-label="Abbassa">−</button><span class="tct">'+(t!=null?fmt(t)+'°':'—')+'</span><button class="thb" data-th="1" aria-label="Alza">+</button>')+'</div></div>'}
 
+/*OSPITI v239 (v242: spostato in Impostazioni, sezione Link ospite): link ospite temporaneo (solo Portone e Condominio). Il controllo vero lo fa l'automazione HA "Nido · Ospite"
+  (webhook + stato sensor.nido_ospite scritto via REST: attributi codice/scadenza/nome; non sopravvive a un riavvio di HA = link revocato). Nei file nessun segreto: l'id del webhook
+  si legge dalla config dell'automazione (solo utenti loggati), il codice nasce qui a caso e va solo nel link.*/
+var OSP_A='automation.nido_ospite', OSP_E='sensor.nido_ospite', OSP_H=3, OSP_N='', OSP_W=null, OSP_L=null;
+function ospOk(){return !!S.states[OSP_A]}
+function ospEnd(){var t=S.states[OSP_E]; return t&&t.attributes.scadenza?t.attributes.scadenza*1000:0}
+function ospActive(){var k=S.states[OSP_E]; return !!(k&&k.state==='attivo'&&String(k.attributes.codice||'').length>=20&&ospEnd()>Date.now())}
+function ospHM(t){var d=new Date(t), n=new Date(); var hm=d.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}); return d.toDateString()===n.toDateString()?'oggi alle '+hm:d.toLocaleDateString('it-IT',{weekday:'long'})+' alle '+hm}
+function ospSection(){
+  if(!ospOk()) return '';
+  var h='<h2>Link ospite<small>Portone e Condominio</small></h2><div class="card ospc">';
+  if(ospActive()){
+    h+='<p class="sub" style="margin:4px 0 16px">Chi ha il link può aprire <b>Portone</b> e <b>Condominio</b> fino a <b>'+ospHM(ospEnd())+'</b>. Ogni apertura ti arriva come notifica.</p>'+
+      '<div class="lkbig">'+(OSP_L?'<button class="btn pri" data-act="osp-share">Condividi di nuovo</button>':'')+'<button class="lkx al" data-act="osp-rev">Revoca subito</button></div>';
+  } else {
+    h+='<p class="sub" style="margin:4px 0 14px">Crea un link da mandare all’ospite: apre solo Portone e Condominio e smette di funzionare da solo.</p>'+
+      '<div class="osph">'+[1,3,6,12,24].map(function(n){return '<button class="tbtn'+(OSP_H===n?' sel':'')+'" data-act="osp-h" data-h="'+n+'">'+n+(n===1?' ora':' ore')+'</button>'}).join('')+'</div>'+
+      '<div class="field"><span>Nome ospite (facoltativo)</span><input type="text" id="osp-n" maxlength="30" value="'+esc(OSP_N)+'" placeholder="es. Marco"></div>'+
+      '<div class="lkbig" style="margin-top:12px"><button class="btn pri" data-act="osp-new">Crea link ('+OSP_H+(OSP_H===1?' ora':' ore')+') e condividi</button></div>';
+  }
+  return h+'</div>';
+}
+function ospRnd(){var b=new Uint8Array(18); crypto.getRandomValues(b); return btoa(String.fromCharCode.apply(null,b)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function ospHook(){if(OSP_W) return Promise.resolve(OSP_W);
+  return send({type:'automation/config',entity_id:OSP_A}).then(function(r){var c=(r&&r.config)||r||{}; var t=[].concat(c.triggers||c.trigger||[]).filter(function(x){return x.webhook_id})[0]; if(!t) throw new Error('webhook non trovato'); OSP_W=t.webhook_id; return OSP_W})}
+function ospShare(url,end){
+  var txt='Ciao'+(OSP_N?' '+OSP_N:'')+'! Con questo link puoi aprire il portone del condominio e la porta di casa fino a '+ospHM(end)+':';
+  if(navigator.share) return navigator.share({title:'Accesso a casa',text:txt,url:url}).catch(function(){});
+  return (navigator.clipboard?navigator.clipboard.writeText(txt+' '+url):Promise.reject()).then(function(){toast('Link copiato')},function(){prompt('Copia il link',url)});
+}
+function ospNew(){
+  var nI=document.getElementById('osp-n'); OSP_N=nI?nI.value.trim():OSP_N;
+  var code=ospRnd(), end=Date.now()+OSP_H*3600000; end=Math.floor(end/60000)*60000;
+  ospHook().then(function(w){
+    return api('POST','states/'+OSP_E,{state:'attivo',attributes:{friendly_name:'Nido ospite',icon:'mdi:account-key',codice:code,scadenza:Math.floor(end/1000),nome:OSP_N}})
+      .then(function(){OSP_L=location.origin+'/local/casa/ospite.html#w='+encodeURIComponent(w)+'&k='+code+'&s='+Math.floor(end/1000)+(OSP_N?'&n='+encodeURIComponent(OSP_N):''); schedule(); return ospShare(OSP_L,end)});
+  }).catch(function(e){toast('Errore: '+(e&&e.message||'link non creato'))});
+}
+document.addEventListener('input',function(e){if(e.target&&e.target.id==='osp-n') OSP_N=e.target.value.trim()});
+document.addEventListener('click',function(e){var el=e.target.closest('[data-act^="osp"]'); if(!el) return; var a=el.getAttribute('data-act');
+  if(a==='osp-h'){var nI=document.getElementById('osp-n'); if(nI) OSP_N=nI.value.trim(); OSP_H=+el.getAttribute('data-h'); schedule()}
+  else if(a==='osp-new') ospNew();
+  else if(a==='osp-share'&&OSP_L) ospShare(OSP_L,ospEnd());
+  else if(a==='osp-rev'){S.confirm=function(){OSP_L=null; api('POST','states/'+OSP_E,{state:'revocato',attributes:{friendly_name:'Nido ospite',icon:'mdi:account-key'}}).then(function(){toast('Link ospite revocato')},function(){toast('Errore: revoca non riuscita')})}; openSheet('confirm',{title:'Revocare il link ospite?',text:'Il link smette subito di aprire le porte.',ok:'Revoca'})}
+});
 /*PANNELLO NOTTE v239: dalle 23 all'alba (o dopo Buonanotte) il Sonoff mostra solo l'ora, scura. Tocco = pannello normale per 1 minuto.
   PNN_MODE: 'A' solo ora, 'B' + fuori/allarme/avviso, 'C' come B e se la cam Soggiorno vede qualcuno si schiarisce con 2 tasti*/
 var PNN_MODE='A', PNN_NEAR=['binary_sensor.soggiorno_persona','binary_sensor.soggiorno_movimento','binary_sensor.sensore_salone','binary_sensor.soggiorno_ingresso_persona'], PNN_BN='scene.buonanotte', PNW=0, PNN_FORCE=null;
@@ -2046,3 +2173,26 @@ var _vPanelX=vPanel; vPanel=function(){var h=_vPanelX(); setTimeout(xmLayer,0); 
   var chip='<span class="xmc">'+XTREE+'<span>'+xmTxt()+'</span></span>', i=h.indexOf('</div><div class="pn-en">'); return i>0?h.slice(0,i)+chip+h.slice(i):h};
 window.xmTest=function(k){PNX=k; var L=document.getElementById('xml'); if(L) L.innerHTML=''; render()};
 })();
+
+/*PERSONE v239: passaggi di persone a casa vuota (dall'automazione HA PV_AUTO)*/
+var PV_AUTO='automation.nido_persona_vista_a_casa_vuota', PV=null, PVT=0, PVIMG={}, PVIT=0;
+function pvCam(slug){var sid='binary_sensor.'+slug+'_persona', di=(S.reg[sid]||{}).di, cl=camList();
+  for(var i=0;i<cl.length;i++){if(di&&(S.reg[cl[i].id]||{}).di===di) return cl[i]}
+  return {id:'camera.'+slug, name:prettyRoom(slug.replace(/_/g,' ')), ok:false}}
+function loadPV(){PVT=Date.now(); send({type:'logbook/get_events',start_time:new Date(Date.now()-7*864e5).toISOString(),entity_ids:[PV_AUTO]}).then(function(r){
+    PV=(r||[]).map(function(x){var m=/binary_sensor\.([a-z0-9_]+)_persona/.exec((x.source||'')+' '+(x.message||'')); if(!m) return null; return {slug:m[1], w:typeof x.when==='number'?x.when*1000:Date.parse(x.when)}}).filter(Boolean).sort(function(a,b){return b.w-a.w}).slice(0,12);
+    if(Date.now()-PVIT>60000){PVIT=Date.now(); var seen={}; PV.forEach(function(e){if(seen[e.slug]) return; seen[e.slug]=1;
+      send({type:'media_source/resolve_media',media_content_id:'media-source://media_source/local/nido_persona_'+e.slug+'.jpg'}).then(function(m){if(m&&m.url){PVIMG[e.slug]=m.url; schedule()}}).catch(function(){})})}
+    schedule()}).catch(function(){PV=PV||[]})}
+function pvWhen(w){var d=new Date(w), t=d.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Rome'}), k=function(x){return x.toLocaleDateString('it-IT',{timeZone:'Europe/Rome'})}, n=new Date();
+  if(k(d)===k(n)) return 'oggi '+t; if(k(d)===k(new Date(n-864e5))) return 'ieri '+t; return d.toLocaleDateString('it-IT',{weekday:'short',day:'numeric',month:'short',timeZone:'Europe/Rome'})+' '+t}
+function pvSection(){
+  if(!S.states[PV_AUTO]) return '';
+  if(Date.now()-PVT>60000) setTimeout(loadPV,0);
+  var h='<h2>Persone viste mentre eravate fuori</h2>';
+  if(!PV) return h+'<div class="card pvn">Carico…</div>';
+  if(!PV.length) return h+'<div class="card pvn">Nessuna persona negli ultimi 7 giorni. Ti avviso sull’iPhone con la foto quando succede.</div>';
+  var first={};
+  return h+'<div class="pvl">'+PV.map(function(e){var c=pvCam(e.slug), img=!first[e.slug]&&PVIMG[e.slug]; first[e.slug]=1;
+    return '<div class="pvi card" data-act="cam" data-id="'+c.id+'">'+(img?'<img src="'+esc(img)+'" alt="">':'<span class="pvic">'+svg('cam')+'</span>')+'<div><b>'+esc(c.name)+'</b><span>'+esc(pvWhen(e.w))+'</span></div></div>'}).join('')+'</div>';
+}
