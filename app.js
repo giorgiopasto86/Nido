@@ -1932,10 +1932,15 @@ function ntToken(){var c=ntCfg(); if(c.at&&c.exp&&c.exp>Date.now()+60000) return
 function ntApi(path,params){return ntToken().then(function(t){var q=Object.keys(params||{}).map(function(k){return k+'='+encodeURIComponent(params[k])}).join('&'); return fetch('https://api.netatmo.com/api/'+path+(q?'?'+q:''),{headers:{Authorization:'Bearer '+t}}).then(function(r){return r.json().then(function(j){if(!r.ok) throw new Error((j&&j.error&&(j.error.message||j.error))||('errore '+r.status)); return j})})})}
 function ntTest(){NT.busy=true; NT.msg='Collegamento a Netatmo…'; schedule();
   ntApi('homesdata',{}).then(function(j){var hs=(j.body&&j.body.homes)||[], mods=[]; hs.forEach(function(h){(h.modules||[]).forEach(function(m){mods.push({home:h.id,id:m.id,type:m.type,name:m.name||'',bridge:m.bridge||''})})}); NT.mods=mods; NT.msg='Collegato: '+hs.length+' casa, '+mods.length+' moduli. Provo a leggere i consumi…'; schedule();
-    var din=mods.filter(function(m){return /din|contatore|generale/i.test(m.name)&&m.bridge})[0]||mods.filter(function(m){return m.bridge&&/NLPC|NLE|NLPM|NLPO/i.test(m.type)})[0];
-    if(!din){NT.busy=false; NT.msg+=' Nessun misuratore trovato.'; schedule(); return}
-    var d1=Math.floor(Date.now()/1000), d0=d1-2*86400, T=['sum_energy_elec','sum_energy_buy_from_grid','sum_energy_elec$0','sum_energy_elec$1'], out=[];
-    return T.reduce(function(p,ty){return p.then(function(){return ntApi('getmeasure',{device_id:din.bridge,module_id:din.id,scale:'1day',type:ty,date_begin:d0,date_end:d1}).then(function(r){out.push(ty+': '+JSON.stringify(r.body).slice(0,120))}).catch(function(e){out.push(ty+': '+e.message)})})},Promise.resolve()).then(function(){NT.busy=false; NT.msg='Collegato. Misuratore "'+din.name+'" ('+din.type+'). '+out.join(' | '); schedule()})
+    var types={}; mods.forEach(function(m){types[m.type]=(types[m.type]||0)+1});
+    var cand=mods.filter(function(m){return m.bridge&&/^(NLPC|NLE|NLPM|NLPO|NLPD|NLC|NLPT|NLP|NLPS|NLPB)$/.test(m.type)});
+    var din=cand.filter(function(m){return m.type==='NLPC'})[0]||cand.filter(function(m){return /din|connesso/i.test(m.name)})[0]||cand[0];
+    var line=cand.filter(function(m){return /prese/i.test(m.name)})[0];
+    NT.msg='Collegato. Tipi moduli: '+Object.keys(types).map(function(k){return k+'×'+types[k]}).join(', ')+'.';
+    if(!din){NT.busy=false; NT.msg+=' Nessun misuratore di energia trovato. Moduli: '+mods.slice(0,40).map(function(m){return m.name+'('+m.type+')'}).join(', '); schedule(); return}
+    var d1=Math.floor(Date.now()/1000), d0=d1-3*86400, TY='sum_energy_buy_from_grid,sum_energy_sell_to_grid,sum_energy_buy_from_grid$0,sum_energy_buy_from_grid$1,sum_energy_buy_from_grid$2,sum_energy_elec,sum_energy_elec$0,sum_energy_elec$1,sum_energy_elec$2';
+    var tries=[[din,'1day',TY],[din,'1hour',TY],[din,'30min','sum_energy_buy_from_grid,sum_energy_elec']]; if(line) tries.push([line,'1day',TY]); var out=[];
+    return tries.reduce(function(p,t){return p.then(function(){return ntApi('getmeasure',{device_id:t[0].bridge,module_id:t[0].id,scale:t[1],type:t[2],date_begin:d0,date_end:d1,optimize:'false'}).then(function(r){out.push(t[0].name+'('+t[0].type+') '+t[1]+': '+JSON.stringify(r.body).slice(0,260))}).catch(function(e){out.push(t[0].name+' '+t[1]+': '+e.message)})})},Promise.resolve()).then(function(){NT.busy=false; NT.msg+=' '+out.join(' || '); NT.raw=out; schedule()})
   }).catch(function(e){NT.busy=false; NT.msg='Errore: '+e.message+(/fetch|load|network/i.test(e.message)?' (il browser non raggiunge Netatmo)':''); schedule()})}
 function ntSection(){var c=ntCfg(), ok=!!(c.id&&c.sec&&c.rt);
   return '<h2>Netatmo energia</h2><div class="card ntc"><p class="sub" style="margin:0 0 10px">Per avere nello Storico gli stessi kWh dell’app Netatmo. I dati restano nel tuo account di Home Assistant.</p>'+
