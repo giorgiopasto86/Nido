@@ -1497,3 +1497,7 @@ html[data-mode=dark] .pn-sa{background:#121a15;border-color:#2a3a2f!important;co
 html[data-mode=dark] .pn-sa .i{background:#1f3326;color:#8fc09e}html[data-mode=dark] .pn-sa .dn,html[data-mode=dark] .pn-sa small{color:#8fc09e}
 .pn-sa.on,html[data-mode=dark] .pn-sa.on{background:#5f8f6f;border-color:#8fc09e!important;color:#fff}
 .pn-sa.on .i,html[data-mode=dark] .pn-sa.on .i{background:rgba(255,255,255,.22);color:#fff}.pn-sa.on .dn,.pn-sa.on small,html[data-mode=dark] .pn-sa.on .dn,html[data-mode=dark] .pn-sa.on small{color:#fff}
+/*v197 boost*/
+.thbo{justify-content:space-between!important;gap:8px}.thbo span{font-size:13px;font-weight:600;color:#c46a1c}.thbo span small{display:block;font-size:10px;letter-spacing:.6px;text-transform:uppercase;color:#86868b}
+.tbtn.thoff{background:#c46a1c!important;color:#fff!important;border:0}
+html[data-mode=dark] .thbo span{color:#f0a35e}

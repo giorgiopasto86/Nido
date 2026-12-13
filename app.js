@@ -1005,7 +1005,7 @@ var BST_S='switch.boost_riscaldamento', BST_T='timer.riscaldamento_boost', BST_T
 function boostOn(){var s=S.states[BST_S]; return s&&s.state==='on'}
 function boostLeft(){var t=S.states[BST_T]; if(!t||t.state!=='active'||!t.attributes.finishes_at) return null; return Math.max(0,Math.round((new Date(t.attributes.finishes_at)-Date.now())/60000))}
 function boostBox(id){if(id!==BST_TH||!S.states[BST_S]) return ''; var on=boostOn(), l=boostLeft();
-  return '<div class="bst'+(on?' on':'')+'"><span class="bi">'+svg('heat')+'</span><span class="bt"><b>Boost riscaldamento</b><small>'+(on?'Attivo'+(l!=null?' · finisce tra '+l+' min':''):'Riscalda al massimo per 60 minuti')+'</small></span><button class="tbtn" data-act="boost">'+(on?'Termina':'Avvia')+'</button></div>'}
+  return '<div class="bst'+(on?' on':'')+'"><span class="bi">'+svg('heat')+'</span><span class="bt"><b>Boost riscaldamento</b><small>'+(on?(l!=null?'Si spegne tra '+l+' min (alle '+new Date(Date.now()+l*60000).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})+')':'Attivo'):'Riscalda al massimo per 60 minuti')+'</small></span><button class="tbtn'+(on?' thoff':'')+'" data-act="boost">'+(on?'Spegni boost':'Avvia')+'</button></div>'}
 function settingsAutos(){
   var all=auList(), on=all.filter(function(id){return S.states[id].state==='on'}).length;
   return '<h2>Automazioni<small>'+on+' attive su '+all.length+' · <button class="lnk" data-act="au-new">+ Nuova automazione</button></small></h2><input type="text" class="search" data-in="au-q" placeholder="Cerca automazione" value="'+esc(S.auQ||'')+'"><div class="card" id="aulist">'+auRows()+'</div>';
@@ -1584,7 +1584,7 @@ function thCard(th,cur,tg,heat){var a=th.attributes, mn=10, mx=30, t=THP!=null?T
   var md=bo?'Boost attivo':pm==='away'?'Fuori casa':pm==='frost_guard'?'Antigelo':pm==='manual'?'Manuale':th.state==='auto'||pm==='schedule'?'Programma':'Manuale';
   var g='<svg class="thg" viewBox="0 4 100 74"><path d="'+arc+'" pathLength="100" class="tht"/>'+(cur!=null?'<path d="'+arc+'" pathLength="100" class="thf" stroke-dasharray="'+pc.toFixed(1)+' 200"/>':'')+(mk?'<circle cx="'+mk[0]+'" cy="'+mk[1]+'" r="5.5" class="thm"/>':'')+'</svg>';
   return '<div class="thh"><small class="bl">TERMOSTATO</small>'+'<em class="thst">'+st+'</em></div><div class="thw">'+g+'<div class="thc"><b>'+(cur!=null?fmt(cur)+'°':'—')+'</b><small>'+esc(md)+'</small></div></div>'+
-    '<div class="thr"><button class="thb" data-th="-1" aria-label="Abbassa">−</button><span><small>obiettivo</small>'+(t!=null?fmt(t)+'°':'—')+'</span><button class="thb" data-th="1" aria-label="Alza">+</button></div>'}
+    (bo?'<div class="thr thbo"><span><small>boost</small>'+(boostLeft()!=null?'finisce tra '+boostLeft()+' min':'attivo')+'</span><button class="tbtn thoff" data-act="boost">Spegni</button></div>':'<div class="thr"><button class="thb" data-th="-1" aria-label="Abbassa">−</button><span><small>obiettivo</small>'+(t!=null?fmt(t)+'°':'—')+'</span><button class="thb" data-th="1" aria-label="Alza">+</button></div>')}
 document.addEventListener('click',function(e){var b=e.target.closest('.thb'); if(!b) return; e.preventDefault(); e.stopPropagation();
   var th=S.states[BST_TH]; if(!th) return; var a=th.attributes, stp=a.target_temp_step||0.5, base=THP!=null?THP:a.temperature; if(base==null) return;
   THP=Math.max(a.min_temp||7,Math.min(a.max_temp||30,Math.round((base+(+b.getAttribute('data-th'))*stp)/stp)*stp)); render(); try{renderSheet()}catch(_){}
@@ -1877,6 +1877,7 @@ document.addEventListener('click',function(e){var b;
 
 /*DYSON GRAFICO v194: PM2.5 e PM10 nelle ultime 24 ore / 7 giorni*/
 var DYC={r:'24h',d:null,k:''};
+setInterval(function(){if(boostOn()){schedule(); try{if(S.sheet) renderSheet()}catch(e){}}},30000); /*v197 conto alla rovescia boost*/
 function dyLoad(){var k=DYC.r+Math.floor(Date.now()/300000); if(DYC.k===k) return; DYC.k=k; var n=new Date(), a=new Date(n.getTime()-(DYC.r==='24h'?86400000:7*86400000)), ids=['sensor.'+DYP+'_pm2_5','sensor.'+DYP+'_pm10'];
   send({type:'recorder/statistics_during_period',start_time:a.toISOString(),period:DYC.r==='24h'?'5minute':'hour',statistic_ids:ids,types:['mean']}).then(function(r){var o={a:a.getTime(),b:n.getTime()}; ids.forEach(function(id,i){o[i]=((r&&r[id])||[]).map(function(p){return [typeof p.start==='number'?p.start:Date.parse(p.start),p.mean]}).filter(function(p){return p[1]!=null})}); DYC.d=o; try{renderSheet()}catch(e){}}).catch(function(){})}
 function dyChart(){dyLoad(); var D=DYC.d, W=320, H=130, L=28, R=6, T=8, B=18;
