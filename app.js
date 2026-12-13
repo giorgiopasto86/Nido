@@ -1650,6 +1650,7 @@ function dySheet(){var f=S.states[DYS]; if(!f) return '<h3>Purificatore</h3>'; v
   h+='<div class="field">Modalità<div class="seg amseg"><button class="'+(on&&a.preset_mode==='auto'?'sel':'')+'" data-dym="auto">Auto</button><button class="'+(on&&a.preset_mode!=='auto'?'sel':'')+'" data-dym="manual">Manuale</button></div></div>';
   h+='<div class="field">Velocità<div class="thr"><button class="thb" data-dys="-1">−</button><span>'+(on&&a.preset_mode!=='auto'?sp:'—')+'</span><button class="thb" data-dys="1">+</button></div></div>';
   if(ni) h+='<div class="field">Modalità notte<input type="checkbox" class="sw" data-dyn="1"'+(ni.state==='on'?' checked':'')+'></div>';
+  h+=dyChart();
   var hf=dyv('hepa_filter_life'), cf=dyv('carbon_filter_life'), oa=S.states['sensor.'+DYP+'_outdoor_aqi'];
   h+='<p class="sub" style="margin-top:12px">Filtro HEPA '+(hf||'—')+'% · Filtro carboni '+(cf||'—')+'%'+(oa&&oa.state!=='unavailable'?' · Aria fuori: indice '+oa.state:'')+'</p>';
   return h}
@@ -1872,4 +1873,24 @@ function vGas(){var y=HS.gy||new Date().getFullYear(), cy=new Date().getFullYear
 document.addEventListener('click',function(e){var b;
   if(b=e.target.closest('[data-hsk]')){HS.kind=b.getAttribute('data-hsk'); render(); return}
   if(b=e.target.closest('[data-gsy]')){HS.gy=(HS.gy||new Date().getFullYear())+(+b.getAttribute('data-gsy')); render(); return}});
+
+/*DYSON GRAFICO v194: PM2.5 e PM10 nelle ultime 24 ore / 7 giorni*/
+var DYC={r:'24h',d:null,k:''};
+function dyLoad(){var k=DYC.r+Math.floor(Date.now()/300000); if(DYC.k===k) return; DYC.k=k; var n=new Date(), a=new Date(n.getTime()-(DYC.r==='24h'?86400000:7*86400000)), ids=['sensor.'+DYP+'_pm2_5','sensor.'+DYP+'_pm10'];
+  send({type:'recorder/statistics_during_period',start_time:a.toISOString(),period:DYC.r==='24h'?'5minute':'hour',statistic_ids:ids,types:['mean']}).then(function(r){var o={a:a.getTime(),b:n.getTime()}; ids.forEach(function(id,i){o[i]=((r&&r[id])||[]).map(function(p){return [typeof p.start==='number'?p.start:Date.parse(p.start),p.mean]}).filter(function(p){return p[1]!=null})}); DYC.d=o; try{renderSheet()}catch(e){}}).catch(function(){})}
+function dyChart(){dyLoad(); var D=DYC.d, W=320, H=130, L=28, R=6, T=8, B=18;
+  var h='<div class="dyc"><div class="dych"><b>Andamento</b><div class="seg amseg"><button class="'+(DYC.r==='24h'?'sel':'')+'" data-dyr="24h">24 ore</button><button class="'+(DYC.r==='7d'?'sel':'')+'" data-dyr="7d">7 giorni</button></div></div>';
+  if(!D||!D[0]){return h+'<div class="hint">Carico…</div></div>'}
+  var mx=15; [0,1].forEach(function(i){D[i].forEach(function(p){if(p[1]>mx) mx=p[1]})}); mx=Math.ceil(mx/25)*25;
+  var x=function(t){return L+(t-D.a)/(D.b-D.a)*(W-L-R)}, y=function(v){return T+(1-v/mx)*(H-T-B)};
+  var pl=function(arr){return arr.map(function(p){return x(p[0]).toFixed(1)+','+y(p[1]).toFixed(1)}).join(' ')};
+  var g='', ticks=[0,mx/2,mx]; ticks.forEach(function(v){g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(v)+'" y2="'+y(v)+'" class="dyg"/><text x="'+(L-4)+'" y="'+(y(v)+3)+'" text-anchor="end">'+Math.round(v)+'</text>'});
+  var lab=''; for(var i=0;i<=4;i++){var t=D.a+(D.b-D.a)*i/4, d=new Date(t); lab+='<text x="'+x(t)+'" y="'+(H-4)+'" text-anchor="'+(i===0?'start':i===4?'end':'middle')+'">'+(DYC.r==='24h'?String(d.getHours()).padStart(2,'0')+':00':d.toLocaleDateString('it-IT',{weekday:'short'}))+'</text>'}
+  var who=y(15), area=D[0].length?'<polygon class="dya" points="'+x(D[0][0][0]).toFixed(1)+','+y(0)+' '+pl(D[0])+' '+x(D[0][D[0].length-1][0]).toFixed(1)+','+y(0)+'"/>':'';
+  h+='<svg viewBox="0 0 '+W+' '+H+'" class="dysvg">'+g+'<line x1="'+L+'" x2="'+(W-R)+'" y1="'+who+'" y2="'+who+'" class="dyw"/>'+area+'<polyline class="dy10" points="'+pl(D[1])+'"/><polyline class="dy25" points="'+pl(D[0])+'"/>'+lab+'</svg>';
+  var av=function(arr){if(!arr.length) return null; var t=0; arr.forEach(function(p){t+=p[1]}); return t/arr.length}, a25=av(D[0]), m25=0; D[0].forEach(function(p){if(p[1]>m25) m25=p[1]});
+  h+='<div class="dyl"><span><i class="k25"></i>PM2.5</span><span><i class="k10"></i>PM10</span><span><i class="kw"></i>limite OMS 15</span></div>';
+  if(a25!=null) h+='<p class="sub" style="margin-top:6px">PM2.5 media '+Math.round(a25)+' µg/m³, massimo '+Math.round(m25)+' µg/m³'+(DYC.r==='24h'?' nelle ultime 24 ore':' negli ultimi 7 giorni')+'.</p>';
+  return h+'</div>'}
+document.addEventListener('click',function(e){var b=e.target.closest('[data-dyr]'); if(!b) return; e.stopPropagation(); DYC.r=b.getAttribute('data-dyr'); DYC.d=null; DYC.k=''; try{renderSheet()}catch(_){}});
 })();

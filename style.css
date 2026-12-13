@@ -1449,3 +1449,11 @@ html.panel[data-mode=light] .pn-li,html.panel[data-mode=light] .pn-sb,html.panel
 html[data-mode=dark] .hsb.gas i{background:#b9783a}html[data-mode=dark] .hsb.gas.fut i{background:#2c2c2e}
 .gasrow{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid rgba(127,127,127,.15)}.gasrow:last-child{border-bottom:0}
 .gasrow .enm{font-weight:600}.gasrow .enm small{display:block;font-weight:400;color:#86868b;font-size:12px}.gasrow .rkv{text-align:right}.gasrow .rkv em{display:block;font-style:normal;font-size:12px;color:#86868b}
+/*DYSON GRAFICO v194*/
+.dyc{margin-top:14px;background:rgba(127,127,127,.07);border-radius:16px;padding:12px}
+.dych{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.dych .seg button{padding:5px 10px;font-size:13px}
+.dysvg{width:100%;height:auto;display:block}.dysvg text{font-size:9px;fill:#86868b}
+.dyg{stroke:rgba(127,127,127,.18);stroke-width:1}.dyw{stroke:#5f8f6f;stroke-width:1;stroke-dasharray:4 3}
+.dy25{fill:none;stroke:#c2603a;stroke-width:2;stroke-linejoin:round}.dy10{fill:none;stroke:#e0a33c;stroke-width:1.4;stroke-linejoin:round;opacity:.8}.dya{fill:#c2603a;opacity:.12}
+.dyl{display:flex;gap:12px;font-size:12px;color:#86868b;margin-top:4px}.dyl i{display:inline-block;width:10px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.k25{background:#c2603a}.k10{background:#e0a33c}.kw{background:#5f8f6f}
