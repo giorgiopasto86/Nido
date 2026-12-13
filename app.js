@@ -1452,7 +1452,8 @@ function vHome(){
     var ALH=B('b-al sp2 '+(as==='triggered'?'alrt':as==='disarmed'?'off':'arm'),L('ALLARME')+'<b>'+(AL[as]||esc(as))+'</b><span class="bs">'+(as==='triggered'?'controlla subito':opn?opn+(opn===1?' serratura aperta':' serrature aperte'):'tutto tranquillo')+'</span>','data-act="view" data-v="alarm"'); h+=ALH}
   // termostato
   var th=S.states[BST_TH]; if(th){var a=th.attributes, cur=a.current_temperature, tg=a.temperature, heat=a.hvac_action==='heating'||boostOn(), pc=cur!=null?Math.max(0,Math.min(100,Math.round((cur-10)/20*100))):0;
-    h+=B('b-th sp2'+(heat||boostOn()?' heat gon thg2':'')+(th.state==='off'?' off':''),thCard(th,cur,tg,heat),'data-act="hc-th"')}
+    h+=B('b-th sp2'+(heat||boostOn()?' heat gon thg2':'')+(th.state==='off'?' off':''),thCard(th,cur,tg,heat),'data-act="hc-th"')
+    h+=B('b-thd sp2',thMini(th,cur,tg,heat)+(S.states[DYS]?'<div class="dym'+(S.states[DYS].state==='on'?' gon':'')+'" data-act="dys">'+dysBlock()+'</div>':''),'')} /*v235 iPhone: termostato compatto + purificatore*/
   var ll=litLights(); h+=B('b-lt'+(ll.length?' on gon':''),L('LUCI')+'<b>'+(ll.length?ll.length:'Spente')+(ll.length?'<em> accese</em>':'')+'</b><span class="bs">'+(ll.length?esc(ll.slice(0,2).map(function(id){return name(id)}).join(', '))+(ll.length>2?'…':''):'tutto spento')+'</span>','data-act="lights"');
   // ambrogio + elettrodomestici
   var av=S.states[AV], inner='';
@@ -1993,4 +1994,9 @@ function ambSub(st,short){var g=function(k){var x=S.states[AP+k]; return x&&x.st
   if(st==='cleaning'||st==='paused'||st==='returning'){var r=g('current_room'), a=parseFloat(g('area_di_pulizia')), m=parseFloat(g('tempo_di_pulizie')), o=[]; if(st==='returning') o.push('torna alla base'); if(r) o.push(r); if(!isNaN(a)&&a>0) o.push((short?Math.round(a):fmt(Math.round(a*10)/10))+' m²'); if(!isNaN(m)&&m>0&&!short) o.push(Math.round(m)+' min'); return o.join(' · ')}
   var f=g('fine_dell_ultima_pulizia'); if(!f) return ''; var d=new Date(f); if(isNaN(d)) return ''; var t=new Date(), d0=new Date(t.getFullYear(),t.getMonth(),t.getDate()), dd=new Date(d.getFullYear(),d.getMonth(),d.getDate()), n=Math.round((d0-dd)/86400000);
   return 'ultima pulizia '+(n===0?'oggi alle '+d.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}):n===1?'ieri':n<7?d.toLocaleDateString('it-IT',{weekday:'long'}):d.toLocaleDateString('it-IT',{day:'numeric',month:'short'}))}
+
+/*v235 TERMOSTATO COMPATTO iPhone (con purificatore sotto)*/
+function thMini(th,cur,tg,heat){var a=th.attributes, t=THP!=null?THP:tg, bo=boostOn(), off=th.state==='off', st=bo?'Boost':off?'Spento':heat?'Scalda':'Pausa';
+  return '<div class="tcm'+(heat||bo?' gon':'')+'" data-act="hc-th"><div class="thh"><small class="bl">TERMOSTATO</small><em class="thst">'+st+'</em></div>'+
+    '<div class="tcr"><b>'+(cur!=null?fmt(cur)+'°':'—')+'</b>'+(bo?'<span class="tcb">'+(boostLeft()!=null?'ancora '+boostLeft()+' min':'attivo')+'</span><button class="tbtn thoff" data-act="boost">Spegni</button>':'<button class="thb" data-th="-1" aria-label="Abbassa">−</button><span class="tct">'+(t!=null?fmt(t)+'°':'—')+'</span><button class="thb" data-th="1" aria-label="Alza">+</button>')+'</div></div>'}
 })();

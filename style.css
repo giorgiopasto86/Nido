@@ -1645,3 +1645,29 @@ html[data-mode=dark] .b-th.thg2 .thst,html[data-mode=dark] .b-th.thg2 .thb{backg
   html.ipad .thc small{font-size:9px}
   html.ipad .thr{margin-top:-4px!important}
 }
+
+/*v235 iPhone: termostato compatto + purificatore nello stesso spazio*/
+.bx.b-thd{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;gap:8px;cursor:default}
+.b-thd>div{flex:1 1 0;min-height:0;display:flex;flex-direction:column;background:#fff;border-radius:18px;padding:11px 12px;border:1px solid rgba(0,0,0,.04);box-shadow:0 1px 3px rgba(0,0,0,.06);cursor:pointer;position:relative}
+html[data-mode=dark] .b-thd>div{background:#17171a;border-color:#232327;box-shadow:none}
+.b-thd>div.gon{background:#5f8f6f;border-color:#5f8f6f}html[data-mode=dark] .b-thd>div.gon{background:#2f5a3e;border-color:#3d6e4e}
+.b-thd>div.gon .bl,.b-thd>div.gon b,.b-thd>div.gon .bs,.b-thd>div.gon .tct,.b-thd>div.gon .tcb{color:#fff!important}
+.tcm .tcr{display:flex;align-items:center;gap:6px;margin-top:auto}
+.tcm .tcr b{font-size:26px;font-weight:600;margin:0 auto 0 0!important;line-height:1}
+.tcm .thb{width:28px;height:28px;font-size:17px}
+.tcm .tct{font-size:14px;font-weight:600;min-width:34px;text-align:center;color:#1d1d1f}
+html[data-mode=dark] .tcm .tct{color:#f5f5f7}
+.tcm .tcb{font-size:11px;color:#c46a1c}.tcm .thoff{padding:5px 9px;font-size:12px}
+.tcm.gon .thst{background:#fbe1da!important;color:#b8432f!important}.tcm.gon .thb{background:rgba(255,255,255,.92)!important;color:#b8432f!important}.tcm.gon .thoff{background:#fbe1da!important;color:#b8432f!important;border:0}
+.dym .bmid{font-size:17px!important;margin-top:auto!important}
+.dym .bs{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dym.gon .dyq{color:#fff!important}
+.bwrap .bento>.b-thd{display:none}
+@container (max-width:719px){.bwrap .bento>.b-th{display:none!important}.bwrap .bento>.b-thd{display:flex!important}}
+.dym.gon .dysw.on{background:rgba(255,255,255,.45)}
+/*v235b altezze*/
+.bwrap .bento>.b-thd{min-height:186px}
+.b-thd>div{min-height:84px}
+@container (min-width:720px){html.ipad .thw{max-width:92px}html.ipad .thr{margin-top:-14px!important}html.ipad .thc{top:28%}}
+.tcm .thb{flex:none}
+@container (min-width:720px){html.ipad .thw{max-width:102px}html.ipad .thr{margin-top:-18px!important}html.ipad .thc{top:32%}html.ipad .thc b{font-size:17px!important}}
