@@ -289,7 +289,7 @@ function render(){if(CFG.mode==='sun'||(CFG.mode==='auto'&&isIpad())){var _s=sun
   try{if(v==='home') body=vHome(); else if(v==='rooms') body=S.room?vRoom(S.room):vRooms(); else if(v==='climate') body=vClimate(); else if(v==='cams') body=vCams(); else if(v==='temps') body=vTemps(); else if(v==='energy') body=vEnergy(); else if(v==='covers') body=vCovers(); else if(v==='scenes') body=vScenes(); else if(v==='sceneEdit') body=vSceneEdit(); else if(v==='autoEdit') body=vAutoEdit(); else if(v==='vacuum') body=vAmb(); else if(v==='autos') body=vAutos(); else if(v==='locks') body=vLocks(); else if(v==='alarm') body=vAlarm(); else if(v==='net') body=vNet(); else if(v==='appl') body=vAppl(); else if(v==='hist') body=vHist(); else if(v==='rep') body=vReport(); else body=vSettings();}catch(_err){body='<div class="card" style="margin:16px;padding:14px"><b>Errore in questa pagina</b><p class="sub">'+esc(String(_err&&_err.message||_err))+' · versione '+window.CASA_V+'</p></div>'; console.error(_err)} /*v227*/
   if(v==='panel'){var _r=document.documentElement, _md=sunSt()==='below_horizon'?'dark':'light'; _r.classList.add('panel'); if(_r.dataset.mode!==_md) _r.dataset.mode=_md; $('#app').innerHTML='<main class="pnl">'+vPanel()+'</main>'; return}
   document.documentElement.classList.remove('panel');
-  var _y=scrollY; $('#app').innerHTML=nav()+'<main class="'+(S.edit?'edit':'')+'">'+body+'</main>'; mountCams(); if(_y&&Math.abs(scrollY-_y)>2) scrollTo(0,_y);
+  var _y=scrollY; $('#app').innerHTML=nav()+'<main class="'+(S.edit?'edit':'')+(v!=='home'?' uni':'')+'" data-v="'+v+'">'+body+'</main>'; if(v!=='home') uniWrap(); mountCams(); if(_y&&Math.abs(scrollY-_y)>2) scrollTo(0,_y);
 }
 var NAV=[['home','Casa','home',0],['rooms','Stanze','rooms',0],['covers','Tapparelle','cover',1],['temps','Temperature','climate',1],['energy','Consumi','load',1],['climate','Clima','fan',0],['vacuum','Ambrogio','vacuum',1],['autos','Automazioni','scene',1],['cams','Telecamere','cam',0],['alarm','Allarme','alarm',1],['net','Rete','wifi',1],['hist','Storico luce e gas','load',1],['settings','Impostazioni','settings',1]];
 function nav(){
@@ -2199,7 +2199,6 @@ function sndSub(){if(S.view!=='panel'||!S.ws||S.ws.readyState!==1||SND.ws===S.ws
   subscribe({type:'subscribe_events',event_type:'nido_suono'},function(ev){var d=(ev&&ev.data)||{}; if(!d.tipo||d.tipo==='sirena'||d.tipo==='carabinieri') sirena(+d.secondi||8)}).catch(function(){SND.ws=null})}
 setInterval(sndSub,3000);
 window.sirena=sirena;
-})();
 
 /*PERSONE v239: passaggi di persone a casa vuota (dall'automazione HA PV_AUTO)*/
 var PV_AUTO='automation.nido_persona_vista_a_casa_vuota', PV=null, PVT=0, PVIMG={}, PVIT=0;
@@ -2223,3 +2222,20 @@ function pvSection(){
   return h+'<div class="pvl">'+PV.map(function(e){var c=pvCam(e.slug), img=!first[e.slug]&&PVIMG[e.slug]; first[e.slug]=1;
     return '<div class="pvi card" data-act="cam" data-id="'+c.id+'">'+(img?'<img src="'+esc(img)+'" alt="">':'<span class="pvic">'+svg('cam')+'</span>')+'<div><b>'+esc(c.name)+'</b><span>'+esc(pvWhen(e.w))+'</span></div></div>'}).join('')+'</div>';
 }
+
+/*STILE UNICO v261: ogni titoletto (h2) diventa un blocco bianco come nella Home*/
+function uniWrap(){var m=document.querySelector('#app main.uni'); if(!m) return; var cur=null;
+  [].slice.call(m.children).forEach(function(el){
+    if(el.tagName==='H2'){cur=document.createElement('section'); cur.className='usec'; m.insertBefore(cur,el); cur.appendChild(el); return}
+    if(!cur) return;
+    if(el.classList.contains('wdgs')||el.classList.contains('phead')||el.classList.contains('bwrap')||el.classList.contains('usec')){cur=null; return}
+    cur.appendChild(el)});
+  /*blocchi piccoli affiancati (2 per riga su iPad, 3 su Mac), quelli grandi a tutta larghezza*/
+  var g=null;
+  [].slice.call(m.children).forEach(function(el){
+    if(!el.classList.contains('usec')){g=null; return}
+    var n=el.querySelectorAll('.tile,.erow,.field,.aucd,.cam,.rmc,.arow').length, big=n>6||el.querySelector('.rmg,.cams,.hsch,.hrc,.rank,.ambrooms,.ambmap,textarea,table');
+    if(big) el.classList.add('ubig');
+    if(!g){g=document.createElement('div'); g.className='ugrid'; m.insertBefore(g,el)}
+    g.appendChild(el)})}
+})();
