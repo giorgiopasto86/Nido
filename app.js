@@ -2133,7 +2133,8 @@ document.addEventListener('click',function(e){var el=e.target.closest('[data-act
 var PNN_MODE='A', PNN_NEAR=['binary_sensor.soggiorno_persona','binary_sensor.soggiorno_movimento','binary_sensor.sensore_salone','binary_sensor.soggiorno_ingresso_persona'], PNN_BN='scene.buonanotte', PNW=0, PNN_FORCE=null;
 PNN_NEAR.concat([PNN_BN]).forEach(function(x){DYS_IDS.push(x)});
 function pnHour(){var z=PTZ(), d=new Date(), p=d.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:z}).split(':'); return +p[0]+(+p[1])/60}
-function pnNight(){if(PNN_FORCE!=null) return PNN_FORCE; var h=pnHour(), dark=sunSt()==='below_horizon';
+var PNN_OFF=true; /*v260 Giorgio: niente stand-by notte sul Sonoff*/
+function pnNight(){if(PNN_FORCE!=null) return PNN_FORCE; if(PNN_OFF) return false; var h=pnHour(), dark=sunSt()==='below_horizon';
   if(h>=23) return true; if(dark&&h<12) return true; /*dopo mezzanotte fino all'alba*/
   var b=S.states[PNN_BN], t=b&&Date.parse(b.state); if(dark&&t&&!isNaN(t)&&Date.now()-t<10*3600000&&new Date(t).getHours()>=20) return true; /*Buonanotte attivata stasera*/
   return false}
@@ -2162,7 +2163,7 @@ function xmD(){var p=new Date().toLocaleDateString('en-CA',{timeZone:PTZ()}).spl
 function xmOn(){var d=xmD(); return (d.getMonth()===11)||(d.getMonth()===0&&d.getDate()<=6)}
 function xmTxt(){var d=xmD(), m=d.getMonth(), g=d.getDate(); if(m===0) return 'Buon anno!'; if(g===25) return 'Buon Natale!'; if(g>25) return 'Buone feste'; if(g===24) return 'Domani è Natale'; var n=25-g; return 'Mancano '+n+' giorni a Natale'}
 var XTREE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5l1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2-1.6-1.5 2.2-.3z"/><path d="M12 8l-4 5h2l-4 5h12l-4-5h2z"/><path d="M12 18v3.5"/></svg>';
-function xmIpadOn(){var r=document.documentElement; if(!r.classList.contains('ipad')||r.classList.contains('mac')||r.classList.contains('panel')||S.view!=='home') return false; var h=pnHour(); return !(h>=23||(sunSt()==='below_horizon'&&h<12))} /*iPad: solo in Home, di notte niente*/
+function xmIpadOn(){var r=document.documentElement; if(!r.classList.contains('ipad')||r.classList.contains('mac')||r.classList.contains('panel')||S.view!=='home') return false; return true} /*iPad: solo in Home, anche di notte (v260 Giorgio)*/
 function xmLayer(){var r=document.documentElement, on=xmOn()&&xmIpadOn() /*v248 Giorgio: sul Sonoff niente neve/lucine, resta solo la scritta*/, L=document.getElementById('xml');
   r.classList.toggle('xm-snow',on&&(PNX==='snow'||PNX==='both')); r.classList.toggle('xm-lights',on&&(PNX==='lights'||PNX==='both')); r.classList.toggle('xm-tree',on&&PNX==='tree'); r.classList.toggle('xm-caps',on&&!!XD.caps);
   if(!on||PNX==='tree'){if(L) L.innerHTML=''; return} var K=PNX+JSON.stringify(XD); if(L&&L.dataset.k===K&&L.innerHTML) return;
