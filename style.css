@@ -1572,3 +1572,9 @@ html[data-mode=dark] .erow.ekid .enm{color:#c7c7cc}
 .amb3 .apb{position:absolute;left:12px;right:12px;bottom:6px;height:4px;border-radius:2px;background:#e8efe9;overflow:hidden}
 .amb3 .apb i{display:block;height:100%;border-radius:2px;background:#5f8f6f;transition:width .6s}
 html[data-mode=dark] .amb3 .apb{background:#24382b}html[data-mode=dark] .amb3 .apb i{background:#8fc19f}
+
+/*v228 Ambrogio stile B su iPhone (dentro b-vc)*/
+.b-vc .amb3m{position:relative;padding-bottom:6px}.b-vc .amb3m+.bsep{margin-top:4px}
+.b-vc .amb3m .abt{right:0;top:0}
+.b-vc .amb3m .apb{left:0;right:0;bottom:0}
+.b-vc .amb3m .bs{padding-bottom:0}
