@@ -158,8 +158,8 @@ var MERGE={salone:'soggiorno',camera_da_letto:'camera_matrimoniale',clima_camera
 var FINAL=['ingresso','soggiorno','cucina','veranda','corridoio','bagno_giorno','vittoria','camera_matrimoniale','bagno_scelby','studio','terrazza','garage','condominio','quadro_elettrico'];
 var RNAME={soggiorno:'Soggiorno',vittoria:'Camera Vittoria',camera_matrimoniale:'Camera matrimoniale',bagno_giorno:'Bagno giorno',quadro_elettrico:'Quadro elettrico',bagno_scelby:'Bagno matrimoniale'};
 function isIngr(id){var e=S.reg[id]||{}; var s=S.states[id]; var n=(id+' '+(e.en||'')+' '+((s&&s.attributes.friendly_name)||'')); return /ingresso|portone_casa|portone casa/i.test(n)}
-var DEFROOM={'switch.cdz_mitsubishi':'quadro_elettrico','switch.cdz_lg':'quadro_elettrico','cover.tapparella_finestra_soggiorno':'soggiorno','cover.smart_garage_door_2207182603322261070148e1e99a6ce1_garage_1':'garage','switch.generale_luce':'quadro_elettrico','switch.generale_prese':'quadro_elettrico','switch.tapparelle':'quadro_elettrico'};
-var DEFNAME={'light.hue_sala':'Bloom Hue','fan.dyson_16v_eu_vga2858a':'Purificatore Dyson','switch.dyson_16v_eu_vga2858a_night_mode':'Purificatore · modalità notte','switch.cdz_mitsubishi':'CDZ Mitsubishi','switch.cdz_lg':'CDZ LG','switch.macchina_del_caffe':'Prese cucina','switch.prese_garage':'Prese garage','switch.smart_switch_23062102673714510d0348e1e9cb156c_outlet':'Baby Brezza','switch.generale_luce':'Generale luce','switch.generale_prese':'Generale prese','switch.tapparelle':'Linea tapparelle'};
+var DEFROOM={'switch.wallbox':'quadro_elettrico','switch.cdz_mitsubishi':'quadro_elettrico','switch.cdz_lg':'quadro_elettrico','cover.tapparella_finestra_soggiorno':'soggiorno','cover.smart_garage_door_2207182603322261070148e1e99a6ce1_garage_1':'garage','switch.generale_luce':'quadro_elettrico','switch.generale_prese':'quadro_elettrico','switch.tapparelle':'quadro_elettrico'};
+var DEFNAME={'switch.wallbox':'Garage','light.hue_sala':'Bloom Hue','fan.dyson_16v_eu_vga2858a':'Purificatore Dyson','switch.dyson_16v_eu_vga2858a_night_mode':'Purificatore · modalità notte','switch.cdz_mitsubishi':'CDZ Mitsubishi','switch.cdz_lg':'CDZ LG','switch.macchina_del_caffe':'Prese cucina','switch.prese_garage':'Prese garage','switch.smart_switch_23062102673714510d0348e1e9cb156c_outlet':'Baby Brezza','switch.generale_luce':'Generale luce','switch.generale_prese':'Generale prese','switch.tapparelle':'Linea tapparelle'};
 function mr(a){return (a&&MERGE[a])||a}
 function areaOf(id){var r=areaOf0(id); if(r==='soggiorno'&&!(CFG.ents[id]&&CFG.ents[id].room)&&isIngr(id)) return 'ingresso'; return r}
 function areaOf0(id){var ov=CFG.ents[id]&&CFG.ents[id].room; if(ov) return ov==='_none'?null:mr(ov); if(DEFROOM[id]&&S.areas[DEFROOM[id]]) return DEFROOM[id]; var e=S.reg[id]; if(!e) return null; if(e.ai) return mr(e.ai); var d=e.di&&S.devs[e.di]; return mr((d&&d.area_id)||null)}
@@ -711,7 +711,7 @@ function vTemps(){
 
 /* ---- PRESE CUCINA: padre con 3 figli (non contarli due volte) ---- */
 var KIDS={'switch.macchina_del_caffe':[['switch.smart_switch_23062102673714510d0348e1e9cb156c_outlet','sensor.smart_switch_23062102673714510d0348e1e9cb156c_power','Baby Brezza'],['switch.cucina_friggitrice_aria_outlet','sensor.cucina_friggitrice_aria_power','Friggitrice'],['switch.cucina_macchina_del_caffe_cialde_outlet','sensor.cucina_macchina_del_caffe_cialde_power','Macchina del caffè']]};
-var LKIDS={'switch.generale_prese':['switch.ambrogio_outlet','switch.multimedia_sala']};
+var LKIDS={'switch.generale_prese':['switch.ambrogio_outlet','switch.multimedia_sala'],'switch.wallbox':['switch.prese_garage']};
 function lkidRows(pid){return (LKIDS[pid]||[]).map(function(id){var w=pwOf(id)||0, t=tdOf(id); return '<div class="erow ekid'+(w<1?' z':'')+'" data-act="edet" data-id="'+id+'"><span class="eic">↳</span><span class="enm">'+esc(name(id,areaOf(id)))+(t!=null?'<small>'+fK(t)+' oggi · '+eur(t)+'</small>':'')+'</span><b>'+fW(w)+'</b><span class="eb g"><i style="width:0"></i></span></div>'}).join('')}
 var KIDSET={}, KIDPW=[]; Object.keys(KIDS).forEach(function(p){KIDS[p].forEach(function(k){KIDSET[k[0]]=p; KIDPW.push(k[1])})});
 Object.keys(LKIDS).forEach(function(p){LKIDS[p].forEach(function(k){KIDSET[k]=p})});
@@ -1751,7 +1751,8 @@ function hsDevList(){var Q='quadro_elettrico', LKS={}; Object.keys(LKIDS).forEac
   var list=M.ids.filter(function(id){return /^(switch|light)\./.test(id)&&(sensOf(M.td,id)||KTD[id])});
   var seen={}, out=[]; list.forEach(function(id){var e=KTD[id]||sensOf(M.td,id); if(id==='switch.generale_luce') e='sensor.generale_luce_energia_da_lettura_diretta'; if(!e||seen[e]) return; if(areaOf(id)!==Q&&kind(id)==='light') return; seen[e]=1; out.push({id:id,e:e,line:areaOf(id)===Q,nm:name(id,areaOf(id)===Q?Q:areaOf(id)),sub:LKS[id]||KIDSET[id]})});
   Object.keys(KTD).forEach(function(id){if(!seen[KTD[id]]&&S.states[id]){seen[KTD[id]]=1; out.push({id:id,e:KTD[id],nm:name(id,areaOf(id)),sub:KIDSET[id]})}});
-  if(!seen[GAR_E[1]]) out.push({id:GAR_E[1],e:GAR_E[1],nm:'Wallbox (ricariche)'});
+  var aft=HS&&hsRange&&(function(){try{var R=hsRange(); return (HS.sel!=null?HS.sel:R.a.getTime())>=GARSW}catch(_){return false}})(); out.forEach(function(x){if(x.id==='switch.prese_garage'){x.sub=aft?'switch.wallbox':null; if(!aft) x.until=GARSW} if(x.id==='switch.wallbox'){x.e=GARN; x.line=true; x.nm='Garage'}});
+  if(!seen[GAR_E[1]]) out.push({id:GAR_E[1],e:GAR_E[1],nm:'Wallbox (ricariche)',sub:aft?'switch.wallbox':null,until:aft?null:GARSW});
   return out}
 function hsU(e,v){if(v==null) return null; var u=((S.states[e]&&S.states[e].attributes.unit_of_measurement)||'').toLowerCase(); return u==='wh'?v/1000:v}
 function hsLoad(){var R=hsRange(), key=HS.mode+R.a.toISOString()+(HS.sel||''); if(HS.key===key) return; HS.key=key; HS.data=null; HS.devs=null;
@@ -1759,7 +1760,7 @@ function hsLoad(){var R=hsRange(), key=HS.mode+R.a.toISOString()+(HS.sel||''); i
   var D=hsDevList(), sa=R.a, sb=R.b; if(HS.sel!=null){var sl=new Date(HS.sel); sa=sl; sb=R.per==='hour'?new Date(sl.getTime()+3600000):R.per==='day'?new Date(sl.getFullYear(),sl.getMonth(),sl.getDate()+1):new Date(sl.getFullYear(),sl.getMonth()+1,1)}
   var c0=(HS.mode==='day'||HS.mode==='week'||!NEN0)?HS0:NEN0; if(sa.getTime()<c0) sa=new Date(c0); if(sb.getTime()<=sa.getTime()){HS.devs=[]; return}
   var res=[], left=D.length; if(!left){HS.devs=[]; return}
-  D.forEach(function(d){send({type:'recorder/statistic_during_period',statistic_id:d.e,fixed_period:{start_time:sa.toISOString(),end_time:sb.toISOString()},types:['change']}).then(function(r){var v=hsU(d.e,r&&r.change); if(v!=null&&v>0.005) res.push({nm:d.nm,id:d.id,line:d.line,sub:d.sub,v:v})}).catch(function(){}).then(function(){left--; if(left<=0&&HS.key===key){HS.devs=res.sort(function(a,b){return b.v-a.v}); schedule()}})})}
+  D.forEach(function(d){var eb=d.until&&d.until<sb.getTime()?new Date(d.until):sb; send({type:'recorder/statistic_during_period',statistic_id:d.e,fixed_period:{start_time:sa.toISOString(),end_time:eb.toISOString()},types:['change']}).then(function(r){var v=hsU(d.e,r&&r.change); if(v!=null&&v>0.005) res.push({nm:d.nm,id:d.id,line:d.line,sub:d.sub,v:v})}).catch(function(){}).then(function(){left--; if(left<=0&&HS.key===key){HS.devs=res.sort(function(a,b){return b.v-a.v}); schedule()}})})}
 function vHist(){var h=HS.kind==='gas'?vGas():vHist0(); return h.replace('<div class="hsbar">',hsKindBar()+'<div class="hsbar">')}
 function vHist0(){hsLoad(); var R=hsRange(), sl=hsSlots(R), now=Date.now(), eu=HS.unit==='eur';
   var val=function(v){return v==null?'—':eu?fmt(Math.round(v*PRICE*100)/100)+' €':fmt(v>=100?Math.round(v):Math.round(v*10)/10)+' kWh'}, sh=function(v){return eu?fmt(Math.round(v*PRICE*100)/100):fmt(v>=100?Math.round(v):Math.round(v*10)/10)};
@@ -1794,12 +1795,20 @@ document.addEventListener('click',function(e){var t=e.target, b;
 /*GARAGE v183: totale casa = Shelly + prese garage + Wallbox (lo Shelly non vede il garage)*/
 var GAR_E=['sensor.prese_garage_oggi','sensor.v2c_energia_totale_ricariche_sensor'], GARU={'sensor.prese_garage_oggi':0.001,'sensor.v2c_energia_totale_ricariche_sensor':1}, GAR_P=['sensor.prese_garage_potenza','sensor.wallbox_potenza'];
 GAR_P.concat(GAR_E).forEach(function(x){DYS_IDS.push(x)});
-function garW(){var t=0; GAR_P.forEach(function(id){var x=S.states[id], v=x?parseFloat(x.state):NaN; if(!isNaN(v)&&v>0) t+=v}); return t}
-function sendG(q){var ps=[send(q)].concat(GAR_E.map(function(e){var q2=Object.assign({},q,{statistic_id:e}); return send(q2).then(function(r){return r&&r.change!=null?{change:Math.max(0,r.change)*GARU[e]}:null}).catch(function(){return null})}));
+/*v210 GENERALE GARAGE: dal 13/12 09:57 il vecchio misuratore Wallbox misura tutto il garage (prese garage sotto). Prima: prese garage + ricariche V2C*/
+var GARSW=Date.parse('2026-12-13T08:57:00Z'), GARN='sensor.wallbox_energia_wallbox'; DYS_IDS.push(GARN);
+function garW(){var x=S.states['sensor.wallbox_potenza'], v=x?parseFloat(x.state):NaN; if(!isNaN(v)&&v>0) return v; var t=0; (Date.now()<GARSW?GAR_P:[GAR_P[0]]).forEach(function(id){var y=S.states[id], w=y?parseFloat(y.state):NaN; if(!isNaN(w)&&w>0) t+=w}); return t}
+function calStart(p){var d=new Date(); if(p==='day') return new Date(d.getFullYear(),d.getMonth(),d.getDate()); if(p==='week'){var w=(d.getDay()+6)%7; return new Date(d.getFullYear(),d.getMonth(),d.getDate()-w)} if(p==='month') return new Date(d.getFullYear(),d.getMonth(),1); if(p==='year') return new Date(d.getFullYear(),0,1); return null}
+function garQ(q,e){var a=null,b=null; if(q.calendar){a=calStart(q.calendar.period)} else if(q.fixed_period){a=q.fixed_period.start_time?new Date(q.fixed_period.start_time):null; b=q.fixed_period.end_time?new Date(q.fixed_period.end_time):null}
+  var q2=Object.assign({},q,{statistic_id:e}); delete q2.calendar;
+  if(e===GARN){ if(b&&b.getTime()<=GARSW) return null; var s2=a&&a.getTime()>GARSW?a:new Date(GARSW); q2.fixed_period={start_time:s2.toISOString()}; if(b) q2.fixed_period.end_time=b.toISOString(); return q2}
+  if(a&&a.getTime()>=GARSW) return null; var e2=b&&b.getTime()<GARSW?b:new Date(GARSW); q2.fixed_period={end_time:e2.toISOString()}; if(a) q2.fixed_period.start_time=a.toISOString(); return q2}
+function garU(e){return e===GARN?0.001:GARU[e]}
+function sendG(q){var ps=[send(q)].concat(GAR_E.concat([GARN]).map(function(e){var q2=garQ(q,e); if(!q2) return Promise.resolve(null); return send(q2).then(function(r){return r&&r.change!=null?{change:Math.max(0,r.change)*garU(e)}:null}).catch(function(){return null})}));
   return Promise.all(ps).then(function(a){var r=a[0]; if(!r||r.change==null) return r; var o=Object.assign({},r); a.slice(1).forEach(function(g){if(g) o.change+=g.change}); return o})}
-function sendGS(q){var id=q.statistic_ids[0], q2=Object.assign({},q,{statistic_ids:[id].concat(GAR_E)});
-  return send(q2).then(function(r){if(!r) return r; var m={}, base=r[id]||[]; base.forEach(function(p){var ts=typeof p.start==='number'?p.start:Date.parse(p.start); m[ts]=Object.assign({},p,{change:Math.max(0,p.change||0)})});
-    GAR_E.forEach(function(e){(r[e]||[]).forEach(function(p){var ts=typeof p.start==='number'?p.start:Date.parse(p.start), c=Math.max(0,p.change||0)*GARU[e]; if(m[ts]) m[ts].change+=c; else if(base.length&&ts>=(typeof base[0].start==='number'?base[0].start:Date.parse(base[0].start))) m[ts]={start:ts,change:c}})});
+function sendGS(q){var id=q.statistic_ids[0], ALL=GAR_E.concat([GARN]), q2=Object.assign({},q,{statistic_ids:[id].concat(ALL)});
+  return send(q2).then(function(r){if(!r) return r; var m={}, base=r[id]||[], b0=base.length?(typeof base[0].start==='number'?base[0].start:Date.parse(base[0].start)):null; base.forEach(function(p){var ts=typeof p.start==='number'?p.start:Date.parse(p.start); m[ts]=Object.assign({},p,{change:Math.max(0,p.change||0)})});
+    ALL.forEach(function(e){(r[e]||[]).forEach(function(p){var ts=typeof p.start==='number'?p.start:Date.parse(p.start), te=typeof p.end==='number'?p.end:Date.parse(p.end||'')||ts; if(e!==GARN&&ts>=GARSW) return; if(e===GARN&&te<=GARSW) return; var c=Math.max(0,p.change||0)*garU(e); if(e!==GARN&&te>GARSW&&te>ts) c*=(GARSW-ts)/(te-ts); if(m[ts]) m[ts].change+=c; else if(b0!=null&&ts>=b0) m[ts]={start:ts,change:c}})});
     var o={}; o[id]=Object.keys(m).map(Number).sort(function(x,y){return x-y}).map(function(k){return m[k]}); return o})}
 
 /*NEN v184: prima del 7/12 il totale viene dal contatore NeN (dato giornaliero con 3 giorni di ritardo, giorni accorpati ridistribuiti)*/
