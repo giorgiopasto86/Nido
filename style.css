@@ -1550,3 +1550,6 @@ html[data-mode=dark] .w-hist .wl i{background:#1f3326!important;color:#8fc09e}
 @container (min-width:720px){html.ipad .thbo{margin-top:-14px!important}}
 .ambtn .btn.sending{opacity:.6}
 .thh{gap:6px;min-width:0}.thh .bl{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.thst{flex:none}
+/*v205 pagina Elettrodomestici anche su iPhone*/
+.wdgs.w2{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:520px){.apxrun{grid-template-columns:repeat(2,1fr)}.aptr{gap:6px!important;font-size:12.5px}.aptn b{white-space:normal}}
