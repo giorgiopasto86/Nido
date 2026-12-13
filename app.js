@@ -1998,14 +1998,17 @@ function repElec(y,m){var k=repKey(y,m); if(REP.d[k]) return REP.d[k]; var o=REP
   if(b.getTime()>CUT){var aS=Math.max(a.getTime(),CUT), R={a:a,b:b,per:'day'}; jobs.push(sendGS({type:'recorder/statistics_during_period',start_time:new Date(aS).toISOString(),end_time:b.toISOString(),period:'day',statistic_ids:[ENERGY_ID],types:['change']}).then(function(r){((r&&r[ENERGY_ID])||[]).forEach(function(p){var ts=typeof p.start==='number'?p.start:Date.parse(p.start), kk=hsSlotOf(R,Math.max(ts,aS)); days[kk]=(days[kk]||0)+Math.max(0,hsU(ENERGY_ID,p.change)||0)})}).catch(function(){}))}
   Promise.all(jobs).then(function(){var t=0,n=0; Object.keys(days).forEach(function(x){t+=days[x]; n++}); REP.d[k]={days:days,nen:nen,est:est,miss:miss.sort(),tot:t,n:n,prov:b.getTime()>CUT,cut:CUT}; if(S.view==='rep') schedule()});
   return o}
-function repLines(y,m){var k='L'+repKey(y,m); if(REP.d[k]) return REP.d[k]; var o=REP.d[k]={loading:1}; var a=new Date(y,m,1).getTime(), b=Math.min(new Date(y,m+1,1).getTime(),Date.now()), done=function(v,src){REP.d[k]={v:v,src:src}; if(S.view==='rep') schedule()};
-  var D=hsDevList().filter(function(x){return x.line});
-  var ha=function(){var c0=a, out={}; if(b<=c0){done(out,'ha'); return} var left=D.length; if(!left){done(out,'ha'); return}
-    D.forEach(function(d){send({type:'recorder/statistic_during_period',statistic_id:d.e,fixed_period:{start_time:new Date(c0).toISOString(),end_time:new Date(b).toISOString()},types:['change']}).then(function(r){var v=hsU(d.e,r&&r.change); if(v!=null&&v>0.05) out[d.id]=v}).catch(function(){}).then(function(){if(--left<=0) done(out,'ha')})})};
-  if(!ntOk()){ha(); return o}
-  ntMods().then(function(mods){var map=ntMap(mods), ids=Object.keys(map).filter(function(id){return D.some(function(d){return d.id===id})}), out={}; if(!ids.length) throw 0;
-    return ids.reduce(function(p,id){return p.then(function(){var mm=map[id]; return ntApi('getmeasure',{device_id:mm.bridge,module_id:mm.id,scale:'1day',type:NTF4,date_begin:Math.floor(a/1000),date_end:Math.floor(b/1000)}).then(function(r){var v=ntSum(r.body,a,b); if(v!=null&&v>0.05) out[id]=v}).catch(function(){})})},Promise.resolve()).then(function(){done(out,'nt')})}).catch(ha);
+function repLines(y,m){var k='L'+repKey(y,m); if(REP.d[k]) return REP.d[k]; var o=REP.d[k]={loading:1}; var a=new Date(y,m,1).getTime(), b=Math.min(new Date(y,m+1,1).getTime(),Date.now()); /*v226 tutte le voci della classifica Storico (linee, dispositivi, prese figlie)*/
+  var D=hsDevList(), out={}, src='ha';
+  var fin=function(){var L=D.map(function(d){return {id:d.id,nm:d.nm,line:d.line,sub:d.sub,v:out[d.id]}}).filter(function(x){return x.v!=null&&x.v>0.05}); REP.d[k]={list:L,src:src}; if(S.view==='rep') schedule()};
+  var ha=function(){if(b<=a){fin(); return Promise.resolve()} return Promise.all(D.map(function(d){var eb=d.until&&d.until<b?d.until:b; if(eb<=a) return null; return send({type:'recorder/statistic_during_period',statistic_id:d.e,fixed_period:{start_time:new Date(a).toISOString(),end_time:new Date(eb).toISOString()},types:['change']}).then(function(r){var v=hsU(d.e,r&&r.change); if(v!=null&&v>0.005) out[d.id]=v}).catch(function(){})}))};
+  var nt=function(){if(!ntOk()) return Promise.resolve(); return ntMods().then(function(mods){var map=ntMap(mods), ids=Object.keys(map), got=0;
+    return ids.reduce(function(p,id){return p.then(function(){var mm=map[id]; return ntApi('getmeasure',{device_id:mm.bridge,module_id:mm.id,scale:'1day',type:NTF4,date_begin:Math.floor(a/1000),date_end:Math.floor(b/1000)}).then(function(r){var v=ntSum(r.body,a,b); if(v!=null){out[id]=v; got++; if(!D.some(function(d){return d.id===id})) D.push({id:id,nm:name(id,areaOf(id)),line:areaOf(id)==='quadro_elettrico'})}}).catch(function(){})})},Promise.resolve()).then(function(){if(got) src='nt'})}).catch(function(){})};
+  ha().then(nt).then(fin);
   return o}
+function repTree(L){var byId={}, kids={}, ord=[]; L.forEach(function(x){byId[x.id]=x}); L.forEach(function(x){if(x.sub&&byId[x.sub]&&x.sub!==x.id) (kids[x.sub]=kids[x.sub]||[]).push(x)});
+  var put=function(x,lv){ord.push(Object.assign({},x,{lv:lv})); (kids[x.id]||[]).sort(function(a,b){return b.v-a.v}).forEach(function(c){if(lv<3) put(c,lv+1)})};
+  L.filter(function(x){return !(x.sub&&byId[x.sub]&&x.sub!==x.id)}).sort(function(a,b){return b.v-a.v}).forEach(function(x){put(x,0)}); return ord}
 function repCycles(y,m){var k=repKey(y,m); if(REP.cy[k]) return REP.cy[k]; var o=REP.cy[k]={loading:1}; var a=new Date(y,m,1), b=new Date(y,m+1,1);
   api('GET','calendars/calendar.storico_elettrodomestici?start='+encodeURIComponent(a.toISOString())+'&end='+encodeURIComponent(b.toISOString())).then(function(r){var c={}; (r||[]).forEach(function(x){var d={}; try{d=JSON.parse(x.description||'{}')}catch(_){} var e=d.elettrodomestico; if(e!=='lavatrice'&&e!=='lavastoviglie') return; if((+d.kwh||0)<0.05) return; var z=c[e]=c[e]||{n:0,kwh:0}; z.n++; z.kwh+=+d.kwh||0}); REP.cy[k]=c; if(S.view==='rep') schedule()}).catch(function(){REP.cy[k]={}});
   return o}
@@ -2027,8 +2030,8 @@ function vReport(){var c=repCur(), y=c.y, m=c.m, E=repElec(y,m), pm=m?m-1:11, py
   var T=[]; if(avg!=null) T.push('Ogni giorno la casa ha usato in media <b>'+k1(avg)+' kWh</b> di luce, cioè circa <b>'+eu(avg*PRICE)+'</b> al giorno.');
   var pP=repPct(avg,avgP); if(pP!=null) T.push(Math.abs(pP)<3?'Rispetto a '+MESI[pm]+' i consumi di luce sono <b>quasi uguali</b>.':'Rispetto a '+MESI[pm]+' hai usato <b>il '+Math.abs(pP)+'% '+(pP>0?'in più':'in meno')+'</b> di luce al giorno ('+k1(avgP)+' kWh al giorno a '+MESI[pm]+').');
   var pY=repPct(avg,avgY); if(pY!=null) T.push('Rispetto a '+MN+' '+(y-1)+': <b>'+(pY>0?'+':'−')+Math.abs(pY)+'%</b>.');
-  var top=L.v?Object.keys(L.v).map(function(id){return {id:id,v:L.v[id]}}).sort(function(a,b){return b.v-a.v}):[]; var tl=top.filter(function(x){return x.id!=='switch.wallbox'||top.length<2})[0];
-  if(tl&&E.tot>0) T.push('La linea che consuma di più è <b>'+esc(name(tl.id,'quadro_elettrico'))+'</b>: '+k1(tl.v)+' kWh, circa '+Math.round(tl.v/E.tot*100)+'% del totale.');
+  var tree=L.list?repTree(L.list):[], top=tree.filter(function(x){return !x.lv}); var tl=top.filter(function(x){return x.id!=='switch.wallbox'||top.length<2})[0];
+  if(tl&&E.tot>0) T.push('Chi consuma di più è <b>'+esc(tl.nm)+'</b>: '+k1(tl.v)+' kWh, circa '+Math.round(tl.v/E.tot*100)+'% del totale.');
   if(gv!=null){var gpP=repPct(gv,Gp.v); T.push('Gas: <b>'+k1(gv)+' m³</b>'+(Gp.v!=null&&gpP!=null&&Math.abs(gpP)>=3?', '+(gpP>0?'più':'meno')+' di '+MESI[pm]+' ('+k1(Gp.v)+' m³)'+(gpP>40&&m>=9?': è partito il riscaldamento':''):'')+'.')}
   else if(!G.loading) T.push('Il gas di '+MN+' arriva con la lettura del mese dopo: compare qui appena c’è.');
   if(T.length) h+='<h2>In breve</h2><div class="card rpb">'+T.map(function(t){return '<p>'+t+'</p>'}).join('')+'</div>';
@@ -2042,16 +2045,16 @@ function vReport(){var c=repCur(), y=c.y, m=c.m, E=repElec(y,m), pm=m?m-1:11, py
   if(Object.keys(E.est).length) h+='<div class="hsnote">Alcuni giorni il contatore li manda insieme: lì il valore è diviso a metà (stima). Il totale del mese è giusto.</div>';
   h+='</div>';
   /*chi ha consumato*/
-  h+='<h2>Dove va la luce<small>linee del quadro</small></h2><div class="ecard">';
-  if(L.loading) h+='<div class="hint">Carico…</div>'; else if(!top.length) h+='<div class="hint">Nessun dato per questo mese</div>';
-  else {var dm=top[0].v; h+=top.slice(0,6).map(function(x){var d={id:x.id,nm:name(x.id,'quadro_elettrico'),line:true}; return '<div class="erow nwr rkl" data-act="edet" data-id="'+x.id+'"><span class="eic">'+hsIcon(d)+'</span><span class="enm">'+esc(d.nm)+'<small>'+(E.tot>0?Math.round(x.v/E.tot*100)+'% del totale':'')+'</small></span><span class="rkv"><b>'+k1(x.v)+' kWh</b><em>'+eu(x.v*PRICE)+'</em></span><span class="eb b"><i style="width:'+Math.max(2,Math.round(x.v/dm*100))+'%"></i></span></div>'}).join('')}
+  h+='<h2>Dove va la luce<small>chi ha consumato di più</small></h2><div class="ecard">';
+  if(L.loading) h+='<div class="hint">Carico…</div>'; else if(!tree.length) h+='<div class="hint">Nessun dato per questo mese</div>';
+  else {var dm=top.length?top[0].v:1; h+=tree.map(function(x){var p=Math.max(2,Math.round(x.v/dm*100)); return '<div class="erow nwr'+(x.line?' rkl':'')+(x.lv?' ekid hsk'+x.lv:'')+'" data-act="edet" data-id="'+x.id+'"><span class="eic">'+(x.lv?'↳':hsIcon(x))+'</span><span class="enm">'+esc(x.nm)+(x.lv?'':'<small>'+(x.line?'Linea del quadro · ':'')+(E.tot>0?(x.v/E.tot<0.01?'meno dell’1%':Math.round(x.v/E.tot*100)+'%')+' del totale':'')+'</small>')+'</span><span class="rkv"><b>'+k1(x.v)+' kWh</b><em>'+eu(x.v*PRICE)+'</em></span><span class="eb b"><i style="width:'+p+'%"></i></span></div>'}).join('')}
   h+='</div>';
   /*elettrodomestici*/
   var cyc=C.loading?null:C; if(cyc&&(cyc.lavatrice||cyc.lavastoviglie)){h+='<h2>Lavaggi</h2><div class="rpa">'+[['lavatrice','Lavatrice','washer'],['lavastoviglie','Lavastoviglie','dish']].map(function(a){var z=cyc[a[0]]; return '<div class="rpk '+a[0]+'"><i>'+apSvg(a[2])+'</i><span><small>'+a[1]+'</small><b>'+(z?z.n:0)+(z&&z.n===1?' lavaggio':' lavaggi')+'</b><em>'+(z?k1(z.kwh)+' kWh · '+eu(z.kwh*PRICE):'—')+'</em></span></div>'}).join('')+'</div>'}
   /*gas*/
   var GY=GS[y]&&GS[y].m||{}, gmx=0; for(var j=0;j<12;j++) if(GY[j]!=null) gmx=Math.max(gmx,GY[j]);
   h+='<h2>Gas<small>'+(gv!=null?k1(gv)+' m³ · '+eu(ge):'')+'</small></h2><div class="card hsc"><div class="hsch rpg">'+MESI.map(function(l,j){var v=GY[j], p=gmx>0&&v!=null?Math.max(2,Math.round(v/gmx*100)):0; return '<div class="hsb gas'+(v==null?' fut':'')+(j===m&&v!=null?' sel':'')+'">'+(v!=null&&v>0?'<span>'+k1(v)+'</span>':'')+'<i style="height:'+(v==null?3:p)+'%"></i><em>'+l.slice(0,3)+'</em></div>'}).join('')+'</div><div class="hsnote">m³ mese per mese nel '+y+'. Prezzo '+e2(pr)+' €/m³ (solo materia prima).</div></div>';
-  h+='<p class="sub" style="margin-top:10px">Luce a '+e2(PRICE)+' €/kWh. Totale luce dal contatore NeN'+(E.prov?' (gli ultimi giorni da Shelly + garage, finché arriva il dato NeN)':'')+'. Le linee '+(L.src==='nt'?'vengono direttamente da Netatmo.':'vengono da Home Assistant.')+' Ricariche auto escluse.</p>';
+  h+='<p class="sub" style="margin-top:10px">Luce a '+e2(PRICE)+' €/kWh. Totale luce dal contatore NeN'+(E.prov?' (gli ultimi giorni da Shelly + garage, finché arriva il dato NeN)':'')+'. '+(L.src==='nt'?'Linee e prese Netatmo direttamente da Netatmo, il resto da Home Assistant.':'Linee e dispositivi da Home Assistant.')+' Ricariche auto escluse.</p>';
   h+='<div class="row" style="margin-top:12px"><button class="btn" data-act="view" data-v="hist">Apri lo Storico</button></div>';
   return h}
 document.addEventListener('click',function(e){var b=e.target.closest('[data-rpn]'); if(b){var c=repCur(), d=new Date(c.y,c.m+(+b.getAttribute('data-rpn')),1); REP.y=d.getFullYear(); REP.m=d.getMonth(); render(); return}
