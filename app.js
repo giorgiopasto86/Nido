@@ -1922,4 +1922,31 @@ function dyChart(){dyLoad(); var D=DYC.d, W=320, H=130, L=28, R=6, T=8, B=18;
   if(a25!=null) h+='<p class="sub" style="margin-top:6px">PM2.5 media '+Math.round(a25)+' µg/m³, massimo '+Math.round(m25)+' µg/m³'+(DYC.r==='24h'?' nelle ultime 24 ore':' negli ultimi 7 giorni')+'.</p>';
   return h+'</div>'}
 document.addEventListener('click',function(e){var b=e.target.closest('[data-dyr]'); if(!b) return; e.stopPropagation(); DYC.r=b.getAttribute('data-dyr'); DYC.d=null; DYC.k=''; try{renderSheet()}catch(_){}});
+
+/*NETATMO v219: kWh dei moduli Legrand/BTicino direttamente da Netatmo (dati in CFG.ntx, salvati nei dati utente di HA, non nei file pubblici)*/
+var NT={msg:'',busy:false,mods:null};
+function ntCfg(){return CFG.ntx||{}}
+function ntToken(){var c=ntCfg(); if(c.at&&c.exp&&c.exp>Date.now()+60000) return Promise.resolve(c.at); if(!c.id||!c.sec||!c.rt) return Promise.reject(new Error('mancano i dati Netatmo'));
+  var b='grant_type=refresh_token&refresh_token='+encodeURIComponent(c.rt)+'&client_id='+encodeURIComponent(c.id)+'&client_secret='+encodeURIComponent(c.sec);
+  return fetch('https://api.netatmo.com/oauth2/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:b}).then(function(r){return r.json().then(function(j){if(!r.ok||!j.access_token) throw new Error((j&&(j.error_description||j.error))||('errore '+r.status)); return j})}).then(function(j){var n=Object.assign({},ntCfg(),{at:j.access_token,rt:j.refresh_token||c.rt,exp:Date.now()+(j.expires_in||10800)*1000}); CFG.ntx=n; saveCfg(); return n.at})}
+function ntApi(path,params){return ntToken().then(function(t){var q=Object.keys(params||{}).map(function(k){return k+'='+encodeURIComponent(params[k])}).join('&'); return fetch('https://api.netatmo.com/api/'+path+(q?'?'+q:''),{headers:{Authorization:'Bearer '+t}}).then(function(r){return r.json().then(function(j){if(!r.ok) throw new Error((j&&j.error&&(j.error.message||j.error))||('errore '+r.status)); return j})})})}
+function ntTest(){NT.busy=true; NT.msg='Collegamento a Netatmo…'; schedule();
+  ntApi('homesdata',{}).then(function(j){var hs=(j.body&&j.body.homes)||[], mods=[]; hs.forEach(function(h){(h.modules||[]).forEach(function(m){mods.push({home:h.id,id:m.id,type:m.type,name:m.name||'',bridge:m.bridge||''})})}); NT.mods=mods; NT.msg='Collegato: '+hs.length+' casa, '+mods.length+' moduli. Provo a leggere i consumi…'; schedule();
+    var din=mods.filter(function(m){return /din|contatore|generale/i.test(m.name)&&m.bridge})[0]||mods.filter(function(m){return m.bridge&&/NLPC|NLE|NLPM|NLPO/i.test(m.type)})[0];
+    if(!din){NT.busy=false; NT.msg+=' Nessun misuratore trovato.'; schedule(); return}
+    var d1=Math.floor(Date.now()/1000), d0=d1-2*86400, T=['sum_energy_elec','sum_energy_buy_from_grid','sum_energy_elec$0','sum_energy_elec$1'], out=[];
+    return T.reduce(function(p,ty){return p.then(function(){return ntApi('getmeasure',{device_id:din.bridge,module_id:din.id,scale:'1day',type:ty,date_begin:d0,date_end:d1}).then(function(r){out.push(ty+': '+JSON.stringify(r.body).slice(0,120))}).catch(function(e){out.push(ty+': '+e.message)})})},Promise.resolve()).then(function(){NT.busy=false; NT.msg='Collegato. Misuratore "'+din.name+'" ('+din.type+'). '+out.join(' | '); schedule()})
+  }).catch(function(e){NT.busy=false; NT.msg='Errore: '+e.message+(/fetch|load|network/i.test(e.message)?' (il browser non raggiunge Netatmo)':''); schedule()})}
+function ntSection(){var c=ntCfg(), ok=!!(c.id&&c.sec&&c.rt);
+  return '<h2>Netatmo energia</h2><div class="card ntc"><p class="sub" style="margin:0 0 10px">Per avere nello Storico gli stessi kWh dell’app Netatmo. I dati restano nel tuo account di Home Assistant.</p>'+
+    '<div class="field">Client ID<input type="text" id="nt-id" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="'+(c.id?'salvato ••••':'incolla qui')+'"></div>'+
+    '<div class="field">Client secret<input type="text" id="nt-sec" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="'+(c.sec?'salvato ••••':'incolla qui')+'"></div>'+
+    '<div class="field">Refresh token<input type="text" id="nt-rt" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="'+(c.rt?'salvato ••••':'incolla qui')+'"></div>'+
+    '<div class="row" style="margin-top:10px"><button class="btn pri" data-act="ntsave">Salva</button><button class="btn" data-act="nttest"'+(ok&&!NT.busy?'':' disabled')+'>Prova collegamento</button>'+(ok?'<button class="btn" data-act="ntdel">Cancella</button>':'')+'</div>'+
+    (NT.msg?'<p class="sub ntmsg" style="margin-top:10px;word-break:break-word">'+esc(NT.msg)+'</p>':'')+'</div>'}
+var _vSet0=vSettings; vSettings=function(){return _vSet0()+ntSection()};
+document.addEventListener('click',function(e){var b=e.target.closest('[data-act="ntsave"],[data-act="nttest"],[data-act="ntdel"]'); if(!b) return; e.stopPropagation(); var a=b.getAttribute('data-act');
+  if(a==='ntsave'){var c=Object.assign({},ntCfg()), v=function(id){var x=document.getElementById(id); return x?x.value.trim():''}; if(v('nt-id')) c.id=v('nt-id'); if(v('nt-sec')) c.sec=v('nt-sec'); if(v('nt-rt')){c.rt=v('nt-rt'); c.at=null; c.exp=0} CFG.ntx=c; saveCfg(); document.activeElement&&document.activeElement.blur&&document.activeElement.blur(); NT.msg='Salvato.'; toast('Dati Netatmo salvati'); render(); return}
+  if(a==='nttest'){ntTest(); return}
+  if(a==='ntdel'){S.confirm=function(){CFG.ntx={}; saveCfg(); NT.msg='Dati Netatmo cancellati.'; render()}; openSheet('confirm',{title:'Cancellare i dati Netatmo?',text:'Nido smetterà di leggere i kWh da Netatmo.',ok:'Cancella'})}},true);
 })();
