@@ -448,6 +448,7 @@ function sheetDetail(id){
     h+='<div class="big" style="font-size:28px">'+esc(label(id))+'</div>'+alarmBtns(id)+'';
   }
   var _w=pwOf(id), _t=tdOf(id); if(_w!=null||_t!=null){ h+='<h4>Consumi</h4><div class="card">'+(_w!=null?'<div class="field">Potenza adesso<span class="m">'+fW(_w)+'</span></div>':'')+(_t!=null?'<div class="field">Consumo di oggi<span class="m">'+fK(_t)+'</span></div>':'')+'</div>'; }
+  if(S.sheet&&S.sheet.quick) return h+'<button class="btn" style="width:100%;margin-top:10px" data-act="sheet-full">Altre impostazioni</button>'; /*v272 tocco lungo dai Preferiti: solo comandi*/
   h+='<h4>Personalizza</h4><div class="card">';
   h+='<div class="field">Nome<input type="text" data-in="ent-name" data-id="'+id+'" value="'+esc(c.name||'')+'" placeholder="'+esc(name(id,room))+'"></div>';
   h+='<div class="field">Stanza<select data-in="ent-room" data-id="'+id+'">'+roomOptions(areaOf(id))+'</select></div>';
@@ -511,6 +512,7 @@ document.addEventListener('click',function(e){
     case 'more': openSheet('more',null,false); break;
     case 'lights': openSheet('lights',null,true); break;
     case 'lkopen': openSheet('lk',id,true); break;
+    case 'sheet-full': if(S.sheet){S.sheet.quick=0; renderSheet()} break;
     case 'lk': var ls=el.dataset.s; call(id.split('.')[0]==='lock'?'lock':'cover',ls,{entity_id:id}); closeSheet(); toast(name(id,'_lk')+': '+el.textContent); break;
     case 'lights-off': var lo=litLights(); if(!lo.length) break; S.confirm=function(){call('homeassistant','turn_off',{entity_id:lo.map(eff)})}; openSheet('confirm',{title:'Spegnere '+lo.length+(lo.length===1?' luce':' luci')+'?',text:'Si spengono tutte le luci accese in casa.',ok:'Spegni'}); break;
     case 'door': if(isOn(id)) call('cover','close_cover',{entity_id:id}); else { S.confirm=function(){call('cover','open_cover',{entity_id:id})}; openSheet('confirm',{title:'Aprire '+name(id,'_lk')+'?',text:'La porta verrà aperta.',ok:'Apri'}); } break;
@@ -558,7 +560,7 @@ var lp={t:null,x:0,y:0,fired:false};
 document.addEventListener('pointerdown',function(e){
   var el=e.target.closest('.tile,.fav,.bfv'); if(!el||e.target.closest('.cv')) return;
   lp.x=e.clientX; lp.y=e.clientY; lp.fired=false; clearTimeout(lp.t);
-  lp.t=setTimeout(function(){lp.fired=true; if(navigator.vibrate)navigator.vibrate(10); openSheet('detail',el.dataset.id,true)},480);
+  lp.t=setTimeout(function(){lp.fired=true; if(navigator.vibrate)navigator.vibrate(10); openSheet('detail',el.dataset.id,true); if(el.classList.contains('bfv')){S.sheet.quick=1; renderSheet()}},480);
 });
 document.addEventListener('pointermove',function(e){if(lp.t&&(Math.abs(e.clientX-lp.x)>8||Math.abs(e.clientY-lp.y)>8)){clearTimeout(lp.t);lp.t=null}});
 ['pointerup','pointercancel','scroll'].forEach(function(n){document.addEventListener(n,function(){clearTimeout(lp.t);lp.t=null},true)});
@@ -581,7 +583,7 @@ function eff(id){var s=S.states[id]; if(okS(s)) return id; var t=twinOf(id); ret
 P.up='<path d="m6 15 6-6 6 6"/>'; P.down='<path d="m6 9 6 6 6-6"/>'; P.stop='<rect x="7" y="7" width="10" height="10" rx="2"/>';
 P.sofa='<path d="M4 11V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3"/><path d="M2 13a2 2 0 0 1 4 0v2h12v-2a2 2 0 0 1 4 0v5H2z"/><path d="M5 18v2M19 18v2"/>';
 P.kitchen='<path d="M3 10h18M5 10v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8M8 6.5c0-1 1-1.2 1-2.5M12 6.5c0-1 1-1.2 1-2.5M16 6.5c0-1 1-1.2 1-2.5"/>';
-P.bath='<path d="M3 12h18v3a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5v-3zM6 12V5.5a2 2 0 0 1 3.6-1.2M7 20l-1 2M17 20l1 2"/>';
+P.drop='<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>';P.bath='<path d="M3 12h18v3a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5v-3zM6 12V5.5a2 2 0 0 1 3.6-1.2M7 20l-1 2M17 20l1 2"/>';
 P.bed='<path d="M2 19V5M2 15h20v4M22 15v-3a3 3 0 0 0-3-3h-8v6"/><circle cx="6.5" cy="11.5" r="2"/>';
 P.desk='<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>';
 P.garage='<path d="M3 21V9l9-6 9 6v12M7 21v-9h10v9M7 15h10M7 18h10"/>';
@@ -1360,6 +1362,15 @@ document.addEventListener('pointermove',function(e){if(e.pointerType!=='mouse') 
 
 /*ATTN*/
 function agoMin(ts){var m=Math.round((Date.now()-Date.parse(ts))/60000); return m<1?'adesso':m<60?'da '+m+' min':'da '+Math.floor(m/60)+' h'+(m%60?' '+(m%60)+' min':'')}
+/*v272 avvisi urgenti (solo quando serve, non pop-up): perdita d'acqua, batteria critica, serrature/allarme non in linea*/
+function urgList(){var U=[];
+  Object.keys(S.states).forEach(function(id){var s=S.states[id], a=s.attributes||{}; if(id.indexOf('binary_sensor.')!==0||/_precedente_matter$/.test(id)) return;
+    if(a.device_class==='moisture'&&s.state==='on') {var ar=areaOf(id); U.push(['al','drop',"Perdita d'acqua"+(ar?' in '+esc(roomName(ar).toLowerCase()):''),'view','alarm'])}
+    if(a.device_class==='battery'&&s.state==='on'&&/critic/i.test(id+' '+(a.friendly_name||''))) U.push(['wa','batt3','Batteria quasi finita: '+esc(rawName(id).replace(/ ?batter.*$/i,'')),'view','settings'])});
+  LOCKS.forEach(function(l){var s=S.states[l[0]]; if(s&&s.state==='unavailable') U.push(['wa','wifi',l[1]+' non in linea','lkopen',l[0]])});
+  var al=M.security.filter(function(id){return kind(id)==='alarm'&&S.states[id]})[0]; if(al&&S.states[al].state==='unavailable') U.push(['wa','wifi','Allarme non in linea','view','alarm']);
+  return U}
+function urgChips(){var U=[]; try{U=urgList()}catch(e){} return U.map(function(a){return '<button class="prs urg '+a[0]+'" '+(a[3]==='lkopen'?'data-act="lkopen" data-id="'+a[4]+'"':'data-act="view" data-v="'+a[4]+'"')+'>'+svg(a[1])+a[2]+'</button>'}).join('')}
 function attnBar(){var A=[];
   try{
   var al=M.security.filter(function(id){return kind(id)==='alarm'&&S.states[id]})[0]; if(al&&S.states[al].state==='triggered') A.push(['al','alarm','Allarme scattato!','view','alarm']);
@@ -1367,6 +1378,7 @@ function attnBar(){var A=[];
     if(s.state==='open'||s.state==='opening') A.push(['al',l[0].indexOf('cover.')===0?'garage':'unlock',nm+' aperto','lkopen',l[0],agoMin(s.last_changed)]);
     var dc=DOORC[l[0]]&&S.states[DOORC[l[0]]]; if(dc&&dc.state==='on') A.push(['wa','door',nm+': porta aperta','lkopen',l[0],agoMin(dc.last_changed)])});
   var av=S.states[AV]; if(av&&av.state==='error') A.push(['al','vacuum','Ambrogio in errore','view','vacuum']);
+  urgList().forEach(function(u){A.push(u)}); /*v272*/
   var low=ringList().filter(function(x){var b=wsv(x.bat); return b!=null&&b<25}); if(low.length) A.push(['wa','alarm',low.length===1?'Batteria bassa: '+esc(low[0].name):low.length+' sensori con batteria bassa','view','alarm']);
   }catch(e){}
   if(!A.length) return '';
@@ -1431,7 +1443,8 @@ function homeTopNow(){var Q='quadro_elettrico', LKS={}; Object.keys(LKIDS).forEa
   var mx=R[0].w; return '<div class="entr">'+R.map(function(x){var ar=areaOf(x.id); return '<div class="ent"><div><span>'+esc(name(x.id,ar===Q?Q:ar))+'</span><b>'+fW(x.w)+'</b></div><i><u style="width:'+Math.max(4,Math.round(x.w/mx*100))+'%"></u></i></div>'}).join('')+'</div>'}
 function f2k(v){return (Math.round(v*100)/100).toFixed(2).replace('.',',')}
 /*BENTO home (v128)*/
-function presSun(){var pr=presRow(), su=S.states['sun.sun'], c=''; if(su){var r=Date.parse(su.attributes.next_rising), st=Date.parse(su.attributes.next_setting); if(!isNaN(r)&&!isNaN(st)){var up=st<r; c='<span class="prs sunc">'+svg(up?'moon':'sun')+(up?'tramonto ':'alba ')+hm(up?st:r)+'</span>'}}
+function presSun(){var pr=presRow(), su=S.states['sun.sun'], c='', ug=isIpad()?urgChips():''; if(su){var r=Date.parse(su.attributes.next_rising), st=Date.parse(su.attributes.next_setting); if(!isNaN(r)&&!isNaN(st)){var up=st<r; c+='<span class="prs sunc">'+svg(up?'moon':'sun')+(up?'tramonto ':'alba ')+hm(up?st:r)+'</span>'}}
+  if(ug) pr=pr?pr.replace('<div class="prow">','<div class="prow">'+ug):'<div class="prow">'+ug+'</div>';
   if(!c) return pr; return pr?pr.slice(0,-6)+c+'</div>':'<div class="prow">'+c+'</div>'}
 var IPAD_FAV=['switch.faretti_cucina','switch.led_piano'];
 function isIpad(){var u=navigator.userAgent||''; return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)}
@@ -1460,8 +1473,8 @@ function vHome(){
   h+=B('b-clk sp2',clockBlock(tin,tout),'data-act="wxs"');
   // allarme
   var al=M.security.filter(function(id){return kind(id)==='alarm'&&S.states[id]})[0];
-  if(al){var as=S.states[al].state, AL={disarmed:'Disinserito',armed_home:'Inserito in casa',armed_away:'Inserito fuori',armed_night:'Notte',arming:'Inserimento…',pending:'In attesa…',triggered:'ALLARME!'}, opn=LOCKS.filter(function(l){return S.states[l[0]]&&isOn(l[0])}).length;
-    var ALH=B('b-al sp2 '+(as==='triggered'?'alrt':as==='disarmed'?'off':'arm'),L('ALLARME')+'<b>'+(AL[as]||esc(as))+'</b><span class="bs">'+(as==='triggered'?'controlla subito':opn?opn+(opn===1?' serratura aperta':' serrature aperte'):'tutto tranquillo')+'</span>','data-act="view" data-v="alarm"'); h+=ALH}
+  if(al){var as=S.states[al].state, AL={disarmed:'Disinserito',armed_home:'Inserito in casa',armed_away:'Inserito fuori',armed_night:'Notte',arming:'Inserimento…',pending:'In attesa…',triggered:'ALLARME!'}, opL=LOCKS.filter(function(l){return S.states[l[0]]&&isOn(l[0])}), opn=opL.length; /*v272 nome della serratura aperta, tocco = foglio serratura (con conferma)*/
+    var ALH=B('b-al sp2 '+(as==='triggered'?'alrt':as==='disarmed'?'off':'arm'),L('ALLARME')+'<b>'+(AL[as]||esc(as))+'</b><span class="bs">'+(as==='triggered'?'controlla subito':opn?'':'tutto tranquillo')+(as!=='triggered'&&opn?opL.slice(0,2).map(function(l){return '<u class="alk" data-act="lkopen" data-id="'+l[0]+'">'+esc(l[1])+' '+esc(label(l[0]).toLowerCase())+'</u>'}).join(', ')+(opn>2?' +'+(opn-2):''):'')+'</span>','data-act="view" data-v="alarm"'); h+=ALH}
   // termostato
   var ll=litLights(); h+=B('b-lt'+(ll.length?' on gon':''),L('LUCI')+'<b>'+(ll.length?ll.length:'Spente')+(ll.length?'<em> accese</em>':'')+'</b><span class="bs">'+(ll.length?esc(ll.slice(0,2).map(function(id){return name(id)}).join(', '))+(ll.length>2?'…':''):'tutto spento')+'</span>','data-act="lights"');
   // ambrogio + elettrodomestici
@@ -1599,11 +1612,12 @@ function isBatDev(id){var b=id.replace(/^update\./,'').replace(/_firmware(_updat
 function updErr(er){var m=String((er&&(er.message||er.error&&er.error.message))||er||''); if(/did not respond|wake it up/i.test(m)) return 'Il sensore non ha risposto: premi il tasto e riprova subito'; if(/already in progress/i.test(m)) return 'Aggiornamento già in corso'; return 'Non riuscito'}
 
 /*THCARD v151*/
+function thIdle(cur,t){return cur!=null&&t!=null&&cur>=t-0.05?'Ok':'Ferma'} /*v272 al posto di "Pausa"*/
 var THP=null,THT=null;
 function thPt(f,r){var a=(150+240*f)*Math.PI/180; return [(50+r*Math.cos(a)).toFixed(1),(50+r*Math.sin(a)).toFixed(1)]}
 function thCard(th,cur,tg,heat){var a=th.attributes, mn=10, mx=30, t=THP!=null?THP:tg, fr=function(v){return Math.max(0,Math.min(1,(v-mn)/(mx-mn)))};
   var arc='M'+thPt(0,40).join(' ')+' A40 40 0 1 1 '+thPt(1,40).join(' '), pc=cur!=null?fr(cur)*100:0, mk=t!=null?thPt(fr(t),40):null;
-  var bo=boostOn(), off=th.state==='off', pm=a.preset_mode, st=bo?'Boost':off?'Spento':heat?'Scalda':'Pausa';
+  var bo=boostOn(), off=th.state==='off', pm=a.preset_mode, st=bo?'Boost':off?'Spento':heat?'Scalda':thIdle(cur,t);
   var md=bo?(boostLeft()!=null?'ancora '+boostLeft()+' min':'Boost attivo'):pm==='away'?'Fuori casa':pm==='frost_guard'?'Antigelo':pm==='manual'?'Manuale':th.state==='auto'||pm==='schedule'?'Programma':'Manuale';
   var g='<svg class="thg" viewBox="0 4 100 74"><path d="'+arc+'" pathLength="100" class="tht"/>'+(cur!=null?'<path d="'+arc+'" pathLength="100" class="thf" stroke-dasharray="'+pc.toFixed(1)+' 200"/>':'')+(mk?'<circle cx="'+mk[0]+'" cy="'+mk[1]+'" r="5.5" class="thm"/>':'')+'</svg>';
   return '<div class="thh"><small class="bl">TERMOSTATO</small>'+'<em class="thst">'+st+'</em></div><div class="thw">'+g+'<div class="thc"><b>'+(cur!=null?fmt(cur)+'°':'—')+'</b><small>'+esc(md)+'</small></div></div>'+
@@ -2093,7 +2107,7 @@ function ambSub(st,short){var g=function(k){var x=S.states[AP+k]; return x&&x.st
   return 'ultima pulizia '+(n===0?'oggi alle '+d.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}):n===1?'ieri':n<7?d.toLocaleDateString('it-IT',{weekday:'long'}):d.toLocaleDateString('it-IT',{day:'numeric',month:'short'}))}
 
 /*v235 TERMOSTATO COMPATTO iPhone (con purificatore sotto)*/
-function thMini(th,cur,tg,heat){var a=th.attributes, t=THP!=null?THP:tg, bo=boostOn(), off=th.state==='off', st=bo?'Boost':off?'Spento':heat?'Scalda':'Pausa';
+function thMini(th,cur,tg,heat){var a=th.attributes, t=THP!=null?THP:tg, bo=boostOn(), off=th.state==='off', st=bo?'Boost':off?'Spento':heat?'Scalda':thIdle(cur,t);
   return '<div class="tcm'+(heat||bo?' gon':'')+'" data-act="hc-th"><div class="thh"><small class="bl">TERMOSTATO</small><em class="thst">'+st+'</em></div>'+
     '<div class="tcr"><b>'+(cur!=null?fmt(cur)+'°':'—')+'</b>'+(bo?'<span class="tcb">'+(boostLeft()!=null?'ancora '+boostLeft()+' min':'attivo')+'</span><button class="tbtn thoff" data-act="boost">Spegni</button>':'<button class="thb" data-th="-1" aria-label="Abbassa">−</button><span class="tct">'+(t!=null?fmt(t)+'°':'—')+'</span><button class="thb" data-th="1" aria-label="Alza">+</button>')+'</div></div>'}
 

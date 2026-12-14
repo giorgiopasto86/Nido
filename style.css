@@ -1983,3 +1983,32 @@ html[data-mode=dark] .b-en .ent>div{color:#aeaeb2}
   .bmid2 .apg>div>span{min-width:0}
 }
 @container (min-width:720px){.bmid2 .apg.n1 .apsb{white-space:normal}.bmid2 .apg.n2>div.on{padding-left:14px!important}.bmid2 .apg.n1>div.on>span{flex:1}}
+/*v272 Home: allarme con nome serratura, avvisi urgenti, scene tutte visibili su iPhone*/
+.b-al .alk{text-decoration:none;font-weight:600;cursor:pointer;border-bottom:1px dashed currentColor}
+.prs.urg{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:600;padding:6px 12px;border-radius:999px;white-space:nowrap;flex:none}
+.prs.urg svg{width:14px;height:14px}
+.prs.urg.al{background:#fbe9e7;color:#b3261e}.prs.urg.wa{background:#fdf1dc;color:#9a5b00}
+html[data-mode=dark] .prs.urg.al{background:#3a1d1b;color:#ff8a80}html[data-mode=dark] .prs.urg.wa{background:#3a2c12;color:#ffc86b}
+@container (max-width:559px){
+  .b-sc .bchips{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px;overflow:hidden}
+  .b-sc .bchip{flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:5px 2px;font-size:10.5px;text-align:center;min-width:0}
+  .b-sc .bchip>:first-child{width:24px;height:24px}
+  .b-sc .bchip>svg:first-child{padding:5px}
+  .b-sc .bchip span{max-width:100%;line-height:1.15}
+}
+@container (max-width:559px){
+  .b-sc .bchip{gap:2px;padding:3px 2px;font-size:10px}
+  .b-sc .bchip>:first-child{width:20px;height:20px}
+  .b-sc .bchip>svg:first-child{padding:4px}
+}
+@container (max-width:559px){.b-sc .bchip{padding:2px 2px 1px}.b-sc .bchip span{line-height:1.05}}
+@container (max-width:559px){.b-sc .bchip{padding:3px 2px 2px}}
+@container (max-width:559px){
+  .b-sc .bchip>:first-child{display:none}
+  .b-sc .bchip{min-height:42px;padding:3px 3px;font-size:11.5px}
+  .b-sc .bchip span{white-space:normal;overflow:visible;line-height:1.15;word-break:normal}
+}
+@container (max-width:559px){.b-sc .bchip{min-height:32px;padding:2px 3px}}
+@container (max-width:559px){.b-sc .bchip{min-height:34px}}
+@container (max-width:559px){.b-sc .bchip{font-size:10.5px;letter-spacing:-.1px}.b-sc .bchip span{overflow:hidden}}
+@container (max-width:559px){.b-sc .bchip span{text-overflow:clip;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}}
