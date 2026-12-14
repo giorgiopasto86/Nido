@@ -1529,9 +1529,11 @@ function vNet(){
   return h}
 function kbs(v){if(v==null) return '—'; return v>=1024?fmt(v/1024)+' MB/s':fmt(Math.round(v*10)/10)+' kB/s'}
 function gbs(b){if(b==null||isNaN(b)) return '—'; var g=b/1073741824; return g>=1024?fmt(Math.round(g/1024*100)/100)+' TB':fmt(Math.round(g))+' GB'}
-function netClients(){var o=Object.keys(S.states).filter(function(id){return /^device_tracker\.(family_room|study_room|garage)_deco_./.test(id)&&S.states[id].state==='home'});
-  var by={}; o.forEach(function(id){var d=DECOS.filter(function(x){return id.indexOf(x[0]+'_deco_')===15})[0]; var k=d?d[1]:'Altro'; (by[k]=by[k]||[]).push(S.states[id].attributes.friendly_name||id)});
-  return '<h3>Dispositivi collegati</h3>'+Object.keys(by).map(function(k){return '<div class="ncl"><small class="bl">'+k.toUpperCase()+' · '+by[k].length+'</small><div>'+by[k].sort().map(function(n){return '<span>'+esc(n)+'</span>'}).join('')+'</div></div>'}).join('')}
+function netClients(){ /*v264: raggruppa per il Deco a cui il dispositivo è collegato ORA (attributo deco_device), non per il nome dell'entità*/
+  var o=Object.keys(S.states).filter(function(id){var x=S.states[id], a=x.attributes||{}; return /^device_tracker\./.test(id)&&x.state==='home'&&a.source_type==='router'&&a.device_type!=='deco'&&(a.deco_device||/^device_tracker\.(family_room|study_room|garage)_deco_./.test(id))});
+  var by={}; o.forEach(function(id){var a=S.states[id].attributes, dd=String(a.deco_device||'').toLowerCase().replace(/\s+/g,'_'), d=DECOS.filter(function(x){return x[0]===dd})[0]; var k=d?d[1]:(a.deco_device||'Altro'); (by[k]=by[k]||[]).push(a.friendly_name||id)});
+  var ord=DECOS.map(function(d){return d[1]}), ks=Object.keys(by).sort(function(a,b){var i=ord.indexOf(a), j=ord.indexOf(b); return (i<0?99:i)-(j<0?99:j)});
+  return '<h3>Dispositivi collegati</h3>'+ks.map(function(k){return '<div class="ncl"><small class="bl">'+k.toUpperCase()+' · '+by[k].length+'</small><div>'+by[k].sort().map(function(n){return '<span>'+esc(n)+'</span>'}).join('')+'</div></div>'}).join('')}
 document.addEventListener('click',function(e){var el=e.target.closest('[data-act="netcl"]'); if(el) openSheet('netcl',null,true);
   var nb=e.target.closest('[data-act="nasbtn"]'); if(nb){var b=nb.getAttribute('data-b'), T={reboot:['Riavviare il NAS?','Il NAS si riavvia e per qualche minuto file e backup non saranno raggiungibili.','Riavvia'],shutdown:['Spegnere il NAS?','Il NAS si spegne. Per riaccenderlo serve il tasto fisico o la riaccensione da rete.','Spegni']}[b];
     S.confirm=function(){call('button','press',{entity_id:'button.ugreen_nas_power_action_'+b}).then(function(){toast(b==='reboot'?'Riavvio del NAS inviato':'Spegnimento del NAS inviato')})}; openSheet('confirm',{title:T[0],text:T[1],ok:T[2]})}});
