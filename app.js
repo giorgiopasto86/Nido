@@ -2392,24 +2392,27 @@ function chkTip(d){var t=((d.name_by_user||d.name||'')+' '+(d.manufacturer||'')+
   if(/purific|airpurifier/.test(t)) return 'controlla che sia in corrente';
   return 'controlla corrente o batterie'}
 function chkIc(d){var t=((d.name_by_user||d.name||'')+' '+(d.model||'')).toLowerCase(); return /stampant|printer|envy/.test(t)?'plug':/clima|sensibo/.test(t)?'fan':/deco|router/.test(t)?'wifi':/purific/.test(t)?'fan':/presa|outlet|plug/.test(t)?'plug':/hub|bridge/.test(t)?'nas':'wifi'}
-function chkData(){var U=[], B=[], H=[]; if(!ALLST||!S.reg||!S.devs) return null; var ign=CFG.remIgn||[], by={};
+function chkOff(d){return /stampant|printer|envy|sensibo|clima|cdz|condiz|air_conditioner/i.test((d.name_by_user||d.name||'')+' '+(d.manufacturer||'')+' '+(d.model||''))}
+function chkData(){var U=[], B=[], H=[], Z=[]; if(!ALLST||!S.reg||!S.devs) return null; var ign=CFG.remIgn||[], by={};
   Object.keys(S.reg).forEach(function(ei){var e=S.reg[ei]; if(e.di) (by[e.di]=by[e.di]||[]).push(ei)});
   Object.keys(by).forEach(function(di){var d=S.devs[di]; if(!d||d.disabled_by||d.entry_type==='service') return; var nm=(d.name_by_user||d.name||'').trim(); if(!nm||DPBAN.test(nm)||/^vin:|ford/i.test(nm+' '+(d.manufacturer||''))) return;
-    var st=by[di].map(function(ei){return ALLST[ei]}).filter(Boolean); if(!st.length) return;
+    var st=by[di].map(function(ei){return ALLST[ei]}).filter(Boolean).filter(function(x){return !/^(button|update|event|scene|image)\./.test(x.entity_id)}); if(!st.length) return; /*v280: i pulsanti (es. Identifica) sono sempre "sconosciuti": non contano*/
     var un=st.filter(function(x){return x.state==='unavailable'}), bad=st.every(function(x){return x.state==='unavailable'||x.state==='unknown'});
+    if(bad&&/deco/i.test(nm)&&Object.keys(ALLST).some(function(k){var x=ALLST[k]; return k.indexOf('device_tracker.')===0&&x.state==='home'&&(x.attributes.friendly_name||'').toLowerCase()===nm.toLowerCase()})) return; /*Deco: se il router risulta collegato, va bene*/
     var o={di:di,d:d,nm:nm,room:d.area_id?roomName(d.area_id):''};
-    if(bad&&un.length){var lc=Math.max.apply(null,st.map(function(x){return +new Date(x.last_changed)})), age=Date.now()-lc; if(age<1800000) return; o.age=age; (ign.indexOf(di)>=0?H:U).push(o); return}
+    if(bad&&un.length){var lc=Math.max.apply(null,st.map(function(x){return +new Date(x.last_changed)})), age=Date.now()-lc; if(age<1800000) return; o.age=age; (ign.indexOf(di)>=0?H:chkOff(d)?Z:U).push(o); return}
     var bs=st.filter(function(x){var a=x.attributes||{}; return a.device_class==='battery'&&x.state!=='unavailable'&&x.state!=='unknown'}), bb=bs.filter(function(x){return x.entity_id.indexOf('binary_sensor.')===0}), bn=bs.filter(function(x){return x.entity_id.indexOf('binary_sensor.')<0&&!isNaN(parseFloat(x.state))});
     var pc=bn.length?Math.min.apply(null,bn.map(function(x){return parseFloat(x.state)})):null, crit=bb.some(function(x){return x.state==='on'});
     if(crit||(pc!==null&&pc<20)){o.pc=pc; o.crit=crit; (ign.indexOf(di)>=0?H:B).push(o)}});
   U.sort(function(a,b){return b.age-a.age}); B.sort(function(a,b){return (a.pc==null?-1:a.pc)-(b.pc==null?-1:b.pc)});
-  return {U:U,B:B,H:H}}
+  Z.sort(function(a,b){return a.nm.localeCompare(b.nm)}); return {U:U,B:B,H:H,Z:Z}}
 function vCheck(){var c=chkData(); if(!c){try{ALLT=0; loadAll()}catch(e){} return pageHead('Da controllare','Controllo i dispositivi…')}
   var n=c.U.length+c.B.length, h=pageHead('Da controllare',n?(c.U.length?c.U.length+(c.U.length===1?' non risponde':' non rispondono'):'')+(c.U.length&&c.B.length?' · ':'')+(c.B.length?c.B.length+' batteri'+(c.B.length===1?'a':'e')+' bass'+(c.B.length===1?'a':'e'):''):'Tutto risponde');
   var row=function(o,cls,ic,right,sub){return '<div class="arow chkr"><span class="eic '+cls+'">'+svg(ic)+'</span><span class="enm">'+esc(o.nm)+'<small>'+[o.room,sub].filter(Boolean).map(esc).join(' · ')+'</small></span><span class="chkrt"><span class="ast '+cls+'">'+right+'</span><button class="lnk chkh" data-act="chkign" data-id="'+o.di+'">Nascondi</button></span></div>'};
   if(c.U.length) h+='<h2>Non rispondono<small>'+c.U.length+'</small></h2><div class="ecard">'+c.U.map(function(o){return row(o,'al',chkIc(o.d),'da '+agoTxt(o.age)+'+',chkTip(o.d))}).join('')+'</div>';
   if(c.B.length) h+='<h2>Batterie basse<small>'+c.B.length+'</small></h2><div class="ecard">'+c.B.map(function(o){return row(o,'wa','alarm',o.pc!=null?Math.round(o.pc)+'%':'scarica','da cambiare presto')}).join('')+'</div>';
   if(!n) h+='<div class="card" style="padding:18px;text-align:center"><b>Tutti i dispositivi rispondono</b><p class="sub">Nessuna batteria da cambiare</p></div>';
+  if(c.Z.length) h+='<h2>Spenti, è normale<small>'+c.Z.length+'</small></h2><div class="ecard">'+c.Z.map(function(o){return '<div class="arow chkr"><span class="eic na">'+svg(chkIc(o.d))+'</span><span class="enm">'+esc(o.nm)+'<small>'+esc([o.room,chkTip(o.d)].filter(Boolean).join(' · '))+'</small></span><span class="chkrt"><span class="ast na">spento</span></span></div>'}).join('')+'</div>';
   if(c.H.length) h+='<h2>Nascosti<small>'+c.H.length+'</small></h2><div class="ecard">'+c.H.map(function(o){return '<div class="arow chkr"><span class="eic na">'+svg('wifi')+'</span><span class="enm">'+esc(o.nm)+'<small>'+esc(o.age?'non risponde':'batteria bassa')+'</small></span><span class="chkrt"><button class="lnk chkh" data-act="chkshow" data-id="'+o.di+'">Mostra</button></span></div>'}).join('')+'</div>';
   h+='<p class="sub" style="margin:10px 4px">"da 38 ore+" vuol dire almeno da quel tempo: Home Assistant conta da quando si è riavviato.</p>';
   return h}
