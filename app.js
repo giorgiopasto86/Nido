@@ -392,7 +392,7 @@ function vSettings(){
 
 /* ---------------- SHEETS ---------------- */
 function openSheet(type,id,live){S.sheet={type:type,id:id,live:!!live}; $('#sheet').className=type==='cam'?'wide':'';renderSheet();$('#sheet-wrap').classList.remove('hidden')}
-function closeSheet(){camStop();document.querySelectorAll('#sheet img.strm').forEach(function(i){i.src='data:image/gif;base64,R0lGODlhAQABAAAAACw='});S.sheet=null; setTimeout(function(){try{camQRun()}catch(e){}},300);$('#sheet-wrap').classList.add('hidden');$('#sheet').innerHTML='';schedule()}
+function closeSheet(){camStop();setTimeout(function(){try{lvMount()}catch(e){}},400);document.querySelectorAll('#sheet img.strm').forEach(function(i){i.src='data:image/gif;base64,R0lGODlhAQABAAAAACw='});S.sheet=null; setTimeout(function(){try{camQRun()}catch(e){}},300);$('#sheet-wrap').classList.add('hidden');$('#sheet').innerHTML='';schedule()}
 function renderSheet(){
   var sh=S.sheet; if(!sh) return;
   var a=document.activeElement; if(S.drag||(a&&a.closest&&a.closest('#sheet')&&(a.type==='text'||a.type==='range'))) return;
@@ -1032,6 +1032,44 @@ function bonnyHalf(){var b=bonnyInfo(); if(!b) return '';
   var sh=function(t){return /filtro/i.test(t)?'Cambia filtro':/manca l'acqua/i.test(t)?'Manca acqua':/offline/i.test(t)?'Offline':/quasi finite/i.test(t)?'Crocchine finite':/essiccante/i.test(t)?'Essiccante':/^Crocchine: /.test(t)?'Errore crocchine':/^Fontanella: /.test(t)?'Errore fontanella':t};
   var bowl=pn('sensor.'+PD+'riempimento_ciotola');
   return '<div class="thh"><small class="bl">BONNY</small><span class="bnic">'+svg('paw')+'</span></div><b class="bmid '+(b.A.length?(b.bad?'bnr':'bno'):'dwc')+'">'+(b.A.length?'<i class="bndot"></i>':'')+esc(b.A.length?sh(b.A[0][1]):'Tutto ok')+'</b><span class="bs">beve '+(b.dr!=null?b.dr:'—')+(bowl!=null?' · ciotola '+Math.round(bowl)+'%':' · pappa '+b.e+'/'+b.p)+'</span>'}
+/*LIVE TUTTE v278: iPhone, Telecamere = tutte in diretta in una schermata (WebRTC substream, riserva foto ogni 5 s)*/
+var LV={}, LVQ=[], LVT=null, LVF={};
+function phoneCams(){try{return !isIpad()&&matchMedia('(max-width:719px)').matches}catch(e){return false}}
+function lvList(){var l=camList().filter(function(c){return c.ok}); if(S.states[PCAM]&&okS(S.states[PCAM])) l.push({id:PCAM,name:'Ciotola Bonny',ok:true}); return l}
+function vCamsLive(){var l=lvList(), on=Object.keys(LV).filter(function(k){return LV[k].ok}).length;
+  return '<div class="lvhd"><h1>Telecamere</h1><span class="lvst"><i></i>'+(on?on+' in diretta':'collegamento…')+' · '+l.length+'</span></div><div class="lvgrid n'+l.length+'">'+l.map(function(c){return '<div class="lvc" data-act="cam" data-id="'+c.id+'" data-lvslot="'+c.id+'" data-camslot="'+c.id+'"><span>'+esc(c.name.replace(/ (Scorrevol|Trasparen|Fluent|Clear)\w*/i,''))+'</span></div>'}).join('')+'</div>'}
+function lvStop(id){var r=LV[id]; if(!r) return; delete LV[id]; clearTimeout(r.to); try{r.pc&&r.pc.close()}catch(e){} if(r.sub!=null) send({type:'unsubscribe_events',subscription:r.sub}).catch(function(){}); try{r.v.srcObject=null; r.v.remove()}catch(e){}}
+function lvStopAll(){LVQ=[]; Object.keys(LV).forEach(lvStop)}
+function lvStart(id){if(LV[id]||!window.RTCPeerConnection) return; var v=document.createElement('video'); v.autoplay=true; v.muted=true; v.playsInline=true; v.setAttribute('playsinline',''); v.className='lvv';
+  var r={id:id,v:v,sid:null,pend:[],sub:null}; LV[id]=r;
+  r.to=setTimeout(function(){if(LV[id]===r&&!r.ok){LVF[id]=(LVF[id]||0)+1; lvStop(id)}},12000);
+  v.addEventListener('loadeddata',function(){r.ok=true; v.classList.add('on'); lvBadge()},{once:true});
+  send({type:'camera/webrtc/get_client_config',entity_id:id}).catch(function(){return {}}).then(function(cfg){ if(LV[id]!==r) return;
+    var pc=new RTCPeerConnection((cfg&&cfg.configuration)||{}); r.pc=pc; pc.addTransceiver('video',{direction:'recvonly'});
+    pc.ontrack=function(e){if(!v.srcObject) v.srcObject=new MediaStream(); v.srcObject.addTrack(e.track); var p=v.play(); if(p&&p.catch) p.catch(function(){})};
+    pc.onicecandidate=function(e){if(!e.candidate) return; var c=e.candidate.toJSON(); if(r.sid) send({type:'camera/webrtc/candidate',entity_id:id,session_id:r.sid,candidate:c}).catch(function(){}); else r.pend.push(c)};
+    return pc.createOffer().then(function(o){return pc.setLocalDescription(o).then(function(){return o})}).then(function(o){ if(LV[id]!==r) return;
+      return subscribe({type:'camera/webrtc/offer',entity_id:id,offer:o.sdp},function(m){ if(LV[id]!==r) return;
+        if(m.type==='session'){r.sid=m.session_id; r.pend.forEach(function(c){send({type:'camera/webrtc/candidate',entity_id:id,session_id:r.sid,candidate:c}).catch(function(){})}); r.pend=[]}
+        else if(m.type==='answer') pc.setRemoteDescription({type:'answer',sdp:m.answer}).catch(function(){});
+        else if(m.type==='candidate'&&m.candidate) pc.addIceCandidate(m.candidate).catch(function(){});
+        else if(m.type==='error') lvStop(id);
+      }).then(function(sid){r.sub=sid; if(LV[id]!==r) send({type:'unsubscribe_events',subscription:sid}).catch(function(){})});
+    });
+  }).catch(function(){lvStop(id)});
+  lvPlace(id)}
+function lvPlace(id){var r=LV[id], el=document.querySelector('[data-lvslot="'+id+'"]'); if(!r||!el) return; if(r.v.parentNode!==el) el.appendChild(r.v); var p=r.v.play(); if(p&&p.catch) p.catch(function(){})}
+function lvBadge(){var b=document.querySelector('.lvst'); if(b){var n=Object.keys(LV).filter(function(k){return LV[k].ok}).length; b.innerHTML='<i></i>'+(n?n+' in diretta':'collegamento…')+' · '+lvList().length}}
+function lvRun(){clearTimeout(LVT); if(!LVQ.length) return; lvStart(LVQ.shift()); LVT=setTimeout(lvRun,400)}
+function lvMount(){var act=S.view==='cams'&&phoneCams()&&!document.hidden&&!(S.sheet&&S.sheet.type==='cam');
+  if(!act){if(Object.keys(LV).length||LVQ.length) lvStopAll(); return}
+  var ids=lvList().map(function(c){return c.id}); Object.keys(LV).forEach(function(k){if(ids.indexOf(k)<0) lvStop(k)});
+  ids.forEach(function(id){if(LV[id]) lvPlace(id); else if(LVQ.indexOf(id)<0&&(LVF[id]||0)<3) LVQ.push(id)}); if(LVQ.length&&!LVT) {LVT=setTimeout(function(){LVT=null; lvRun()},50)}}
+var _vCams0=vCams; vCams=function(){return phoneCams()?vCamsLive():_vCams0()};
+var _mountCams0=mountCams; mountCams=function(){_mountCams0(); try{lvMount()}catch(e){}};
+document.addEventListener('visibilitychange',function(){try{lvMount()}catch(e){}});
+setInterval(function(){try{if(S.view==='cams'&&phoneCams()) lvMount()}catch(e){}},15000);
+setInterval(function(){try{if(S.view!=='cams'||!phoneCams()||document.hidden||S.sheet) return; lvList().forEach(function(c){var r=LV[c.id]; if(r&&r.ok) return; var el=document.querySelector('[data-lvslot="'+c.id+'"]'); if(!el) return; var im=new Image(); im.alt=''; im.onload=function(){var o=el.querySelector('img'); if(o) el.replaceChild(im,o); else el.insertBefore(im,el.firstChild); camImgs[c.id]=im}; camT=Date.now(); im.src=camUrl(c.id)})}catch(e){}},5000); /*riserva: foto ogni 5 s se la diretta non parte*/
 function ambAct(act,el,id){
   if(act==='amb'){var s=el.dataset.s; if(s==='start'){S.confirm=function(){call('vacuum','start',{entity_id:AV})}; openSheet('confirm',{title:'Avviare Ambrogio?',text:'Il robot parte subito.',ok:'Avvia'})} else {var AMN={pause:'Pausa',return_to_base:'Torna alla base',locate:'Trovalo'}, nm=AMN[s]||s; el.classList.add('sending'); el.disabled=true; var o=el.textContent; el.textContent='Invio…'; toast('Invio comando: '+nm+'…'); send({type:'call_service',domain:'vacuum',service:s,service_data:{entity_id:AV}}).then(function(){toast('✓ Ambrogio ha ricevuto il comando: '+nm)}).catch(function(e){toast('Ambrogio non risponde: '+(e&&e.message||'comando non riuscito'))}).then(function(){setTimeout(function(){el.classList.remove('sending'); el.disabled=false; el.textContent=o},1500)})} return} /*v203 riscontro comandi Ambrogio*/
   if(act==='amb-run'){var nm={'script.ambrogio_solo_aspira':'aspirare tutta la casa','script.ambrogio_aspira_lava':'aspirare e lavare tutta la casa','script.ambrogio_solo_lava':'lavare tutta la casa','script.ambrogio_pulisci_stanze_selezionate':'pulire le stanze selezionate'}[id]||'avviare'; S.confirm=function(){call('script','turn_on',{entity_id:id}).then(function(){toast('Ambrogio parte')})}; openSheet('confirm',{title:'Ambrogio: '+nm+'?',text:'Il robot parte subito.',ok:'Avvia'}); return}
