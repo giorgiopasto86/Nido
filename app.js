@@ -289,7 +289,7 @@ function render(){if(CFG.mode==='sun'||(CFG.mode==='auto'&&isIpad())){var _s=sun
   try{if(v==='home') body=vHome(); else if(v==='rooms') body=S.room?vRoom(S.room):vRooms(); else if(v==='climate') body=vClimate(); else if(v==='cams') body=vCams(); else if(v==='temps') body=vTemps(); else if(v==='energy') body=vEnergy(); else if(v==='covers') body=vCovers(); else if(v==='scenes') body=vScenes(); else if(v==='sceneEdit') body=vSceneEdit(); else if(v==='autoEdit') body=vAutoEdit(); else if(v==='vacuum') body=vAmb(); else if(v==='autos') body=vAutos(); else if(v==='locks') body=vLocks(); else if(v==='alarm') body=vAlarm(); else if(v==='net') body=vNet(); else if(v==='appl') body=vAppl(); else if(v==='hist') body=vHist(); else if(v==='rep') body=vReport(); else body=vSettings();}catch(_err){body='<div class="card" style="margin:16px;padding:14px"><b>Errore in questa pagina</b><p class="sub">'+esc(String(_err&&_err.message||_err))+' · versione '+window.CASA_V+'</p></div>'; console.error(_err)} /*v227*/
   if(v==='panel'){var _r=document.documentElement, _md=sunSt()==='below_horizon'?'dark':'light'; _r.classList.add('panel'); if(_r.dataset.mode!==_md) _r.dataset.mode=_md; $('#app').innerHTML='<main class="pnl">'+vPanel()+'</main>'; return}
   document.documentElement.classList.remove('panel');
-  var _y=scrollY; $('#app').innerHTML=nav()+'<main class="'+(S.edit?'edit':'')+'">'+body+'</main>'; mountCams(); if(_y&&Math.abs(scrollY-_y)>2) scrollTo(0,_y);
+  var _y=scrollY; $('#app').innerHTML=nav()+'<main class="'+(S.edit?'edit':'')+(v!=='home'?' uni':'')+'" data-v="'+v+'">'+body+'</main>'; if(v!=='home') uniWrap(); mountCams(); if(_y&&Math.abs(scrollY-_y)>2) scrollTo(0,_y);
 }
 var NAV=[['home','Casa','home',0],['rooms','Stanze','rooms',0],['covers','Tapparelle','cover',1],['temps','Temperature','climate',1],['energy','Consumi','load',1],['climate','Clima','fan',0],['vacuum','Ambrogio','vacuum',1],['autos','Automazioni','scene',1],['cams','Telecamere','cam',0],['alarm','Allarme','alarm',1],['net','Rete','wifi',1],['hist','Storico luce e gas','load',1],['settings','Impostazioni','settings',1]];
 function nav(){
@@ -410,7 +410,6 @@ function renderSheet(){
   else if(sh.type==='th') h+=thSheet();
   else if(sh.type==='dys') h+=dySheet();
   else if(sh.type==='apl') h+=aplSheet();
-  else if(sh.type==='osp') h+=ospSheet();
   else if(sh.type==='sc-add') h+=sheetScAdd();
   else if(sh.type==='confirm') h+='<h3>'+esc(sh.id.title)+'</h3><p class="sub" style="margin:10px 0 20px">'+esc(sh.id.text)+'</p><div class="row"><button class="btn" data-act="close">Annulla</button><button class="btn dan" data-act="confirm-ok">'+esc(sh.id.ok)+'</button></div>';
   $('#sheet').innerHTML=h;
@@ -790,7 +789,7 @@ function pageHead(t,sub,act){return '<div class="top phead"><div><h1>'+t+'</h1><
 function lkBtns(id){var d=id.split('.')[0]; if(d==='lock') return [['open','Apri'],['lock','Blocca'],['unlock','Sblocca']]; if(/2207182603322261070148e1e99a6ce1/.test(id)) return [['open_cover','Apri'],['close_cover','Chiudi']]; return [['open_cover','Apri']]}
 function lkCol(id){if(na(id)) return 'na'; var st=S.states[id].state; if(st==='open'||st==='opening') return 'al'; if(st==='unlocked'||st==='unlocking') return 'wa'; return 'ok'}
 function lkCard(id){return '<div class="lkc '+lkCol(id)+'" data-act="lkopen" data-id="'+id+'"><span class="ic">'+icon(id)+'</span><span><b>'+esc(name(id,'_lk'))+'</b><small>'+esc(label(id))+'</small></span></div>'}
-function sheetLk(id){return '<h3>'+esc(name(id,'_lk'))+'</h3><p class="sub" style="margin:4px 0 16px">'+esc(label(id))+'</p><div class="lkbig">'+lkBtns(id).map(function(b){return '<button class="lkx '+(b[0]==='open'||b[0]==='open_cover'?'al':b[0]==='unlock'?'wa':'ok')+'" data-act="lk" data-s="'+b[0]+'" data-id="'+id+'">'+b[1]+'</button>'}).join('')+'</div>'+(OSP_DOORS.indexOf(id)>=0?ospBtn():'')+'<div class="row" style="margin-top:10px"><button class="btn" data-act="close">Annulla</button></div>'}
+function sheetLk(id){return '<h3>'+esc(name(id,'_lk'))+'</h3><p class="sub" style="margin:4px 0 16px">'+esc(label(id))+'</p><div class="lkbig">'+lkBtns(id).map(function(b){return '<button class="lkx '+(b[0]==='open'||b[0]==='open_cover'?'al':b[0]==='unlock'?'wa':'ok')+'" data-act="lk" data-s="'+b[0]+'" data-id="'+id+'">'+b[1]+'</button>'}).join('')+'</div><div class="row" style="margin-top:10px"><button class="btn" data-act="close">Annulla</button></div>'}
 function litLights(){var seen={}; return allRoomIds().filter(function(id){if(seen[id]) return false; seen[id]=1; return kind(id)==='light'&&isOn(id)&&!na(id)&&!ecfg(id).hidden})}
 function sheetLights(){var ids=litLights(), g={}, order=[]; ids.forEach(function(id){var r=areaOf(id)||'_none'; if(!g[r]){g[r]=[];order.push(r)} g[r].push(id)}); order.sort(function(a,b){var ia=M.rooms.indexOf(a),ib=M.rooms.indexOf(b); return (ia<0?999:ia)-(ib<0?999:ib)});
   var h='<h3>Luci accese</h3><div class="sub" style="margin:2px 0 12px">'+(ids.length?ids.length+(ids.length===1?' luce accesa':' luci accese')+' in '+order.length+(order.length===1?' stanza':' stanze')+' · tocca per spegnere':'Tutte le luci sono spente')+'</div>';
@@ -1319,7 +1318,7 @@ function homeCards(al,lights,cov,nsh,clim,open){
   return h+'</div>'}
 function homeScenes(){var sc=M.scenes.filter(function(id){var n=rawName(id); return S.states[id]&&!ecfg(id).hidden&&!(n.indexOf(' ')<0&&n.indexOf('_')>=0)}); return sc.filter(function(id){return scActive(id)}).concat(sc.filter(function(id){return !scActive(id)}))}
 function sheetGrp(g){if(g==='sc'){var sc=homeScenes(); return '<h3>Scene</h3><div class="scenes sgrp">'+sc.map(function(id){return '<button class="scene'+(scActive(id)?' on':'')+'" data-act="scene" data-id="'+id+'"><i>'+(scIconOf(id)||(ecfg(id).icon?esc(ecfg(id).icon):svg('scene')))+'</i><span>'+esc(name(id))+'</span></button>'}).join('')+'</div><div class="row" style="margin-top:14px"><button class="btn" data-act="view" data-v="settings">Modifica scene</button></div>'}
-  var lk=LOCKS.map(function(l){return l[0]}).filter(function(id){return S.states[id]}); return '<h3>Serrature</h3><div class="lkrow sgrp">'+lk.map(lkCard).join('')+'</div>'+ospBtn()}
+  var lk=LOCKS.map(function(l){return l[0]}).filter(function(id){return S.states[id]}); return '<h3>Serrature</h3><div class="lkrow sgrp">'+lk.map(lkCard).join('')+'</div>'}
 document.addEventListener('click',function(e){var el=e.target.closest('[data-act="hgrp"]'); if(el) openSheet('grp',el.getAttribute('data-g'),true)});
 document.addEventListener('click',function(e){var el=e.target.closest('[data-act="hc-th"]'); if(el&&!e.target.closest('.thb')&&typeof BST_TH!=='undefined') openSheet('th',null,true)});
 
@@ -1530,9 +1529,11 @@ function vNet(){
   return h}
 function kbs(v){if(v==null) return '—'; return v>=1024?fmt(v/1024)+' MB/s':fmt(Math.round(v*10)/10)+' kB/s'}
 function gbs(b){if(b==null||isNaN(b)) return '—'; var g=b/1073741824; return g>=1024?fmt(Math.round(g/1024*100)/100)+' TB':fmt(Math.round(g))+' GB'}
-function netClients(){var o=Object.keys(S.states).filter(function(id){return /^device_tracker\.(family_room|study_room|garage)_deco_./.test(id)&&S.states[id].state==='home'});
-  var by={}; o.forEach(function(id){var d=DECOS.filter(function(x){return id.indexOf(x[0]+'_deco_')===15})[0]; var k=d?d[1]:'Altro'; (by[k]=by[k]||[]).push(S.states[id].attributes.friendly_name||id)});
-  return '<h3>Dispositivi collegati</h3>'+Object.keys(by).map(function(k){return '<div class="ncl"><small class="bl">'+k.toUpperCase()+' · '+by[k].length+'</small><div>'+by[k].sort().map(function(n){return '<span>'+esc(n)+'</span>'}).join('')+'</div></div>'}).join('')}
+function netClients(){ /*v264: raggruppa per il Deco a cui il dispositivo è collegato ORA (attributo deco_device), non per il nome dell'entità*/
+  var o=Object.keys(S.states).filter(function(id){var x=S.states[id], a=x.attributes||{}; return /^device_tracker\./.test(id)&&x.state==='home'&&a.source_type==='router'&&a.device_type!=='deco'&&(a.deco_device||/^device_tracker\.(family_room|study_room|garage)_deco_./.test(id))});
+  var by={}; o.forEach(function(id){var a=S.states[id].attributes, dd=String(a.deco_device||'').toLowerCase().replace(/\s+/g,'_'), d=DECOS.filter(function(x){return x[0]===dd})[0]; var k=d?d[1]:(a.deco_device||'Altro'); (by[k]=by[k]||[]).push(a.friendly_name||id)});
+  var ord=DECOS.map(function(d){return d[1]}), ks=Object.keys(by).sort(function(a,b){var i=ord.indexOf(a), j=ord.indexOf(b); return (i<0?99:i)-(j<0?99:j)});
+  return '<h3>Dispositivi collegati</h3>'+ks.map(function(k){return '<div class="ncl"><small class="bl">'+k.toUpperCase()+' · '+by[k].length+'</small><div>'+by[k].sort().map(function(n){return '<span>'+esc(n)+'</span>'}).join('')+'</div></div>'}).join('')}
 document.addEventListener('click',function(e){var el=e.target.closest('[data-act="netcl"]'); if(el) openSheet('netcl',null,true);
   var nb=e.target.closest('[data-act="nasbtn"]'); if(nb){var b=nb.getAttribute('data-b'), T={reboot:['Riavviare il NAS?','Il NAS si riavvia e per qualche minuto file e backup non saranno raggiungibili.','Riavvia'],shutdown:['Spegnere il NAS?','Il NAS si spegne. Per riaccenderlo serve il tasto fisico o la riaccensione da rete.','Spegni']}[b];
     S.confirm=function(){call('button','press',{entity_id:'button.ugreen_nas_power_action_'+b}).then(function(){toast(b==='reboot'?'Riavvio del NAS inviato':'Spegnimento del NAS inviato')})}; openSheet('confirm',{title:T[0],text:T[1],ok:T[2]})}});
@@ -1633,8 +1634,10 @@ function devProbs(){var R=[]; if(!ALLST||!S.reg||!S.devs) return R; var ign=CFG.
     var un=st.filter(function(x){return x.state==='unavailable'}), bad=st.every(function(x){return x.state==='unavailable'||x.state==='unknown'});
     if(bad&&un.length){var lc=Math.max.apply(null,st.map(function(x){return +new Date(x.last_changed)})), age=Date.now()-lc; if(age>1800000) R.push({t:'Scollegato: '+nm,sub:'non risponde da '+agoTxt(age)+(/hub|bridge|deco|router|nas/i.test(nm)?'':' · controlla corrente o batterie'),ic:'wifi',btn:'Ignora',a:'ign',v:di}); return}
     if(/ring/i.test(d.manufacturer||'')) return;
-    var b=st.filter(function(x){var a=x.attributes||{}; return a.device_class==='battery'&&x.state!=='unavailable'})[0];
-    if(b){var low=b.entity_id.indexOf('binary_sensor.')===0?b.state==='on':(parseFloat(b.state)<20); if(low) R.push({t:'Batteria '+(b.entity_id.indexOf('binary_sensor.')===0?'scarica':Math.round(parseFloat(b.state))+'%')+': '+nm,sub:'da cambiare presto',ic:'alarm',btn:'Ignora',a:'ign',v:di})}});
+    /*v243: guarda TUTTE le batterie del dispositivo (Nuki: 20% + "Battery critical" on non veniva segnalato perche' si leggeva solo la prima)*/
+    var bs=st.filter(function(x){var a=x.attributes||{}; return a.device_class==='battery'&&x.state!=='unavailable'&&x.state!=='unknown'}), bb=bs.filter(function(x){return x.entity_id.indexOf('binary_sensor.')===0}), bn=bs.filter(function(x){return x.entity_id.indexOf('binary_sensor.')<0&&!isNaN(parseFloat(x.state))});
+    var pc=bn.length?Math.min.apply(null,bn.map(function(x){return parseFloat(x.state)})):null, crit=bb.some(function(x){return x.state==='on'});
+    if(crit||(pc!==null&&pc<20)) R.push({t:'Batteria '+(crit?'scarica'+(pc!==null?' ('+Math.round(pc)+'%)':''):Math.round(pc)+'%')+': '+nm,sub:'da cambiare presto',ic:'alarm',btn:'Ignora',a:'ign',v:di})});
   return R}
 var _remItems0=remItems; function remKey(r){if(r.a==='ign') return (/^Scollegato/.test(r.t)?'dev:':'bat:')+r.v; if(r.a==='amb') return 'amb:'+r.v; if(r.a==='upd') return 'upd:'+r.v; return 'x:'+String(r.t).replace(/[\d%.,]+/g,'').trim()}
 function remAll(){var R=devProbs().concat(_remItems0()); R.forEach(function(r){r.k=remKey(r)}); return R}
@@ -1966,7 +1969,7 @@ function ntSection(){var c=ntCfg(), ok=!!(c.id&&c.sec&&c.rt);
     '<div class="field">Refresh token<input type="text" id="nt-rt" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="'+(c.rt?'salvato ••••':'incolla qui')+'"></div>'+
     '<div class="row" style="margin-top:10px"><button class="btn pri" data-act="ntsave">Salva</button><button class="btn" data-act="nttest"'+(ok&&!NT.busy?'':' disabled')+'>Prova collegamento</button>'+(ok?'<button class="btn" data-act="ntdel">Cancella</button>':'')+'</div>'+
     (NT.msg?'<p class="sub ntmsg" style="margin-top:10px;word-break:break-word">'+esc(NT.msg)+'</p>':'')+(NT.raw?'<textarea id="nt-raw" readonly style="width:100%;box-sizing:border-box;height:260px;margin-top:8px;font:12px/1.4 ui-monospace,Menlo,monospace;border-radius:10px;padding:8px;border:1px solid rgba(128,128,128,.3);background:transparent;color:inherit">'+esc(NT.raw)+'</textarea><div class="row" style="margin-top:8px"><button class="btn" data-act="ntcopy">Copia risultati</button></div>':'')+'</div>'}
-var _vSet0=vSettings; vSettings=function(){return _vSet0()+ntSection()+'<p class="sub" style="text-align:center;margin:18px 0 8px">Nido versione '+window.CASA_V+'</p>'};
+var _vSet0=vSettings; vSettings=function(){return _vSet0()+ospSection()+ntSection()+'<p class="sub" style="text-align:center;margin:18px 0 8px">Nido versione '+window.CASA_V+'</p>'};
 document.addEventListener('click',function(e){var b=e.target.closest('[data-act="ntsave"],[data-act="nttest"],[data-act="ntdel"],[data-act="ntcopy"]'); if(!b) return; e.stopPropagation(); var a=b.getAttribute('data-act');
   if(a==='ntsave'){var c=Object.assign({},ntCfg()), v=function(id){var x=document.getElementById(id); return x?x.value.trim():''}; if(v('nt-id')) c.id=v('nt-id'); if(v('nt-sec')) c.sec=v('nt-sec'); if(v('nt-rt')){c.rt=v('nt-rt'); c.at=null; c.exp=0} CFG.ntx=c; saveCfg(); document.activeElement&&document.activeElement.blur&&document.activeElement.blur(); NT.msg='Salvato.'; toast('Dati Netatmo salvati'); render(); return}
   if(a==='nttest'){NT.raw=''; ntTest(); return}
@@ -2082,19 +2085,17 @@ function thMini(th,cur,tg,heat){var a=th.attributes, t=THP!=null?THP:tg, bo=boos
   return '<div class="tcm'+(heat||bo?' gon':'')+'" data-act="hc-th"><div class="thh"><small class="bl">TERMOSTATO</small><em class="thst">'+st+'</em></div>'+
     '<div class="tcr"><b>'+(cur!=null?fmt(cur)+'°':'—')+'</b>'+(bo?'<span class="tcb">'+(boostLeft()!=null?'ancora '+boostLeft()+' min':'attivo')+'</span><button class="tbtn thoff" data-act="boost">Spegni</button>':'<button class="thb" data-th="-1" aria-label="Abbassa">−</button><span class="tct">'+(t!=null?fmt(t)+'°':'—')+'</span><button class="thb" data-th="1" aria-label="Alza">+</button>')+'</div></div>'}
 
-/*OSPITI v239: link ospite temporaneo (solo Portone e Condominio). Il controllo vero lo fa l'automazione HA "Nido · Ospite"
+/*OSPITI v239 (v242: spostato in Impostazioni, sezione Link ospite): link ospite temporaneo (solo Portone e Condominio). Il controllo vero lo fa l'automazione HA "Nido · Ospite"
   (webhook + stato sensor.nido_ospite scritto via REST: attributi codice/scadenza/nome; non sopravvive a un riavvio di HA = link revocato). Nei file nessun segreto: l'id del webhook
   si legge dalla config dell'automazione (solo utenti loggati), il codice nasce qui a caso e va solo nel link.*/
-var OSP_DOORS=['lock.portone_casa_scelby','cover.smart_garage_door_2203183036623636103348e1e98c2d0a_garage'];
 var OSP_A='automation.nido_ospite', OSP_E='sensor.nido_ospite', OSP_H=3, OSP_N='', OSP_W=null, OSP_L=null;
 function ospOk(){return !!S.states[OSP_A]}
 function ospEnd(){var t=S.states[OSP_E]; return t&&t.attributes.scadenza?t.attributes.scadenza*1000:0}
 function ospActive(){var k=S.states[OSP_E]; return !!(k&&k.state==='attivo'&&String(k.attributes.codice||'').length>=20&&ospEnd()>Date.now())}
 function ospHM(t){var d=new Date(t), n=new Date(); var hm=d.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}); return d.toDateString()===n.toDateString()?'oggi alle '+hm:d.toLocaleDateString('it-IT',{weekday:'long'})+' alle '+hm}
-function ospBtn(){if(!ospOk()) return ''; var a=ospActive(); return '<button class="ospb'+(a?' on':'')+'" data-act="osp"><i>'+svg('lock')+'</i><span><b>'+(a?'Link ospite attivo':'Link ospite')+'</b><small>'+(a?'fino a '+ospHM(ospEnd()):'Portone e Condominio per qualche ora')+'</small></span></button>'}
-function ospSheet(){
-  if(!ospOk()) return '<h3>Link ospite</h3><p class="sub">In Home Assistant manca l’automazione "Nido · Ospite".</p>';
-  var h='<h3>Link ospite</h3>';
+function ospSection(){
+  if(!ospOk()) return '';
+  var h='<h2>Link ospite<small>Portone e Condominio</small></h2><div class="card ospc">';
   if(ospActive()){
     h+='<p class="sub" style="margin:4px 0 16px">Chi ha il link può aprire <b>Portone</b> e <b>Condominio</b> fino a <b>'+ospHM(ospEnd())+'</b>. Ogni apertura ti arriva come notifica.</p>'+
       '<div class="lkbig">'+(OSP_L?'<button class="btn pri" data-act="osp-share">Condividi di nuovo</button>':'')+'<button class="lkx al" data-act="osp-rev">Revoca subito</button></div>';
@@ -2104,7 +2105,7 @@ function ospSheet(){
       '<div class="field"><span>Nome ospite (facoltativo)</span><input type="text" id="osp-n" maxlength="30" value="'+esc(OSP_N)+'" placeholder="es. Marco"></div>'+
       '<div class="lkbig" style="margin-top:12px"><button class="btn pri" data-act="osp-new">Crea link ('+OSP_H+(OSP_H===1?' ora':' ore')+') e condividi</button></div>';
   }
-  return h+'<div class="row" style="margin-top:10px"><button class="btn" data-act="close">Chiudi</button></div>';
+  return h+'</div>';
 }
 function ospRnd(){var b=new Uint8Array(18); crypto.getRandomValues(b); return btoa(String.fromCharCode.apply(null,b)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 function ospHook(){if(OSP_W) return Promise.resolve(OSP_W);
@@ -2119,12 +2120,12 @@ function ospNew(){
   var code=ospRnd(), end=Date.now()+OSP_H*3600000; end=Math.floor(end/60000)*60000;
   ospHook().then(function(w){
     return api('POST','states/'+OSP_E,{state:'attivo',attributes:{friendly_name:'Nido ospite',icon:'mdi:account-key',codice:code,scadenza:Math.floor(end/1000),nome:OSP_N}})
-      .then(function(){OSP_L=location.origin+'/local/casa/ospite.html#w='+encodeURIComponent(w)+'&k='+code+'&s='+Math.floor(end/1000)+(OSP_N?'&n='+encodeURIComponent(OSP_N):''); renderSheet(); return ospShare(OSP_L,end)});
+      .then(function(){OSP_L=location.origin+'/local/casa/ospite.html#w='+encodeURIComponent(w)+'&k='+code+'&s='+Math.floor(end/1000)+(OSP_N?'&n='+encodeURIComponent(OSP_N):''); schedule(); return ospShare(OSP_L,end)});
   }).catch(function(e){toast('Errore: '+(e&&e.message||'link non creato'))});
 }
+document.addEventListener('input',function(e){if(e.target&&e.target.id==='osp-n') OSP_N=e.target.value.trim()});
 document.addEventListener('click',function(e){var el=e.target.closest('[data-act^="osp"]'); if(!el) return; var a=el.getAttribute('data-act');
-  if(a==='osp') openSheet('osp',null,true);
-  else if(a==='osp-h'){var nI=document.getElementById('osp-n'); if(nI) OSP_N=nI.value.trim(); OSP_H=+el.getAttribute('data-h'); renderSheet()}
+  if(a==='osp-h'){var nI=document.getElementById('osp-n'); if(nI) OSP_N=nI.value.trim(); OSP_H=+el.getAttribute('data-h'); schedule()}
   else if(a==='osp-new') ospNew();
   else if(a==='osp-share'&&OSP_L) ospShare(OSP_L,ospEnd());
   else if(a==='osp-rev'){S.confirm=function(){OSP_L=null; api('POST','states/'+OSP_E,{state:'revocato',attributes:{friendly_name:'Nido ospite',icon:'mdi:account-key'}}).then(function(){toast('Link ospite revocato')},function(){toast('Errore: revoca non riuscita')})}; openSheet('confirm',{title:'Revocare il link ospite?',text:'Il link smette subito di aprire le porte.',ok:'Revoca'})}
@@ -2134,7 +2135,8 @@ document.addEventListener('click',function(e){var el=e.target.closest('[data-act
 var PNN_MODE='A', PNN_NEAR=['binary_sensor.soggiorno_persona','binary_sensor.soggiorno_movimento','binary_sensor.sensore_salone','binary_sensor.soggiorno_ingresso_persona'], PNN_BN='scene.buonanotte', PNW=0, PNN_FORCE=null;
 PNN_NEAR.concat([PNN_BN]).forEach(function(x){DYS_IDS.push(x)});
 function pnHour(){var z=PTZ(), d=new Date(), p=d.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:z}).split(':'); return +p[0]+(+p[1])/60}
-function pnNight(){if(PNN_FORCE!=null) return PNN_FORCE; var h=pnHour(), dark=sunSt()==='below_horizon';
+var PNN_OFF=true; /*v260 Giorgio: niente stand-by notte sul Sonoff*/
+function pnNight(){if(PNN_FORCE!=null) return PNN_FORCE; if(PNN_OFF) return false; var h=pnHour(), dark=sunSt()==='below_horizon';
   if(h>=23) return true; if(dark&&h<12) return true; /*dopo mezzanotte fino all'alba*/
   var b=S.states[PNN_BN], t=b&&Date.parse(b.state); if(dark&&t&&!isNaN(t)&&Date.now()-t<10*3600000&&new Date(t).getHours()>=20) return true; /*Buonanotte attivata stasera*/
   return false}
@@ -2156,7 +2158,49 @@ document.addEventListener('click',function(e){if(S.view!=='panel') return; var w
 setInterval(function(){if(S.view==='panel'&&pnNight()) schedule()},15000);
 window.pnnTest=function(on,mode){PNN_FORCE=on; if(mode) PNN_MODE=mode; PNW=0; render()}; /*prova: pnnTest(true,'C'), pnnTest(null) per tornare automatico*/
 
-})();
+
+/*NATALE v240 sul pannello Sonoff (1 dic - 6 gen): PNX 'snow' neve, 'lights' lucine in alto, 'tree' alberello; conto alla rovescia sotto la data. Di notte niente.*/
+var PNX='lights', XD={ground:0,tree:0,sleigh:1,caps:0,stars:1,comet:1,balls:1,santa:1,snowman:1};
+function xmD(){var p=new Date().toLocaleDateString('en-CA',{timeZone:PTZ()}).split('-'); return new Date(+p[0],+p[1]-1,+p[2])} /*data in ora italiana: il Sonoff ha il fuso cinese*/
+function xmOn(){var d=xmD(); return (d.getMonth()===11)||(d.getMonth()===0&&d.getDate()<=6)}
+function xmTxt(){var d=xmD(), m=d.getMonth(), g=d.getDate(); if(m===0) return 'Buon anno!'; if(g===25) return 'Buon Natale!'; if(g>25) return 'Buone feste'; if(g===24) return 'Domani è Natale'; var n=25-g; return 'Mancano '+n+' giorni a Natale'}
+var XTREE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5l1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2-1.6-1.5 2.2-.3z"/><path d="M12 8l-4 5h2l-4 5h12l-4-5h2z"/><path d="M12 18v3.5"/></svg>';
+function xmIpadOn(){var r=document.documentElement; if(!r.classList.contains('ipad')||r.classList.contains('mac')||r.classList.contains('panel')||S.view!=='home') return false; return true} /*iPad: solo in Home, anche di notte (v260 Giorgio)*/
+function xmLayer(){var r=document.documentElement, on=xmOn()&&xmIpadOn() /*v248 Giorgio: sul Sonoff niente neve/lucine, resta solo la scritta*/, L=document.getElementById('xml');
+  r.classList.toggle('xm-snow',on&&(PNX==='snow'||PNX==='both')); r.classList.toggle('xm-lights',on&&(PNX==='lights'||PNX==='both')); r.classList.toggle('xm-tree',on&&PNX==='tree'); r.classList.toggle('xm-caps',on&&!!XD.caps);
+  if(!on||PNX==='tree'){if(L) L.innerHTML=''; return} var K=PNX+JSON.stringify(XD); if(L&&L.dataset.k===K&&L.innerHTML) return;
+  if(!L){L=document.createElement('div'); L.id='xml'; document.body.appendChild(L)} L.dataset.k=K; var h='';
+  if(PNX==='snow'||PNX==='both'){for(var i=0;i<75;i++){var sz=(3+Math.random()*6).toFixed(1); h+='<i style="left:'+(Math.random()*100).toFixed(1)+'%;width:'+sz+'px;height:'+sz+'px;animation-duration:'+(9+Math.random()*10).toFixed(1)+'s,'+(3+Math.random()*3).toFixed(1)+'s;animation-delay:-'+(Math.random()*18).toFixed(1)+'s,-'+(Math.random()*3).toFixed(1)+'s;opacity:'+(.35+Math.random()*.5).toFixed(2)+'"></i>'}}
+  if(PNX==='snow'||PNX==='both'){var FL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M12 2l-2 2M12 2l2 2M12 22l-2-2M12 22l2-2"/></svg>'; for(var j=0;j<14;j++){var z=(18+Math.random()*22).toFixed(0); h+='<em style="left:'+(Math.random()*96).toFixed(1)+'%;width:'+z+'px;height:'+z+'px;animation-duration:'+(14+Math.random()*12).toFixed(1)+'s,'+(4+Math.random()*4).toFixed(1)+'s;animation-delay:-'+(Math.random()*26).toFixed(1)+'s,-'+(Math.random()*4).toFixed(1)+'s">'+FL+'</em>'}}
+  if(PNX==='lights'||PNX==='both'){var C=['#e05a4f','#f2c14e','#6fb07a','#7fb6e0'], n=18, path='M0 6 '; for(var k=0;k<n;k++){var x0=k*100/n, x1=(k+1)*100/n; path+='Q'+((x0+x1)/2).toFixed(1)+' 20 '+x1.toFixed(1)+' 6 '}
+    h+='<svg class="xmw" viewBox="0 0 100 24" preserveAspectRatio="none"><path d="'+path+'"/></svg>'; for(var k=0;k<n;k++){var x=(k+.5)*100/n; h+='<b style="left:'+x.toFixed(1)+'%;background:'+C[k%4]+';color:'+C[k%4]+';animation-delay:-'+(k*0.37%1.6).toFixed(2)+'s"></b>'}}
+  if(XD.ground) h+='<svg class="xmg" viewBox="0 0 400 30" preserveAspectRatio="none"><path d="M0 30V16Q20 6 45 14T95 12T150 16T205 10T260 15T320 9T370 15T400 12V30Z"/></svg>';
+  if(XD.tree) h+='<div class="xmtr"><svg viewBox="0 0 100 130"><path class="t1" d="M50 10L20 55h14L12 90h20L4 122h92L68 90h20L66 55h14z"/><rect class="tk" x="43" y="122" width="14" height="8"/><path class="st" d="M50 0l3 7 7 .6-5.4 4.6 1.7 7-6.3-3.8-6.3 3.8 1.7-7L40 7.6l7-.6z"/>'+[[42,40],[58,48],[36,66],[62,72],[48,80],[28,100],[50,104],[72,98],[40,114],[64,114],[55,60],[44,92]].map(function(p,i){return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="3.4" style="fill:'+['#e05a4f','#f2c14e','#7fb6e0','#fff'][i%4]+';animation-delay:-'+(i*.31%1.4).toFixed(2)+'s"/>'}).join('')+'</svg></div>';
+  if(XD.stars){var SP='<svg viewBox="0 0 24 24"><path d="M12 1l2.2 8.8L23 12l-8.8 2.2L12 23l-2.2-8.8L1 12l8.8-2.2z"/></svg>'; for(var q=0;q<22;q++){var z=(8+Math.random()*12).toFixed(0); h+='<u class="xst" style="left:'+(Math.random()*97).toFixed(1)+'%;top:'+(6+Math.random()*90).toFixed(1)+'%;width:'+z+'px;height:'+z+'px;animation-duration:'+(1.6+Math.random()*2.4).toFixed(1)+'s;animation-delay:-'+(Math.random()*4).toFixed(1)+'s">'+SP+'</u>'}}
+  if(XD.comet) h+='<div class="xco"><span></span></div>';
+  if(XD.balls) h+=[[5,30,'#c0392b'],[17,22,'#d4a537'],[76,52,'#2f7d4f'],[90,78,'#c0392b']].map(function(b,i){return '<s class="xba" style="left:'+b[0]+'%;height:'+b[1]+'px;animation-delay:-'+(i*.7).toFixed(1)+'s"><span style="background:radial-gradient(circle at 35% 30%,#fff8 0 12%,'+b[2]+' 40%,'+b[2]+'cc)"></span></s>'}).join('');
+  if(XD.snowman) h+='<div class="xsn"><div class="bob"><svg viewBox="0 0 120 160" overflow="visible"><defs><radialGradient id="xnW" cx=".38" cy=".32" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".75" stop-color="#e9eff5"/><stop offset="1" stop-color="#c9d6e2"/></radialGradient></defs><ellipse cx="60" cy="156" rx="34" ry="5" fill="#000" opacity=".12"/><path d="M30 92l-24-14M14 83l-6 2M14 83l-1-7" stroke="#6b4a2f" stroke-width="3.2" fill="none" stroke-linecap="round"/><g class="wv"><path d="M90 92l22-20M104 79l7 0M104 79l1-7" stroke="#6b4a2f" stroke-width="3.2" fill="none" stroke-linecap="round"/></g><circle cx="60" cy="126" r="31" fill="url(#xnW)"/><circle cx="60" cy="86" r="23" fill="url(#xnW)"/><circle cx="60" cy="80" r="2.6" fill="#2b2b2b"/><circle cx="60" cy="92" r="2.6" fill="#2b2b2b"/><circle cx="60" cy="116" r="2.8" fill="#2b2b2b"/><circle cx="60" cy="130" r="2.8" fill="#2b2b2b"/><circle cx="60" cy="50" r="19" fill="url(#xnW)"/><path d="M42 64c10 6 26 6 36 0l1 7c-12 6-26 6-38 0z" fill="#c0392b"/><path d="M68 68l6 20-8 1-4-18z" fill="#a8261f" class="sc"/><path d="M69 80l6-1M70 85l6-1" stroke="#fff" stroke-width="1.6"/><circle cx="53" cy="46" r="2.6" fill="#2b2b2b"/><circle cx="67" cy="46" r="2.6" fill="#2b2b2b"/><circle cx="52.3" cy="45.2" r=".8" fill="#fff"/><circle cx="66.3" cy="45.2" r=".8" fill="#fff"/><path d="M59 51l-18 4 18 1.5z" fill="#ef8a2c"/><path d="M51 58q2 2 4 1M58 60q2 1 4 0M65 59q2 1 4-1" stroke="#2b2b2b" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="48" cy="53" r="3.5" fill="#f5a3a3" opacity=".5"/><circle cx="72" cy="53" r="3.5" fill="#f5a3a3" opacity=".5"/><rect x="38" y="31" width="44" height="5" rx="2.5" fill="#2b2b2b"/><path d="M46 31l2-22h24l2 22z" fill="#2b2b2b"/><path d="M47.3 25h25.4l.5 5H46.8z" fill="#c0392b"/><circle cx="68" cy="27.5" r="2.4" fill="#3f8a55"/></svg></div></div>';
+  if(XD.santa) h+='<div class="xsa"><svg viewBox="0 0 170 170" overflow="visible"><defs><linearGradient id="xsR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2463d"/><stop offset="1" stop-color="#a8261f"/></linearGradient><radialGradient id="xsF" cx=".45" cy=".4" r=".7"><stop offset="0" stop-color="#ffe2cc"/><stop offset="1" stop-color="#f0c0a0"/></radialGradient><radialGradient id="xsW" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#dfe6ee"/></radialGradient></defs><path d="M16 170c2-36 26-52 64-52s62 16 64 52z" fill="url(#xsR)"/><path d="M72 128h16v42H72z" fill="url(#xsW)"/><circle cx="80" cy="142" r="2.6" fill="#3a2a22"/><circle cx="80" cy="157" r="2.6" fill="#3a2a22"/><g fill="url(#xsW)"><circle cx="54" cy="96" r="15"/><circle cx="64" cy="110" r="17"/><circle cx="80" cy="117" r="18"/><circle cx="96" cy="110" r="17"/><circle cx="106" cy="96" r="15"/><circle cx="80" cy="100" r="22"/><circle cx="60" cy="86" r="12"/><circle cx="100" cy="86" r="12"/><circle cx="70" cy="122" r="12"/><circle cx="90" cy="122" r="12"/></g><ellipse cx="80" cy="72" rx="25" ry="23" fill="url(#xsF)"/><circle cx="64" cy="80" r="6" fill="#f39b95" opacity=".55"/><circle cx="96" cy="80" r="6" fill="#f39b95" opacity=".55"/><path d="M66 70q5-6 10 0M84 70q5-6 10 0" stroke="#3a2a22" stroke-width="2.6" fill="none" stroke-linecap="round"/><ellipse cx="70" cy="61" rx="8" ry="3.6" fill="url(#xsW)"/><ellipse cx="90" cy="61" rx="8" ry="3.6" fill="url(#xsW)"/><path d="M73 94q7 8 14 0z" fill="#9c3a33"/><path d="M80 86c-5-7-17-9-26-1 8 3 13 6 26 3z" fill="url(#xsW)"/><path d="M80 86c5-7 17-9 26-1-8 3-13 6-26 3z" fill="url(#xsW)"/><circle cx="80" cy="79" r="6.5" fill="#ea8f7c"/><circle cx="78" cy="77" r="2" fill="#fff" opacity=".6"/><path d="M52 54C52 24 84 8 112 22c14 7 22 22 24 40l-9 2c-3-14-9-23-18-27-2 9 2 15 4 18z" fill="url(#xsR)"/><rect x="48" y="47" width="66" height="15" rx="7.5" fill="url(#xsW)"/><circle cx="132" cy="66" r="10" fill="url(#xsW)"/><g class="arm"><path d="M126 150l20-44" stroke="url(#xsR)" stroke-width="16" stroke-linecap="round"/><path d="M137 125l15 6" stroke="#fff" stroke-width="7" stroke-linecap="round"/><circle cx="148" cy="98" r="10" fill="#2f6e46"/><ellipse cx="139" cy="100" rx="4" ry="6" fill="#2f6e46" transform="rotate(-30 139 100)"/></g></svg></div>';
+  if(XD.sleigh) h+='<div class="xmsl"><svg viewBox="0 0 250 70" fill="currentColor"><path d="M66 30C90 32 110 36 128 38M128 38C150 36 170 36 196 34" fill="none" stroke="currentColor" stroke-width="1" opacity=".7"/><g transform="translate(0 12)"><path d="M10 38h42c8 0 12-6 13-14l1-6h-5l-2 6c-1 4-3 6-7 6h-6l3-12H19l-6 14z"/><path d="M3 46h58c6 0 9-3 10-8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M16 38v8M44 38v8" stroke="currentColor" stroke-width="2"/><path d="M14 18c-2-8 2-14 9-14 5 0 7 5 6 14z" fill="#8a5a35"/><circle cx="38" cy="14" r="7" fill="#c0392b"/><circle cx="38" cy="4" r="4.2" fill="#f1d3b5"/><path d="M34 6c1 5 7 5 8 0" fill="#fff"/><path d="M33.5 2.5c1-5 7-6 10-2l3 3" fill="#c0392b"/><circle cx="47" cy="4" r="1.8" fill="#fff"/></g><g transform="translate(95 10)"><ellipse cx="25" cy="30" rx="17" ry="8"/><path d="M34 25L41 9l6 2-3 17z"/><ellipse cx="49" cy="11" rx="7" ry="4.2" transform="rotate(12 49 11)"/><path d="M42 8l-4-3 2 5z"/><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M45 7L42-1M43.6 3L38.5 1.5M42-1l-3-4M42-1l2.5-4"/><path d="M48 7l2-8M49 3l4.5-1.5M50-1l-1-4.5M50-1l3.5-3"/></g><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M37 33l8 5 4-2"/><path d="M34 35l5 9"/><path d="M13 34l-8 5-3-2"/><path d="M16 36l-6 9"/><path d="M9 26l-5-3"/></g><circle cx="56" cy="13" r="1.6"/></g><g transform="translate(165 6)"><ellipse cx="25" cy="30" rx="17" ry="8"/><path d="M34 25L41 9l6 2-3 17z"/><ellipse cx="49" cy="11" rx="7" ry="4.2" transform="rotate(12 49 11)"/><path d="M42 8l-4-3 2 5z"/><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M45 7L42-1M43.6 3L38.5 1.5M42-1l-3-4M42-1l2.5-4"/><path d="M48 7l2-8M49 3l4.5-1.5M50-1l-1-4.5M50-1l3.5-3"/></g><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M37 33l8 5 4-2"/><path d="M34 35l5 9"/><path d="M13 34l-8 5-3-2"/><path d="M16 36l-6 9"/><path d="M9 26l-5-3"/></g><circle cx="56" cy="13" r="2.6" fill="#e0453a" style="filter:drop-shadow(0 0 3px #ff5a4a)"/></g></svg></div>';
+  L.innerHTML=h}
+var _vPanelX=vPanel; vPanel=function(){var h=_vPanelX(); setTimeout(xmLayer,0); if(!xmOn()||document.documentElement.classList.contains('pnight')) return h;
+  var chip='<span class="xmc">'+XTREE+'<span>'+xmTxt()+'</span></span>', i=h.indexOf('</div><div class="pn-en">'); return i>0?h.slice(0,i)+chip+h.slice(i):h};
+var _vHomeX=vHome; vHome=function(){var h=_vHomeX(); setTimeout(xmLayer,0); if(!xmOn()||!xmIpadOn()) return h; return h.replace('<h1>Casa Pastorelli</h1>','<h1>Casa Pastorelli<span class="xmc">'+XTREE+'<span>'+xmTxt()+'</span></span></h1>')};
+var _rndX=render; render=function(){_rndX.apply(this,arguments); if(S.view!=='home'&&S.view!=='panel'){var L=document.getElementById('xml'); if(L&&L.innerHTML) xmLayer()}};
+window.xmDeco=function(o){Object.assign(XD,o); var L=document.getElementById('xml'); if(L) L.innerHTML=''; xmLayer()};
+window.xmTest=function(k){PNX=k; var L=document.getElementById('xml'); if(L) L.innerHTML=''; render()};
+
+/*SUONI PANNELLO v259: il pannello Sonoff (#panel) suona quando HA lancia l'evento nido_suono {tipo:'sirena'}. Audio sintetizzato (WebAudio), sbloccato dal primo tocco*/
+var SND={ctx:null,ws:null};
+function sndCtx(){if(!SND.ctx){var A=window.AudioContext||window.webkitAudioContext; if(!A) return null; SND.ctx=new A()} if(SND.ctx.state==='suspended') SND.ctx.resume(); return SND.ctx}
+['touchstart','pointerdown','click'].forEach(function(ev){document.addEventListener(ev,function(){if(S.view==='panel') sndCtx()},{passive:true,capture:true})});
+function sirena(sec){var c=sndCtx(); if(!c) return; sec=sec||8; var t=c.currentTime+.05, o=c.createOscillator(), g=c.createGain(), f=c.createBiquadFilter(); o.type='sawtooth'; f.type='lowpass'; f.frequency.value=2200;
+  for(var k=0;k<sec/0.6;k++){o.frequency.setValueAtTime(k%2?587:440,t+k*0.6)} g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.35,t+.08); g.gain.setValueAtTime(.35,t+sec-.2); g.gain.linearRampToValueAtTime(0,t+sec);
+  o.connect(f); f.connect(g); g.connect(c.destination); o.start(t); o.stop(t+sec+.05)}
+function sndSub(){if(S.view!=='panel'||!S.ws||S.ws.readyState!==1||SND.ws===S.ws) return; SND.ws=S.ws;
+  subscribe({type:'subscribe_events',event_type:'nido_suono'},function(ev){var d=(ev&&ev.data)||{}; if(!d.tipo||d.tipo==='sirena'||d.tipo==='carabinieri') sirena(+d.secondi||8)}).catch(function(){SND.ws=null})}
+setInterval(sndSub,3000);
+window.sirena=sirena;
 
 /*PERSONE v239: passaggi di persone a casa vuota (dall'automazione HA PV_AUTO)*/
 var PV_AUTO='automation.nido_persona_vista_a_casa_vuota', PV=null, PVT=0, PVIMG={}, PVIT=0;
@@ -2180,3 +2224,20 @@ function pvSection(){
   return h+'<div class="pvl">'+PV.map(function(e){var c=pvCam(e.slug), img=!first[e.slug]&&PVIMG[e.slug]; first[e.slug]=1;
     return '<div class="pvi card" data-act="cam" data-id="'+c.id+'">'+(img?'<img src="'+esc(img)+'" alt="">':'<span class="pvic">'+svg('cam')+'</span>')+'<div><b>'+esc(c.name)+'</b><span>'+esc(pvWhen(e.w))+'</span></div></div>'}).join('')+'</div>';
 }
+
+/*STILE UNICO v261: ogni titoletto (h2) diventa un blocco bianco come nella Home*/
+function uniWrap(){var m=document.querySelector('#app main.uni'); if(!m) return; var cur=null;
+  [].slice.call(m.children).forEach(function(el){
+    if(el.tagName==='H2'){cur=document.createElement('section'); cur.className='usec'; m.insertBefore(cur,el); cur.appendChild(el); return}
+    if(!cur) return;
+    if(el.classList.contains('wdgs')||el.classList.contains('phead')||el.classList.contains('bwrap')||el.classList.contains('usec')){cur=null; return}
+    cur.appendChild(el)});
+  /*blocchi piccoli affiancati (2 per riga su iPad, 3 su Mac), quelli grandi a tutta larghezza*/
+  var g=null;
+  [].slice.call(m.children).forEach(function(el){
+    if(!el.classList.contains('usec')){g=null; return}
+    var n=el.querySelectorAll('.tile,.erow,.field,.aucd,.cam,.rmc,.arow').length, big=n>6||el.querySelector('.rmg,.cams,.hsch,.hrc,.rank,.ambrooms,.ambmap,textarea,table');
+    if(big) el.classList.add('ubig');
+    if(!g){g=document.createElement('div'); g.className='ugrid'; m.insertBefore(g,el)}
+    g.appendChild(el)})}
+})();
