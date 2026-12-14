@@ -2385,7 +2385,7 @@ function uniWrap(){var m=document.querySelector('#app main.uni'); if(!m) return;
 /*DA CONTROLLARE v280: dispositivi che non rispondono e batterie basse, in una pagina (voce "Da controllare")*/
 function chkTip(d){var t=((d.name_by_user||d.name||'')+' '+(d.manufacturer||'')+' '+(d.model||'')).toLowerCase();
   if(/stampant|printer|envy|hp /.test(t)) return 'normale se è spenta';
-  if(/air_conditioner|lge|cdz/.test(t)) return 'da ricollegare al Wi-Fi nuovo';
+  if(/air_conditioner|lge|cdz/.test(t)) return 'non si collegano: controlla dall’app LG ThinQ';
   if(/sensibo|clima|condiz/.test(t)) return 'd\'inverno spesso è spento';
   if(/deco|router|mesh/.test(t)) return 'controlla che sia acceso e collegato';
   if(/hub|bridge|gateway/.test(t)) return 'controlla corrente e rete';
