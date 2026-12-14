@@ -2039,16 +2039,15 @@ html[data-mode=dark] .prs.urg.al{background:#3a1d1b;color:#ff8a80}html[data-mode
 .petph figure{margin:0;background:var(--card,#fff);border-radius:14px;overflow:hidden}
 .petph img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
 .petph figcaption{font-size:12px;color:var(--muted);padding:6px 10px}
-/*BONNY HOME v275*/
-.bx.b-bon{grid-column:span 4}@container (min-width:720px){.bx.b-bon{grid-column:span 2}}
-.b-bon .bnin{display:flex;flex-direction:column;min-width:0;position:relative;height:100%}
-.b-bon .bnic{position:absolute;top:0;right:0;color:#5f8f6f}.b-bon .bnic svg{width:20px;height:20px}
-.b-bon .bmid.bno{color:#c77a00}.b-bon .bmid.bnr{color:#b03a2e}
-html[data-mode=dark] .b-bon .bmid.bno{color:#f0b45a}html[data-mode=dark] .b-bon .bmid.bnr{color:#ff8a80}
-.bnbs{display:flex;gap:8px;margin-top:auto;padding-top:6px}
-.bnb{flex:1;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:8px;align-items:center;min-width:0}.bnb i{grid-row:span 2}
-.bnb i{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#e8f1eb;color:#3f6f50}.bnb i svg{width:19px;height:19px}
-.bnb.wa i{background:#fdf0d5;color:#c77a00}.bnb.al i{background:#fbe3e0;color:#b03a2e}
-.bnb b{font-size:16px!important;line-height:1.1;align-self:end}.bnb small{align-self:start}.bnb small{font-size:11px;color:#86868b}
-html[data-mode=dark] .bnb i{background:#24352a;color:#96cfa8}html[data-mode=dark] .bnb.wa i{background:#3a2f1a;color:#f0b45a}html[data-mode=dark] .bnb.al i{background:#3a1f1d;color:#ff8a80}
-.prs.bnc{cursor:pointer}.prs.bnc svg{width:13px;height:13px;color:#5f8f6f}.prs.bnc.o{color:#c77a00}.prs.bnc.o svg{color:#c77a00}.prs.bnc.r{color:#b03a2e}.prs.bnc.r svg{color:#b03a2e}
+/*BONNY HOME v275: card Purificatore divisa a metà con Bonny*/
+.bwrap .bento>.bx.bsplit{flex-direction:row;gap:inherit;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;cursor:default}
+.bx.bsplit>.bx{flex:1 1 0;min-width:0;overflow:hidden}
+.bx.bsplit .bs,.bx.bsplit .bmid{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3;flex:none}
+.bx.bsplit .bl{white-space:nowrap}
+.b-bnh .thh{display:flex;align-items:center;justify-content:space-between}
+.b-bnh .bnic{color:#5f8f6f;display:flex}.b-bnh .bnic svg{width:18px;height:18px}
+.b-bnh .bmid{display:flex;align-items:center;gap:6px}
+.b-bnh .bmid.bno{color:#c77a00}.b-bnh .bmid.bnr{color:#b03a2e}
+.b-bnh .bndot{flex:none;width:8px;height:8px;border-radius:50%;background:currentColor}
+html[data-mode=dark] .b-bnh .bmid.bno{color:#f0b45a}html[data-mode=dark] .b-bnh .bmid.bnr{color:#ff8a80}html[data-mode=dark] .b-bnh .bnic{color:#96cfa8}
+.bx.bsplit .thh{margin-bottom:0}

@@ -1027,12 +1027,11 @@ function bonnyInfo(){if(!S.states['sensor.'+PF+'filtro_rimanente']&&!S.states['s
   var A=petAlerts(), dr=pn('sensor.'+PF+'volte_bevuto'), fl=pn('sensor.'+PF+'filtro_rimanente'), e=(pn('sensor.'+PD+'totale_erogato_tramoggia_1')||0)+(pn('sensor.'+PD+'totale_erogato_tramoggia_2')||0), p=(pn('sensor.'+PD+'totale_programmato_tramoggia_1')||0)+(pn('sensor.'+PD+'totale_programmato_tramoggia_2')||0);
   var lo=[1,2].some(function(n){return pv('binary_sensor.'+PD+'livello_cibo_tramoggia_'+n)==='on'}), noW=pv('binary_sensor.'+PF+'avviso_mancanza_acqua')==='on';
   return {A:A,dr:dr,fl:fl,e:e,p:p,lo:lo,noW:noW,bad:A.some(function(a){return a[0]==='r'})}}
-function bonnyBlock(){var b=bonnyInfo(); if(!b) return ''; var V=window.BONNY_V||'A';
-  if(V==='B'){var c=function(cls,ic,v,l){return '<span class="bnb '+cls+'"><i>'+svg(ic)+'</i><b>'+v+'</b><small>'+l+'</small></span>'};
-    return '<small class="bl">BONNY</small><div class="bnbs">'+c(b.noW?'al':'ok','drop',b.dr!=null?b.dr:'—','acqua')+c(b.lo?'wa':'ok','paw',b.e+'/'+b.p,'crocchine')+c(b.fl!=null&&b.fl<=5?'wa':'ok','filter',b.fl!=null?Math.round(b.fl)+'%':'—','filtro')+'</div>'}
-  var st=b.A.length?b.A[0][1].replace(/^Fontanella: /,'').replace(/ fontanella/,''):'Tutto a posto';
-  return '<small class="bl">BONNY</small><span class="bnic">'+svg('paw')+'</span><b class="bmid '+(b.bad?'bnr':b.A.length?'bno':'dwc')+'">'+esc(st)+'</b><span class="bs">acqua '+(b.dr!=null?b.dr+(b.dr===1?' volta':' volte'):'—')+' · crocchine '+b.e+' su '+b.p+'</span>'}
-function bonnyChip(){var b=bonnyInfo(); if(!b) return ''; return '<span class="prs bnc '+(b.bad?'r':b.A.length?'o':'')+'" data-act="view" data-v="pet">'+svg('paw')+'Bonny · '+(b.A.length?esc(b.A[0][1].replace(/^Fontanella: /,'').replace(/ fontanella/,'').toLowerCase()):'tutto ok')+'</span>'}
+function bonnySplit(){var b=bonnyInfo(); return !!b}
+function bonnyHalf(){var b=bonnyInfo(); if(!b) return '';
+  var sh=function(t){return /filtro/i.test(t)?'Cambia filtro':/manca l'acqua/i.test(t)?'Manca acqua':/offline/i.test(t)?'Offline':/quasi finite/i.test(t)?'Crocchine finite':/essiccante/i.test(t)?'Essiccante':/^Crocchine: /.test(t)?'Errore crocchine':/^Fontanella: /.test(t)?'Errore fontanella':t};
+  var bowl=pn('sensor.'+PD+'riempimento_ciotola');
+  return '<div class="thh"><small class="bl">BONNY</small><span class="bnic">'+svg('paw')+'</span></div><b class="bmid '+(b.A.length?(b.bad?'bnr':'bno'):'dwc')+'">'+(b.A.length?'<i class="bndot"></i>':'')+esc(b.A.length?sh(b.A[0][1]):'Tutto ok')+'</b><span class="bs">beve '+(b.dr!=null?b.dr:'—')+(bowl!=null?' · ciotola '+Math.round(bowl)+'%':' · pappa '+b.e+'/'+b.p)+'</span>'}
 function ambAct(act,el,id){
   if(act==='amb'){var s=el.dataset.s; if(s==='start'){S.confirm=function(){call('vacuum','start',{entity_id:AV})}; openSheet('confirm',{title:'Avviare Ambrogio?',text:'Il robot parte subito.',ok:'Avvia'})} else {var AMN={pause:'Pausa',return_to_base:'Torna alla base',locate:'Trovalo'}, nm=AMN[s]||s; el.classList.add('sending'); el.disabled=true; var o=el.textContent; el.textContent='Invio…'; toast('Invio comando: '+nm+'…'); send({type:'call_service',domain:'vacuum',service:s,service_data:{entity_id:AV}}).then(function(){toast('✓ Ambrogio ha ricevuto il comando: '+nm)}).catch(function(e){toast('Ambrogio non risponde: '+(e&&e.message||'comando non riuscito'))}).then(function(){setTimeout(function(){el.classList.remove('sending'); el.disabled=false; el.textContent=o},1500)})} return} /*v203 riscontro comandi Ambrogio*/
   if(act==='amb-run'){var nm={'script.ambrogio_solo_aspira':'aspirare tutta la casa','script.ambrogio_aspira_lava':'aspirare e lavare tutta la casa','script.ambrogio_solo_lava':'lavare tutta la casa','script.ambrogio_pulisci_stanze_selezionate':'pulire le stanze selezionate'}[id]||'avviare'; S.confirm=function(){call('script','turn_on',{entity_id:id}).then(function(){toast('Ambrogio parte')})}; openSheet('confirm',{title:'Ambrogio: '+nm+'?',text:'Il robot parte subito.',ok:'Avvia'}); return}
@@ -1522,7 +1521,7 @@ function f2k(v){return (Math.round(v*100)/100).toFixed(2).replace('.',',')}
 /*BENTO home (v128)*/
 function presSun(){var pr=presRow(), su=S.states['sun.sun'], c='', ug=isIpad()?urgChips():''; if(su){var r=Date.parse(su.attributes.next_rising), st=Date.parse(su.attributes.next_setting); if(!isNaN(r)&&!isNaN(st)){var up=st<r; c+='<span class="prs sunc">'+svg(up?'moon':'sun')+(up?'tramonto ':'alba ')+hm(up?st:r)+'</span>'}}
   if(ug) pr=pr?pr.replace('<div class="prow">','<div class="prow">'+ug):'<div class="prow">'+ug+'</div>';
-  if((window.BONNY_V||'A')==='C') c+=bonnyChip(); if(!c) return pr; return pr?pr.slice(0,-6)+c+'</div>':'<div class="prow">'+c+'</div>'}
+  if(!c) return pr; return pr?pr.slice(0,-6)+c+'</div>':'<div class="prow">'+c+'</div>'}
 var IPAD_FAV=['switch.faretti_cucina','switch.led_piano'];
 function isIpad(){var u=navigator.userAgent||''; return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)}
 function vHome(){
@@ -1576,14 +1575,13 @@ function vHome(){
   if(lk.length) h+=B('b-lk sp2',L('SERRATURE')+'<div class="bico">'+lk.map(function(id){return '<button class="bic lk '+lkCol(id)+'" data-act="lkopen" data-id="'+id+'"><i>'+svg('lock')+'</i><b>'+esc(LOCKN[id]||name(id))+'</b><small>'+esc(label(id))+'</small></button>'}).join('')+'</div>');
   var fav=CFG.favorites.concat((isIpad()||isMacD())?IPAD_FAV.filter(function(x){return CFG.favorites.indexOf(x)<0}):[]).filter(function(id){return S.states[id]});
   if(fav.length) h+=B('b-fv sp2',L('PREFERITI')+'<div class="bico">'+fav.map(function(id){var k=kind(id), on=isOn(id)&&!na(id); return '<button class="bic bfv '+k+(on?' on':'')+(na(id)?' na':'')+'" data-act="tile" data-id="'+id+'"><i>'+icon(id)+'</i><b>'+esc(name(id))+'</b><small>'+esc(label(id))+'</small></button>'}).join('')+'</div>');
-  h+=(S.states[DYS]?B('b-dyi sp4'+(S.states[DYS].state==='on'?' gon':''),dysBlock(),'data-act="dys"'):''); /*v238 iPhone: purificatore sotto Serrature*/
+  if(S.states[DYS]){var _dg=S.states[DYS].state==='on'; h+=bonnySplit()?B('b-dyi sp4 bsplit',B('bh'+(_dg?' gon':''),dysBlock(),'data-act="dys"')+B('bh b-bnh',bonnyHalf(),'data-act="view" data-v="pet"')):B('b-dyi sp4'+(_dg?' gon':''),dysBlock(),'data-act="dys"')} /*v238 iPhone: purificatore sotto Serrature; v275 metà Bonny*/
   var anyD=DECOS.some(function(d){return S.states['binary_sensor.'+d[0]+'_deco_internet_online']});
   if(anyD){var inet=DECOS.some(function(d){return sv('binary_sensor.'+d[0]+'_deco_internet_online')==='on'}), cl=0; DECOS.forEach(function(d){cl+=nv('sensor.'+d[0]+'_deco_connected_clients')||0}); var ns=sv(NAS+'server_status');
     var netm=B('b-netm sp4 '+(inet?'ok':'ko'),L('RETE')+'<b class="bmid">'+(inet?'Internet attivo':'Internet assente')+'</b><span class="bs">'+cl+' dispositivi'+(ns?' · NAS '+(/^normal$/i.test(ns)?'ok':esc(ns)):'')+(NETGB.day!=null?' · oggi '+gbTxt(NETGB.day):'')+'</span>','data-act="view" data-v="net"')} else var netm='';
   var ev=evCard(); if(ev) h+=B('b-ev sp4',L('ULTIMI EVENTI')+ev.replace('<h2>Ultimi eventi</h2>',''));
   h+=netm+B('b-remm sp4',remBlock(),'data-act="rems"'); /*v208 Promemoria sotto Rete su iPhone*/
-  h+=B('b-dw sp2',doorsBlock(),'data-act="view" data-v="alarm"')+(S.states[DYS]?B('b-dy sp2'+(S.states[DYS].state==='on'?' on':''),dysBlock(),'data-act="dys"'):'')+B('b-rem sp2',remBlock(),'data-act="rems"');
-  var _bn=(window.BONNY_V||'A')!=='C'?bonnyBlock():''; if(_bn) h+=B('b-bon sp2','<div class="bnin">'+_bn+'</div>','data-act="view" data-v="pet"'); /*BONNY HOME v275*/
+  h+=B('b-dw sp2',doorsBlock(),'data-act="view" data-v="alarm"')+(S.states[DYS]?(bonnySplit()?B('b-dy sp2 bsplit',B('bh'+(S.states[DYS].state==='on'?' on':''),dysBlock(),'data-act="dys"')+B('bh b-bnh',bonnyHalf(),'data-act="view" data-v="pet"')):B('b-dy sp2'+(S.states[DYS].state==='on'?' on':''),dysBlock(),'data-act="dys"')):'') /*v275 metà Bonny*/+B('b-rem sp2',remBlock(),'data-act="rems"');
   var CL2=[]; try{CL2=camList().filter(function(c){return c.ok})}catch(_){}
   if(CL2.length) h+=B('b-camr sp6','<div class="camr">'+CL2.map(function(c){return '<div class="camt" data-act="cam" data-id="'+c.id+'" data-camslot="'+c.id+'"><span>'+esc(c.name)+'</span></div>'}).join('')+'</div>');
   h+='</div></div>';
