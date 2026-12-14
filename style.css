@@ -1924,4 +1924,4 @@ html[data-mode=dark] main.uni .usec .tile.lock.open{background:#3a1c1a!important
 .bx .upsv.bad{color:#c0392b;background:rgba(192,57,43,.13)}
 html[data-mode=dark] .bx .upsv{color:#8fbf9c;background:rgba(143,191,156,.14)}
 html[data-mode=dark] .bx .upsv.warn{color:#f0b46a}html[data-mode=dark] .bx .upsv.bad{color:#ff7b6b}
-@container (max-width:559px){.b-en .upsv{top:42px;right:10px}}
+@container (max-width:559px){.b-en .upsv{position:static;align-self:flex-start;margin-top:6px}} /*v266 iPhone: pillola sotto 'oggi'*/
