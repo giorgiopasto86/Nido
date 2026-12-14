@@ -2051,14 +2051,9 @@ html[data-mode=dark] .prs.urg.al{background:#3a1d1b;color:#ff8a80}html[data-mode
 .b-bnh .bndot{flex:none;width:8px;height:8px;border-radius:50%;background:currentColor}
 html[data-mode=dark] .b-bnh .bmid.bno{color:#f0b45a}html[data-mode=dark] .b-bnh .bmid.bnr{color:#ff8a80}html[data-mode=dark] .b-bnh .bnic{color:#96cfa8}
 .bx.bsplit .thh{margin-bottom:0}
-/*SCENE iPhone v276*/
-@container (max-width:719px){
- .b-sc.scA{padding:10px 12px}
- .b-sc.scA .bl,.b-sc.scA .bmod{display:none}
- .b-sc.scA .bchips{grid-auto-columns:max-content!important;margin-top:0;gap:6px}
- .b-sc.scA .bchip{flex-direction:row;padding:8px 13px;border-radius:999px;gap:6px;white-space:nowrap;font-size:13px}
- .b-sc.scA .bchip>:first-child{display:none}
- .bx.b-sc.scB{order:90}
- .bx.b-sc.scC{display:none!important}
+/*v276 Scene iPhone: stessa riga e stessa altezza, parole intere (niente trattini), larghezza secondo il nome*/
+@container (max-width:559px){
+  .b-sc .bchips{display:flex!important;gap:4px;overflow:hidden}
+  .b-sc .bchip{flex:1 1 0;min-width:min-content;padding:2px 4px;border-radius:11px;font-weight:600}
+  .b-sc .bchip span{hyphens:none!important;-webkit-hyphens:none!important;overflow-wrap:normal!important;word-break:keep-all;white-space:normal;text-overflow:clip;overflow:visible}
 }
-.prs.scc{cursor:pointer}.prs.scc svg{width:13px;height:13px;stroke:#5f8f6f}
