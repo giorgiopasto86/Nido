@@ -2385,19 +2385,21 @@ function uniWrap(){var m=document.querySelector('#app main.uni'); if(!m) return;
 /*DA CONTROLLARE v280: dispositivi che non rispondono e batterie basse, in una pagina (voce "Da controllare")*/
 function chkTip(d){var t=((d.name_by_user||d.name||'')+' '+(d.manufacturer||'')+' '+(d.model||'')).toLowerCase();
   if(/stampant|printer|envy|hp /.test(t)) return 'normale se è spenta';
+  if(/air_conditioner|lge|cdz/.test(t)) return 'da ricollegare al Wi-Fi nuovo';
   if(/sensibo|clima|condiz/.test(t)) return 'd\'inverno spesso è spento';
   if(/deco|router|mesh/.test(t)) return 'controlla che sia acceso e collegato';
   if(/hub|bridge|gateway/.test(t)) return 'controlla corrente e rete';
   if(/legrand|outlet|plug|presa/.test(t)) return d.via_device_id?'controlla il gateway Legrand o la corrente':'controlla che sia in corrente';
   if(/purific|airpurifier/.test(t)) return 'controlla che sia in corrente';
   return 'controlla corrente o batterie'}
-function chkIc(d){var t=((d.name_by_user||d.name||'')+' '+(d.model||'')).toLowerCase(); return /stampant|printer|envy/.test(t)?'plug':/clima|sensibo/.test(t)?'fan':/deco|router/.test(t)?'wifi':/purific/.test(t)?'fan':/presa|outlet|plug/.test(t)?'plug':/hub|bridge/.test(t)?'nas':'wifi'}
+function chkIc(d){var t=((d.name_by_user||d.name||'')+' '+(d.model||'')).toLowerCase(); return /stampant|printer|envy/.test(t)?'plug':/clima|sensibo|cdz|air_conditioner/.test(t)?'fan':/deco|router/.test(t)?'wifi':/purific/.test(t)?'fan':/presa|outlet|plug/.test(t)?'plug':/hub|bridge/.test(t)?'nas':'wifi'}
 function chkOff(d){return /stampant|printer|envy|sensibo|clima|cdz|condiz|air_conditioner/i.test((d.name_by_user||d.name||'')+' '+(d.manufacturer||'')+' '+(d.model||''))}
 function chkData(){var U=[], B=[], H=[], Z=[]; if(!ALLST||!S.reg||!S.devs) return null; var ign=CFG.remIgn||[], by={};
   Object.keys(S.reg).forEach(function(ei){var e=S.reg[ei]; if(e.di) (by[e.di]=by[e.di]||[]).push(ei)});
   Object.keys(by).forEach(function(di){var d=S.devs[di]; if(!d||d.disabled_by||d.entry_type==='service') return; var nm=(d.name_by_user||d.name||'').trim(); if(!nm||DPBAN.test(nm)||/^vin:|ford/i.test(nm+' '+(d.manufacturer||''))) return;
     var st=by[di].map(function(ei){return ALLST[ei]}).filter(Boolean).filter(function(x){return !/^(button|update|event|scene|image)\./.test(x.entity_id)}); if(!st.length) return; /*v280: i pulsanti (es. Identifica) sono sempre "sconosciuti": non contano*/
     var un=st.filter(function(x){return x.state==='unavailable'}), bad=st.every(function(x){return x.state==='unavailable'||x.state==='unknown'});
+    var clm=st.filter(function(x){return x.entity_id.indexOf('climate.')===0}); if(!bad&&clm.length&&clm.every(function(x){return x.state==='unavailable'})){bad=true; un=clm; st=clm} /*v280: clima LG, i consumi arrivano dal cloud anche se il condizionatore e' scollegato*/
     if(bad&&/deco/i.test(nm)&&Object.keys(ALLST).some(function(k){var x=ALLST[k]; return k.indexOf('device_tracker.')===0&&x.state==='home'&&(x.attributes.friendly_name||'').toLowerCase()===nm.toLowerCase()})) return; /*Deco: se il router risulta collegato, va bene*/
     var o={di:di,d:d,nm:nm,room:d.area_id?roomName(d.area_id):''};
     if(bad&&un.length){var lc=Math.max.apply(null,st.map(function(x){return +new Date(x.last_changed)})), age=Date.now()-lc; if(age<1800000) return; o.age=age; (ign.indexOf(di)>=0?H:chkOff(d)?Z:U).push(o); return}
