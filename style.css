@@ -1965,3 +1965,21 @@ html[data-mode=dark] .b-tt .ttc>i{background:rgba(255,255,255,.1)}
 .b-en .ent>i u{display:block;height:4px;border-radius:2px;background:#5f8f6f}
 .b-en .enth{font-size:11.5px;color:#86868b}
 html[data-mode=dark] .b-en .ent>div{color:#aeaeb2}
+
+/*v271 iPad: card Elettrodomestici ritocco B (anello intorno all'icona, stato, kWh ed € di oggi). Stessa grandezza*/
+.apg .apsb,.apg .apkb{display:none}
+@container (min-width:720px){
+  .bmid2 .apg .apsb{display:block;font-style:normal;font-size:12px;color:#fff;opacity:.85;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bmid2 .apg.n1>div.on{padding-left:16px!important}
+  .bmid2 .apg.n1 .on i{box-shadow:0 0 0 7px rgba(255,255,255,.22),0 0 0 14px rgba(255,255,255,.1)}
+  .bmid2 .apg.n2 .on i{box-shadow:0 0 0 4px rgba(255,255,255,.22);margin:4px 0 0 4px}
+  .bmid2 .apg.n3 .apsb,.bmid2 .apg.n4 .apsb{display:none}
+  .bx.gon .apg .apsb,.bx.gon .apg .apkb,.bx.gon .apg .apkb b{color:#fff!important}
+  .bmid2 .apg.n1 .apkb{display:block;color:#fff;margin-left:auto;text-align:right;padding-right:8px;flex:none}
+  .bmid2 .apg.n1 .apkb em{display:block;font-style:normal;font-size:12px;opacity:.8}
+  .bmid2 .apg.n1 .apkb b{display:block;font-size:24px!important;font-weight:600;margin:1px 0}
+  .bmid2 .apg.n1 .apsb{font-size:13px}
+  .bmid2 .apg.n2 .apsb{font-size:12px}
+  .bmid2 .apg>div>span{min-width:0}
+}
+@container (min-width:720px){.bmid2 .apg.n1 .apsb{white-space:normal}.bmid2 .apg.n2>div.on{padding-left:14px!important}.bmid2 .apg.n1>div.on>span{flex:1}}
