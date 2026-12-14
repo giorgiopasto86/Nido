@@ -1898,3 +1898,21 @@ main.uni .ugrid .usec .grid{grid-template-columns:repeat(auto-fill,minmax(200px,
 html[data-mode=dark] main.uni .usec .tile.climate.on .ic{background:#e8963a;color:#fff}html[data-mode=dark] main.uni .usec .tile.climate.on .st{color:#e8a04a!important}
 html[data-mode=dark] main.uni .usec .tile.lock.open{background:#3a1c1a!important}html[data-mode=dark] main.uni .usec .tile.lock.open .ic{background:#b03a2e;color:#fff}
 @media(max-width:699px){main.uni .wdg .wl i{display:none}main.uni .wdg .wl{font-size:10px;letter-spacing:.04em}main.uni .wdg .wv{font-size:28px}main.uni .wdg .wv small{font-size:14px}main.uni .wdg .ws{font-size:11.5px}}
+/*v263 iPad orizzontale: Home bloccata all'altezza dello schermo (non si allunga mai, telecamere sempre intere)*/
+@media(min-width:700px) and (orientation:landscape){
+  html.ipad:not(.mac) main[data-v=home]{height:calc(100vh - 74px);height:calc(100dvh - 74px);display:flex;flex-direction:column;overflow:hidden}
+  html.ipad:not(.mac) main[data-v=home]>.hero{flex:none}
+  html.ipad:not(.mac) main[data-v=home] .hero>div:first-child{flex-wrap:nowrap;min-width:0;overflow:hidden}
+  html.ipad:not(.mac) main[data-v=home] .hero h1{white-space:nowrap;flex:none}
+  html.ipad:not(.mac) main[data-v=home] .hero .prow{flex-wrap:nowrap;min-width:0;overflow:hidden}
+  html.ipad:not(.mac) main[data-v=home] .hero .prs{flex:none;white-space:nowrap}
+  html.ipad:not(.mac) main[data-v=home]>.bwrap{flex:1;min-height:0;display:flex;flex-direction:column}
+}
+@media(min-width:700px) and (orientation:landscape){@container (min-width:720px){
+  html.ipad:not(.mac) main[data-v=home] .bwrap .bento{flex:1;min-height:0;grid-template-rows:minmax(0,82fr) minmax(0,130fr) auto minmax(0,95fr) minmax(0,71fr) minmax(0,95fr) auto;grid-auto-rows:0;align-content:stretch}
+  html.ipad:not(.mac) main[data-v=home] .bwrap .bento>.bx{min-height:0;overflow:hidden}
+  html.ipad:not(.mac) main[data-v=home] .bwrap .bento>.bx.b-camr{grid-row:7}
+  html.ipad:not(.mac) main[data-v=home] .bwrap .bento>.bx.bmid2{overflow:visible}
+}}
+@media(min-width:700px) and (orientation:landscape) and (max-height:800px){html.ipad:not(.mac) main[data-v=home] .bmid2 .apg.n2 i{display:none}}
+@media(min-width:700px) and (orientation:landscape){html.ipad:not(.mac) main[data-v=home] .b-fv .bico:has(>:nth-child(7)){grid-template-columns:repeat(4,minmax(0,1fr))!important}}
