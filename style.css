@@ -2012,3 +2012,24 @@ html[data-mode=dark] .prs.urg.al{background:#3a1d1b;color:#ff8a80}html[data-mode
 @container (max-width:559px){.b-sc .bchip{min-height:34px}}
 @container (max-width:559px){.b-sc .bchip{font-size:10.5px;letter-spacing:-.1px}.b-sc .bchip span{overflow:hidden}}
 @container (max-width:559px){.b-sc .bchip span{text-overflow:clip;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}}
+
+/*v273 card Elettrodomestici dinamiche in Home: animazioni mentre l'elettrodomestico va (solo trasformazioni/ombre: la grandezza non cambia)*/
+@keyframes apdRing{0%{box-shadow:0 0 0 0 rgba(255,255,255,.45),0 0 0 0 rgba(255,255,255,.25)}70%{box-shadow:0 0 0 9px rgba(255,255,255,0),0 0 0 16px rgba(255,255,255,0)}100%{box-shadow:0 0 0 0 rgba(255,255,255,0),0 0 0 0 rgba(255,255,255,0)}}
+@keyframes apdSpin{to{transform:rotate(360deg)}}
+@keyframes apdFlow{to{stroke-dashoffset:-12}}
+@keyframes apdBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+@keyframes apdHeat{0%,100%{color:#5f8f6f}50%{color:#e07a2e}}
+@keyframes apdCold{0%,100%{color:#5f8f6f}50%{color:#4f8fb8}}
+@keyframes apdBar{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
+.bx.gon .apg>div.on{position:relative;overflow:hidden}
+.bx.gon .apg>div.on::after{content:"";position:absolute;left:0;bottom:0;height:2px;width:40%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.7),transparent);animation:apdBar 2.4s ease-in-out infinite;pointer-events:none}
+.bx.gon .apg>div.on>i{animation:apdRing 2.2s ease-out infinite!important}
+.gon .apd-washer svg circle{transform-box:fill-box;transform-origin:center;stroke-dasharray:5 2.9;animation:apdSpin 1.4s linear infinite}
+.gon .apd-dish svg path{stroke-dasharray:3 3;animation:apdFlow .9s linear infinite}
+.gon .apd-hob>i svg,.gon .apd-oven>i svg,.gon .apd-fryer>i svg{animation:apdHeat 2.2s ease-in-out infinite}
+.gon .apd-fridge>i svg{animation:apdCold 3.2s ease-in-out infinite}
+.bx.gon .apg .apd-fridge>i{animation-duration:3.2s!important}
+.gon .apd-coffee svg,.gon .apd-bottle svg,.gon .apd-ev svg{animation:apdBob 1.2s ease-in-out infinite}
+.apc3.gon .one>i,.apc3.gon .li>i{animation:apdRing 2.2s ease-out infinite}
+.apc3.gon .apd-fridge>i{animation-duration:3.2s}
+@media (prefers-reduced-motion:reduce){.gon [class*=apd-] *,.gon [class*=apd-],.bx.gon .apg>div.on::after{animation:none!important}}
