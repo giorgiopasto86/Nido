@@ -1953,3 +1953,15 @@ html[data-mode=dark] .b-tt .ttc>i{background:rgba(255,255,255,.1)}
 .b-tt .ttc>div:last-child .bs{white-space:normal}
 .b-tt .tth{font-size:10.5px;height:13px;line-height:13px}.b-tt .tth svg{width:11px;height:11px}
 .bx.b-tt .ttc b{font-size:20px}
+
+/*v270 iPad orizzontale: card Consumo adesso con "chi consuma adesso" a destra (stessa grandezza: il grafico sotto si adatta)*/
+.b-en .entw{display:flex;gap:16px;min-width:0}
+.b-en .entl{flex:0 0 40%;min-width:0;display:flex;flex-direction:column}
+.b-en .entr{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px;padding-top:24px}
+.b-en .ent>div{display:flex;justify-content:space-between;gap:6px;font-size:11.5px;color:#6e6e73;line-height:1.25}
+.b-en .ent>div span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bx.b-en .ent>div b{font-size:11.5px;margin:0;font-weight:600;white-space:nowrap}
+.b-en .ent>i{display:block;height:4px;border-radius:2px;background:rgba(127,127,127,.15);margin-top:2px}
+.b-en .ent>i u{display:block;height:4px;border-radius:2px;background:#5f8f6f}
+.b-en .enth{font-size:11.5px;color:#86868b}
+html[data-mode=dark] .b-en .ent>div{color:#aeaeb2}

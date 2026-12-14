@@ -1423,6 +1423,12 @@ function evCard(){if(!EVS) return ''; var out=[], last={}, pv={};
 /*FAVS*/
 function favChip(id){var s=S.states[eff(id)]; if(!s) return ''; var k=kind(id), on=isOn(id)&&!na(id), w=on?pwOf(id):null;
   return '<div class="fav '+k+(on?' on':'')+(na(id)?' na':'')+'" data-act="tile" data-id="'+id+'"><div class="ft"><i>'+icon(id)+'</i><span class="tg"></span></div><b>'+esc(name(id))+'</b><small>'+esc(label(id))+(w!=null&&w>=1?' · '+fW(w):'')+'</small></div>'}
+/*v270 iPad: le 4 linee/dispositivi che consumano di piu adesso, come in Consumi > Consumi adesso*/
+function homeTopNow(){var Q='quadro_elettrico', LKS={}; Object.keys(LKIDS).forEach(function(p){LKIDS[p].forEach(function(k){LKS[k]=1})});
+  var seen={}, R=M.ids.filter(function(id){if(!/^(switch|light)\./.test(id)||KIDSET[id]||LKS[id]) return false; var k=sensOf(M.pw,id); if(!k||seen[k]) return false; seen[k]=1; return areaOf(id)===Q||kind(id)!=='light'})
+    .map(function(id){return {id:id,w:pwOf(id)}}).filter(function(x){return x.w!=null&&x.w>=1}).sort(function(a,b){return b.w-a.w}).slice(0,4);
+  if(!R.length) return '<div class="entr"><span class="enth">Niente acceso adesso</span></div>';
+  var mx=R[0].w; return '<div class="entr">'+R.map(function(x){var ar=areaOf(x.id); return '<div class="ent"><div><span>'+esc(name(x.id,ar===Q?Q:ar))+'</span><b>'+fW(x.w)+'</b></div><i><u style="width:'+Math.max(4,Math.round(x.w/mx*100))+'%"></u></i></div>'}).join('')+'</div>'}
 /*BENTO home (v128)*/
 function presSun(){var pr=presRow(), su=S.states['sun.sun'], c=''; if(su){var r=Date.parse(su.attributes.next_rising), st=Date.parse(su.attributes.next_setting); if(!isNaN(r)&&!isNaN(st)){var up=st<r; c='<span class="prs sunc">'+svg(up?'moon':'sun')+(up?'tramonto ':'alba ')+hm(up?st:r)+'</span>'}}
   if(!c) return pr; return pr?pr.slice(0,-6)+c+'</div>':'<div class="prow">'+c+'</div>'}
@@ -1439,7 +1445,8 @@ function vHome(){
   var p=S.states[POWER_ID], pw=okS(p)?parseFloat(p.state)*SHK+garW():null, bars='';
   if(HR&&HR.t){var nd=new Date(), stale=new Date(HR.at).toDateString()!==nd.toDateString(); if(stale&&(!window._hrRe||Date.now()-window._hrRe>60000)){window._hrRe=Date.now(); setTimeout(loadHourly,0)} var tt=stale?[]:HR.t, mx=0, ch=nd.getHours(); tt.forEach(function(v){mx=Math.max(mx,v||0)}); for(var i=0;i<24;i++){var v=i<=ch?(tt[i]||0):0; bars+='<i style="height:'+(i>ch?100:Math.max(4,mx?Math.round(v/mx*100):0))+'%"'+(i===ch?' class="now"':i>ch?' class="fut"':'')+'></i>'}}
   var upv=wsv('sensor.ups_tensione_di_ingresso'), ups=S.states['sensor.ups_stato'], upb=/\bOB\b/.test((S.states['sensor.ups_dati_di_stato']||{}).state||'')||!!(ups&&/batteri/i.test(ups.state)), upk=upb?'bad':(upv!=null&&(upv<207||upv>253))?'warn':'ok', upill=(upv!=null||upb)?'<span class="upsv '+upk+'" title="Tensione in ingresso UPS">'+svg('bolt')+(upb?'UPS a batteria':Math.round(upv)+' V')+'</span>':''; /*v265 tensione UPS*/
-  h+=B('b-en sp2 rw2',upill+L('CONSUMO ADESSO')+'<b class="bbig">'+(pw==null?'—':(pw>=1000?fmt(Math.round(pw/100)/10)+'<em> kW</em>':Math.round(pw)+'<em> W</em>'))+'</b><span class="bs">'+(energyToday!=null?'oggi '+fmt(Math.round(energyToday*10)/10)+' kWh · '+eur(energyToday):'oggi …')+'</span>'+(bars?'<div class="bbars">'+bars+'</div>':''),'data-act="view" data-v="energy"');
+  var enTop=(isIpad()&&matchMedia('(orientation:landscape)').matches)?homeTopNow():''; /*v270 iPad: chi consuma adesso (scelta B)*/
+  h+=B('b-en sp2 rw2',upill+L('CONSUMO ADESSO')+(enTop?'<div class="entw"><div class="entl">':'')+'<b class="bbig">'+(pw==null?'—':(pw>=1000?fmt(Math.round(pw/100)/10)+'<em> kW</em>':Math.round(pw)+'<em> W</em>'))+'</b><span class="bs">'+(energyToday!=null?'oggi '+fmt(Math.round(energyToday*10)/10)+' kWh · '+eur(energyToday):'oggi …')+'</span>'+(enTop?'</div>'+enTop+'</div>':'')+(bars?'<div class="bbars">'+bars+'</div>':''),'data-act="view" data-v="energy"');
   // temperature
   var t=indoorTemps(), mi=median(t), w=null; for(var k=0;k<M.weather.length;k++){var x=S.states[M.weather[k]]; if(okS(x)&&x.attributes.temperature!=null){w=x;break}}
   var wti=wsv(WSI+'temperatura'), wto=wsv(WSO+'temperatura'), wtw=w?Number(w.attributes.temperature):null; /*v204 solo Netatmo, meteo solo se non risponde*/
