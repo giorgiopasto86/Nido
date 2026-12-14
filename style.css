@@ -1679,15 +1679,10 @@ html[data-mode=dark] .tcm .tct{color:#f5f5f7}
 /*v237 iPad boost: niente scritte sopra l'arco*/
 @container (min-width:720px){html.ipad .b-th .thbo{flex-direction:row!important;justify-content:center!important;margin-top:-8px!important}html.ipad .b-th .thbo span{display:none!important}html.ipad .b-th .thbo .thoff{width:auto!important;padding:3px 14px!important;font-size:12px!important;min-height:0!important}}
 
-/*OSPITI v239*/
-.ospb{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;width:100%;margin-top:12px;padding:12px 14px;border-radius:14px;border:1px solid var(--card-b,rgba(0,0,0,.08));background:var(--card,#fff)}
-.ospb i{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#e4eee7;flex:none}
-.ospb i svg{width:19px;height:19px;stroke:#5f8f6f}
-.ospb b{display:block;font-size:15px;font-weight:600}.ospb small{display:block;font-size:13px;color:var(--sub,#6e6e73)}
-.ospb.on{background:#eef5f0;border-color:#cfe2d5}.ospb.on b{color:#3f6f4f}
-html[data-mode=dark] .ospb{background:hsla(240,3%,14%,1)}html[data-mode=dark] .ospb i{background:#24322a}html[data-mode=dark] .ospb.on{background:#1f2b23;border-color:#2f4537}html[data-mode=dark] .ospb.on b{color:#a9cdb4}
+/*OSPITI v242 (sezione in Impostazioni)*/
+.ospc .lkbig .btn{width:100%}
 .osph{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
-#sheet .field input#osp-n{width:60%}
+.ospc .field input#osp-n{width:55%}
 /*PERSONE v239*/
 .pvl{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
 .pvi{display:flex;align-items:center;gap:12px;padding:8px;border-radius:14px;cursor:pointer}
@@ -1708,6 +1703,23 @@ html.pnight,html.pnight body{background:#000!important}
 .pnn-b button small{font-size:12px;color:#625a4c}.pnn-b button.on{border-color:#5c4c1e;color:#e0c470}
 .pnn.near .pnn-c>b{color:#b9ad98}.pnn.near .pnn-c>small{color:#7a7060}.pnn.near .pnn-r{color:#8e8470}
 .pnn-h{position:absolute;bottom:22px;font-size:12px;color:#2f2b25}.pnn.near .pnn-h{color:#4a443a}
+/*v240 NATALE pannello*/
+#xml{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden;display:none}
+html.panel.xm-snow #xml,html.panel.xm-lights #xml{display:block}
+html.pnight #xml{display:none!important}
+#xml i{position:absolute;top:-10px;border-radius:50%;background:#fff;animation:xmf linear infinite,xms ease-in-out infinite alternate}
+html.panel[data-mode=light] #xml i{background:#c9d6e3}
+@keyframes xmf{to{transform:translateY(110vh)}}
+@keyframes xms{from{margin-left:-8px}to{margin-left:8px}}
+.xmw{position:absolute;top:0;left:0;width:100%;height:24px}.xmw path{fill:none;stroke:#3a3a3a;stroke-width:.6;vector-effect:non-scaling-stroke}
+html.panel[data-mode=light] .xmw path{stroke:#9a9a9a}
+#xml b{position:absolute;top:8px;width:9px;height:13px;margin-left:-4.5px;border-radius:50% 50% 45% 45%;box-shadow:0 0 10px 2px currentColor;animation:xmt 1.6s ease-in-out infinite alternate}
+@keyframes xmt{from{opacity:1}to{opacity:.35;box-shadow:0 0 2px 0 currentColor}}
+html.xm-lights .pnl{padding-top:22px!important}
+.xmc{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:4px 11px 4px 8px;border-radius:20px;font-size:13px;font-weight:600;background:rgba(190,60,50,.12);color:#b8453c}
+.xmc svg{width:16px;height:16px;color:#4f8a5b}
+html.panel[data-mode=dark] .xmc{background:#2a1513;color:#e88a7e}html.panel[data-mode=dark] .xmc svg{color:#7fbf8a}
+html.xm-tree .xmc svg{animation:xmt 1.8s ease-in-out infinite alternate;color:#e2b84a!important}
 /*REPORT MENSILE v224*/
 .rpn{padding:8px 12px!important;margin-bottom:12px}
 .rph{background:linear-gradient(150deg,#5f8f6f,#46705a);color:#fff;border-radius:22px;padding:18px 18px 16px;box-shadow:0 10px 30px rgba(63,111,80,.25)}
@@ -1745,3 +1757,171 @@ html[data-mode=dark] .rpavg{border-color:rgba(143,193,159,.6)}html[data-mode=dar
 html[data-mode=dark] .hsb.gas i{background:#2b4560}
 @media(min-width:900px){.rpa{grid-template-columns:1fr 1fr}}
 html[data-mode=dark] .rph .rpk{background:rgba(255,255,255,.12);border:0}html[data-mode=dark] .rph .rpk i{background:rgba(255,255,255,.18);color:#fff}html[data-mode=dark] .rph .rpk small,html[data-mode=dark] .rph .rpk em{color:rgba(255,255,255,.8)}
+/*v246 NATALE iPad Home*/
+html.ipad.xm-snow #xml,html.ipad.xm-lights #xml{display:block}
+html.ipad:not(.panel) .hero h1 .xmc{margin:0 0 0 12px;vertical-align:middle;font-size:13px;letter-spacing:0;position:relative;top:-3px}
+html.ipad[data-mode=dark] .xmc{background:#2a1513;color:#e88a7e}html.ipad[data-mode=dark] .xmc svg{color:#7fbf8a}
+html.ipad[data-mode=light] #xml i{background:#c9d6e3}html.ipad[data-mode=light] .xmw path{stroke:#9a9a9a}
+html.ipad:not(.panel) #xml b{top:6px;width:7px;height:10px}
+html.ipad:not(.panel) #xml{z-index:60}
+html.ipad[data-mode=light] #xml i{background:#aebfd1}
+html.ipad:not(.panel) .xmw{height:12px}html.ipad:not(.panel) #xml b{top:2px;width:6px;height:9px;margin-left:-3px;box-shadow:0 0 6px 1px currentColor}
+/*v248 NATALE iPad più evidente*/
+#xml em{position:absolute;top:-40px;color:#fff;opacity:.85;animation:xmf linear infinite,xmr ease-in-out infinite alternate}
+#xml em svg{width:100%;height:100%;display:block}
+@keyframes xmr{from{rotate:-25deg;margin-left:-14px}to{rotate:25deg;margin-left:14px}}
+html.ipad[data-mode=light] #xml i{background:#8fb0cf;box-shadow:0 0 3px rgba(80,120,160,.35)}
+html.ipad[data-mode=light] #xml em{color:#7fa5c9}
+html.ipad[data-mode=dark] #xml i{background:#fff;box-shadow:0 0 4px rgba(255,255,255,.6)}
+html.ipad:not(.panel) .xmw{height:16px}html.ipad:not(.panel) .xmw path{stroke-width:1}
+html.ipad:not(.panel) #xml b{top:4px;width:9px;height:12px;margin-left:-4.5px;box-shadow:0 0 12px 3px currentColor}
+html.ipad:not(.panel) .hero h1 .xmc{background:#c0392b;color:#fff;font-size:14px;padding:5px 13px 5px 9px}
+html.ipad:not(.panel) .hero h1 .xmc svg{color:#ffd76a!important;animation:xmt 1.6s ease-in-out infinite alternate}
+html.ipad[data-mode=dark]:not(.panel) .hero h1 .xmc{background:#9e2a20;color:#fff}
+/*v249 NATALE iPad: decorazioni extra*/
+html.ipad:not(.panel) #xml b{width:11px;height:15px;margin-left:-5.5px}
+.xmg{position:absolute;left:0;right:0;bottom:0;width:100%;height:34px}.xmg path{fill:#fff;filter:drop-shadow(0 -1px 3px rgba(120,150,180,.35))}
+html[data-mode=dark] .xmg path{fill:#e9eef4}
+.xmtr{position:absolute;right:14px;bottom:10px;width:92px;height:120px}.xmtr svg{width:100%;height:100%;overflow:visible}
+.xmtr .t1{fill:#3f7d52}.xmtr .tk{fill:#7a5536}.xmtr .st{fill:#f2c14e;filter:drop-shadow(0 0 4px #f2c14e)}
+.xmtr circle{animation:xmt 1.4s ease-in-out infinite alternate}
+.xmsl{position:absolute;top:44px;left:0;width:240px;color:#6d4c33;animation:xmsl 38s linear infinite;opacity:.9}
+html[data-mode=dark] .xmsl{color:#d9c7a8}
+.xmsl svg{width:100%;display:block}
+@keyframes xmsl{0%{transform:translate(-260px,30px)}40%{transform:translate(calc(100vw + 20px),-10px)}100%{transform:translate(calc(100vw + 20px),-10px)}}
+html.xm-caps .bwrap .bento>.bx::before{content:"";position:absolute;left:10px;right:10px;top:-6px;height:12px;background:#fff;border-radius:10px 10px 8px 8px;box-shadow:0 1px 2px rgba(120,150,180,.35);pointer-events:none;z-index:2}
+html.xm-caps[data-mode=dark] .bwrap .bento>.bx::before{background:#e9eef4}
+html.xm-caps .bwrap .bento>.bx::before{top:-9px;height:16px;left:8px;right:8px;border-radius:14px 14px 10px 10px;box-shadow:0 3px 5px rgba(90,130,170,.35),inset 0 -3px 0 rgba(170,195,220,.5)}
+/*v256 renne nuove disegnate verso destra*/
+/*v255 NATALE iPad: stelline, cometa, palline*/
+#xml u.xst{position:absolute;color:#e2b84a;animation:xstw ease-in-out infinite alternate}
+#xml u.xst svg{width:100%;height:100%;display:block;fill:currentColor;filter:drop-shadow(0 0 4px #f2c14e)}
+@keyframes xstw{from{opacity:.15;transform:scale(.6) rotate(0)}to{opacity:1;transform:scale(1.1) rotate(20deg)}}
+.xco{position:absolute;left:0;top:0;width:220px;height:3px;animation:xco 22s linear infinite;transform-origin:right center}
+.xco span{position:absolute;inset:0;border-radius:3px;background:linear-gradient(90deg,transparent,#f2c14ecc 55%,#fff6d0);box-shadow:0 0 8px #f2c14e}
+.xco span::after{content:"";position:absolute;right:-6px;top:-5px;width:13px;height:13px;border-radius:50%;background:#fff6d0;box-shadow:0 0 14px 6px #f2c14e}
+@keyframes xco{0%{transform:translate(-240px,40px) rotate(14deg);opacity:0}2%{opacity:1}14%{transform:translate(70vw,32vh) rotate(14deg);opacity:1}16%{opacity:0}100%{transform:translate(70vw,32vh) rotate(14deg);opacity:0}}
+s.xba{position:absolute;top:0;width:2px;background:#9a9a9a;transform-origin:top center;animation:xbas 3.2s ease-in-out infinite alternate;text-decoration:none}
+s.xba span{position:absolute;left:-13px;bottom:-26px;width:28px;height:28px;border-radius:50%;box-shadow:0 3px 8px rgba(0,0,0,.25)}
+s.xba span::before{content:"";position:absolute;left:10px;top:-5px;width:8px;height:6px;background:#c9a24a;border-radius:2px}
+@keyframes xbas{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+.xmsl{width:280px}
+/*v256 Babbo Natale che si affaccia*/
+.xsa{position:absolute;left:24px;bottom:-6px;width:150px;height:150px;transform:translateY(105%);animation:xsa 45s ease-in-out infinite;animation-delay:6s}
+.xsa svg{width:100%;height:100%;display:block;filter:drop-shadow(0 2px 6px rgba(0,0,0,.25))}
+.xsa .arm{transform-origin:126px 150px;animation:xsw .5s ease-in-out infinite alternate}
+@keyframes xsa{0%,100%{transform:translateY(105%)}4%,14%{transform:translateY(0)}18%{transform:translateY(105%)}}
+@keyframes xsw{from{transform:rotate(-14deg)}to{transform:rotate(16deg)}}
+/*v258 pupazzo di neve che attraversa il fondo (dopo Babbo Natale)*/
+.xsn{position:absolute;bottom:4px;left:0;width:100px;height:134px;transform:translateX(calc(100vw + 20px));animation:xsn 45s linear infinite;animation-delay:-17s}
+.xsn .bob{width:100%;height:100%;animation:xsb .45s ease-in-out infinite alternate}
+.xsn svg{width:100%;height:100%;display:block;filter:drop-shadow(0 2px 4px rgba(60,90,120,.25))}
+.xsn .wv{transform-origin:90px 92px;animation:xsw .5s ease-in-out infinite alternate}
+@keyframes xsn{0%{transform:translateX(calc(100vw + 20px))}30%{transform:translateX(-140px)}100%{transform:translateX(-140px)}}
+@keyframes xsb{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-6px) rotate(3deg)}}
+/*STILE UNICO v261: tutte le pagine come la Home (blocchi bianchi, etichetta dentro, riquadri grigi, salvia)*/
+main.uni .wdgs{gap:12px;margin-top:14px}
+main.uni .wdg{background:#fff;border:1px solid rgba(0,0,0,.04);border-radius:22px;box-shadow:0 1px 3px rgba(0,0,0,.06);padding:15px 16px 14px}
+main.uni .wdg .wl{font-size:11px;font-weight:600;letter-spacing:.06em;color:#86868b}
+main.uni .wdg .wl i{background:none!important;width:auto;height:auto;color:#5f8f6f}
+main.uni .wdg .wl svg{width:18px;height:18px}
+main.uni .wdg .wv{font-size:40px;font-weight:300;letter-spacing:-.5px;margin-top:6px}
+main.uni .wdg .wv small{font-size:18px;font-weight:400;color:#86868b}
+main.uni .wdg .ws{font-size:12.5px;color:#86868b;margin-top:3px}
+main.uni .wdg.ok,main.uni .wdg.gon{background:#eef5f0;border-color:#dbe9df}
+main.uni .usec{background:#fff;border:1px solid rgba(0,0,0,.04);border-radius:22px;box-shadow:0 1px 3px rgba(0,0,0,.06);padding:14px 16px 16px;margin-top:12px;min-width:0}
+main.uni .usec>h2{margin:0 0 10px;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#86868b;display:flex;align-items:center;justify-content:space-between;gap:8px}
+main.uni .usec>h2 small,main.uni .usec>h2 a,main.uni .usec>h2 button{text-transform:none;letter-spacing:0}
+main.uni>.card,main.uni>.ecard,main.uni>div>.card{border-radius:22px;border:1px solid rgba(0,0,0,.04);box-shadow:0 1px 3px rgba(0,0,0,.06);background:#fff}
+main.uni .usec .card,main.uni .usec .ecard{background:none!important;border:0!important;box-shadow:none!important;padding-left:0;padding-right:0;margin-bottom:0;border-radius:0;backdrop-filter:none;-webkit-backdrop-filter:none}
+main.uni .usec .card+.card,main.uni .usec .ecard+.ecard{margin-top:6px}
+/*riquadri dentro i blocchi = come Preferiti/Scene della Home*/
+main.uni .usec .tile{background:#f4f4f6;border:0;box-shadow:none;border-radius:16px;min-height:58px;padding:10px 12px;color:#1d1d1f}
+main.uni .usec .tile .ic{width:36px;height:36px;border-radius:50%;background:#fff;color:#5f8f6f;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+main.uni .usec .tile .nm{font-size:13.5px}main.uni .usec .tile .st{font-size:12px;color:#86868b}
+main.uni .usec .tile.on{background:#eef5f0;box-shadow:none;border:0}
+main.uni .usec .tile.on .ic{background:#5f8f6f;color:#fff;box-shadow:none}
+main.uni .usec .tile.on .st{color:#3f6f50}
+main.uni .usec .tile.light.on{background:#fff6dd}main.uni .usec .tile.light.on .ic{background:#f5b82e;color:#fff;box-shadow:0 0 14px rgba(245,184,46,.35)}main.uni .usec .tile.light.on .st{color:#9a6b00}
+main.uni .usec .tile.climate.on{background:#fbefe2}main.uni .usec .tile.climate.on .ic{background:#e8963a;color:#fff}main.uni .usec .tile.climate.on .st{color:#a65f14}
+main.uni .usec .tile.lock.open{background:#fbe4e1}main.uni .usec .tile.lock.open .ic{background:#b03a2e;color:#fff}
+main.uni .usec .tile.na{opacity:.5}
+/*stanze*/
+main.uni .rmg{gap:8px}
+main.uni .rmc{background:#f4f4f6!important;box-shadow:none;border-radius:18px;min-height:118px;padding:13px 14px}
+main.uni .rmc .rmi{width:38px;height:38px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 1px 3px rgba(0,0,0,.06);color:#5f8f6f;line-height:1}
+main.uni .rmc .rmi svg{width:19px;height:19px}
+main.uni .rmc .rmt{font-size:17px;font-weight:500;top:15px;right:14px}
+main.uni .rmc b{font-size:15px;margin-top:12px}
+main.uni .rmc .rmch span{background:#fff;font-size:11.5px;padding:3px 8px;color:#6e6e73}
+main.uni .rmc.lit{background:#fff6dd!important}
+main.uni .rmc.lit .rmi{background:#f5b82e;color:#fff;box-shadow:0 0 14px rgba(245,184,46,.35)}
+main.uni .rmc .rmch .on{color:#9a6b00}main.uni .rmc .rmch .wa{background:#fdf3dc;color:#9a6b00}
+/*automazioni*/
+main.uni .usec .aucd{background:#f4f4f6;box-shadow:none;border-radius:16px}
+/*telecamere*/
+main.uni .usec .cam{border-radius:16px;box-shadow:none}
+/*pulsanti e scelte: salvia come la Home*/
+main.uni .btn{background:#f2f2f4;color:#1d1d1f;border:0;border-radius:12px;font-weight:600}
+main.uni .btn.pri,main.uni .btn.sel{background:#5f8f6f!important;color:#fff!important}
+main.uni .btn.dan{background:#fbe4e1;color:#b03a2e}
+main.uni .tbtn{background:#f2f2f4;border:0;color:#1d1d1f;border-radius:12px;font-weight:600}
+main.uni .tbtn.sel{background:#5f8f6f;color:#fff}
+main.uni .seg{background:#f2f2f4;border-radius:12px}
+main.uni .seg button{border-radius:9px}
+main.uni .seg button.sel{background:#5f8f6f!important;color:#fff!important;box-shadow:none}
+main.uni .usec .field{border-color:rgba(0,0,0,.06)}
+main.uni .usec .erow{border-color:rgba(0,0,0,.06)}
+main.uni .usec .erow:last-child,main.uni .usec .field:last-child{border-bottom:0}
+@media(max-width:699px){main.uni .wdgs{gap:8px}main.uni .wdg{border-radius:18px;padding:12px}main.uni .wdg .wv{font-size:32px}main.uni .usec{border-radius:18px;padding:12px 12px 14px;margin-top:8px}main.uni .rmc{min-height:110px;padding:12px}}
+/*scuro*/
+html[data-mode=dark] main.uni .wdg,html[data-mode=dark] main.uni .usec,html[data-mode=dark] main.uni>.card,html[data-mode=dark] main.uni>.ecard{background:#17171a!important;border-color:#232327!important;box-shadow:none!important}
+html[data-mode=dark] main.uni .wdg.ok,html[data-mode=dark] main.uni .wdg.gon{background:#16241c!important;border-color:#24382b!important}
+html[data-mode=dark] main.uni .wdg .wv{color:#f5f5f7}
+html[data-mode=dark] main.uni .usec .tile,html[data-mode=dark] main.uni .rmc,html[data-mode=dark] main.uni .usec .aucd{background:#232327!important;color:#f5f5f7}
+html[data-mode=dark] main.uni .usec .tile .ic,html[data-mode=dark] main.uni .rmc .rmi{background:#2f2f33;box-shadow:none;color:#8fc19f}
+html[data-mode=dark] main.uni .usec .tile.on{background:#16241c!important}html[data-mode=dark] main.uni .usec .tile.on .ic{background:#5f8f6f;color:#fff}html[data-mode=dark] main.uni .usec .tile.on .st{color:#8fc19f!important}
+html[data-mode=dark] main.uni .usec .tile.light.on,html[data-mode=dark] main.uni .rmc.lit{background:#3a3220!important}html[data-mode=dark] main.uni .usec .tile.light.on .ic,html[data-mode=dark] main.uni .rmc.lit .rmi{background:#f5b82e;color:#fff}html[data-mode=dark] main.uni .usec .tile.light.on .st{color:#f5c35a!important}
+html[data-mode=dark] main.uni .usec .tile.climate.on{background:#3a2e20!important}
+html[data-mode=dark] main.uni .rmc b,html[data-mode=dark] main.uni .rmc .rmt{color:#f5f5f7}
+html[data-mode=dark] main.uni .rmc .rmch span{background:#2f2f33;color:#d1d1d6}html[data-mode=dark] main.uni .rmc .rmch .on{color:#f5c35a}
+html[data-mode=dark] main.uni .btn,html[data-mode=dark] main.uni .tbtn,html[data-mode=dark] main.uni .seg{background:#2c2c2e;color:#f5f5f7}
+html[data-mode=dark] main.uni .usec .field,html[data-mode=dark] main.uni .usec .erow{border-color:#2c2c2e}
+main.uni .usec>h2{justify-content:flex-start}main.uni .usec>h2 .ri{display:inline-flex;color:#5f8f6f}main.uni .usec>h2 .ri svg{width:15px;height:15px}
+main.uni .usec>h2>small:last-child,main.uni .usec>h2>a:last-child,main.uni .usec>h2>button:last-child{margin-left:auto}
+main.uni .ugrid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin-top:12px;grid-auto-flow:row dense}
+main.uni .ugrid>.usec{margin-top:0}
+@media(min-width:900px){main.uni .ugrid{grid-template-columns:repeat(2,minmax(0,1fr))}main.uni .ugrid>.ubig{grid-column:1/-1}}
+@media(min-width:1400px){main.uni .ugrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+main.uni .ugrid .usec .grid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+@media(max-width:699px){main.uni .ugrid{gap:8px;margin-top:8px}}
+html[data-mode=dark] main.uni .usec .tile.climate.on .ic{background:#e8963a;color:#fff}html[data-mode=dark] main.uni .usec .tile.climate.on .st{color:#e8a04a!important}
+html[data-mode=dark] main.uni .usec .tile.lock.open{background:#3a1c1a!important}html[data-mode=dark] main.uni .usec .tile.lock.open .ic{background:#b03a2e;color:#fff}
+@media(max-width:699px){main.uni .wdg .wl i{display:none}main.uni .wdg .wl{font-size:10px;letter-spacing:.04em}main.uni .wdg .wv{font-size:28px}main.uni .wdg .wv small{font-size:14px}main.uni .wdg .ws{font-size:11.5px}}
+/*v263 iPad orizzontale: Home bloccata all'altezza dello schermo (non si allunga mai, telecamere sempre intere)*/
+@media(min-width:700px) and (orientation:landscape){
+  html.ipad:not(.mac) main[data-v=home]{height:calc(100vh - 74px);height:calc(100dvh - 74px);display:flex;flex-direction:column;overflow:hidden}
+  html.ipad:not(.mac) main[data-v=home]>.hero{flex:none}
+  html.ipad:not(.mac) main[data-v=home] .hero>div:first-child{flex-wrap:nowrap;min-width:0;overflow:hidden}
+  html.ipad:not(.mac) main[data-v=home] .hero h1{white-space:nowrap;flex:none}
+  html.ipad:not(.mac) main[data-v=home] .hero .prow{flex-wrap:nowrap;min-width:0;overflow:hidden}
+  html.ipad:not(.mac) main[data-v=home] .hero .prs{flex:none;white-space:nowrap}
+  html.ipad:not(.mac) main[data-v=home]>.bwrap{flex:1;min-height:0;display:flex;flex-direction:column}
+}
+@media(min-width:700px) and (orientation:landscape){@container (min-width:720px){
+  html.ipad:not(.mac) main[data-v=home] .bwrap .bento{flex:1;min-height:0;grid-template-rows:minmax(0,82fr) minmax(0,130fr) auto minmax(0,95fr) minmax(0,71fr) minmax(0,95fr) auto;grid-auto-rows:0;align-content:stretch}
+  html.ipad:not(.mac) main[data-v=home] .bwrap .bento>.bx{min-height:0;overflow:hidden}
+  html.ipad:not(.mac) main[data-v=home] .bwrap .bento>.bx.b-camr{grid-row:7}
+  html.ipad:not(.mac) main[data-v=home] .bwrap .bento>.bx.bmid2{overflow:visible}
+}}
+@media(min-width:700px) and (orientation:landscape) and (max-height:800px){html.ipad:not(.mac) main[data-v=home] .bmid2 .apg.n2 i{display:none}}
+@media(min-width:700px) and (orientation:landscape){html.ipad:not(.mac) main[data-v=home] .b-fv .bico:has(>:nth-child(7)){grid-template-columns:repeat(4,minmax(0,1fr))!important}}
+
+/*v265 pillola tensione UPS nel blocco Consumo adesso (absolute: non cambia la grandezza)*/
+.bx .upsv{position:absolute;top:10px;right:11px;display:flex;align-items:center;gap:3px;font-size:11.5px;font-weight:600;line-height:1;padding:4px 8px;border-radius:999px;color:#5f8f6f;background:rgba(95,143,111,.13);white-space:nowrap;pointer-events:none}
+.bx .upsv svg{width:11px;height:11px;stroke-width:1.9}
+.bx .upsv.warn{color:#b26a1d;background:rgba(224,164,88,.18)}
+.bx .upsv.bad{color:#c0392b;background:rgba(192,57,43,.13)}
+html[data-mode=dark] .bx .upsv{color:#8fbf9c;background:rgba(143,191,156,.14)}
+html[data-mode=dark] .bx .upsv.warn{color:#f0b46a}html[data-mode=dark] .bx .upsv.bad{color:#ff7b6b}
+@container (max-width:559px){.b-en .upsv{top:42px;right:10px}}
