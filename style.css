@@ -2033,3 +2033,9 @@ html[data-mode=dark] .prs.urg.al{background:#3a1d1b;color:#ff8a80}html[data-mode
 .apc3.gon .one>i,.apc3.gon .li>i{animation:apdRing 2.2s ease-out infinite}
 .apc3.gon .apd-fridge>i{animation-duration:3.2s}
 @media (prefers-reduced-motion:reduce){.gon [class*=apd-] *,.gon [class*=apd-],.bx.gon .apg>div.on::after{animation:none!important}}
+/*BONNY v274*/
+.petcam{grid-template-columns:minmax(0,560px)!important}.petcam .cam{aspect-ratio:16/9;background:#1c1c1e}.petcam .cam img{object-fit:contain!important}
+.petph{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.petph figure{margin:0;background:var(--card,#fff);border-radius:14px;overflow:hidden}
+.petph img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+.petph figcaption{font-size:12px;color:var(--muted);padding:6px 10px}

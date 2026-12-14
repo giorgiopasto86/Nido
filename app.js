@@ -98,7 +98,7 @@ function onReady(){
 function subscribeEntities(){
   var go=function(){
     S.states={};
-    subscribe({type:'subscribe_entities',entity_ids:M.ids.concat(DYS_IDS,[POWER_ID,BST_S,BST_T],PRES.map(function(p){return p[0]}),[BELL_CAM,BELL_EV,BELL_MOT,BELL_IMG,'sun.sun'],netIds(),[NETGB_ID],Object.keys(S.reg||{}).filter(function(id){return /^update\./.test(id)||/^climate\.tze200/.test(id)}),AMB_M.map(function(x){return x[0]}),Object.keys(KTD).map(function(k){return KTD[k]}),KIDPW,APIDS,WSIDS,AIDS,M.ringIds,M.autos,M.persons,M.pwAll,Object.keys(DOORC).map(function(k){return DOORC[k]}),M.weather,M.local,M.cams,[].concat.apply([],Object.keys(M.temps).map(function(k){return M.temps[k]})))},applyCompressed).then(function(id){entSub=id});
+    subscribe({type:'subscribe_entities',entity_ids:M.ids.concat(DYS_IDS,[POWER_ID,BST_S,BST_T],PRES.map(function(p){return p[0]}),[BELL_CAM,BELL_EV,BELL_MOT,BELL_IMG,'sun.sun'],netIds(),[NETGB_ID],Object.keys(S.reg||{}).filter(function(id){return /^update\./.test(id)||/^climate\.tze200/.test(id)}),AMB_M.map(function(x){return x[0]}),Object.keys(KTD).map(function(k){return KTD[k]}),KIDPW,APIDS,WSIDS,AIDS,PIDS,M.ringIds,M.autos,M.persons,M.pwAll,Object.keys(DOORC).map(function(k){return DOORC[k]}),M.weather,M.local,M.cams,[].concat.apply([],Object.keys(M.temps).map(function(k){return M.temps[k]})))},applyCompressed).then(function(id){entSub=id});
   };
   if(entSub){var old=entSub; entSub=null; delete subs[old]; send({type:'unsubscribe_events',subscription:old}).catch(function(){}).then(go)} else go();
 }
@@ -286,12 +286,12 @@ function render(){if(CFG.mode==='sun'||(CFG.mode==='auto'&&isIpad())){var _s=sun
   if(S.view!=='panel'&&Date.now()-(SCRT||0)<350){clearTimeout(render._t); render._t=setTimeout(schedule,400); return} /*v202 non ridisegnare mentre scorri*/
   if(!S.ready){ $('#app').innerHTML='<div class="splash"><div class="logo">'+svg('home')+'</div>'+(S.connected?'Carico i dispositivi…':'Connessione a casa…')+'</div>'; return; }
   var v=S.view, body='';
-  try{if(v==='home') body=vHome(); else if(v==='rooms') body=S.room?vRoom(S.room):vRooms(); else if(v==='climate') body=vClimate(); else if(v==='cams') body=vCams(); else if(v==='temps') body=vTemps(); else if(v==='energy') body=vEnergy(); else if(v==='covers') body=vCovers(); else if(v==='scenes') body=vScenes(); else if(v==='sceneEdit') body=vSceneEdit(); else if(v==='autoEdit') body=vAutoEdit(); else if(v==='vacuum') body=vAmb(); else if(v==='autos') body=vAutos(); else if(v==='locks') body=vLocks(); else if(v==='alarm') body=vAlarm(); else if(v==='net') body=vNet(); else if(v==='appl') body=vAppl(); else if(v==='hist') body=vHist(); else if(v==='rep') body=vReport(); else body=vSettings();}catch(_err){body='<div class="card" style="margin:16px;padding:14px"><b>Errore in questa pagina</b><p class="sub">'+esc(String(_err&&_err.message||_err))+' · versione '+window.CASA_V+'</p></div>'; console.error(_err)} /*v227*/
+  try{if(v==='home') body=vHome(); else if(v==='rooms') body=S.room?vRoom(S.room):vRooms(); else if(v==='climate') body=vClimate(); else if(v==='cams') body=vCams(); else if(v==='temps') body=vTemps(); else if(v==='energy') body=vEnergy(); else if(v==='covers') body=vCovers(); else if(v==='scenes') body=vScenes(); else if(v==='sceneEdit') body=vSceneEdit(); else if(v==='autoEdit') body=vAutoEdit(); else if(v==='vacuum') body=vAmb(); else if(v==='pet') body=vPet(); else if(v==='autos') body=vAutos(); else if(v==='locks') body=vLocks(); else if(v==='alarm') body=vAlarm(); else if(v==='net') body=vNet(); else if(v==='appl') body=vAppl(); else if(v==='hist') body=vHist(); else if(v==='rep') body=vReport(); else body=vSettings();}catch(_err){body='<div class="card" style="margin:16px;padding:14px"><b>Errore in questa pagina</b><p class="sub">'+esc(String(_err&&_err.message||_err))+' · versione '+window.CASA_V+'</p></div>'; console.error(_err)} /*v227*/
   if(v==='panel'){var _r=document.documentElement, _md=sunSt()==='below_horizon'?'dark':'light'; _r.classList.add('panel'); if(_r.dataset.mode!==_md) _r.dataset.mode=_md; $('#app').innerHTML='<main class="pnl">'+vPanel()+'</main>'; return}
   document.documentElement.classList.remove('panel');
   var _y=scrollY; $('#app').innerHTML=nav()+'<main class="'+(S.edit?'edit':'')+(v!=='home'?' uni':'')+'" data-v="'+v+'">'+body+'</main>'; if(v!=='home') uniWrap(); mountCams(); if(_y&&Math.abs(scrollY-_y)>2) scrollTo(0,_y);
 }
-var NAV=[['home','Casa','home',0],['rooms','Stanze','rooms',0],['covers','Tapparelle','cover',1],['temps','Temperature','climate',1],['energy','Consumi','load',1],['climate','Clima','fan',0],['vacuum','Ambrogio','vacuum',1],['autos','Automazioni','scene',1],['cams','Telecamere','cam',0],['alarm','Allarme','alarm',1],['net','Rete','wifi',1],['hist','Storico luce e gas','load',1],['settings','Impostazioni','settings',1]];
+var NAV=[['home','Casa','home',0],['rooms','Stanze','rooms',0],['covers','Tapparelle','cover',1],['temps','Temperature','climate',1],['energy','Consumi','load',1],['climate','Clima','fan',0],['vacuum','Ambrogio','vacuum',1],['pet','Bonny','paw',1],['autos','Automazioni','scene',1],['cams','Telecamere','cam',0],['alarm','Allarme','alarm',1],['net','Rete','wifi',1],['hist','Storico luce e gas','load',1],['settings','Impostazioni','settings',1]];
 function nav(){
   var extraAct=NAV.some(function(x){return x[3]&&S.view===x[0]});
   return '<nav class="nav"><div class="brand"><i>'+svg('home')+'</i>Nido<button class="rfb" data-act="reload" title="Aggiorna">'+svg('refresh')+'</button></div>'+NAV.map(function(x){return '<button data-act="view" data-v="'+x[0]+'" class="'+(S.view===x[0]?'act ':'')+(x[3]?'mx':'')+'">'+svg(x[2])+'<span>'+x[1]+'</span></button>'}).join('')+'<button data-act="more" class="more'+(extraAct?' act':'')+'"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg><span>Altro</span></button></nav>';
@@ -482,6 +482,7 @@ document.addEventListener('click',function(e){
   var act=el.dataset.act, id=el.dataset.id; if(act.indexOf('sc-')===0||act==='scene-edit'||act==='scene-new'){scAct(act,el,id);return}
   if(act.indexOf('au-')===0){auAct(act,el,id);return}
   if(act.indexOf('amb')===0){ambAct(act,el,id);return}
+  if(act==='pet'){petAct(act,el,id);return}
   switch(act){
     case 'view': if(S.sheet) closeSheet(); S.view=el.dataset.v; S.room=null; S.edit=false; render(); scrollTo(0,0); break;
     case 'room': S.view='rooms'; S.room=el.dataset.a; S.edit=false; render(); scrollTo(0,0); break;
@@ -956,6 +957,71 @@ function vAmb(){
   h+='<h2>Manutenzione</h2><div class="ecard">'+hrs(AP+'tempo_residuo_della_spazzola_principale','Spazzola principale',300)+hrs(AP+'tempo_residuo_della_spazzola_laterale','Spazzola laterale',200)+hrs(AP+'tempo_di_filtraggio_rimanente','Filtro',150)+hrs(AP+'tempo_residuo_del_sensore','Pulizia sensori',30)+'</div>';
   h+='<div class="sub" style="margin-top:8px">'+(asv(AP+'total_cleaning_count')||'—')+' pulizie in totale · '+(asv(AP+'area_di_pulizia_totale')?Math.round(asv(AP+'area_di_pulizia_totale'))+' m² puliti':'')+'</div>';
   return h}
+/* ---------- BONNY (Petkit) v274 ---------- */
+var PF='eversweet_max_cordless_', PD='crocchine_piero_', PCAM='camera.crocchine_piero';
+var PIDS=['sensor.'+PF+'errore','sensor.'+PF+'filtro_rimanente','sensor.'+PF+'volte_bevuto','sensor.'+PF+'battery','sensor.'+PF+'ultimo_aggiornamento','binary_sensor.'+PF+'avviso_mancanza_acqua','binary_sensor.'+PF+'batteria_scarica','binary_sensor.'+PF+'sostituire_filtro','binary_sensor.'+PF+'alimentazione_ac','binary_sensor.'+PF+'pump','binary_sensor.'+PF+'pet_drinking','switch.'+PF+'alimentazione','button.'+PF+'reset_filter','button.'+PF+'pause','button.'+PF+'resume',
+ 'sensor.'+PD+'stato_dispositivo','sensor.'+PD+'errore','sensor.'+PD+'giorni_rimanenti_essicante','sensor.'+PD+'riempimento_ciotola','sensor.'+PD+'totale_erogato_tramoggia_1','sensor.'+PD+'totale_erogato_tramoggia_2','sensor.'+PD+'totale_programmato_tramoggia_1','sensor.'+PD+'totale_programmato_tramoggia_2','sensor.'+PD+'volte_mangiato','sensor.'+PD+'tempo_medio_pasto','binary_sensor.'+PD+'mangiando','binary_sensor.'+PD+'livello_cibo_tramoggia_1','binary_sensor.'+PD+'livello_cibo_tramoggia_2','switch.'+PD+'feeding_schedule','text.'+PD+'alimentazione_manuale_tramoggia_1','text.'+PD+'alimentazione_manuale_tramoggia_2','button.'+PD+'cibo_rifornito','button.'+PD+'reset_essicante','image.'+PD+'ultimo_pasto','image.'+PD+'ultima_visita','image.'+PD+'ultima_alimentazione',PCAM,'number.bonny_peso'];
+var PERR={'food has piled up at the dispenser chute. please clean it.':'Crocchine accumulate nello scivolo: puliscilo'};
+function pv(id){return asv(id)}
+function pn(id){var x=pv(id); return x==null||isNaN(Number(x))?null:Number(x)}
+function pErr(x){if(!x||/^no error$|^none$|^normal$/i.test(x)) return null; return PERR[String(x).toLowerCase()]||x}
+function petAlerts(){var A=[];
+  if(!S.states['sensor.'+PF+'filtro_rimanente']&&!S.states['sensor.'+PD+'stato_dispositivo']) return A;
+  var fe=pErr(pv('sensor.'+PF+'errore')); if(fe) A.push(['r','Fontanella: '+fe]);
+  if(pv('binary_sensor.'+PF+'avviso_mancanza_acqua')==='on') A.push(['r','Fontanella: manca l\'acqua']);
+  var fl=pn('sensor.'+PF+'filtro_rimanente'); if(pv('binary_sensor.'+PF+'sostituire_filtro')==='on'||(fl!=null&&fl<=5)) A.push(['o','Filtro fontanella da cambiare']);
+  if(pv('binary_sensor.'+PF+'batteria_scarica')==='on') A.push(['o','Fontanella: batteria scarica']);
+  var de=pErr(pv('sensor.'+PD+'errore')); if(de) A.push(['r','Crocchine: '+de]);
+  var ds=S.states['sensor.'+PD+'stato_dispositivo']; if(ds&&!/^online/.test(ds.state)) A.push(['r','Distributore crocchine offline']);
+  [1,2].forEach(function(n){if(pv('binary_sensor.'+PD+'livello_cibo_tramoggia_'+n)==='on') A.push(['o','Crocchine quasi finite (contenitore '+n+')'])});
+  var es=pn('sensor.'+PD+'giorni_rimanenti_essicante'); if(es!=null&&es<=3) A.push(['o','Cambiare l\'essiccante delle crocchine']);
+  return A}
+function vPet(){
+  var fs=S.states['sensor.'+PF+'filtro_rimanente'], ds=S.states['sensor.'+PD+'stato_dispositivo'];
+  if(!fs&&!ds) return pageHead('Bonny','Petkit non trovato in Home Assistant');
+  var drink=pn('sensor.'+PF+'volte_bevuto'), fl=pn('sensor.'+PF+'filtro_rimanente'), bowl=pn('sensor.'+PD+'riempimento_ciotola');
+  var e1=pn('sensor.'+PD+'totale_erogato_tramoggia_1')||0, e2=pn('sensor.'+PD+'totale_erogato_tramoggia_2')||0, p1=pn('sensor.'+PD+'totale_programmato_tramoggia_1')||0, p2=pn('sensor.'+PD+'totale_programmato_tramoggia_2')||0;
+  var on=pv('switch.'+PF+'alimentazione')!=='off', pump=pv('binary_sensor.'+PF+'pump')==='on', noW=pv('binary_sensor.'+PF+'avviso_mancanza_acqua')==='on';
+  var lastD=S.states['sensor.'+PF+'volte_bevuto'], kg=pn('number.bonny_peso');
+  var A=petAlerts();
+  var h=pageHead('Bonny',(A.length?A.length+(A.length>1?' cose da fare':' cosa da fare'):'Tutto a posto')+(kg!=null?' · '+String(kg).replace('.',',')+' kg':''));
+  h+='<div class="wdgs">'+widget('w-out','drop','Acqua',drink!=null?drink:'—',drink===1?' volta':' volte','bevuto oggi',null,'')
+    +widget('w-in','paw','Crocchine',(e1+e2),' porz.','oggi su '+(p1+p2)+(bowl!=null?' · ciotola '+Math.round(bowl)+'%':''),null,'')
+    +widget('w-pw '+(fl!=null&&fl<=5?'hi':fl!=null&&fl<25?'mid':'ok'),'filter','Filtro',fl!=null?Math.round(fl):'—','%',fl!=null&&fl<=5?'da cambiare':'fontanella',null,'')+'</div>';
+  if(A.length) h+='<div class="pills" style="margin-top:12px">'+A.map(function(a){return '<span class="pill '+a[0]+'">'+svg('alarm')+esc(a[1])+'</span>'}).join('')+'</div>';
+  if(S.states[PCAM]) h+='<h2>Ciotola in diretta</h2><div class="cams big petcam"><div class="cam'+(okS(S.states[PCAM])?'':' off')+'" data-act="cam" data-id="'+PCAM+'"'+(okS(S.states[PCAM])?' data-camslot="'+PCAM+'"':'')+'><span>Ciotola</span></div></div>';
+  var IM=[['ultimo_pasto','Ultimo pasto'],['ultima_visita','Ultima visita'],['ultima_alimentazione','Ultima erogazione']].filter(function(x){var s=S.states['image.'+PD+x[0]]; return s&&s.attributes.entity_picture&&okS(s)});
+  if(IM.length) h+='<h2>Foto</h2><div class="petph">'+IM.map(function(x){var s=S.states['image.'+PD+x[0]]; return '<figure><img loading="lazy" src="'+ORIGIN+s.attributes.entity_picture+'" alt=""><figcaption>'+x[1]+' · '+esc(ago(s.state))+'</figcaption></figure>'}).join('')+'</div>';
+  function row(ic,l,v,cls){return '<div class="arow"><span class="eic '+(cls||'')+'">'+svg(ic)+'</span><span class="enm">'+l+'</span><span class="ast '+(cls||'na')+'">'+v+'</span></div>'}
+  if(fs){var fst=!on?['Spenta','na']:noW?['Manca acqua','al']:pump?['Acqua che scorre','ok']:['In pausa','wa'];
+    h+='<h2>Fontanella</h2><div class="ecard">'+row('drop','Stato',fst[0],fst[1])
+      +row('plug','Alimentazione',pv('binary_sensor.'+PF+'alimentazione_ac')==='on'?'Corrente':'Batteria '+(pn('sensor.'+PF+'battery')!=null?Math.round(pn('sensor.'+PF+'battery'))+'%':''),'ok')
+      +row('paw','Bonny sta bevendo',pv('binary_sensor.'+PF+'pet_drinking')==='on'?'Sì, adesso':'No','na')+'</div>';
+    h+='<div class="ambtn" style="margin-top:10px">'+(pump?'<button class="btn" data-act="pet" data-s="pause">Metti in pausa</button>':'<button class="btn pri" data-act="pet" data-s="resume">Riaccendi l\'acqua</button>')+'<button class="btn" data-act="pet" data-s="filter">Filtro cambiato</button></div>'}
+  if(ds){var dst=/^online/.test(ds.state)?['Online','ok']:['Offline','al'];
+    var lv=function(n){return pv('binary_sensor.'+PD+'livello_cibo_tramoggia_'+n)==='on'?['Quasi vuoto','wa']:['Pieno','ok']};
+    h+='<h2>Crocchine</h2><div class="ecard">'+row('paw','Distributore',dst[0],dst[1])
+      +row('paw','Contenitore 1 · oggi '+e1+' su '+p1,lv(1)[0],lv(1)[1])
+      +row('paw','Contenitore 2 · oggi '+e2+' su '+p2,lv(2)[0],lv(2)[1])
+      +row('clock','Pasti programmati',pv('switch.'+PD+'feeding_schedule')==='on'?'Attivi':'Spenti',pv('switch.'+PD+'feeding_schedule')==='on'?'ok':'wa')+'</div>';
+    h+='<div class="ambtn" style="margin-top:10px"><button class="btn pri" data-act="pet" data-s="feed" data-n="1">Dai 1 porzione (cont. 1)</button><button class="btn" data-act="pet" data-s="feed" data-n="2">Dai 1 porzione (cont. 2)</button><button class="btn" data-act="pet" data-s="refill">Ho riempito le crocchine</button></div>'}
+  var es=pn('sensor.'+PD+'giorni_rimanenti_essicante');
+  function bar(l,v,u,p,act){return '<div class="erow"><span class="eic">'+svg('settings')+'</span><span class="enm">'+l+'</span><b>'+v+u+'</b><span class="eb '+(p<15?'o':'g')+'"><i style="width:'+Math.max(3,Math.min(100,p))+'%"></i></span></div>'}
+  h+='<h2>Manutenzione</h2><div class="ecard">'+(fl!=null?bar('Filtro fontanella',Math.round(fl),'%',fl):'')+(es!=null?bar('Essiccante crocchine',Math.round(es),' giorni',es/30*100):'')+'</div>';
+  if(es!=null) h+='<div class="ambtn" style="margin-top:10px"><button class="btn" data-act="pet" data-s="des">Essiccante cambiato</button></div>';
+  return h}
+function petAct(act,el,id){var s=el.dataset.s;
+  var press=function(b){return call('button','press',{entity_id:b})};
+  if(s==='pause'){S.confirm=function(){press('button.'+PF+'pause').then(function(){toast('Fontanella in pausa')})}; openSheet('confirm',{title:'Mettere in pausa la fontanella?',text:'L\'acqua smette di scorrere finché non la riaccendi.',ok:'Pausa'}); return}
+  if(s==='resume'){press('button.'+PF+'resume').then(function(){toast('Fontanella riaccesa')}).catch(function(){toast('Non riuscito')}); return}
+  if(s==='filter'){S.confirm=function(){press('button.'+PF+'reset_filter').then(function(){toast('Filtro azzerato a 100%')})}; openSheet('confirm',{title:'Hai cambiato il filtro?',text:'Il contatore del filtro riparte da 100%. Fallo solo dopo averlo cambiato.',ok:'Sì, cambiato'}); return}
+  if(s==='feed'){var n=el.dataset.n; S.confirm=function(){call('text','set_value',{entity_id:'text.'+PD+'alimentazione_manuale_tramoggia_'+n,value:'1'}).then(function(){toast('Crocchine in arrivo')}).catch(function(){toast('Distributore non risponde')})}; openSheet('confirm',{title:'Dare crocchine adesso?',text:'Il distributore eroga subito 1 porzione dal contenitore '+n+'.',ok:'Dai crocchine'}); return}
+  if(s==='refill'){S.confirm=function(){press('button.'+PD+'cibo_rifornito').then(function(){toast('Segnato: crocchine riempite')})}; openSheet('confirm',{title:'Hai riempito le crocchine?',text:'Il distributore azzera l\'avviso di cibo basso.',ok:'Sì, riempite'}); return}
+  if(s==='des'){S.confirm=function(){press('button.'+PD+'reset_essicante').then(function(){toast('Essiccante azzerato')})}; openSheet('confirm',{title:'Hai cambiato l\'essiccante?',text:'Il conteggio dei giorni riparte da capo.',ok:'Sì, cambiato'}); return}
+}
+P.paw='<circle cx="7" cy="10" r="1.8"/><circle cx="10.5" cy="6.5" r="1.8"/><circle cx="15" cy="6.5" r="1.8"/><circle cx="18" cy="10.5" r="1.8"/><path d="M12.5 12c-2.6 0-5 3.2-5 5.3 0 1.6 1.3 2.2 2.6 2.2 1 0 1.6-.5 2.4-.5s1.4.5 2.4.5c1.3 0 2.6-.6 2.6-2.2 0-2.1-2.4-5.3-5-5.3z"/>';
+P.filter='<path d="M4 5h16l-6 7.5V19l-4 1.5v-8z"/>';
+P.clock='<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>';
 function ambAct(act,el,id){
   if(act==='amb'){var s=el.dataset.s; if(s==='start'){S.confirm=function(){call('vacuum','start',{entity_id:AV})}; openSheet('confirm',{title:'Avviare Ambrogio?',text:'Il robot parte subito.',ok:'Avvia'})} else {var AMN={pause:'Pausa',return_to_base:'Torna alla base',locate:'Trovalo'}, nm=AMN[s]||s; el.classList.add('sending'); el.disabled=true; var o=el.textContent; el.textContent='Invio…'; toast('Invio comando: '+nm+'…'); send({type:'call_service',domain:'vacuum',service:s,service_data:{entity_id:AV}}).then(function(){toast('✓ Ambrogio ha ricevuto il comando: '+nm)}).catch(function(e){toast('Ambrogio non risponde: '+(e&&e.message||'comando non riuscito'))}).then(function(){setTimeout(function(){el.classList.remove('sending'); el.disabled=false; el.textContent=o},1500)})} return} /*v203 riscontro comandi Ambrogio*/
   if(act==='amb-run'){var nm={'script.ambrogio_solo_aspira':'aspirare tutta la casa','script.ambrogio_aspira_lava':'aspirare e lavare tutta la casa','script.ambrogio_solo_lava':'lavare tutta la casa','script.ambrogio_pulisci_stanze_selezionate':'pulire le stanze selezionate'}[id]||'avviare'; S.confirm=function(){call('script','turn_on',{entity_id:id}).then(function(){toast('Ambrogio parte')})}; openSheet('confirm',{title:'Ambrogio: '+nm+'?',text:'Il robot parte subito.',ok:'Avvia'}); return}
