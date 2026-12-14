@@ -1925,3 +1925,23 @@ html[data-mode=dark] main.uni .usec .tile.lock.open{background:#3a1c1a!important
 html[data-mode=dark] .bx .upsv{color:#8fbf9c;background:rgba(143,191,156,.14)}
 html[data-mode=dark] .bx .upsv.warn{color:#f0b46a}html[data-mode=dark] .bx .upsv.bad{color:#ff7b6b}
 @container (max-width:559px){.b-en .upsv{top:42px;right:10px}}
+
+/*v268 card Dentro/Fuori unica solo su iPhone (container stretto); altrove restano le due card*/
+.bx.b-tt{display:none}
+@container (max-width:559px){
+  .bx.b-t{display:none!important}
+  .bx.b-tt{display:flex}
+}
+.b-tt .ttc{display:flex;align-items:stretch;margin-top:6px;flex:1;min-width:0}
+.b-tt .ttc>div{flex:1;min-width:0;display:flex;flex-direction:column}
+.b-tt .ttc>i{width:1px;background:rgba(0,0,0,.08);margin:0 12px}
+html[data-mode=dark] .b-tt .ttc>i{background:rgba(255,255,255,.1)}
+.b-tt .tth{display:flex;align-items:center;gap:5px;font-size:12.5px;color:#86868b}
+.b-tt .tth svg{width:14px;height:14px}
+.b-tt .tth.in{color:#5f8f6f}html[data-mode=dark] .b-tt .tth.in{color:#8fbf9c}
+.b-tt .tth.out{color:#c99a2e}html[data-mode=dark] .b-tt .tth.out{color:#e3c26a}
+.bx.b-tt .ttc b{font-size:30px;font-weight:300;margin-top:2px;letter-spacing:-.3px}
+.b-tt .bs{display:flex;align-items:center;gap:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.b-tt .bs svg{width:12px;height:12px;flex:none}
+.b-tt .ttc>div:last-child .bs{white-space:normal;line-height:1.2;font-size:12px}
+.b-tt .ttc>i{margin:0 10px}
