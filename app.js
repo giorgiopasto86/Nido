@@ -1448,7 +1448,7 @@ function vHome(){
   h+=B('b-t',L('FUORI')+'<b>'+(tout!=null?fmt(tout)+'°':'—')+'</b>'+(w?'<span class="bs">'+esc((WX[w.state]||[w.state])[0])+'</span>':''),'data-act="view" data-v="temps"');
   /*v268 iPhone: Dentro e Fuori in una card a due colonne (scelta B di Giorgio)*/
   var hin=wsv(WSI+'umidita'), DRP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg>';
-  h+=B('b-tt sp2',L('TEMPERATURA')+'<div class="ttc"><div><span class="tth in">'+svg('home')+'Dentro</span><b>'+(tin!=null?fmt(tin)+'°':'—')+'</b><span class="bs">'+(hin!=null?DRP+Math.round(hin)+'%':'')+'</span></div><i></i><div><span class="tth out">'+svg(w?wxIcon(w.state):'cloud')+'Fuori</span><b>'+(tout!=null?fmt(tout)+'°':'—')+'</b><span class="bs">'+(w?esc((WX[w.state]||[w.state])[0]):'')+'</span></div></div>','data-act="view" data-v="temps"');
+  h+=B('b-tt sp2','<div class="ttc"><div><small class="bl tth in">'+svg('home')+'DENTRO</small><b>'+(tin!=null?fmt(tin)+'°':'—')+'</b><span class="bs">'+(hin!=null?DRP+Math.round(hin)+'%':'')+'</span></div><i></i><div><small class="bl tth out">'+svg(w?wxIcon(w.state):'cloud')+'FUORI</small><b>'+(tout!=null?fmt(tout)+'°':'—')+'</b><span class="bs">'+(w?esc((WX[w.state]||[w.state])[0]):'')+'</span></div></div>','data-act="view" data-v="temps"'); /*v269 stesse righe delle card di prima: non cambia altezza*/
   h+=B('b-clk sp2',clockBlock(tin,tout),'data-act="wxs"');
   // allarme
   var al=M.security.filter(function(id){return kind(id)==='alarm'&&S.states[id]})[0];

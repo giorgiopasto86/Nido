@@ -1943,5 +1943,13 @@ html[data-mode=dark] .b-tt .ttc>i{background:rgba(255,255,255,.1)}
 .bx.b-tt .ttc b{font-size:30px;font-weight:300;margin-top:2px;letter-spacing:-.3px}
 .b-tt .bs{display:flex;align-items:center;gap:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .b-tt .bs svg{width:12px;height:12px;flex:none}
-.b-tt .ttc>div:last-child .bs{white-space:normal;line-height:1.2;font-size:12px}
 .b-tt .ttc>i{margin:0 10px}
+/*v269 card Temperatura iPhone: stesse righe (etichetta, numero, sotto) delle due card vecchie, nessun ingrandimento*/
+.b-tt .ttc{margin-top:0}
+.bx.b-tt .ttc b{font-size:inherit;font-weight:600;margin-top:4px;letter-spacing:0}
+.b-tt .tth{font-size:inherit;color:#86868b}
+.b-tt .tth svg{width:12px;height:12px}
+.b-tt .bs{white-space:nowrap}
+.b-tt .ttc>div:last-child .bs{white-space:normal}
+.b-tt .tth{font-size:10.5px;height:13px;line-height:13px}.b-tt .tth svg{width:11px;height:11px}
+.bx.b-tt .ttc b{font-size:20px}
