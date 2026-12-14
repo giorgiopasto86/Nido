@@ -1035,8 +1035,11 @@ function bonnyHalf(){var b=bonnyInfo(); if(!b) return '';
   return '<div class="thh"><small class="bl">BONNY</small><span class="bnic">'+svg('paw')+'</span></div><b class="bmid '+(b.A.length?(b.bad?'bnr':'bno'):'dwc')+'">'+(b.A.length?'<i class="bndot"></i>':'')+esc(b.A.length?sh(b.A[0][1]):'Tutto ok')+'</b><span class="bs">beve '+(b.dr!=null?b.dr:'—')+(bowl!=null?' · ciotola '+Math.round(bowl)+'%':' · pappa '+b.e+'/'+b.p)+'</span>'}
 /*LIVE TUTTE v278: iPhone, Telecamere = tutte in diretta in una schermata (WebRTC substream, riserva foto ogni 5 s)*/
 var LV={}, LVQ=[], LVT=null, LVF={};
-function lvKeep(){if(!phoneCams()) return false; var g=document.querySelector('main[data-v=cams] .lvgrid'); if(!g) return false; var ids=lvList().map(function(c){return c.id}).join(','); if(g.getAttribute('data-ids')!==ids) return false; var nb=document.querySelector('.nav button.act'); if(nb&&nb.dataset.v!=='cams') return false; lvBadge(); lvMount(); return true}
-function phoneCams(){try{return !isIpad()&&matchMedia('(max-width:719px)').matches}catch(e){return false}}
+function lvKeep(){if(!phoneCams()) return false; var g=document.querySelector('main[data-v=cams] .lvgrid'); if(!g) return false; var ids=lvList().map(function(c){return c.id}).join(','); if(g.getAttribute('data-ids')!==ids) return false; var nb=document.querySelector('.nav button.act'); if(nb&&nb.dataset.v!=='cams') return false; lvBadge(); lvFit(); lvMount(); return true}
+function phoneCams(){try{return isIpad()||matchMedia('(max-width:719px)').matches}catch(e){return false}} /*v281: anche iPad*/
+function lvCols(n){var w=innerWidth,h=innerHeight; if(!isIpad()) return 2; return Math.max(1,Math.ceil(Math.sqrt(n*(w>h?1.33:.75))))}
+function lvFit(){var g=document.querySelector('main[data-v=cams] .lvgrid'); if(!g||!isIpad()) return; var n=g.children.length, c=lvCols(n); g.style.gridTemplateColumns='repeat('+c+',1fr)'; g.style.gridTemplateRows='repeat('+Math.ceil(n/c)+',1fr)'}
+addEventListener('resize',function(){try{lvFit()}catch(e){}});
 function lvList(){var l=camList().filter(function(c){return c.ok}); if(S.states[PCAM]&&okS(S.states[PCAM])) l.push({id:PCAM,name:'Ciotola Bonny',ok:true}); return l}
 function vCamsLive(){var l=lvList(), on=Object.keys(LV).filter(function(k){return LV[k].ok}).length;
   return '<div class="lvhd"><h1>Telecamere</h1><span class="lvst"><i></i>'+(on?on+' in diretta':'collegamento…')+' · '+l.length+'</span></div><div class="lvgrid n'+l.length+'" data-ids="'+l.map(function(c){return c.id}).join(',')+'">'+l.map(function(c){return '<div class="lvc" data-act="cam" data-id="'+c.id+'" data-lvslot="'+c.id+'" data-camslot="'+c.id+'"><span>'+esc(c.name.replace(/ (Scorrevol|Trasparen|Fluent|Clear)\w*/i,''))+'</span></div>'}).join('')+'</div>'}
@@ -1068,7 +1071,7 @@ function lvMount(){var act=S.view==='cams'&&phoneCams()&&!document.hidden&&!(S.s
   var ids=lvList().map(function(c){return c.id}); Object.keys(LV).forEach(function(k){if(ids.indexOf(k)<0) lvStop(k)});
   ids.forEach(function(id){if(LV[id]) lvPlace(id); else if(LVQ.indexOf(id)<0&&(LVF[id]||0)<3) LVQ.push(id)}); if(LVQ.length&&!LVT) {LVT=setTimeout(function(){LVT=null; lvRun()},50)}}
 var _vCams0=vCams; vCams=function(){return phoneCams()?vCamsLive():_vCams0()};
-var _mountCams0=mountCams; mountCams=function(){_mountCams0(); try{lvMount()}catch(e){}};
+var _mountCams0=mountCams; mountCams=function(){_mountCams0(); try{lvFit(); lvMount()}catch(e){}};
 document.addEventListener('visibilitychange',function(){try{lvMount()}catch(e){}});
 setInterval(function(){try{if(S.view==='cams'&&phoneCams()) lvMount()}catch(e){}},15000);
 setInterval(function(){try{if(S.view!=='cams'||!phoneCams()||document.hidden||S.sheet) return; lvList().forEach(function(c){var r=LV[c.id]; if(r&&r.ok) return; var el=document.querySelector('[data-lvslot="'+c.id+'"]'); if(!el) return; var im=new Image(); im.alt=''; im.onload=function(){var o=el.querySelector('img'); if(o) el.replaceChild(im,o); else el.insertBefore(im,el.firstChild); camImgs[c.id]=im}; camT=Date.now(); im.src=camUrl(c.id)})}catch(e){}},5000); /*riserva: foto ogni 5 s se la diretta non parte*/

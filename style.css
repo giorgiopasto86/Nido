@@ -2069,6 +2069,12 @@ html[data-mode=dark] .b-bnh .bmid.bno{color:#f0b45a}html[data-mode=dark] .b-bnh 
 .lvc video{opacity:0;transition:opacity .4s}.lvc video.on{opacity:1}
 .lvc span{position:absolute;left:7px;bottom:5px;z-index:2;font-size:11px;font-weight:600;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(100% - 14px)}
 main[data-v=cams].uni .lvgrid{margin-bottom:0}
+/*v281 iPad: griglia live a tutto schermo*/
+html.ipad main[data-v=cams] .lvhd{margin:0 2px 8px}
+html.ipad main[data-v=cams] .lvhd h1{font-size:22px}
+html.ipad .lvgrid{gap:8px;height:calc(100dvh - 118px)}
+html.ipad .lvc{border-radius:14px}
+html.ipad .lvc span{font-size:13px;left:auto;right:8px;bottom:8px;padding:3px 9px;border-radius:99px;background:rgba(0,0,0,.45);text-shadow:none}
 /*DA CONTROLLARE v280*/
 .chkr{grid-template-columns:auto 1fr auto!important}
 .chkrt{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
