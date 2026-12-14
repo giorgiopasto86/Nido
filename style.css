@@ -2069,3 +2069,8 @@ html[data-mode=dark] .b-bnh .bmid.bno{color:#f0b45a}html[data-mode=dark] .b-bnh 
 .lvc video{opacity:0;transition:opacity .4s}.lvc video.on{opacity:1}
 .lvc span{position:absolute;left:7px;bottom:5px;z-index:2;font-size:11px;font-weight:600;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(100% - 14px)}
 main[data-v=cams].uni .lvgrid{margin-bottom:0}
+/*DA CONTROLLARE v280*/
+.chkr{grid-template-columns:auto 1fr auto!important}
+.chkrt{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.chkh{font-size:12px;padding:0;color:#86868b!important}
+.chkr .enm small{white-space:normal}

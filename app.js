@@ -287,12 +287,12 @@ function render(){if(CFG.mode==='sun'||(CFG.mode==='auto'&&isIpad())){var _s=sun
   if(!S.ready){ $('#app').innerHTML='<div class="splash"><div class="logo">'+svg('home')+'</div>'+(S.connected?'Carico i dispositivi…':'Connessione a casa…')+'</div>'; return; }
   if(S.view==='cams'&&!S.room&&!S.edit&&typeof lvKeep==='function'&&lvKeep()) return; /*v279 niente ridisegno della griglia live: evita lo sfarfallio*/
   var v=S.view, body='';
-  try{if(v==='home') body=vHome(); else if(v==='rooms') body=S.room?vRoom(S.room):vRooms(); else if(v==='climate') body=vClimate(); else if(v==='cams') body=vCams(); else if(v==='temps') body=vTemps(); else if(v==='energy') body=vEnergy(); else if(v==='covers') body=vCovers(); else if(v==='scenes') body=vScenes(); else if(v==='sceneEdit') body=vSceneEdit(); else if(v==='autoEdit') body=vAutoEdit(); else if(v==='vacuum') body=vAmb(); else if(v==='pet') body=vPet(); else if(v==='autos') body=vAutos(); else if(v==='locks') body=vLocks(); else if(v==='alarm') body=vAlarm(); else if(v==='net') body=vNet(); else if(v==='appl') body=vAppl(); else if(v==='hist') body=vHist(); else if(v==='rep') body=vReport(); else body=vSettings();}catch(_err){body='<div class="card" style="margin:16px;padding:14px"><b>Errore in questa pagina</b><p class="sub">'+esc(String(_err&&_err.message||_err))+' · versione '+window.CASA_V+'</p></div>'; console.error(_err)} /*v227*/
+  try{if(v==='home') body=vHome(); else if(v==='rooms') body=S.room?vRoom(S.room):vRooms(); else if(v==='climate') body=vClimate(); else if(v==='cams') body=vCams(); else if(v==='temps') body=vTemps(); else if(v==='energy') body=vEnergy(); else if(v==='covers') body=vCovers(); else if(v==='scenes') body=vScenes(); else if(v==='sceneEdit') body=vSceneEdit(); else if(v==='autoEdit') body=vAutoEdit(); else if(v==='vacuum') body=vAmb(); else if(v==='pet') body=vPet(); else if(v==='check') body=vCheck(); else if(v==='autos') body=vAutos(); else if(v==='locks') body=vLocks(); else if(v==='alarm') body=vAlarm(); else if(v==='net') body=vNet(); else if(v==='appl') body=vAppl(); else if(v==='hist') body=vHist(); else if(v==='rep') body=vReport(); else body=vSettings();}catch(_err){body='<div class="card" style="margin:16px;padding:14px"><b>Errore in questa pagina</b><p class="sub">'+esc(String(_err&&_err.message||_err))+' · versione '+window.CASA_V+'</p></div>'; console.error(_err)} /*v227*/
   if(v==='panel'){var _r=document.documentElement, _md=sunSt()==='below_horizon'?'dark':'light'; _r.classList.add('panel'); if(_r.dataset.mode!==_md) _r.dataset.mode=_md; $('#app').innerHTML='<main class="pnl">'+vPanel()+'</main>'; return}
   document.documentElement.classList.remove('panel');
   var _y=scrollY; $('#app').innerHTML=nav()+'<main class="'+(S.edit?'edit':'')+(v!=='home'?' uni':'')+'" data-v="'+v+'">'+body+'</main>'; if(v!=='home') uniWrap(); mountCams(); if(_y&&Math.abs(scrollY-_y)>2) scrollTo(0,_y);
 }
-var NAV=[['home','Casa','home',0],['rooms','Stanze','rooms',0],['covers','Tapparelle','cover',1],['temps','Temperature','climate',1],['energy','Consumi','load',1],['climate','Clima','fan',0],['vacuum','Ambrogio','vacuum',1],['pet','Bonny','paw',1],['autos','Automazioni','scene',1],['cams','Telecamere','cam',0],['alarm','Allarme','alarm',1],['net','Rete','wifi',1],['hist','Storico luce e gas','load',1],['settings','Impostazioni','settings',1]];
+var NAV=[['home','Casa','home',0],['rooms','Stanze','rooms',0],['covers','Tapparelle','cover',1],['temps','Temperature','climate',1],['energy','Consumi','load',1],['climate','Clima','fan',0],['vacuum','Ambrogio','vacuum',1],['pet','Bonny','paw',1],['autos','Automazioni','scene',1],['cams','Telecamere','cam',0],['alarm','Allarme','alarm',1],['net','Rete','wifi',1],['check','Da controllare','alarm',1],['hist','Storico luce e gas','load',1],['settings','Impostazioni','settings',1]];
 function nav(){
   var extraAct=NAV.some(function(x){return x[3]&&S.view===x[0]});
   return '<nav class="nav"><div class="brand"><i>'+svg('home')+'</i>Nido<button class="rfb" data-act="reload" title="Aggiorna">'+svg('refresh')+'</button></div>'+NAV.map(function(x){return '<button data-act="view" data-v="'+x[0]+'" class="'+(S.view===x[0]?'act ':'')+(x[3]?'mx':'')+'">'+svg(x[2])+'<span>'+x[1]+'</span></button>'}).join('')+'<button data-act="more" class="more'+(extraAct?' act':'')+'"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg><span>Altro</span></button></nav>';
@@ -2382,4 +2382,36 @@ function uniWrap(){var m=document.querySelector('#app main.uni'); if(!m) return;
     if(big) el.classList.add('ubig');
     if(!g){g=document.createElement('div'); g.className='ugrid'; m.insertBefore(g,el)}
     g.appendChild(el)})}
+/*DA CONTROLLARE v280: dispositivi che non rispondono e batterie basse, in una pagina (voce "Da controllare")*/
+function chkTip(d){var t=((d.name_by_user||d.name||'')+' '+(d.manufacturer||'')+' '+(d.model||'')).toLowerCase();
+  if(/stampant|printer|envy|hp /.test(t)) return 'normale se è spenta';
+  if(/sensibo|clima|condiz/.test(t)) return 'd\'inverno spesso è spento';
+  if(/deco|router|mesh/.test(t)) return 'controlla che sia acceso e collegato';
+  if(/hub|bridge|gateway/.test(t)) return 'controlla corrente e rete';
+  if(/legrand|outlet|plug|presa/.test(t)) return d.via_device_id?'controlla il gateway Legrand o la corrente':'controlla che sia in corrente';
+  if(/purific|airpurifier/.test(t)) return 'controlla che sia in corrente';
+  return 'controlla corrente o batterie'}
+function chkIc(d){var t=((d.name_by_user||d.name||'')+' '+(d.model||'')).toLowerCase(); return /stampant|printer|envy/.test(t)?'plug':/clima|sensibo/.test(t)?'fan':/deco|router/.test(t)?'wifi':/purific/.test(t)?'fan':/presa|outlet|plug/.test(t)?'plug':/hub|bridge/.test(t)?'nas':'wifi'}
+function chkData(){var U=[], B=[], H=[]; if(!ALLST||!S.reg||!S.devs) return null; var ign=CFG.remIgn||[], by={};
+  Object.keys(S.reg).forEach(function(ei){var e=S.reg[ei]; if(e.di) (by[e.di]=by[e.di]||[]).push(ei)});
+  Object.keys(by).forEach(function(di){var d=S.devs[di]; if(!d||d.disabled_by||d.entry_type==='service') return; var nm=(d.name_by_user||d.name||'').trim(); if(!nm||DPBAN.test(nm)||/^vin:|ford/i.test(nm+' '+(d.manufacturer||''))) return;
+    var st=by[di].map(function(ei){return ALLST[ei]}).filter(Boolean); if(!st.length) return;
+    var un=st.filter(function(x){return x.state==='unavailable'}), bad=st.every(function(x){return x.state==='unavailable'||x.state==='unknown'});
+    var o={di:di,d:d,nm:nm,room:d.area_id?roomName(d.area_id):''};
+    if(bad&&un.length){var lc=Math.max.apply(null,st.map(function(x){return +new Date(x.last_changed)})), age=Date.now()-lc; if(age<1800000) return; o.age=age; (ign.indexOf(di)>=0?H:U).push(o); return}
+    var bs=st.filter(function(x){var a=x.attributes||{}; return a.device_class==='battery'&&x.state!=='unavailable'&&x.state!=='unknown'}), bb=bs.filter(function(x){return x.entity_id.indexOf('binary_sensor.')===0}), bn=bs.filter(function(x){return x.entity_id.indexOf('binary_sensor.')<0&&!isNaN(parseFloat(x.state))});
+    var pc=bn.length?Math.min.apply(null,bn.map(function(x){return parseFloat(x.state)})):null, crit=bb.some(function(x){return x.state==='on'});
+    if(crit||(pc!==null&&pc<20)){o.pc=pc; o.crit=crit; (ign.indexOf(di)>=0?H:B).push(o)}});
+  U.sort(function(a,b){return b.age-a.age}); B.sort(function(a,b){return (a.pc==null?-1:a.pc)-(b.pc==null?-1:b.pc)});
+  return {U:U,B:B,H:H}}
+function vCheck(){var c=chkData(); if(!c){try{ALLT=0; loadAll()}catch(e){} return pageHead('Da controllare','Controllo i dispositivi…')}
+  var n=c.U.length+c.B.length, h=pageHead('Da controllare',n?(c.U.length?c.U.length+(c.U.length===1?' non risponde':' non rispondono'):'')+(c.U.length&&c.B.length?' · ':'')+(c.B.length?c.B.length+' batteri'+(c.B.length===1?'a':'e')+' bass'+(c.B.length===1?'a':'e'):''):'Tutto risponde');
+  var row=function(o,cls,ic,right,sub){return '<div class="arow chkr"><span class="eic '+cls+'">'+svg(ic)+'</span><span class="enm">'+esc(o.nm)+'<small>'+[o.room,sub].filter(Boolean).map(esc).join(' · ')+'</small></span><span class="chkrt"><span class="ast '+cls+'">'+right+'</span><button class="lnk chkh" data-act="chkign" data-id="'+o.di+'">Nascondi</button></span></div>'};
+  if(c.U.length) h+='<h2>Non rispondono<small>'+c.U.length+'</small></h2><div class="ecard">'+c.U.map(function(o){return row(o,'al',chkIc(o.d),'da '+agoTxt(o.age)+'+',chkTip(o.d))}).join('')+'</div>';
+  if(c.B.length) h+='<h2>Batterie basse<small>'+c.B.length+'</small></h2><div class="ecard">'+c.B.map(function(o){return row(o,'wa','alarm',o.pc!=null?Math.round(o.pc)+'%':'scarica','da cambiare presto')}).join('')+'</div>';
+  if(!n) h+='<div class="card" style="padding:18px;text-align:center"><b>Tutti i dispositivi rispondono</b><p class="sub">Nessuna batteria da cambiare</p></div>';
+  if(c.H.length) h+='<h2>Nascosti<small>'+c.H.length+'</small></h2><div class="ecard">'+c.H.map(function(o){return '<div class="arow chkr"><span class="eic na">'+svg('wifi')+'</span><span class="enm">'+esc(o.nm)+'<small>'+esc(o.age?'non risponde':'batteria bassa')+'</small></span><span class="chkrt"><button class="lnk chkh" data-act="chkshow" data-id="'+o.di+'">Mostra</button></span></div>'}).join('')+'</div>';
+  h+='<p class="sub" style="margin:10px 4px">"da 38 ore+" vuol dire almeno da quel tempo: Home Assistant conta da quando si è riavviato.</p>';
+  return h}
+document.addEventListener('click',function(e){var el=e.target.closest('[data-act="chkign"],[data-act="chkshow"]'); if(!el) return; e.preventDefault(); e.stopPropagation(); var id=el.getAttribute('data-id'), l=(CFG.remIgn||[]).slice(); if(el.getAttribute('data-act')==='chkign'){if(l.indexOf(id)<0) l.push(id); toast('Nascosto: non lo segnalo più')} else {l=l.filter(function(x){return x!==id}); toast('Lo segnalo di nuovo')} CFG.remIgn=l; saveCfg(); render()},true);
 })();
