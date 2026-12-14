@@ -2055,5 +2055,5 @@ html[data-mode=dark] .b-bnh .bmid.bno{color:#f0b45a}html[data-mode=dark] .b-bnh 
 @container (max-width:559px){
   .b-sc .bchips{display:flex!important;gap:4px;overflow:hidden}
   .b-sc .bchip{flex:1 1 0;min-width:min-content;padding:2px 4px;border-radius:11px;font-weight:600}
-  .b-sc .bchip span{hyphens:none!important;-webkit-hyphens:none!important;overflow-wrap:normal!important;word-break:keep-all;white-space:normal;text-overflow:clip;overflow:visible}
+  .b-sc .bchip span{hyphens:none!important;-webkit-hyphens:none!important;overflow-wrap:normal!important;word-break:keep-all;white-space:normal;text-overflow:clip;overflow:visible;width:min-content;margin:0 auto}
 }
