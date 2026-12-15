@@ -2093,3 +2093,11 @@ html[data-mode=dark] .vyl{background:rgba(28,28,30,.8)}
 .vnote{font-size:12px;color:#86868b;margin-top:10px}
 .erow.rkk2 .enm{padding-left:22px} /*v286 nipote*/
 .erow.rkk2 .eic{transform:translateX(24px)}
+/*v288 iPad: card Elettrodomestici con 2 in funzione, la riga "oggi … kWh" non viene più tagliata (stessa grandezza: solo spazi interni più stretti)*/
+@container (min-width:720px){
+  .bmid2 .apg.n2>div.on{gap:2px;padding-top:3px;padding-bottom:3px}
+  .bmid2 .apg.n2 .on i{width:30px;height:30px;margin:2px 0 2px 4px}
+  .bmid2 .apg.n2 .on>span{line-height:1.08}
+  .bmid2 .apg.n2 .on small{margin-top:0}
+  .bmid2 .apg.n2 .apsb{margin-top:1px}
+}
