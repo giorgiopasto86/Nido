@@ -2080,3 +2080,14 @@ html.ipad .lvc span{font-size:13px;left:auto;right:8px;bottom:8px;padding:3px 9p
 .chkrt{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
 .chkh{font-size:12px;padding:0;color:#86868b!important}
 .chkr .enm small{white-space:normal}
+
+/*v283 pillola V cliccabile + foglio grafico tensione di oggi*/
+.bx .upsv[data-act]{pointer-events:auto;cursor:pointer}
+.vsh h3{margin:0 0 2px;font-size:20px}.vsh .vsub{color:#86868b;font-size:13px}
+.vst{display:flex;gap:22px;margin:16px 0 12px;flex-wrap:wrap}.vst small{display:block;color:#86868b;font-size:12px}.vst b{display:block;font-size:20px;font-weight:500;margin-top:8px}.vst b.vbig{font-size:30px;font-weight:300;margin-top:0}
+.vch{position:relative;height:170px}.vch svg{width:100%;height:100%;display:block;overflow:hidden}
+.vgl{stroke:rgba(127,127,127,.18);vector-effect:non-scaling-stroke}.vln{fill:none;stroke:#5f8f6f;stroke-width:2;stroke-linejoin:round;vector-effect:non-scaling-stroke}.vdt{fill:#5f8f6f}
+.vyl{position:absolute;left:2px;font-size:10px;color:#86868b;background:rgba(255,255,255,.8);padding:0 3px;border-radius:3px}
+html[data-mode=dark] .vyl{background:rgba(28,28,30,.8)}
+.vtk{display:flex;justify-content:space-between;font-size:10px;color:#86868b;margin-top:3px}
+.vnote{font-size:12px;color:#86868b;margin-top:10px}

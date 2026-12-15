@@ -407,6 +407,7 @@ function renderSheet(){
   else if(sh.type==='grp') h+=sheetGrp(sh.id);
   else if(sh.type==='netcl') h+=netClients();
   else if(sh.type==='wx') h+=wxSheet();
+  else if(sh.type==='volt') h+=voltSheet();
   else if(sh.type==='rem') h+=remSheet();
   else if(sh.type==='th') h+=thSheet();
   else if(sh.type==='dys') h+=dySheet();
@@ -514,6 +515,7 @@ document.addEventListener('click',function(e){
     case 'more': openSheet('more',null,false); break;
     case 'lights': openSheet('lights',null,true); break;
     case 'lkopen': openSheet('lk',id,true); break;
+    case 'volt': VOLT=null; openSheet('volt',null,true); loadVolt(); break;
     case 'sheet-full': if(S.sheet){S.sheet.quick=0; renderSheet()} break;
     case 'lk': var ls=el.dataset.s; call(id.split('.')[0]==='lock'?'lock':'cover',ls,{entity_id:id}); closeSheet(); toast(name(id,'_lk')+': '+el.textContent); break;
     case 'lights-off': var lo=litLights(); if(!lo.length) break; S.confirm=function(){call('homeassistant','turn_off',{entity_id:lo.map(eff)})}; openSheet('confirm',{title:'Spegnere '+lo.length+(lo.length===1?' luce':' luci')+'?',text:'Si spengono tutte le luci accese in casa.',ok:'Spegni'}); break;
@@ -1561,6 +1563,29 @@ function homeTopNow(){var Q='quadro_elettrico', LKS={}; Object.keys(LKIDS).forEa
   if(!R.length) return '<div class="entr"><span class="enth">Niente acceso adesso</span></div>';
   var mx=R[0].w; return '<div class="entr">'+R.map(function(x){var ar=areaOf(x.id); return '<div class="ent"><div><span>'+esc(name(x.id,ar===Q?Q:ar))+'</span><b>'+fW(x.w)+'</b></div><i><u style="width:'+Math.max(4,Math.round(x.w/mx*100))+'%"></u></i></div>'}).join('')+'</div>'}
 function f2k(v){return (Math.round(v*100)/100).toFixed(2).replace('.',',')}
+/*v283 grafico giornaliero tensione UPS (tocco sulla pillola V in Consumo adesso)*/
+var VOLT=null, VOLT_ID='sensor.ups_tensione_di_ingresso';
+function loadVolt(){var d0=new Date(); d0.setHours(0,0,0,0);
+  send({type:'history/history_during_period',start_time:d0.toISOString(),entity_ids:[VOLT_ID],minimal_response:true,no_attributes:true}).then(function(r){
+    var a=(r&&r[VOLT_ID])||[], P=[], t=null; a.forEach(function(x){var st=x.s!=null?x.s:x.state, ts=x.lu||x.lc||(x.last_changed?Date.parse(x.last_changed)/1000:null); if(ts) t=ts; var v=parseFloat(st); if(!isNaN(v)&&t&&v>100) P.push([t*1000,v])});
+    VOLT={p:P,d0:d0.getTime()}; if(S.sheet&&S.sheet.type==='volt') renderSheet()}).catch(function(){VOLT={p:[],d0:d0.getTime()}; if(S.sheet&&S.sheet.type==='volt') renderSheet()})}
+function voltSheet(){var cur=wsv(VOLT_ID), h='<div class="vsh"><h3>Tensione di rete</h3><div class="vsub">ingresso UPS · oggi</div>';
+  if(!VOLT) return h+'<div class="hint">Carico…</div></div>';
+  var P=VOLT.p.slice(); if(cur!=null) P.push([Date.now(),cur]);
+  if(!P.length) return h+'<div class="hint">Nessun dato di oggi</div></div>';
+  var mn=1e9,mx=0,sum=0,dur=0; for(var i=0;i<P.length;i++){var v=P[i][1]; if(v<mn) mn=v; if(v>mx) mx=v; var nx=i+1<P.length?P[i+1][0]:Date.now(), dt=Math.max(0,nx-Math.max(P[i][0],VOLT.d0)); sum+=v*dt; dur+=dt}
+  var avg=dur?sum/dur:P[P.length-1][1], f0=function(v){return Math.round(v)+' V'};
+  var B={}; P.forEach(function(x){var k=Math.floor((x[0]-VOLT.d0)/600000); if(k<0) k=0; (B[k]=B[k]||[]).push(x[1])});
+  var S2=Object.keys(B).map(Number).sort(function(a,b){return a-b}).map(function(k){var a=B[k]; return [k*10,a.reduce(function(t,v){return t+v},0)/a.length]});
+  var lo=Math.min(210,Math.floor(mn/5)*5-5), hi=Math.max(235,Math.ceil(mx/5)*5+5), W=500, H=170, X=function(m){return m/1440*W}, Y=function(v){return H-(v-lo)/(hi-lo)*H};
+  var d=S2.map(function(p,i){return (i?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)}).join(' '), L=S2[S2.length-1], g='';
+  for(var v=Math.ceil(lo/5)*5;v<=hi;v+=5) g+='<line x1="0" x2="'+W+'" y1="'+Y(v).toFixed(1)+'" y2="'+Y(v).toFixed(1)+'" class="vgl"/>';
+  var ok=mn>=207&&mx<=253;
+  h+='<div class="vst"><div><small>adesso</small><b class="vbig">'+(cur!=null?f0(cur):'—')+'</b></div><div><small>minimo</small><b>'+f0(mn)+'</b></div><div><small>massimo</small><b>'+f0(mx)+'</b></div><div><small>media</small><b>'+f0(avg)+'</b></div></div>';
+  h+='<div class="vch"><svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none">'+g+'<path d="'+d+'" class="vln"/>'+(L?'<circle cx="'+X(L[0]).toFixed(1)+'" cy="'+Y(L[1]).toFixed(1)+'" r="3.5" class="vdt"/>':'')+'</svg><span class="vyl" style="top:0">'+hi+' V</span><span class="vyl" style="bottom:0">'+lo+' V</span></div>';
+  h+='<div class="vtk"><span>0</span><span>6</span><span>12</span><span>18</span><span>24</span></div>';
+  h+='<div class="vnote">'+(ok?'Normale tra 207 e 253 V: oggi è sempre stata nella norma.':'Normale tra 207 e 253 V: oggi è uscita dalla norma (minimo '+f0(mn)+', massimo '+f0(mx)+').')+'</div></div>';
+  return h}
 /*BENTO home (v128)*/
 function presSun(){var pr=presRow(), su=S.states['sun.sun'], c='', ug=isIpad()?urgChips():''; if(su){var r=Date.parse(su.attributes.next_rising), st=Date.parse(su.attributes.next_setting); if(!isNaN(r)&&!isNaN(st)){var up=st<r; c+='<span class="prs sunc">'+svg(up?'moon':'sun')+(up?'tramonto ':'alba ')+hm(up?st:r)+'</span>'}}
   if(ug) pr=pr?pr.replace('<div class="prow">','<div class="prow">'+ug):'<div class="prow">'+ug+'</div>';
@@ -1577,7 +1602,7 @@ function vHome(){
   // consumo
   var p=S.states[POWER_ID], pw=okS(p)?parseFloat(p.state)*SHK+garW():null, bars='';
   if(HR&&HR.t){var nd=new Date(), stale=new Date(HR.at).toDateString()!==nd.toDateString(); if(stale&&(!window._hrRe||Date.now()-window._hrRe>60000)){window._hrRe=Date.now(); setTimeout(loadHourly,0)} var tt=stale?[]:HR.t, mx=0, ch=nd.getHours(); tt.forEach(function(v){mx=Math.max(mx,v||0)}); for(var i=0;i<24;i++){var v=i<=ch?(tt[i]||0):0; bars+='<i style="height:'+(i>ch?100:Math.max(4,mx?Math.round(v/mx*100):0))+'%"'+(i===ch?' class="now"':i>ch?' class="fut"':'')+'></i>'}}
-  var upv=wsv('sensor.ups_tensione_di_ingresso'), ups=S.states['sensor.ups_stato'], upb=/\bOB\b/.test((S.states['sensor.ups_dati_di_stato']||{}).state||'')||!!(ups&&/batteri/i.test(ups.state)), upk=upb?'bad':(upv!=null&&(upv<207||upv>253))?'warn':'ok', upill=(upv!=null||upb)?'<span class="upsv '+upk+'" title="Tensione in ingresso UPS">'+svg('bolt')+(upb?'UPS a batteria':Math.round(upv)+' V')+'</span>':''; /*v265 tensione UPS*/
+  var upv=wsv('sensor.ups_tensione_di_ingresso'), ups=S.states['sensor.ups_stato'], upb=/\bOB\b/.test((S.states['sensor.ups_dati_di_stato']||{}).state||'')||!!(ups&&/batteri/i.test(ups.state)), upk=upb?'bad':(upv!=null&&(upv<207||upv>253))?'warn':'ok', upill=(upv!=null||upb)?'<span class="upsv '+upk+'" data-act="volt" title="Tensione in ingresso UPS: grafico di oggi">'+svg('bolt')+(upb?'UPS a batteria':Math.round(upv)+' V')+'</span>':''; /*v265 tensione UPS*/
   var enTop=(isIpad()&&matchMedia('(orientation:landscape)').matches)?homeTopNow():''; /*v270 iPad: chi consuma adesso (scelta B)*/
   h+=B('b-en sp2 rw2',upill+L('CONSUMO ADESSO')+(enTop?'<div class="entw"><div class="entl">':'')+'<b class="bbig">'+(pw==null?'—':(pw>=1000?fmt(Math.round(pw/100)/10)+'<em> kW</em>':Math.round(pw)+'<em> W</em>'))+'</b><span class="bs">'+(energyToday!=null?'oggi '+fmt(Math.round(energyToday*10)/10)+' kWh · '+eur(energyToday):'oggi …')+'</span>'+(enTop?'</div>'+enTop+'</div>':'')+(bars?'<div class="bbars">'+bars+'</div>':''),'data-act="view" data-v="energy"');
   // temperature
