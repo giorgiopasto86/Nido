@@ -361,7 +361,7 @@ function vRoom(a){
   return h;
 }
 /*v287 TELECAMERE NELLE STANZE: le cam Reolink non hanno stanza in HA, le abbino per nome (una cam puo' stare in piu' stanze)*/
-var CAMROOM={portone:['condominio'],soggiornoingresso:['ingresso','soggiorno'],soggiorno:['soggiorno'],cucina:['cucina'],cucina2:['cucina'],terrazza:['terrazza'],veranda:['veranda'],vittoria:['vittoria'],studio:['studio'],garage:['garage'],garagebasculante:['garage'],bonny:['garage']};
+var CAMROOM={portone:['condominio'],soggiornoingresso:['ingresso'],soggiorno:['soggiorno'],cucina:['cucina'],cucina2:['cucina'],terrazza:['terrazza'],veranda:['veranda'],vittoria:['vittoria'],studio:['studio'],garage:['garage'],garagebasculante:['garage'],bonny:['studio']};
 function roomCams(a){var r=[]; try{r=camList().filter(function(c){var k=String(c.name).toLowerCase().replace(/[^a-z0-9]/g,''), l=CAMROOM[k]; if(l) return l.indexOf(a)>=0; var e=S.reg[c.id]||{}, d=e.di&&S.devs[e.di]; return !!(d&&d.area_id&&mr(d.area_id)===a)})}catch(_e){} return r}
 function vClimate(){
   var h='<h1>Clima</h1><div class="sub">Termostati e climatizzatori</div>'+(S.states[BST_S]?'<div class="card bstc">'+boostBox(BST_TH)+'</div>':'');
