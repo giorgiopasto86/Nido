@@ -286,7 +286,7 @@ function render(){if(CFG.mode==='sun'||(CFG.mode==='auto'&&isIpad())){var _s=sun
   if(S.view!=='panel'&&Date.now()-(SCRT||0)<350){clearTimeout(render._t); render._t=setTimeout(schedule,400); return} /*v202 non ridisegnare mentre scorri*/
   if(!S.ready){ $('#app').innerHTML='<div class="splash"><div class="logo">'+svg('home')+'</div>'+(S.connected?'Carico i dispositivi…':'Connessione a casa…')+'</div>'; return; }
   if(S.view==='cams'&&!S.room&&!S.edit&&typeof lvKeep==='function'&&lvKeep()) return; /*v279 niente ridisegno della griglia live: evita lo sfarfallio*/
-  var v=S.view, body='';
+  var v=S.view, body=''; document.documentElement.classList.toggle('nhon',v==='home'&&nhOn()); /*v289 nuova Home*/
   try{if(v==='home') body=vHome(); else if(v==='rooms') body=S.room?vRoom(S.room):vRooms(); else if(v==='climate') body=vClimate(); else if(v==='cams') body=vCams(); else if(v==='temps') body=vTemps(); else if(v==='energy') body=vEnergy(); else if(v==='covers') body=vCovers(); else if(v==='scenes') body=vScenes(); else if(v==='sceneEdit') body=vSceneEdit(); else if(v==='autoEdit') body=vAutoEdit(); else if(v==='vacuum') body=vAmb(); else if(v==='pet') body=vPet(); else if(v==='check') body=vCheck(); else if(v==='autos') body=vAutos(); else if(v==='locks') body=vLocks(); else if(v==='alarm') body=vAlarm(); else if(v==='net') body=vNet(); else if(v==='appl') body=vAppl(); else if(v==='hist') body=vHist(); else if(v==='rep') body=vReport(); else body=vSettings();}catch(_err){body='<div class="card" style="margin:16px;padding:14px"><b>Errore in questa pagina</b><p class="sub">'+esc(String(_err&&_err.message||_err))+' · versione '+window.CASA_V+'</p></div>'; console.error(_err)} /*v227*/
   if(v==='panel'){var _r=document.documentElement, _md=sunSt()==='below_horizon'?'dark':'light'; _r.classList.add('panel'); if(_r.dataset.mode!==_md) _r.dataset.mode=_md; $('#app').innerHTML='<main class="pnl">'+vPanel()+'</main>'; return}
   document.documentElement.classList.remove('panel');
@@ -376,6 +376,7 @@ function seg(key,opts){return '<div class="seg">'+opts.map(function(o){return '<
 function vSettings(){
   var h=pageHead('Impostazioni','<span class="conn'+(S.connected?'':' off')+'"></span>'+(S.connected?'Connesso a Home Assistant':'Non connesso')+(S.user?' · '+esc(S.user.name):''));
   h+='<h2>Aspetto</h2><div class="card">';
+  if(CFG.homeNew!=='off') CFG.homeNew='on'; h+='<div class="field">Home'+seg('homeNew',[['on','Nuova (prova)'],['off','Classica']])+'</div>';
   h+='<div class="field">Tema'+seg('mode',[['light','Chiaro'],['dark','Scuro'],['auto','Automatico'],['sun','Alba/tramonto']])+'</div>';
   h+='<div class="field">Prova<div class="row" style="gap:8px"><button class="nbt" data-act="simsun" data-s="above_horizon">Simula alba (2 min)</button><button class="nbt" data-act="simsun" data-s="below_horizon">Simula tramonto (2 min)</button></div></div>';
   
@@ -625,7 +626,7 @@ function camList(){
 }
 var camImgs={}, camT=Date.now();
 function camUrl(id,stream){var s=S.states[id], t=s&&s.attributes.access_token; return '/api/camera_proxy'+(stream?'_stream':'')+'/'+id+'?token='+encodeURIComponent(t||'')+(stream?'':'&t='+camT)}
-function mountCams(){document.querySelectorAll('[data-camslot]').forEach(function(el){var id=el.getAttribute('data-camslot'), img=camImgs[id]; if(!img){img=new Image(); img.alt=''; camImgs[id]=img; camQ(img,id)} el.insertBefore(img,el.firstChild)})}
+function mountCams(){document.querySelectorAll('[data-camslot]').forEach(function(el){var id=el.getAttribute('data-camslot'), img=camImgs[id]; if(!img){img=new Image(); img.alt=''; camImgs[id]=img; camQ(img,id)} el.insertBefore(img.isConnected?img.cloneNode():img,el.firstChild)})} /*v289 stessa telecamera in due posti (nuova Home)*/
 var camQL=[], camQN=0;
 function camQ(img,id){camQL.push([img,id]); camQRun()}
 function camQRun(){while(camQN<4&&camQL.length&&!(S.sheet&&S.sheet.type==='cam')){var x=camQL.shift(), im=x[0]; camQN++; var fin=function(){camQN=Math.max(0,camQN-1); this.onload=this.onerror=null; setTimeout(camQRun,0)}; im.onload=fin; im.onerror=fin; im.src=camUrl(x[1])}}
@@ -2454,4 +2455,81 @@ function vCheck(){var c=chkData(); if(!c){try{ALLT=0; loadAll()}catch(e){} retur
   h+='<p class="sub" style="margin:10px 4px">"da 38 ore+" vuol dire almeno da quel tempo: Home Assistant conta da quando si è riavviato.</p>';
   return h}
 document.addEventListener('click',function(e){var el=e.target.closest('[data-act="chkign"],[data-act="chkshow"]'); if(!el) return; e.preventDefault(); e.stopPropagation(); var id=el.getAttribute('data-id'), l=(CFG.remIgn||[]).slice(); if(el.getAttribute('data-act')==='chkign'){if(l.indexOf(id)<0) l.push(id); toast('Nascosto: non lo segnalo più')} else {l=l.filter(function(x){return x!==id}); toast('Lo segnalo di nuovo')} CFG.remIgn=l; saveCfg(); render()},true);
+/*NUOVA HOME v289 (mix "Orbita + Finestra" scelto da Giorgio il 15/12, in prova). Per tornare alla Home di prima: Impostazioni > Aspetto > Home = Classica (CFG.homeNew='off'). La vecchia vHome resta intatta.*/
+var NH={cam:null};
+function nhOn(){return CFG.homeNew!=='off'&&!isMacD()}
+function nhLines(){var Q='quadro_elettrico', LKS={}; Object.keys(LKIDS).forEach(function(p){LKIDS[p].forEach(function(k){LKS[k]=1})});
+  var seen={}; return M.ids.filter(function(id){if(!/^(switch|light)\./.test(id)||KIDSET[id]||LKS[id]) return false; var k=sensOf(M.pw,id); if(!k||seen[k]) return false; seen[k]=1; return areaOf(id)===Q||kind(id)!=='light'})
+    .map(function(id){var ar=areaOf(id); return {id:id,w:pwOf(id),n:name(id,ar===Q?Q:ar)}}).filter(function(x){return x.w!=null&&x.w>=1}).sort(function(a,b){return b.w-a.w}).slice(0,4)}
+function vHomeN(){
+  var n=new Date(), L=function(t){return '<small class="nl">'+t+'</small>'};
+  var CL=[]; try{CL=camList().filter(function(c){return c.ok})}catch(_){}
+  if(!NH.cam||!CL.some(function(c){return c.id===NH.cam})){var pc=CFG.nhCam&&CL.filter(function(c){return c.id===CFG.nhCam})[0]; NH.cam=pc?pc.id:((CL.filter(function(c){return /soggiorno.ingresso/i.test(c.name)})[0]||CL[0]||{}).id||null)}
+  var hc=CL.filter(function(c){return c.id===NH.cam})[0];
+  // temperature (stesse regole della Home di prima: Netatmo, meteo solo se non risponde)
+  var t=indoorTemps(), mi=median(t), w=null; for(var k=0;k<M.weather.length;k++){var x=S.states[M.weather[k]]; if(okS(x)&&x.attributes.temperature!=null){w=x;break}}
+  var wti=wsv(WSI+'temperatura'), wto=wsv(WSO+'temperatura'), tin=wti!=null?wti:mi, tout=wto!=null?wto:(w?Number(w.attributes.temperature):null);
+  var td=FCD&&FCD.filter(function(f){return new Date(f.datetime).getDate()===n.getDate()})[0];
+  var su=S.states['sun.sun'], sunT=''; if(su){var r=Date.parse(su.attributes.next_rising), st=Date.parse(su.attributes.next_setting); if(!isNaN(r)&&!isNaN(st)){var up=st<r; sunT=(up?'tramonto ':'alba ')+hm(up?st:r)}}
+  var d=n.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'}); d=d.charAt(0).toUpperCase()+d.slice(1);
+  var chips=PRES.filter(function(p){return S.states[p[0]]}).map(function(p){var s=S.states[p[0]].state, h=s==='home'; return '<span class="nhc'+(h?' in':'')+'"><i></i>'+p[1]+' · '+(h?'in casa':s==='not_home'?'fuori':esc(s))+'</span>'}).join('');
+  var urg=''; try{urg=urgChips()}catch(_){}
+  var xm=''; try{if(xmOn()) xm='<span class="nhc xm">'+xmTxt()+'</span>'}catch(_){}
+  var h='<div class="nh">';
+  // FINESTRA: telecamera grande
+  h+='<div class="nh-l"><div class="nh-hero"'+(hc?' data-act="cam" data-id="'+hc.id+'" data-camslot="'+hc.id+'"':'')+'><div class="nh-sh"></div>'+
+    '<div class="nh-tl">'+(S.connected?'':'<span class="nhc bad">Non connesso, riprovo…</span>')+'<div class="nh-br">Casa Pastorelli</div><div class="nh-clk">'+n.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})+'</div><div class="nh-dt">'+esc(d)+(sunT?' · '+sunT:'')+'</div><div class="nh-chips">'+chips+urg+xm+'</div></div>'+
+    '<div class="nh-bl"><div class="nh-live">'+(hc?esc(hc.name)+' · tocca per la diretta':'Nessuna telecamera')+'</div><div class="nh-tcs">'+
+      '<div class="nh-tc" data-act="view" data-v="temps"><small>dentro</small><b>'+(tin!=null?fmt(tin)+'°':'—')+'</b></div>'+
+      '<div class="nh-tc" data-act="view" data-v="temps"><small>fuori</small><b>'+(tout!=null?fmt(tout)+'°':'—')+'</b></div>'+
+      (td?'<div class="nh-tc" data-act="wxs"><small>oggi</small><b class="sm">'+Math.round(td.templow)+'°/'+Math.round(td.temperature)+'°</b></div>':w?'<div class="nh-tc" data-act="wxs"><small>meteo</small><b>'+fmt(w.attributes.temperature)+'°</b></div>':'')+
+    '</div></div></div>';
+  h+='<div class="nh-th">'+CL.map(function(c){return '<button class="nh-cm'+(c.id===NH.cam?' a':'')+'" data-act="nhcam" data-id="'+c.id+'" data-camslot="'+c.id+'" title="'+esc(c.name)+'"></button>'}).join('')+'</div></div>';
+  // ORBITA: consumo + termostato
+  var p=S.states[POWER_ID], pw=okS(p)?parseFloat(p.state)*SHK+garW():null, R=nhLines(), CC=['#e9935f','#7fd19a','#5fa8c9','#c9d8cc'], acc=0, seg=[];
+  R.forEach(function(x,i){var f=pw?Math.min(1-acc,x.w/pw):0; if(f<=0) return; seg.push(CC[i]+' '+(acc*100).toFixed(1)+'% '+((acc+f)*100-0.8).toFixed(1)+'%','#0f1612 '+((acc+f)*100-0.8).toFixed(1)+'% '+((acc+f)*100).toFixed(1)+'%'); acc+=f});
+  seg.push('#223028 '+(acc*100).toFixed(1)+'% 100%');
+  var upv=wsv('sensor.ups_tensione_di_ingresso'), ups=S.states['sensor.ups_stato'], upb=/\bOB\b/.test((S.states['sensor.ups_dati_di_stato']||{}).state||'')||!!(ups&&/batteri/i.test(ups.state)), upk=upb?'bad':(upv!=null&&(upv<207||upv>253))?'warn':'ok';
+  var upill=(upv!=null||upb)?'<span class="nh-ups '+upk+'" data-act="volt">'+svg('bolt')+(upb?'UPS a batteria':Math.round(upv)+' V')+'</span>':'';
+  var en='<div class="nh-donut" data-act="view" data-v="energy" style="background:conic-gradient('+seg.join(',')+')"><div class="in">'+L('Consumo adesso')+'<b class="nh-big">'+(pw==null?'—':(pw>=1000?fmt(Math.round(pw/100)/10)+'<em> kW</em>':Math.round(pw)+'<em> W</em>'))+'</b><span class="nh-s">'+(energyToday!=null?'oggi '+fmt(Math.round(energyToday*10)/10)+' kWh · '+eur(energyToday):'oggi …')+'</span>'+upill+'</div></div>';
+  var th=S.states[BST_TH], dial='';
+  if(th){var a=th.attributes, cur=a.current_temperature, tg=THP!=null?THP:a.temperature, bo=boostOn(), off=th.state==='off', heat=a.hvac_action==='heating'||bo, fr=function(v){return Math.max(0,Math.min(1,(v-10)/20))};
+    var pf=fr(cur!=null?cur:10)*75, ang=(225+pf/75*270)*Math.PI/180, kx=50+46*Math.sin(ang), ky=50-46*Math.cos(ang);
+    var sub=bo?(boostLeft()!=null?'boost · ancora '+boostLeft()+' min':'boost attivo'):off?'spento':heat?'scalda → '+(tg!=null?fmt(tg)+'°':''):'obiettivo '+(tg!=null?fmt(tg)+'°':'—');
+    dial='<div class="nh-dw"><small class="nl">Termostato</small><div class="nh-dial'+(heat?' heat':'')+(off?' off':'')+'" data-act="hc-th" style="--p:'+pf.toFixed(1)+'%"><div class="in"><b>'+(cur!=null?fmt(cur)+'°':'—')+'</b><small>'+esc(sub)+'</small>'+(bo?'<span class="nh-off" data-act="boost">Spegni</span>':'')+'</div><i class="nh-knob" style="left:'+kx.toFixed(1)+'%;top:'+ky.toFixed(1)+'%"></i></div></div>'}
+  var leg=R.length?'<div class="nh-leg">'+R.map(function(x,i){return '<span data-act="edet" data-id="'+x.id+'" style="--c:'+CC[i]+'">'+esc(x.n)+' <b>'+fW(x.w)+'</b></span>'}).join('')+'</div>':'<div class="nh-leg"><span>Niente acceso adesso</span></div>';
+  // stati in cerchi
+  var MC=function(ic,t,s,cls,act){return '<button class="nh-mc '+(cls||'g')+'" '+act+'><i>'+ic+'</i><b>'+t+'</b><small>'+s+'</small></button>'}, mc='';
+  var RN=APPL.map(function(a){return {n:a[0],ic:a[1],w:numS(a[2])}}).filter(function(x){return x.w!=null&&x.w>30}).sort(function(a,b){return b.w-a.w});
+  mc+=MC(RN.length?'<span class="apd-'+RN[0].ic+'">'+apSvg(RN[0].ic)+'</span>':apSvg('washer'),'Elettrodom.',RN.length?RN.length+(RN.length===1?' attivo':' attivi')+' · '+fW(RN.reduce(function(s,x){return s+x.w},0)):'a riposo',RN.length?'on':'g','data-act="apl"');
+  var al=M.security.filter(function(id){return kind(id)==='alarm'&&S.states[id]})[0];
+  if(al){var as=S.states[al].state, AL={disarmed:'Disinserito',armed_home:'Inserito in casa',armed_away:'Inserito fuori',armed_night:'Notte',arming:'Inserimento…',pending:'In attesa…',triggered:'ALLARME!'}; mc+=MC(svg('alarm'),'Allarme',AL[as]||esc(as),as==='triggered'?'r':'g','data-act="view" data-v="alarm"')}
+  var ll=litLights(); mc+=MC(svg('light'),'Luci',ll.length?ll.length+' accese':'tutte spente',ll.length?'on':'g','data-act="lights"');
+  var av=S.states[AV]; if(av){var VS={docked:'In base',cleaning:'Sta pulendo',returning:'Torna alla base',idle:'Fermo',paused:'In pausa',error:'Errore'}, bt=numS(AP+'batteria'); mc+=MC(svg('vacuum'),'Ambrogio',(VS[av.state]||esc(av.state))+(bt!=null?' · '+Math.round(bt)+'%':''),av.state==='error'?'w':/^(cleaning|returning)$/.test(av.state)?'on':'g','data-act="view" data-v="vacuum"')}
+  var b=null; try{b=bonnyInfo()}catch(_){}
+  if(b){var shb=function(x){return /filtro/i.test(x)?'Cambia filtro':/manca l'acqua/i.test(x)?'Manca acqua':/offline/i.test(x)?'Offline':/quasi finite/i.test(x)?'Crocchine finite':/essiccante/i.test(x)?'Essiccante':x}; mc+=MC(svg('paw'),'Bonny',b.A.length?esc(shb(b.A[0][1])):'tutto ok',b.A.length?(b.bad?'r':'w'):'g','data-act="view" data-v="pet"')}
+  if(S.states[DYS]){var f=S.states[DYS], q=DYQ[dyv('air_quality_category')]||null, pm=dyv('pm2_5'); mc+=MC(svg('fan'),'Purificatore',(q?q[0].replace('Aria ',''):'—')+(pm!=null?' · '+pm:'')+(f.state==='on'?'':' · spento'),q&&q[1]!=='g'?'w':'g','data-act="dys"')}
+  var anyD=DECOS.some(function(x){return S.states['binary_sensor.'+x[0]+'_deco_internet_online']});
+  if(anyD){var inet=DECOS.some(function(x){return sv('binary_sensor.'+x[0]+'_deco_internet_online')==='on'}), cl=0; DECOS.forEach(function(x){cl+=nv('sensor.'+x[0]+'_deco_connected_clients')||0}); var ns=sv(NAS+'server_status'); mc+=MC(svg('wifi'),'Rete',inet?cl+' disp.'+(ns?' · NAS '+(/^normal$/i.test(ns)?'ok':'!'):''):'Internet assente',inet?'g':'r','data-act="view" data-v="net"')}
+  var op=[]; try{ringList().forEach(function(x){if(x.type==='c'&&x.main&&S.states[x.main]&&S.states[x.main].state==='on') op.push(x.name)})}catch(_){}
+  Object.keys(DOORC).forEach(function(k){var c=S.states[DOORC[k]]; if(c&&c.state==='on'&&op.indexOf(LOCKN[k])<0&&!op.some(function(x){return /veranda/i.test(x)})) op.push(LOCKN[k]||k)});
+  mc+=MC(svg('door'),'Porte',op.length?op.length+(op.length===1?' aperta':' aperte'):'tutto chiuso',op.length?'w':'g','data-act="view" data-v="alarm"');
+  // eventi e promemoria
+  var EV=''; try{EV=evCard().replace('<h2>Ultimi eventi</h2>','')}catch(_){}
+  var RM=[]; try{RM=remItems()}catch(_){}
+  var side='<div class="nh-side"><div class="nh-en"><div class="nh-top">'+en+dial+'</div>'+leg+'</div><div class="nh-mcs">'+mc+'</div>'+
+    '<div class="nh-ev">'+(EV?L('Ultimi eventi')+EV:'')+'<div class="nh-rem" data-act="rems">'+L('Promemoria'+(RM.length>1?' · '+RM.length:''))+(RM.length?'<ul>'+RM.slice(0,2).map(function(r){return '<li>'+esc(r.t)+'</li>'}).join('')+'</ul>':'<span>Niente da fare, tutto in ordine</span>')+'</div></div></div>';
+  // serrature, preferiti, scene
+  var lk=LOCKS.map(function(l){return l[0]}).filter(function(id){return S.states[id]});
+  var fav=CFG.favorites.concat(IPAD_FAV.filter(function(x){return CFG.favorites.indexOf(x)<0})).filter(function(id){return S.states[id]});
+  var deck='<div class="nh-deck"><div class="nh-row">'+lk.map(function(id){var c=lkCol(id); return '<button class="nh-rb lk '+c+'" data-act="lkopen" data-id="'+id+'"><i>'+svg(c==='ok'?'lock':'unlock')+'</i><span>'+esc(LOCKN[id]||name(id))+'</span></button>'}).join('')+(lk.length&&fav.length?'<em class="nh-sep"></em>':'')+
+    fav.map(function(id){var on=isOn(id)&&!na(id); return '<button class="nh-rb'+(on?' on':'')+(na(id)?' na':'')+'" data-act="tile" data-id="'+id+'"><i>'+icon(id)+'</i><span>'+esc(name(id))+'</span></button>'}).join('')+'</div>';
+  var sc=homeScenes(); if(sc.length) deck+='<div class="nh-sc">'+sc.map(function(id){return '<button class="'+(scActive(id)?'on':'')+'" data-act="scene" data-id="'+id+'"><i>'+(scIconOf(id)||svg('scene'))+'</i><span>'+esc(name(id))+'</span></button>'}).join('')+'</div>';
+  deck+='</div>';
+  h+=deck+side+'</div>';
+  return h;
+}
+document.addEventListener('click',function(e){var el=e.target.closest('[data-act="nhcam"]'); if(!el) return; e.stopPropagation(); NH.cam=el.getAttribute('data-id'); CFG.nhCam=NH.cam; saveCfg(); render()},true);
+var _vHomeC=vHome; vHome=function(){if(!nhOn()){document.documentElement.classList.remove('nhon'); return _vHomeC()} document.documentElement.classList.add('nhon'); setTimeout(function(){try{xmLayer()}catch(_){}},0); return vHomeN()};
+
 })();
