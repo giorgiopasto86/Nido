@@ -351,6 +351,8 @@ function vRoom(a){
   if(S.edit) h+='<div class="hint" style="margin-top:16px">Tocca un dispositivo per rinominarlo, cambiargli icona, metterlo nei preferiti o nasconderlo.</div>';
   var lightsOn=ids.filter(function(id){return kind(id)==='light'&&isOn(id)});
   if(!S.edit&&ids.some(function(id){return kind(id)==='light'})) h+='<div class="row" style="justify-content:flex-start;margin-top:16px"><button class="tbtn" data-act="room-lights" data-a="'+a+'" data-on="0"'+(lightsOn.length?'':' disabled')+'>Spegni luci</button>'+(ids.some(function(id){return kind(id)==='cover'})?'<button class="tbtn" data-act="room-covers" data-a="'+a+'" data-s="open_cover">Apri tapparelle</button><button class="tbtn" data-act="room-covers" data-a="'+a+'" data-s="close_cover">Chiudi tapparelle</button>':'')+'</div>';
+  var rc=S.edit?[]:roomCams(a); /*v287 telecamere nella stanza*/
+  if(rc.length) h+='<h2>Telecamere</h2><div class="cams rcams">'+rc.map(function(c){return '<div class="cam'+(c.ok?'':' off')+'" data-act="cam" data-id="'+c.id+'"'+(c.ok?' data-camslot="'+c.id+'"':'')+'><span>'+esc(c.name)+'</span></div>'}).join('')+'</div>';
   GROUPS.forEach(function(g){
     var list=ids.filter(function(id){return g[1].indexOf(kind(id))>=0});
     var body=list.map(function(id){return tile(id,a)}).join('');
@@ -358,6 +360,9 @@ function vRoom(a){
   });
   return h;
 }
+/*v287 TELECAMERE NELLE STANZE: le cam Reolink non hanno stanza in HA, le abbino per nome (una cam puo' stare in piu' stanze)*/
+var CAMROOM={portone:['condominio'],soggiornoingresso:['ingresso'],soggiorno:['soggiorno'],cucina:['cucina'],cucina2:['cucina'],terrazza:['terrazza'],veranda:['veranda'],vittoria:['vittoria'],studio:['studio'],garage:['garage'],garagebasculante:['garage'],bonny:['studio']};
+function roomCams(a){var r=[]; try{r=camList().filter(function(c){var k=String(c.name).toLowerCase().replace(/[^a-z0-9]/g,''), l=CAMROOM[k]; if(l) return l.indexOf(a)>=0; var e=S.reg[c.id]||{}, d=e.di&&S.devs[e.di]; return !!(d&&d.area_id&&mr(d.area_id)===a)})}catch(_e){} return r}
 function vClimate(){
   var h='<h1>Clima</h1><div class="sub">Termostati e climatizzatori</div>'+(S.states[BST_S]?'<div class="card bstc">'+boostBox(BST_TH)+'</div>':'');
   visibleRooms().forEach(function(a){
