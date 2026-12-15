@@ -604,6 +604,7 @@ function roomIco(a){var c=rcfg(a).icon; if(c) return '<span class="ri emo">'+esc
 P.cam='<rect x="2" y="6" width="14" height="12" rx="2.5"/><path d="m16 10.5 6-3.5v10l-6-3.5"/>';
 function hd(ic,t,sub){return '<div class="hd"><span class="ri">'+svg(ic)+'</span><b>'+t+'</b><small>'+sub+'</small></div>'}
 function shutters(){var seen={},o=[]; M.ids.concat(M.local).forEach(function(id){if(id.split('.')[0]!=='cover'||seen[id]) return; seen[id]=1; var s=S.states[id], dc=s&&s.attributes.device_class; if(dc==='shutter'||dc==='blind'||dc==='curtain') o.push(id)}); return o.sort(function(a,b){return name(a).localeCompare(name(b))})}
+var CAMN={'camera.rlc_810wa_scorrevole':'Garage Basculante','camera.rlc_810wa_trasparente':'Garage Basculante'}; /*v284 nuova RLC-810WA (nome dalla scritta sull'immagine)*/
 function camList(){
   var by={}; M.cams.forEach(function(id){var e=S.reg[id]||{}; var k=e.di||id; (by[k]=by[k]||[]).push(id)});
   var out=[];
@@ -611,10 +612,10 @@ function camList(){
     var l=by[k].filter(function(i){return !/istantane|snapshot/i.test(i)}); if(!l.length) return;
     var rank=function(i){return (okS(S.states[i])?0:10)+(/scorrevol|fluent/i.test(i)?0:(/trasparent|clear/i.test(i)?1:2))};
     l.sort(function(a,b){return rank(a)-rank(b)});
-    var d=S.devs[k], nm=ecfg(l[0]).name||(d?(d.name_by_user||d.name):rawName(l[0]));
+    var d=S.devs[k], nm=ecfg(l[0]).name||CAMN[l[0]]||(d?(d.name_by_user||d.name):rawName(l[0]));
     out.push({id:l[0],name:prettyRoom(nm),ok:okS(S.states[l[0]])});
   });
-  var CO=['portone','soggiornoingresso','cucina','terrazza','veranda','soggiorno','cucina2','vittoria','studio','bonny','garage'], ck=function(n){var i=CO.indexOf(String(n).toLowerCase().replace(/[^a-z0-9]/g,'')); return i<0?99:i};
+  var CO=['portone','soggiornoingresso','cucina','terrazza','veranda','soggiorno','cucina2','vittoria','studio','bonny','garage','garagebasculante'], ck=function(n){var i=CO.indexOf(String(n).toLowerCase().replace(/[^a-z0-9]/g,'')); return i<0?99:i};
   return out.sort(function(a,b){return (ck(a.name)-ck(b.name))||a.name.localeCompare(b.name)});
 }
 var camImgs={}, camT=Date.now();
