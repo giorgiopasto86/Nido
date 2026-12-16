@@ -798,7 +798,7 @@ function sumW(){var v=S.view; if(S.room&&v==='rooms') return ''; var w=[];
     if(v==='rooms'){w.push(widget('','light','Luci accese',lon,'','su '+L.length+' luci')); w.push(widget('','cover','Tapparelle aperte',op,'','su '+sh.length)); var ti=wsv(WSI+'temperatura'); w.push(widget('','climate','Temperatura casa',ti!=null?fmt(ti):'—','°','stazione meteo'))}
     else {w.push(widget('','cover','Aperte',op,'','su '+sh.length)); w.push(widget('','cover','Chiuse',cl,'','')); w.push(widget('','cover','A metà',Math.max(0,sh.length-op-cl),'',''))}}
   if(v==='temps'){return tHero(); var a=wsv(WSI+'temperatura'), b=outT(), u=wsv(WSI+'umidita'); w.push(widget('','climate','Interna',a!=null?fmt(a):'—','°','stazione meteo')); w.push(widget('','climate','Esterna',b!=null?fmt(b):'—','°','')); w.push(widget('','climate','Umidità',u!=null?Math.round(u):'—','%','interna'))}
-  if(v==='climate'){var th=S.states[BST_TH], n=M.ids.filter(function(id){return kind(id)==='climate'&&isOn(id)}).length; if(th) w.push(widget('','climate','Termostato',th.attributes.current_temperature!=null?fmt(th.attributes.current_temperature):'—','°',(th.attributes.temperature!=null?'impostato '+fmt(th.attributes.temperature)+'°':''))); w.push(widget('','fan','Attivi',n,'','termostati e clima'));}
+  if(v==='climate'){var th=S.states[BST_TH], n=M.ids.filter(function(id){return kind(id)==='climate'&&isOn(id)}).length+['climate.cdz_studio','climate.cdz_vittoria'].filter(function(id){return M.ids.indexOf(id)<0&&S.states[id]&&!/^(off|unavailable|unknown)$/.test(S.states[id].state)}).length; if(th) w.push(widget('','climate','Termostato',th.attributes.current_temperature!=null?fmt(th.attributes.current_temperature):'—','°',(th.attributes.temperature!=null?'impostato '+fmt(th.attributes.temperature)+'°':''))); w.push(widget('','fan','Attivi',n,'','termostati e clima'));}
   if(v==='cams'){var cl2=camList(); w.push(widget('','cam','Telecamere',cl2.filter(function(c){return c.ok}).length,'','online su '+cl2.length)); w.push(widget('','cam','Live','Tocca','','una telecamera per vederla dal vivo'))}
   if(v==='autos'){var all=auList(), on=all.filter(function(id){return S.states[id].state==='on'}).length, last=all.slice().sort(function(a,b){return String(S.states[b].attributes.last_triggered||'').localeCompare(String(S.states[a].attributes.last_triggered||''))})[0];
     w.push(widget('','scene','Attive',on,'','su '+all.length)); w.push(widget('','scene','In evidenza',auShown().length,'','scelte da te')); if(last) w.push(widget('','scene','Ultima eseguita',esc(ago(S.states[last].attributes.last_triggered)),'',esc(auNm(last))))}
@@ -2419,7 +2419,7 @@ function uniWrap(){var m=document.querySelector('#app main.uni'); if(!m) return;
   var g=null;
   [].slice.call(m.children).forEach(function(el){
     if(!el.classList.contains('usec')){g=null; return}
-    var n=el.querySelectorAll('.tile,.erow,.field,.aucd,.cam,.rmc,.arow').length, big=n>6||el.querySelector('.rmg,.cams,.hsch,.hrc,.rank,.ambrooms,.ambmap,textarea,table');
+    var n=el.querySelectorAll('.tile,.erow,.field,.aucd,.cam,.rmc,.arow').length, big=n>6||el.querySelector('.rmg,.cams,.hsch,.hrc,.rank,.ambrooms,.ambmap,textarea,table,.acall');
     if(big) el.classList.add('ubig');
     if(!g){g=document.createElement('div'); g.className='ugrid'; m.insertBefore(g,el)}
     g.appendChild(el)})}
@@ -2523,4 +2523,54 @@ function roomMasonry(){var m=document.querySelector('#app main.uni[data-v=rooms]
 var uniWrap0=uniWrap; uniWrap=function(){uniWrap0(); try{roomMasonry()}catch(_e){}};
 var _rmT=null; addEventListener('resize',function(){clearTimeout(_rmT); _rmT=setTimeout(function(){try{if(S.view==='rooms'&&S.room) roomMasonry()}catch(_e){}},250)});
 document.addEventListener('toggle',function(e){if(e.target&&e.target.classList&&e.target.classList.contains('rext')) try{roomMasonry()}catch(_e){}},true);
+/*CLIMA v291: i 5 condizionatori (3 Sensibo + 2 LG) con comandi per tutti*/
+(function(){
+P.snow='<path d="M12 2v20M4.5 6.5l15 11M19.5 6.5l-15 11M9.5 3.5 12 6l2.5-2.5M9.5 20.5 12 18l2.5 2.5M3 9.8l3.4.9-.9 3.4M21 14.2l-3.4-.9.9-3.4M3.9 14.6l3.4-.9.9 3.4M20.1 9.4l-3.4.9-.9-3.4"/>';
+P.power='<path d="M12 3v8"/><path d="M6.4 6.6a8 8 0 1 0 11.2 0"/>';
+var AC=[['climate.clima_sala_clima_sala','Sala','Sensibo'],['climate.clima_cucina_clima_cucina','Cucina','Sensibo'],['climate.clima_camera_clima_camera','Camera','Sensibo'],['climate.cdz_studio','Studio','LG'],['climate.cdz_vittoria','Vittoria','LG']];
+var ACIDS=AC.map(function(a){return a[0]});
+var ACM={off:'Spento',cool:'Freddo',dry:'Deumidifica',heat:'Caldo',fan_only:'Solo ventola',auto:'Automatico',heat_cool:'Automatico'};
+var ACF={auto:'Auto',quiet:'Silenziosa',low:'Bassa',low_mid:'Medio-bassa',medium:'Media',medium_high:'Medio-alta',mid_high:'Medio-alta',high:'Alta',strong:'Massima'};
+function acS(id){return S.states[id]||(typeof ALLST!=='undefined'&&ALLST&&ALLST[id])||null}
+function acNa(s){return !s||s.state==='unavailable'||s.state==='unknown'}
+function acInfo(id){return AC.filter(function(a){return a[0]===id})[0]}
+function acTxt(s){if(acNa(s)) return 'Non risponde'; if(s.state==='off') return 'Spento'; var a=s.attributes, t=ACM[s.state]||s.state; if(a.temperature!=null&&s.state!=='dry'&&s.state!=='fan_only') t+=' · '+fmt(a.temperature)+'°'; if(a.fan_mode&&a.fan_mode!=='auto') t+=' · ventola '+(ACF[a.fan_mode]||a.fan_mode).toLowerCase(); return t}
+function acCls(s){return acNa(s)?' na':s.state==='off'?'':s.state==='cool'?' on acool':s.state==='dry'?' on adry':s.state==='heat'?' on aheat':' on afan'}
+function acTile(a){var s=acS(a[0]), ic=acNa(s)?'wifi':!s||s.state==='off'?'fan':s.state==='dry'?'drop':s.state==='heat'?'flame':s.state==='cool'?'snow':'fan';
+  var cur=s&&!acNa(s)&&s.attributes.current_temperature!=null?'<div class="tv">'+fmt(s.attributes.current_temperature)+'°</div>':'';
+  return '<div class="tile actile'+acCls(s)+'" data-act="ac" data-id="'+a[0]+'">'+cur+'<div class="ic">'+svg(ic)+'</div><div><div class="nm">'+esc(a[1])+'</div><div class="st">'+esc(acTxt(s))+'</div></div></div>'}
+window.acSection=function(){
+  var on=0, na=0; ACIDS.forEach(function(id){var s=acS(id); if(acNa(s)) na++; else if(s.state!=='off') on++});
+  return '<h2><span><span class="ri">'+svg('fan')+'</span> Condizionatori</span><small>'+(on?on+(on>1?' accesi':' acceso'):'tutti spenti')+(na?' · '+na+(na>1?' non rispondono':' non risponde'):'')+'</small></h2>'+
+    '<div class="acall"><button data-act="acall" data-m="off"><i>'+svg('power')+'</i><b>Spegni tutti</b></button><button data-act="acall" data-m="dry"><i>'+svg('drop')+'</i><b>Tutti deumidifica</b></button><button data-act="acall" data-m="cool"><i>'+svg('snow')+'</i><b>Tutti freddo 24°</b></button></div>'+
+    '<div class="grid acgrid">'+AC.map(acTile).join('')+'</div>'+(na?'<p class="acnote">'+svg('wifi')+' Quelli in grigio non sono collegati al Wi-Fi: i comandi non arrivano finché non si ricollegano.</p>':'')};
+vClimate=function(){
+  var n=0; var r=byRoomSections(function(id){var k=kind(id); if(ACIDS.indexOf(id)>=0) return false; if(k==='climate'&&isOn(id)) n++; return k==='climate'||k==='fan'},function(id,a){return tile(id,a)});
+  ACIDS.forEach(function(id){var s=acS(id); if(!acNa(s)&&s.state!=='off') n++}); return pageHead('Clima',n+' attivi')+(S.states[BST_S]?'<div class="card bstc">'+boostBox(BST_TH)+'</div>':'')+acSection()+r.html};
+var ALLM={off:['Spegnere tutti i condizionatori?','Spengo Sala, Cucina, Camera, Studio e Vittoria.','Spegni tutti'],dry:['Tutti in deumidificazione?','Accendo i 5 condizionatori in deumidificazione.','Deumidifica'],cool:['Tutti in freddo a 24°?','Accendo i 5 condizionatori in freddo a 24° con la ventola automatica.','Accendi freddo']};
+function acDo(id,m){var s=acS(id); if(m==='off') return call('climate','set_hvac_mode',{entity_id:id,hvac_mode:'off'}); var p=call('climate','set_hvac_mode',{entity_id:id,hvac_mode:m}); if(m==='cool'){p=p.then(function(){return call('climate','set_temperature',{entity_id:id,temperature:24})}); if(s&&(s.attributes.fan_modes||[]).indexOf('auto')>=0) p=p.then(function(){return call('climate','set_fan_mode',{entity_id:id,fan_mode:'auto'})})} return p}
+function acAll(m){var ok=[], ko=[]; AC.forEach(function(a){if(acNa(acS(a[0]))) ko.push(a[1]); else ok.push(a)});
+  if(!ok.length){toast('Nessun condizionatore risponde: '+ko.join(', ')); return}
+  Promise.all(ok.map(function(a){return acDo(a[0],m)})).then(function(){toast((m==='off'?'Spenti':m==='dry'?'In deumidificazione':'In freddo a 24°')+': '+ok.map(function(a){return a[1]}).join(', ')+(ko.length?' · non rispondono: '+ko.join(', '):''))})}
+window.acSheet=function(id){var s=acS(id), a=acInfo(id)||[id,id,''], h='<h3>'+esc(a[1])+' <small class="sub">· '+esc(a[2])+'</small></h3>';
+  if(acNa(s)) return h+'<div class="acoff">'+svg('wifi')+'<b>Non risponde</b><span>Il condizionatore non è collegato al Wi-Fi. Va reimpostato dall\'app '+(a[2]==='LG'?'LG ThinQ':'Sensibo')+', poi qui torna a funzionare da solo.</span></div>';
+  var at=s.attributes, tg=at.temperature, off=s.state==='off';
+  h+='<div class="big">'+(off?'Spento':(tg!=null&&s.state!=='dry'?fmt(tg)+'°':ACM[s.state]||s.state))+'<small>'+(at.current_temperature!=null?'nella stanza '+fmt(at.current_temperature)+'°':'')+(at.current_humidity!=null?' · umidità '+Math.round(at.current_humidity)+'%':'')+'</small></div>';
+  if(!off&&tg!=null&&s.state!=='dry'&&s.state!=='fan_only') h+='<div class="row"><button class="btn round" data-act="ac-t" data-d="-0.5" data-id="'+id+'">−</button><button class="btn round" data-act="ac-t" data-d="0.5" data-id="'+id+'">+</button></div>';
+  var ms=['off','cool','dry','heat','fan_only',(at.hvac_modes||[]).indexOf('heat_cool')>=0?'heat_cool':'auto'].filter(function(m){return (at.hvac_modes||[]).indexOf(m)>=0});
+  h+='<h4>Modalità</h4><div class="modes acmodes">'+ms.map(function(m){return '<button class="tbtn'+(s.state===m?' sel':'')+'" data-act="ac-m" data-m="'+m+'" data-id="'+id+'">'+ACM[m]+'</button>'}).join('')+'</div>';
+  var fs=(at.fan_modes||[]).filter(function(f){return /^(auto|low|medium|high)$/.test(f)});
+  if(fs.length&&!off) h+='<h4>Ventola</h4><div class="modes acmodes">'+fs.map(function(f){return '<button class="tbtn'+(at.fan_mode===f?' sel':'')+'" data-act="ac-f" data-f="'+f+'" data-id="'+id+'">'+ACF[f]+'</button>'}).join('')+'</div>';
+  return h};
+var _rs=renderSheet; renderSheet=function(){var sh=S.sheet; if(sh&&sh.type==='ac'){$('#sheet').innerHTML='<div class="grab"></div>'+acSheet(sh.id); return} return _rs.apply(this,arguments)};
+var acT={}, acTT=null;
+document.addEventListener('click',function(e){var el=e.target.closest('[data-act="ac"],[data-act="acall"],[data-act="ac-m"],[data-act="ac-f"],[data-act="ac-t"]'); if(!el) return; e.preventDefault(); e.stopPropagation();
+  var act=el.getAttribute('data-act'), id=el.getAttribute('data-id');
+  if(act==='ac') return openSheet('ac',id,true);
+  if(act==='acall'){var m=el.getAttribute('data-m'), t=ALLM[m]; S.confirm=function(){acAll(m)}; return openSheet('confirm',{title:t[0],text:t[1],ok:t[2]})}
+  if(act==='ac-m') return acDo(id,el.getAttribute('data-m'));
+  if(act==='ac-f') return call('climate','set_fan_mode',{entity_id:id,fan_mode:el.getAttribute('data-f')});
+  if(act==='ac-t'){var s=acS(id); if(!s) return; var nv=Math.max(16,Math.min(30,(acT[id]!=null?acT[id]:s.attributes.temperature)+parseFloat(el.getAttribute('data-d')))); acT[id]=nv; s.attributes.temperature=nv; renderSheet(); clearTimeout(acTT); acTT=setTimeout(function(){var v=acT[id]; delete acT[id]; call('climate','set_temperature',{entity_id:id,temperature:v}).then(function(){toast(acInfo(id)[1]+' a '+fmt(v)+'°')})},900)}
+},true);
+})();
 })();

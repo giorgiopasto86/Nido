@@ -2165,3 +2165,21 @@ main.uni .ugrid.rmas .usec .grid{grid-template-columns:repeat(auto-fit,minmax(20
 html[data-mode=dark] .rhero .rht{background:rgba(255,255,255,.06)!important}
 html[data-mode=dark] .rhero{background:var(--card);box-shadow:none;border:1px solid rgba(255,255,255,.06)}
 main.uni .ugrid.rmas .rcams{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))!important}
+/*CLIMA v291 condizionatori*/
+.acall{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:2px 0 12px}
+.acall button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 6px;border-radius:16px;border:1px solid rgba(0,0,0,.06);background:#f4f6f3;color:#1d1d1f;font:inherit;cursor:pointer}
+.acall button i{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#fff}
+.acall button i svg{width:20px;height:20px}
+.acall button b{font-size:13px;font-weight:600;line-height:1.15;text-align:center}
+.acall button[data-m=off] i{color:#6e6e73}.acall button[data-m=dry] i{color:#2f8f87}.acall button[data-m=cool] i{color:#2b7fc4}
+.acall button:active{transform:scale(.97)}
+main.uni .usec .tile.actile.acool,.tile.actile.acool{background:#e3f0fa}main.uni .usec .tile.actile.acool .ic,.tile.actile.acool .ic{background:#3d8fd1;color:#fff}main.uni .usec .tile.actile.acool .st,.tile.actile.acool .st{color:#1f6aa5}
+main.uni .usec .tile.actile.adry,.tile.actile.adry{background:#e2f3f1}main.uni .usec .tile.actile.adry .ic,.tile.actile.adry .ic{background:#35a097;color:#fff}main.uni .usec .tile.actile.adry .st,.tile.actile.adry .st{color:#1f7a72}
+main.uni .usec .tile.actile.aheat,.tile.actile.aheat{background:#fbefe2}main.uni .usec .tile.actile.aheat .ic,.tile.actile.aheat .ic{background:#e8963a;color:#fff}main.uni .usec .tile.actile.aheat .st,.tile.actile.aheat .st{color:#a65f14}
+main.uni .usec .tile.actile.afan,.tile.actile.afan{background:#eef3ee}main.uni .usec .tile.actile.afan .ic,.tile.actile.afan .ic{background:var(--sage,#5f8f6f);color:#fff}
+.acnote{display:flex;gap:8px;align-items:flex-start;font-size:12px;color:#86868b;margin:10px 2px 0}.acnote svg{width:16px;height:16px;flex:none;margin-top:1px}
+.acoff{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:22px 10px 10px;color:#6e6e73}.acoff svg{width:40px;height:40px;opacity:.5}.acoff b{font-size:18px;color:#1d1d1f}.acoff span{font-size:14px;max-width:320px}
+.acmodes{flex-wrap:wrap}
+html[data-mode=dark] .acall button{background:#2c2c2e;border-color:rgba(255,255,255,.06);color:#f5f5f7}html[data-mode=dark] .acall button i{background:#3a3a3c}
+html[data-mode=dark] main.uni .usec .tile.actile.acool{background:#1d3142!important}html[data-mode=dark] main.uni .usec .tile.actile.adry{background:#1c3533!important}html[data-mode=dark] main.uni .usec .tile.actile.aheat{background:#3a2e20!important}html[data-mode=dark] main.uni .usec .tile.actile.afan{background:#26302a!important}
+html[data-mode=dark] main.uni .usec .tile.actile.acool .st{color:#7fb8e6!important}html[data-mode=dark] main.uni .usec .tile.actile.adry .st{color:#6cc7bd!important}html[data-mode=dark] .acoff b{color:#f5f5f7}
