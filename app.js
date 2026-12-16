@@ -2517,7 +2517,7 @@ vRoom=function(a){
   return h};
 function roomMasonry(){var m=document.querySelector('#app main.uni[data-v=rooms]'); if(!m||!S.room||S.edit) return; m.classList.add('rpage');
   var gs=[].slice.call(m.querySelectorAll(':scope > .ugrid')); if(!gs.length) return; var g=gs[0]; gs.slice(1).forEach(function(x){while(x.firstChild) g.appendChild(x.firstChild); x.remove()});
-  g.classList.add('rmas'); var fit=function(){var cols=getComputedStyle(g).gridTemplateColumns.split(' ').length; [].slice.call(g.children).forEach(function(el){el.style.gridRowEnd=''; if(cols<2){return} var hh=el.getBoundingClientRect().height; el.style.gridRowEnd='span '+Math.max(1,Math.ceil((hh+10)/4))})};
+  g.classList.add('rmas'); [].slice.call(g.children).forEach(function(el){var rc=el.querySelector('.rcams'); if(rc&&rc.querySelectorAll('.cam').length<=2) el.classList.remove('ubig')}); var fit=function(){var cols=getComputedStyle(g).gridTemplateColumns.split(' ').length; [].slice.call(g.children).forEach(function(el){el.style.gridRowEnd=''; if(cols<2){return} var hh=el.getBoundingClientRect().height; el.style.gridRowEnd='span '+Math.max(1,Math.ceil((hh+10)/4))})};
   if(getComputedStyle(g).gridTemplateColumns.split(' ').length<2){g.classList.remove('rmas'); return}
   fit(); setTimeout(fit,400); setTimeout(fit,1500)}
 var uniWrap0=uniWrap; uniWrap=function(){uniWrap0(); try{roomMasonry()}catch(_e){}};

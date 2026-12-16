@@ -2161,3 +2161,7 @@ details.rext summary{cursor:pointer;color:var(--muted);font-size:13px;padding:4p
 details.rext .grid{margin-top:8px}
 main.uni .ugrid.rmas .usec .grid{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
 @media(max-width:600px){main.uni.rpage .usec .grid{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}}
+/*v299 scuro: riquadro temperatura della stanza scuro; telecamere nel blocco senza buchi*/
+html[data-mode=dark] .rhero .rht{background:rgba(255,255,255,.06)!important}
+html[data-mode=dark] .rhero{background:var(--card);box-shadow:none;border:1px solid rgba(255,255,255,.06)}
+main.uni .ugrid.rmas .rcams{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))!important}
