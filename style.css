@@ -2140,3 +2140,24 @@ main.uni .usec .grid.tst,main.uni .ugrid .usec .grid.tst{grid-template-columns:r
 main.uni .usec .grid.tst .tile{min-height:0;padding:7px 10px}
 @media(min-width:900px){main.uni .usec .grid.tst,main.uni .ugrid .usec .grid.tst{grid-template-columns:repeat(4,1fr)!important}}
 main.uni .usec .grid.tst .tile .st{white-space:normal;overflow:visible;text-overflow:clip;font-size:12px;line-height:1.2}
+/*v298 pagina stanza: testata con temperatura, blocchi a incastro*/
+.rhero{background:var(--card);border-radius:22px;box-shadow:var(--u-sh);padding:16px 18px;margin-top:10px;display:grid;grid-template-columns:1fr;gap:12px}
+.rhero .rhl{display:flex;align-items:center;gap:12px;min-width:0}.rhero .rhl>div{flex:1;min-width:0}
+.rhero .rhi{width:46px;height:46px;border-radius:14px;background:var(--sage-t,#e6efe8);color:var(--sage,#5f8f6f);display:grid;place-items:center;flex:none}
+.rhero .rhi .ri{margin:0;width:24px;height:24px;display:grid;place-items:center;font-size:22px}.rhero .rhi svg{width:24px;height:24px}
+.rhero h1{font-size:26px;line-height:1.1;margin:0}.rhero .sub{margin-top:3px;font-size:13px}
+.rhero .rhe{flex:none}
+.rhero .rht{display:flex;align-items:center;gap:16px;background:var(--cb);border-radius:16px;padding:10px 14px}
+.rhero .rhv b{font-size:34px;font-weight:300;letter-spacing:-1px;display:block;line-height:1;color:var(--text)}
+.rhero .rhv span{font-size:12px;color:var(--muted);white-space:nowrap}.rhero .rhv span svg{width:12px;height:12px;vertical-align:-1px;margin-right:2px}.rhero .rhv em{font-style:normal;font-weight:600;color:var(--c)}
+.rhero .rhg{flex:1;min-width:0}.rhero .rhg .tsp{width:100%;height:34px;display:block}.rhero .rhg .tmm{display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}
+.rhero .rha{display:flex;gap:8px;flex-wrap:wrap}.rhero .rha .tbtn{margin:0}
+html[data-mode=dark] .rhero .rht{--cb:rgba(255,255,255,.06)}
+@media(min-width:760px){.rhero{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:center}.rhero.rnot{grid-template-columns:1fr}.rhero .rha{grid-column:1/-1}}
+main.uni .ugrid.rmas{grid-auto-rows:4px;row-gap:0;column-gap:10px;align-items:start;grid-auto-flow:row dense}
+main.uni .ugrid.rmas>.usec{margin-top:0;margin-bottom:10px}
+main.uni .ugrid.rmas>.usec.ubig{grid-column:1/-1}
+details.rext summary{cursor:pointer;color:var(--muted);font-size:13px;padding:4px 2px;list-style:none}details.rext summary::before{content:'▸ ';}details.rext[open] summary::before{content:'▾ '}
+details.rext .grid{margin-top:8px}
+main.uni .ugrid.rmas .usec .grid{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+@media(max-width:600px){main.uni.rpage .usec .grid{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}}
