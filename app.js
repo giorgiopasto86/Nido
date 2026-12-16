@@ -144,13 +144,17 @@ document.addEventListener('click',function(e){var el=e.target.closest('[data-act
 /* ---------------- MODEL ---------------- */
 var BAN=/^(switch\.ambrogio_dock_|light\.43pus7304_12_|switch\.43pus7304_12_|light\.salone_salone$|scene\.salone_salone_|fan\.zhimi_airpurifier_mb3$|switch\.clima_.*_(temporizzatore|reazione_climatica)$|switch\.smart_garage_door_2207182603322261070148e1e99a6ce1_outlet$)/;
 var WSI='sensor.unknown_70_ee_50_52_c6_b2_', WSO='sensor.unknown_70_ee_50_52_c6_b2_unknown_02_00_00_53_4a_3a_';
-var WSIDS=[WSI+'temperatura',WSI+'umidita',WSI+'anidride_carbonica',WSI+'noise',WSI+'pressione_atmosferica',WSO+'temperatura',WSO+'umidita',WSO+'batteria'];
+/*v293 temperatura esterna dal Sonoff in terrazza (Giorgio 16/12), Netatmo di riserva*/
+var OUT_S='sensor.sonoff_snzb_02wd_temperatura_2';
+function outId(){return wsv(OUT_S)!=null?OUT_S:WSO+'temperatura'}
+function outT(){var v=wsv(OUT_S); return v!=null?v:wsv(WSO+'temperatura')}
+var WSIDS=[WSI+'temperatura',OUT_S,WSI+'umidita',WSI+'anidride_carbonica',WSI+'noise',WSI+'pressione_atmosferica',WSO+'temperatura',WSO+'umidita',WSO+'batteria'];
 function wsv(id){var s=S.states[id]; if(!okS(s)) return null; var v=parseFloat(s.state); return isNaN(v)?null:v}
 
 function stTiles(){var co=wsv(WSI+'anidride_carbonica'), pr=wsv(WSI+'pressione_atmosferica');
-  var L=[['climate','Temperatura','interno',wsv(WSI+'temperatura'),'°',1],['climate','Umidità','interno',wsv(WSI+'umidita'),'%',0],['load','CO₂',co==null?'':(co<1000?'aria buona':co<1500?'cambia aria':'aria pesante'),co,' ppm',0],['climate','Rumore','interno',wsv(WSI+'noise'),' dB',0],['climate','Pressione','',pr,' hPa',0],['climate','Temperatura','esterno',wsv(WSO+'temperatura'),'°',1],['climate','Umidità','esterno',wsv(WSO+'umidita'),'%',0],['alarm','Batteria','modulo esterno',wsv(WSO+'batteria'),'%',0]];
+  var L=[['climate','Temperatura','interno',wsv(WSI+'temperatura'),'°',1],['climate','Umidità','interno',wsv(WSI+'umidita'),'%',0],['load','CO₂',co==null?'':(co<1000?'aria buona':co<1500?'cambia aria':'aria pesante'),co,' ppm',0],['climate','Rumore','interno',wsv(WSI+'noise'),' dB',0],['climate','Pressione','',pr,' hPa',0],['climate','Temperatura','esterno',outT(),'°',1],['climate','Umidità','esterno',wsv(WSO+'umidita'),'%',0],['alarm','Batteria','modulo esterno',wsv(WSO+'batteria'),'%',0]];
   return L.filter(function(x){return x[3]!=null}).map(function(x){var v=x[5]?fmt(x[3]):Math.round(x[3]); return '<div class="tile st-t"><div class="ic">'+svg(x[0])+'</div><div><div class="nm">'+v+'<small>'+x[4]+'</small></div><div class="st">'+x[1]+(x[2]?' '+x[2]:'')+'</div></div></div>'}).join('')}
-function stationCard(){var ti=wsv(WSI+'temperatura'), to=wsv(WSO+'temperatura'); if(ti==null&&to==null) return '';
+function stationCard(){var ti=wsv(WSI+'temperatura'), to=outT(); if(ti==null&&to==null) return '';
   function row(l,v,u){return v==null?'':'<div class="prow"><span>'+l+'</span><span class="v">'+v+u+'</span></div>'}
   var co=wsv(WSI+'anidride_carbonica');
   return '<div class="pcard">'+hd('climate','Stazione meteo Netatmo','')+'<div class="pgrp" style="margin:6px 0 2px">Interno</div>'+row('Temperatura',ti==null?null:fmt(ti),'°')+row('Umidità',wsv(WSI+'umidita'),'%')+row('CO₂'+(co!=null?(co<1000?' · buona':co<1500?' · da cambiare aria':' · alta'):''),co==null?null:Math.round(co),' ppm')+row('Rumore',wsv(WSI+'noise'),' dB')+row('Pressione',wsv(WSI+'pressione_atmosferica')==null?null:Math.round(wsv(WSI+'pressione_atmosferica')),' hPa')+'<div class="pgrp" style="margin:10px 0 2px">Esterno</div>'+row('Temperatura',to==null?null:fmt(to),'°')+row('Umidità',wsv(WSO+'umidita'),'%')+row('Batteria modulo',wsv(WSO+'batteria'),'%')+'</div>'}
@@ -792,7 +796,7 @@ function sumW(){var v=S.view; if(S.room&&v==='rooms') return ''; var w=[];
   if(v==='rooms'||v==='covers'){var L=M.ids.filter(function(id){return kind(id)==='light'&&!ecfg(id).hidden&&S.states[id]}), lon=L.filter(isOn).length, sh=shutters(), op=sh.filter(isOn).length, cl=sh.filter(function(id){var s=S.states[id]; return s&&s.state==='closed'}).length;
     if(v==='rooms'){w.push(widget('','light','Luci accese',lon,'','su '+L.length+' luci')); w.push(widget('','cover','Tapparelle aperte',op,'','su '+sh.length)); var ti=wsv(WSI+'temperatura'); w.push(widget('','climate','Temperatura casa',ti!=null?fmt(ti):'—','°','stazione meteo'))}
     else {w.push(widget('','cover','Aperte',op,'','su '+sh.length)); w.push(widget('','cover','Chiuse',cl,'','')); w.push(widget('','cover','A metà',Math.max(0,sh.length-op-cl),'',''))}}
-  if(v==='temps'){var a=wsv(WSI+'temperatura'), b=wsv(WSO+'temperatura'), u=wsv(WSI+'umidita'); w.push(widget('','climate','Interna',a!=null?fmt(a):'—','°','stazione meteo')); w.push(widget('','climate','Esterna',b!=null?fmt(b):'—','°','')); w.push(widget('','climate','Umidità',u!=null?Math.round(u):'—','%','interna'))}
+  if(v==='temps'){return tHero(); var a=wsv(WSI+'temperatura'), b=outT(), u=wsv(WSI+'umidita'); w.push(widget('','climate','Interna',a!=null?fmt(a):'—','°','stazione meteo')); w.push(widget('','climate','Esterna',b!=null?fmt(b):'—','°','')); w.push(widget('','climate','Umidità',u!=null?Math.round(u):'—','%','interna'))}
   if(v==='climate'){var th=S.states[BST_TH], n=M.ids.filter(function(id){return kind(id)==='climate'&&isOn(id)}).length; if(th) w.push(widget('','climate','Termostato',th.attributes.current_temperature!=null?fmt(th.attributes.current_temperature):'—','°',(th.attributes.temperature!=null?'impostato '+fmt(th.attributes.temperature)+'°':''))); w.push(widget('','fan','Attivi',n,'','termostati e clima'));}
   if(v==='cams'){var cl2=camList(); w.push(widget('','cam','Telecamere',cl2.filter(function(c){return c.ok}).length,'','online su '+cl2.length)); w.push(widget('','cam','Live','Tocca','','una telecamera per vederla dal vivo'))}
   if(v==='autos'){var all=auList(), on=all.filter(function(id){return S.states[id].state==='on'}).length, last=all.slice().sort(function(a,b){return String(S.states[b].attributes.last_triggered||'').localeCompare(String(S.states[a].attributes.last_triggered||''))})[0];
@@ -825,7 +829,7 @@ function vCovers(){
 function tempTile(id){var s=S.states[id]; if(!okS(s)||isNaN(parseFloat(s.state))) return ''; return '<div class="tile temp"><div class="ic">'+svg('climate')+'</div><div><div class="nm">'+esc(ecfg(id).name||TNAME[id]||'Sensore ambiente')+'</div><div class="st">'+esc(s.attributes.unit_of_measurement||'°C')+'</div></div><div class="tv">'+fmt(s.state)+'°</div></div>'}
 function vTemps(){
   var w=null; for(var i=0;i<M.weather.length;i++){var x=S.states[M.weather[i]]; if(okS(x)&&x.attributes.temperature!=null){w=x;break}}
-  var _to=wsv(WSO+'temperatura'); var h=pageHead('Temperature',(_to!=null||w)?'Esterno '+fmt(_to!=null?_to:w.attributes.temperature)+'°'+(w?' · '+esc((WX[w.state]||[w.state])[0]):''):'Stanza per stanza'); var _st=stTiles(); if(_st) h+='<h2>Stazione meteo</h2><div class="grid">'+_st+'</div>';
+  var _to=outT(); var h=pageHead('Temperature',(_to!=null||w)?'Esterno '+fmt(_to!=null?_to:w.attributes.temperature)+'°'+(w?' · '+esc((WX[w.state]||[w.state])[0]):''):'Stanza per stanza'); var _st=stTiles(); if(_st) h+='<h2>Stazione meteo</h2><div class="grid">'+_st+'</div>';
   visibleRooms().concat(Object.keys(M.temps).filter(function(a){return M.rooms.indexOf(a)<0})).forEach(function(a){
     var b=(M.byRoom[a]||[]).filter(function(id){var s=S.states[id]; return kind(id)==='climate'&&s&&s.attributes.current_temperature!=null}).map(function(id){return tile(id,a)}).join('')+(M.temps[a]||[]).map(tempTile).join('');
     if(b) h+='<h2>'+roomIco(a)+' '+esc(roomName(a))+'</h2><div class="grid">'+b+'</div>';
@@ -870,7 +874,7 @@ function vHome(){
   var p=S.states[POWER_ID], pw=okS(p)?parseFloat(p.state)*SHK+garW():null, lvl=pw==null?'':(pw<1500?'ok':pw<3000?'mid':'hi'), pct=pw==null?0:Math.min(100,pw/60);
   h+=attnBar();
   h+='<div class="wdgs">';
-  var wti=wsv(WSI+'temperatura'), wto=wsv(WSO+'temperatura'), whi=wsv(WSI+'umidita'), wco=wsv(WSI+'anidride_carbonica'), who=wsv(WSO+'umidita');
+  var wti=wsv(WSI+'temperatura'), wto=outT(), whi=wsv(WSI+'umidita'), wco=wsv(WSI+'anidride_carbonica'), who=wsv(WSO+'umidita');
   if(wti!=null) h+=widget('w-in','climate','Interna',fmt(wti),'°',(whi!=null?'umidità '+whi+'%':'')+(wco!=null?' · CO₂ '+Math.round(wco)+' ppm':''),'temps'); else h+=widget('w-in','climate','Interna',mi!=null?fmt(mi):'—','°',t.length?'min '+fmt(Math.min.apply(null,t))+'° · max '+fmt(Math.max.apply(null,t))+'°':'','temps');
   var wtw=w?Number(w.attributes.temperature):null, sunny=wto!=null&&wtw!=null&&!isNaN(wtw)&&false; /*v204 solo Netatmo*/
   h+=widget('w-out',w?wxIcon(w.state):'cloud','Esterna',wto!=null?fmt(wto):(w?fmt(w.attributes.temperature):'—'),'°',(sunny?'meteo · sensore al sole · ':'')+(w?esc((WX[w.state]||[w.state])[0]):'')+(wto!=null?(who!=null?(w?' · ':'')+'umidità '+who+'%':''):(w&&w.attributes.humidity!=null?' · umidità '+Math.round(w.attributes.humidity)+'%':'')),'temps');
@@ -1615,7 +1619,7 @@ function vHome(){
   h+=B('b-en sp2 rw2',upill+L('CONSUMO ADESSO')+(enTop?'<div class="entw"><div class="entl">':'')+'<b class="bbig">'+(pw==null?'—':(pw>=1000?fmt(Math.round(pw/100)/10)+'<em> kW</em>':Math.round(pw)+'<em> W</em>'))+'</b><span class="bs">'+(energyToday!=null?'oggi '+fmt(Math.round(energyToday*10)/10)+' kWh · '+eur(energyToday):'oggi …')+'</span>'+(enTop?'</div>'+enTop+'</div>':'')+(bars?'<div class="bbars">'+bars+'</div>':''),'data-act="view" data-v="energy"');
   // temperature
   var t=indoorTemps(), mi=median(t), w=null; for(var k=0;k<M.weather.length;k++){var x=S.states[M.weather[k]]; if(okS(x)&&x.attributes.temperature!=null){w=x;break}}
-  var wti=wsv(WSI+'temperatura'), wto=wsv(WSO+'temperatura'), wtw=w?Number(w.attributes.temperature):null; /*v204 solo Netatmo, meteo solo se non risponde*/
+  var wti=wsv(WSI+'temperatura'), wto=outT(), wtw=w?Number(w.attributes.temperature):null; /*v204 solo Netatmo, meteo solo se non risponde*/
   var tin=wti!=null?wti:mi, tout=wto!=null?wto:wtw;
   h+=B('b-t',L('DENTRO')+'<b>'+(tin!=null?fmt(tin)+'°':'—')+'</b>','data-act="view" data-v="temps"');
   h+=B('b-t',L('FUORI')+'<b>'+(tout!=null?fmt(tout)+'°':'—')+'</b>'+(w?'<span class="bs">'+esc((WX[w.state]||[w.state])[0])+'</span>':''),'data-act="view" data-v="temps"');
@@ -2321,7 +2325,7 @@ function pnNight(){if(PNN_FORCE!=null) return PNN_FORCE; if(PNN_OFF) return fals
 var PNN_SEEN=0; function pnNear(){if(PNN_NEAR.some(function(id){var s=S.states[id]; return s&&s.state==='on'})) PNN_SEEN=Date.now(); return Date.now()-PNN_SEEN<90000} /*resta chiaro 90 s dopo l'ultimo movimento*/
 function vPanelNight(){var n=new Date(), z=PTZ(), near=PNN_MODE==='C'&&pnNear();
   var h='<div class="pnn'+(near?' near':'')+'" data-act="pnwake"><div class="pnn-c"><b>'+n.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit',timeZone:z})+'</b><small>'+n.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long',timeZone:z})+'</small>';
-  if(PNN_MODE!=='A'){var to=wsv(WSO+'temperatura'), al=M.security.filter(function(id){return kind(id)==='alarm'&&S.states[id]})[0], as=al?S.states[al].state:null, ALN={disarmed:'Allarme spento',armed_home:'Allarme in casa',armed_away:'Allarme fuori casa',armed_night:'Allarme notte',triggered:'ALLARME!'}, R=[];
+  if(PNN_MODE!=='A'){var to=outT(), al=M.security.filter(function(id){return kind(id)==='alarm'&&S.states[id]})[0], as=al?S.states[al].state:null, ALN={disarmed:'Allarme spento',armed_home:'Allarme in casa',armed_away:'Allarme fuori casa',armed_night:'Allarme notte',triggered:'ALLARME!'}, R=[];
     if(to!=null) R.push('Fuori '+fmt(Math.round(to))+'°'); if(as&&ALN[as]) R.push(ALN[as]);
     if(R.length) h+='<div class="pnn-r">'+R.map(esc).join('<i>·</i>')+'</div>';
     var W=[]; LOCKS.forEach(function(l){var s=S.states[l[0]]; if(!s) return; if(s.state==='open'||s.state==='opening') W.push(l[1]+' aperto'); else if(s.state==='unlocked') W.push(l[1]+' sbloccata')});
@@ -2455,4 +2459,37 @@ function vCheck(){var c=chkData(); if(!c){try{ALLT=0; loadAll()}catch(e){} retur
   h+='<p class="sub" style="margin:10px 4px">"da 38 ore+" vuol dire almeno da quel tempo: Home Assistant conta da quando si è riavviato.</p>';
   return h}
 document.addEventListener('click',function(e){var el=e.target.closest('[data-act="chkign"],[data-act="chkshow"]'); if(!el) return; e.preventDefault(); e.stopPropagation(); var id=el.getAttribute('data-id'), l=(CFG.remIgn||[]).slice(); if(el.getAttribute('data-act')==='chkign'){if(l.indexOf(id)<0) l.push(id); toast('Nascosto: non lo segnalo più')} else {l=l.filter(function(x){return x!==id}); toast('Lo segnalo di nuovo')} CFG.remIgn=l; saveCfg(); render()},true);
+/*v293 pagina Temperature "Schede con grafico" (scelta A di Giorgio 16/12): una scheda per stanza con temperatura, umidità, grafico 24 ore, minima e massima; colore secondo il comfort*/
+var TSTART={'sensor.sonoff_snzb_02wd_temperatura_2':Date.parse('2026-12-16T19:25:00Z'),'sensor.sonoff_snzb_02wd_temperatura':Date.parse('2026-12-16T19:10:00Z')}, THIST={}, THT=0, TOUT=/terrazza|veranda|garage|condominio|esterno|giardino|balcone/i;
+function tAreas(){return visibleRooms().concat(Object.keys(M.temps).filter(function(a){return M.rooms.indexOf(a)<0})).filter(function(a){return !/^auto$/i.test(a)&&!/^auto$/i.test(roomName(a))})}
+function tMain(a){if(a==='terrazza'&&outT()!=null) return {id:outId(),t:outT(),k:'s'}; var L=(M.temps[a]||[]).filter(function(id){return wsv(id)!=null}); if(a==='soggiorno'&&wsv(WSI+'temperatura')!=null) return {id:WSI+'temperatura',t:wsv(WSI+'temperatura'),k:'s'};
+  if(L.length) return {id:L[0],t:wsv(L[0]),k:'s'};
+  var C=(M.byRoom[a]||[]).filter(function(id){var s=S.states[id]; return kind(id)==='climate'&&s&&s.attributes.current_temperature!=null&&!isCar(id,S.reg[id]||{})}); if(C.length) return {id:C[0],t:Number(S.states[C[0]].attributes.current_temperature),k:'c'};
+  return null}
+function tHum(id){if(id===WSI+'temperatura') return wsv(WSI+'umidita'); var c=[id.replace(/temperatura/,'umidita'),id.replace(/temperature/,'humidity')]; for(var i=0;i<c.length;i++) if(c[i]!==id&&wsv(c[i])!=null) return wsv(c[i]); return null}
+function tCol(t,out){if(out) return t<5?['#4f7fa8','#e9f1f8','Freddo']:t<12?['#5b9bb0','#e7f3f6','Fresco']:['#5f8f6f','#eef5f0','Mite']; return t<17?['#4f7fa8','#e9f1f8','Freddo']:t<19?['#5b9bb0','#e7f3f6','Fresco']:t<=23?['#5f8f6f','#eef5f0','Giusto']:['#c8791d','#fbf1de','Caldo']}
+function loadTHist(L){if(Date.now()-THT<5*6e4||!L.length) return; THT=Date.now(); var st=new Date(Date.now()-864e5).toISOString();
+  function take(r,ids,cl){ids.forEach(function(id){var a=(r&&r[id])||[], P=[], t=null, la=null; a.forEach(function(x){var ts=x.lu||x.lc||(x.last_changed?Date.parse(x.last_changed)/1000:null); if(ts) t=ts; var v; if(cl){if(x.a) la=x.a; v=la?parseFloat(la.current_temperature):NaN} else v=parseFloat(x.s!=null?x.s:x.state); if(!isNaN(v)&&t&&!(TSTART[id]&&t*1000<TSTART[id])) P.push([t*1000,v])}); THIST[id]=P})}
+  var sI=L.filter(function(x){return x.k==='s'}).map(function(x){return x.id}), cI=L.filter(function(x){return x.k==='c'}).map(function(x){return x.id}), n=0, done=function(){if(++n===2&&S.view==='temps'&&!S.sheet) render()};
+  if(sI.length) send({type:'history/history_during_period',start_time:st,entity_ids:sI,minimal_response:true,no_attributes:true}).then(function(r){take(r,sI,0); done()}).catch(done); else done();
+  if(cI.length) send({type:'history/history_during_period',start_time:st,entity_ids:cI,minimal_response:false,no_attributes:false,significant_changes_only:false}).then(function(r){take(r,cI,1); done()}).catch(done); else done()}
+function tSeries(id,cur){var P=THIST[id]; if(!P) return null; var now=Date.now(), t0=now-864e5, out=[], j=0, last=P.length?P[0][1]:cur; for(var k=0;k<=48;k++){var tk=t0+k*18e5; while(j<P.length&&P[j][0]<=tk){last=P[j][1]; j++} if(P.length&&P[0][0]<=tk) out.push(last)} out.push(cur); return out}
+function tSpark(s,c){if(!s||s.length<2) return '<div class="tsp"></div>'; var mn=Math.min.apply(0,s), mx=Math.max.apply(0,s), r=(mx-mn)||1, W=160, H=36; var p=s.map(function(v,i){return [(i/(s.length-1))*W,H-3-((v-mn)/r)*(H-8)]}); var d='M'+p.map(function(q){return q[0].toFixed(1)+' '+q[1].toFixed(1)}).join(' L'), e=p[p.length-1];
+  return '<svg class="tsp" viewBox="0 0 160 38" preserveAspectRatio="none"><path d="'+d+' L160 38 L0 38Z" fill="'+c+'" opacity=".10"/><path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="1.8" vector-effect="non-scaling-stroke"/><circle cx="'+e[0].toFixed(1)+'" cy="'+e[1].toFixed(1)+'" r="2.6" fill="'+c+'"/></svg>'}
+function tCard(a,m,out){var c=tCol(m.t,out), hu=m.k==='s'?tHum(m.id):null, s=tSeries(m.id,m.t), mn=s?Math.min.apply(0,s):null, mx=s?Math.max.apply(0,s):null;
+  return '<div class="tcard" data-act="room" data-a="'+a+'" style="--c:'+c[0]+';--cb:'+c[1]+'"><div class="ttop"><span class="tdot">'+roomIco(a)+'</span>'+c[2]+'</div><div class="tval">'+fmt(m.t)+'°'+(hu!=null?'<span>'+svg('drop')+Math.round(hu)+'%</span>':'')+'</div><div class="tnm">'+esc(roomName(a))+'</div>'+tSpark(s,c[0])+'<div class="tmm">'+(s?'<span>min '+fmt(mn)+'°</span><span>max '+fmt(mx)+'°</span>':'<span>ultime 24 ore…</span>')+'</div></div>'}
+function tHero(){var w=[], to=outT(), wx=null; for(var i=0;i<M.weather.length;i++){var x=S.states[M.weather[i]]; if(okS(x)&&x.attributes.temperature!=null){wx=x;break}} if(to==null&&wx) to=Number(wx.attributes.temperature);
+  var so=THIST[outId()], omn=null, omx=null; if(so&&so.length){var vv=so.map(function(p){return p[1]}).concat(to!=null?[to]:[]); omn=Math.min.apply(0,vv); omx=Math.max.apply(0,vv)}
+  var ou=outId()===OUT_S&&wsv('sensor.sonoff_snzb_02wd_umidita_2')!=null?wsv('sensor.sonoff_snzb_02wd_umidita_2'):wsv(WSO+'umidita'); w.push(widget('','sun','Fuori',to!=null?fmt(to):'—','°',[omn!=null?'min '+fmt(omn)+'° · max '+fmt(omx)+'°':(wx?esc((WX[wx.state]||[wx.state])[0]):''),ou!=null?'umidità '+Math.round(ou)+'%':''].filter(Boolean).join(' · ')));
+  var I=tAreas().filter(function(a){return !TOUT.test(roomName(a))}).map(function(a){var m=tMain(a); return m&&{a:a,t:m.t}}).filter(Boolean);
+  if(I.length){var av=I.reduce(function(s,x){return s+x.t},0)/I.length, hi=I.slice().sort(function(x,y){return y.t-x.t})[0], lo=I.slice().sort(function(x,y){return x.t-y.t})[0]; w.push(widget('','home','Dentro, media',fmt(av),'°','più calda '+esc(roomName(hi.a))+' '+fmt(hi.t)+'° · più fresca '+esc(roomName(lo.a))+' '+fmt(lo.t)+'°'))}
+  var th=S.states[BST_TH]; if(th&&th.attributes.current_temperature!=null){var ac=th.attributes.hvac_action, tt=th.attributes.temperature; w.push(widget('','climate','Termostato',fmt(th.attributes.current_temperature),'°',(tt!=null?'impostato '+fmt(tt)+'° · ':'')+(ac==='heating'?'sta scaldando':th.state==='off'?'spento':'in pausa'),'climate'))}
+  return '<div class="wdgs">'+w.join('')+'</div>'}
+function vTemps(){
+  var A=tAreas(), L=[], IN='', OUT=''; A.forEach(function(a){var m=tMain(a); if(!m) return; L.push(m); var o=TOUT.test(roomName(a)); if(o) OUT+=tCard(a,m,1); else IN+=tCard(a,m,0)});
+  L.push({id:outId(),k:'s'}); loadTHist(L);
+  var to=outT(), h=pageHead('Temperature',(to!=null?'Fuori '+fmt(to)+'°':'Stanza per stanza'));
+  h+='<div class="tcols"><div>'+(IN?'<h2>Dentro casa</h2><div class="tgrid">'+IN+'</div>':'')+'<div class="tleg"><span><i style="background:#4f7fa8"></i>sotto 17°</span><span><i style="background:#5b9bb0"></i>17-19°</span><span><i style="background:#5f8f6f"></i>19-23°</span><span><i style="background:#c8791d"></i>sopra 23°</span><span>· grafico delle ultime 24 ore</span></div></div>'+(OUT?'<div class="tout"><h2>Fuori</h2><div class="tgrid">'+OUT+'</div></div>':'')+'</div>';
+  var _st=stTiles(); if(_st) h+='<h2>Stazione meteo</h2><div class="grid">'+_st+'</div>';
+  return h}
 })();
