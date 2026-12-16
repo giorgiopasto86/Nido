@@ -125,7 +125,7 @@ function saveCfg(){
   saveT=setTimeout(function(){send({type:'frontend/set_user_data',key:CFG_KEY,value:CFG}).catch(function(){})},700);
 }
 function ecfg(id){return CFG.ents[id]||{}}
-var TNAME={'sensor.sonoff_snzb_02wd_temperatura':'Sensore Sonoff'};/*v291*/
+var TNAME={'sensor.sonoff_snzb_02wd_temperatura':'Sensore Sonoff','sensor.sonoff_snzb_02wd_temperatura_2':'Sensore Sonoff'};/*v291*/
 function setE(id,k,v){var o=CFG.ents[id]||{}; if(v===''||v==null||v===false) delete o[k]; else o[k]=v; if(Object.keys(o).length) CFG.ents[id]=o; else delete CFG.ents[id]; saveCfg()}
 function rcfg(id){return CFG.rooms[id]||{}}
 function setR(id,k,v){var o=CFG.rooms[id]||{}; if(v===''||v==null||v===false) delete o[k]; else o[k]=v; CFG.rooms[id]=o; saveCfg()}
@@ -159,7 +159,7 @@ var MERGE={salone:'soggiorno',camera_da_letto:'camera_matrimoniale',clima_camera
 var FINAL=['ingresso','soggiorno','cucina','veranda','corridoio','bagno_giorno','vittoria','camera_matrimoniale','bagno_scelby','studio','terrazza','garage','condominio','quadro_elettrico'];
 var RNAME={soggiorno:'Soggiorno',vittoria:'Camera Vittoria',camera_matrimoniale:'Camera matrimoniale',bagno_giorno:'Bagno giorno',quadro_elettrico:'Quadro elettrico',bagno_scelby:'Bagno matrimoniale'};
 function isIngr(id){var e=S.reg[id]||{}; var s=S.states[id]; var n=(id+' '+(e.en||'')+' '+((s&&s.attributes.friendly_name)||'')); return /ingresso|portone_casa|portone casa/i.test(n)}
-var DEFROOM={'sensor.sonoff_snzb_02wd_temperatura':'veranda','sensor.sonoff_snzb_02wd_umidita':'veranda',/*v291 ex Sensore Frigo, ora in veranda*/'switch.smart_plug':'garage',/*v285 presa Meross Ferrari*/'switch.wallbox':'quadro_elettrico','switch.cdz_mitsubishi':'quadro_elettrico','switch.cdz_lg':'quadro_elettrico','cover.tapparella_finestra_soggiorno':'soggiorno','cover.smart_garage_door_2207182603322261070148e1e99a6ce1_garage_1':'garage','switch.generale_luce':'quadro_elettrico','switch.generale_prese':'quadro_elettrico','switch.tapparelle':'quadro_elettrico'};
+var DEFROOM={'sensor.sonoff_snzb_02wd_temperatura':'veranda','sensor.sonoff_snzb_02wd_umidita':'veranda','sensor.sonoff_snzb_02wd_temperatura_2':'terrazza','sensor.sonoff_snzb_02wd_umidita_2':'terrazza',/*v292 ex Congelatore*//*v291 ex Sensore Frigo, ora in veranda*/'switch.smart_plug':'garage',/*v285 presa Meross Ferrari*/'switch.wallbox':'quadro_elettrico','switch.cdz_mitsubishi':'quadro_elettrico','switch.cdz_lg':'quadro_elettrico','cover.tapparella_finestra_soggiorno':'soggiorno','cover.smart_garage_door_2207182603322261070148e1e99a6ce1_garage_1':'garage','switch.generale_luce':'quadro_elettrico','switch.generale_prese':'quadro_elettrico','switch.tapparelle':'quadro_elettrico'};
 var DEFNAME={'switch.smart_plug':'Ferrari','switch.wallbox':'Garage','light.hue_sala':'Bloom Hue','fan.dyson_16v_eu_vga2858a':'Purificatore Dyson','switch.dyson_16v_eu_vga2858a_night_mode':'Purificatore · modalità notte','switch.cdz_mitsubishi':'CDZ Mitsubishi','switch.cdz_lg':'CDZ LG','switch.macchina_del_caffe':'Prese cucina','switch.prese_garage':'Prese garage','switch.smart_switch_23062102673714510d0348e1e9cb156c_outlet':'Baby Brezza','switch.generale_luce':'Generale luce','switch.generale_prese':'Generale prese','switch.tapparelle':'Linea tapparelle'};
 function mr(a){return (a&&MERGE[a])||a}
 function areaOf(id){var r=areaOf0(id); if(r==='soggiorno'&&!(CFG.ents[id]&&CFG.ents[id].room)&&isIngr(id)) return 'ingresso'; return r}
