@@ -2605,4 +2605,19 @@ document.addEventListener('click',function(e){var el=e.target.closest('[data-act
   if(act==='ac-t'){var s=acS(id); if(!s) return; var nv=Math.max(16,Math.min(30,(acT[id]!=null?acT[id]:s.attributes.temperature)+parseFloat(el.getAttribute('data-d')))); acT[id]=nv; s.attributes.temperature=nv; renderSheet(); if(!S.sheet) render(); clearTimeout(acTT); acTT=setTimeout(function(){var v=acT[id]; delete acT[id]; call('climate','set_temperature',{entity_id:id,temperature:v}).then(function(){toast(acInfo(id)[1]+' a '+fmt(v)+'°')})},900)}
 },true);
 })();
+/*CAM GRANDE v314: tocco su una telecamera = diretta a tutto schermo*/
+(function(){
+  var _os=openSheet; openSheet=function(type,id,live){_os(type,id,live); var cf=type==='cam'; $('#sheet-wrap').classList.toggle('camfs',cf); if(cf) $('#sheet').classList.add('camfs')};
+  var _cs=closeSheet; closeSheet=function(){$('#sheet-wrap').classList.remove('camfs'); $('#sheet').classList.remove('camfs'); _cs()};
+  sheetCam=function(id){var c=camList().filter(function(x){return x.id===id})[0], nm=c?c.name:(id===PCAM?'Ciotola Bonny':name(id));
+    return '<div class="livew"><img class="live snap" src="'+snapData(id)+'" alt=""><span class="lbadge">Collegamento live…</span><video class="live strm" autoplay muted playsinline></video></div>'+
+      '<div class="cfbar"><div class="cfn"><b>'+esc(nm)+'</b><span class="cfl"><i></i>Diretta</span></div><button class="cfx" data-act="close" aria-label="Chiudi">'+'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>'+
+      '<div class="cfh">Tocca l’immagine per riempire lo schermo · gira il telefono per vederla più grande</div>'};
+  var _cl=camLive; camLive=function(id){var r=LV[id], v=document.querySelector('#sheet video.strm');
+    /* su iPhone/iPad la diretta della griglia è già pronta: la sposto nella vista grande, parte subito */
+    if(v&&r&&r.ok&&r.pc&&r.sub!=null&&r.v&&r.v.srcObject){camStop(); clearTimeout(r.to); delete LV[id]; S.rtc={id:id,pc:r.pc,sub:r.sub,ok:true,pend:[]}; v.srcObject=r.v.srcObject; v.classList.add('on'); var p=v.play(); if(p&&p.catch) p.catch(function(){}); try{r.v.srcObject=null; r.v.remove()}catch(e){}}
+    else _cl(id);
+    try{lvMount()}catch(e){}};
+  document.addEventListener('click',function(e){var w=e.target.closest&&e.target.closest('#sheet.camfs .livew'); if(!w) return; w.classList.toggle('fill'); var h=document.querySelector('#sheet .cfh'); if(h) h.remove()});
+})();
 })();
