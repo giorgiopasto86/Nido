@@ -2574,7 +2574,7 @@ var ACC={heat:'#e8893a',cool:'#3d8fd1',dry:'#2fa396',fan_only:'#5f8f6f',auto:'#8
 var ACI={heat:'flame',cool:'snow',dry:'drop',fan_only:'fan',auto:'fan',heat_cool:'fan',off:'power'};
 function acD(){return AC.map(function(a){var s=acS(a[0]), na=acNa(s), st=na?'na':s.state, at=(s&&s.attributes)||{}; return {id:a[0],n:a[1],b:a[2],st:st,on:!na&&st!=='off',tg:at.temperature,cur:at.current_temperature,hum:at.current_humidity,c:na?'#8e8e93':(ACC[st]||'#8e8e93'),ic:na?'wifi':(ACI[st]||'fan'),lab:na?'Non risponde':(ACM[st]||st)}})}
 var ACB=[['off','power','Spegni tutti'],['dry','drop','Deumidifica'],['cool','snow','Freddo 24°'],['heat','flame','Caldo 22°']];
-function acSum(D){var on=D.filter(function(x){return x.on}), na=D.filter(function(x){return x.st==='na'}).length; return (on.length?on.length+' su 5 accesi':'tutti spenti')+(na?' · '+na+' non rispondono':'')}
+function acSum(D){var on=D.filter(function(x){return x.on}), na=D.filter(function(x){return x.st==='na'}).length; return (on.length?on.length+' su 5 accesi':'tutti spenti')+(na?' · '+na+(na>1?' non rispondono':' non risponde'):'')}
 function acRing(x,sz){var r=sz/2-5, c=2*Math.PI*r, p=x.cur!=null?Math.max(.04,Math.min(1,(x.cur-14)/16)):0; return '<svg class="ring" viewBox="0 0 '+sz+' '+sz+'"><circle cx="'+sz/2+'" cy="'+sz/2+'" r="'+r+'" class="rb"/><circle cx="'+sz/2+'" cy="'+sz/2+'" r="'+r+'" stroke="'+x.c+'" stroke-dasharray="'+(c*.75*p)+' '+c+'" transform="rotate(135 '+sz/2+' '+sz/2+')" class="rf"/></svg>'}
 function acA(){var D=acD();
   return '<div class="acx acA"><div class="acsegA">'+ACB.map(function(b){return '<button data-act="acall" data-m="'+b[0]+'" style="--c:'+ACC[b[0]]+'"><i>'+svg(b[1])+'</i><span>'+b[2].replace(' tutti','')+'</span></button>'}).join('')+'</div>'+

@@ -2230,3 +2230,5 @@ html[data-mode=dark] .acx{--bg:#1c1c1e;--bg2:#2a2a2d;--tx:#f5f5f7;--tx2:#98989d;
 .tC.on .tp i{background:rgba(255,255,255,.22);color:#fff}.tC .tp em{font-style:normal;font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.22)}
 .tC>b{font-size:34px;font-weight:300;letter-spacing:-1px;margin:6px 0 2px}.tC .bt span{display:block;font-weight:650;font-size:15px}.tC .bt small{font-size:12px;opacity:.85}
 .tC.na{opacity:.45}
+/*v309 avviso leggibile in modalità scura*/
+html[data-mode=dark] #toast{background:#3a3a3c!important;color:#f5f5f7!important;box-shadow:0 6px 24px rgba(0,0,0,.45)}
