@@ -2556,9 +2556,15 @@ function acDo(id,m,all){var s=acS(id); if(m==='off') return call('climate','set_
     if((at.fan_modes||[]).indexOf('auto')>=0) p=p.then(function(){return call('climate','set_fan_mode',{entity_id:id,fan_mode:'auto'})});
     if(sw) p=p.then(function(){return call('climate','set_swing_mode',{entity_id:id,swing_mode:sw})})}
   return p}
-function acAll(m){var ok=[], ko=[]; AC.forEach(function(a){if(acNa(acS(a[0]))) ko.push(a[1]); else ok.push(a)});
-  if(!ok.length){toast('Nessun condizionatore risponde: '+ko.join(', ')); return}
-  Promise.all(ok.map(function(a){return acDo(a[0],m,1)})).then(function(){toast((m==='off'?'Spenti':m==='dry'?'In deumidificazione':m==='heat'?'In caldo a 22°':'In freddo a 24°')+': '+ok.map(function(a){return a[1]}).join(', ')+(ko.length?' · non rispondono: '+ko.join(', '):''))})}
+function acAll(m){var ok=[], ko=[]; AC.forEach(function(a){if(acNa(acS(a[0]))) ko.push(a); else ok.push(a)});
+  /*v310 chi non risponde: il comando parte da solo appena torna (entro 30 min, con Nido aperto)*/
+  var P={}; try{P=JSON.parse(localStorage.getItem('acPend')||'{}')}catch(_){} AC.forEach(function(a){delete P[a[0]]}); ko.forEach(function(a){P[a[0]]={m:m,t:Date.now()}}); localStorage.setItem('acPend',JSON.stringify(P));
+  var nm=function(L){return L.map(function(a){return a[1]}).join(', ')};
+  if(!ok.length){toast('Non rispondono: '+nm(ko)+'. Lo mando appena tornano.'); return}
+  Promise.all(ok.map(function(a){return acDo(a[0],m,1)})).then(function(){toast((m==='off'?'Spenti':m==='dry'?'In deumidificazione':m==='heat'?'In caldo a 22°':'In freddo a 24°')+': '+nm(ok)+(ko.length?' · '+nm(ko)+' non risponde, lo mando appena torna':''))});
+  /*v310 Sensibo = infrarossi: se il segnale si perde il Sensibo crede di averlo spento. Dopo 20 s ripeto lo spegnimento (gli dico che è acceso e rimando "spegni")*/
+  if(m==='off') setTimeout(function(){ok.filter(function(a){return a[2]==='Sensibo'}).forEach(function(a,k){setTimeout(function(){var s=acS(a[0]); if(acNa(s)) return; send({type:'call_service',domain:'sensibo',service:'assume_state',service_data:{entity_id:a[0],state:'on'}}).then(function(){return send({type:'call_service',domain:'climate',service:'set_hvac_mode',service_data:{entity_id:a[0],hvac_mode:'off'}})}).catch(function(){})},k*3000)})},20000)}
+setInterval(function(){var P; try{P=JSON.parse(localStorage.getItem('acPend')||'{}')}catch(_){return} var ch=0; Object.keys(P).forEach(function(id){var x=P[id]; if(Date.now()-x.t>1800000){delete P[id]; ch=1; return} var s=acS(id); if(!S.connected||acNa(s)) return; delete P[id]; ch=1; acDo(id,x.m,1); if(x.m==='off'&&(acInfo(id)||[])[2]==='Sensibo') setTimeout(function(){send({type:'call_service',domain:'sensibo',service:'assume_state',service_data:{entity_id:id,state:'on'}}).then(function(){return send({type:'call_service',domain:'climate',service:'set_hvac_mode',service_data:{entity_id:id,hvac_mode:'off'}})}).catch(function(){})},20000); toast((acInfo(id)||[id,id])[1]+' è tornato: '+(x.m==='off'?'spento':'comando inviato'))}); if(ch) localStorage.setItem('acPend',JSON.stringify(P))},15000);
 window.acSheet=function(id){var s=acS(id), a=acInfo(id)||[id,id,''], h='<h3>'+esc(a[1])+' <small class="sub">· '+esc(a[2])+'</small></h3>';
   if(acNa(s)) return h+'<div class="acoff">'+svg('wifi')+'<b>Non risponde</b><span>Il condizionatore non è collegato al Wi-Fi. Va reimpostato dall\'app '+(a[2]==='LG'?'LG ThinQ':'Sensibo')+', poi qui torna a funzionare da solo.</span></div>';
   var at=s.attributes, tg=at.temperature, off=s.state==='off';
