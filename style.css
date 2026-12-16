@@ -2129,3 +2129,7 @@ html[data-mode=dark] .tcard{--cb:rgba(255,255,255,.07)}
 @media(min-width:900px){.tcols>div:first-child .tgrid{grid-template-columns:repeat(4,1fr)}}
 .troom{grid-template-columns:repeat(auto-fill,minmax(180px,220px))}
 .tcard .ttop{min-height:30px}.tcard .ttop .tnm{white-space:normal;overflow:visible;text-overflow:clip;font-size:13px;line-height:1.15}
+/*v296 un'unica griglia senza spazi vuoti*/
+@media(min-width:900px){.tgrid.tall{grid-template-columns:repeat(5,1fr)}}
+.tcols.one{display:block}.tcols.one>div .tgrid.tall{gap:10px}
+@media(min-width:900px){.tcols.one>div .tgrid.tall{grid-template-columns:repeat(5,1fr)}}

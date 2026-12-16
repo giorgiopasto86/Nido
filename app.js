@@ -2490,7 +2490,7 @@ function vTemps(){
   var A=tAreas(), L=[], IN='', OUT=''; A.forEach(function(a){var m=tMain(a); if(!m) return; L.push(m); var o=TOUT.test(roomName(a)); if(o) OUT+=tCard(a,m,1); else IN+=tCard(a,m,0)});
   L.push({id:outId(),k:'s'}); loadTHist(L);
   var to=outT(), h=pageHead('Temperature',(to!=null?'Fuori '+fmt(to)+'°':'Stanza per stanza'));
-  h+='<div class="tcols"><div>'+(IN?'<h2>Dentro casa</h2><div class="tgrid">'+IN+'</div>':'')+'<div class="tleg"><span><i style="background:#4f7fa8"></i>sotto 17°</span><span><i style="background:#5b9bb0"></i>17-19°</span><span><i style="background:#5f8f6f"></i>19-23°</span><span><i style="background:#c8791d"></i>sopra 23°</span><span>· grafico delle ultime 24 ore</span></div></div>'+(OUT?'<div class="tout"><h2>Fuori</h2><div class="tgrid">'+OUT+'</div></div>':'')+'</div>';
+  h+='<div class="tcols one"><div><h2>Dentro e fuori</h2><div class="tgrid tall">'+IN+OUT+'</div>'+'<div class="tleg"><span><i style="background:#4f7fa8"></i>sotto 17°</span><span><i style="background:#5b9bb0"></i>17-19°</span><span><i style="background:#5f8f6f"></i>19-23°</span><span><i style="background:#c8791d"></i>sopra 23°</span><span>· grafico delle ultime 24 ore</span></div></div></div>';
   var _st=stTiles(); if(_st) h+='<h2>Stazione meteo</h2><div class="grid">'+_st+'</div>';
   return h}
 })();
