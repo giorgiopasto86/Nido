@@ -2115,3 +2115,6 @@ html[data-mode=dark] .vyl{background:rgba(28,28,30,.8)}
 .tleg{display:flex;gap:12px;font-size:12px;color:var(--muted);margin:10px 4px 0;flex-wrap:wrap}.tleg i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:-1px}
 html[data-mode=dark] .tcard{--cb:rgba(255,255,255,.07)}
 @media(min-width:900px){.tcols{display:grid;grid-template-columns:2fr 1fr;gap:22px;align-items:start}.tcols>div:first-child .tgrid{grid-template-columns:repeat(3,1fr)}.tout .tgrid{grid-template-columns:1fr 1fr}}
+/*v294 scheda temperatura nella pagina della stanza*/
+.tcard.tin{cursor:default}.troom{grid-template-columns:repeat(auto-fill,minmax(200px,260px))}
+.uni .usec .tcard.tin{background:#f4f4f6;box-shadow:none;border-radius:16px}html[data-mode=dark] .uni .usec .tcard.tin{background:#2a2a2d}
