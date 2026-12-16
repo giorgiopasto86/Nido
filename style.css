@@ -2133,3 +2133,10 @@ html[data-mode=dark] .tcard{--cb:rgba(255,255,255,.07)}
 @media(min-width:900px){.tgrid.tall{grid-template-columns:repeat(5,1fr)}}
 .tcols.one{display:block}.tcols.one>div .tgrid.tall{gap:10px}
 @media(min-width:900px){.tcols.one>div .tgrid.tall{grid-template-columns:repeat(5,1fr)}}
+/*v297 meno spazi bianchi: stazione meteo compatta*/
+.grid.tst{grid-template-columns:repeat(2,1fr);gap:8px}.grid.tst .tile{min-height:0;padding:8px 10px}
+@media(min-width:900px){.grid.tst{grid-template-columns:repeat(4,1fr)}}
+main.uni .usec .grid.tst,main.uni .ugrid .usec .grid.tst{grid-template-columns:repeat(2,1fr)!important;gap:8px}
+main.uni .usec .grid.tst .tile{min-height:0;padding:7px 10px}
+@media(min-width:900px){main.uni .usec .grid.tst,main.uni .ugrid .usec .grid.tst{grid-template-columns:repeat(4,1fr)!important}}
+main.uni .usec .grid.tst .tile .st{white-space:normal;overflow:visible;text-overflow:clip;font-size:12px;line-height:1.2}
