@@ -2118,3 +2118,14 @@ html[data-mode=dark] .tcard{--cb:rgba(255,255,255,.07)}
 /*v294 scheda temperatura nella pagina della stanza*/
 .tcard.tin{cursor:default}.troom{grid-template-columns:repeat(auto-fill,minmax(200px,260px))}
 .uni .usec .tcard.tin{background:#f4f4f6;box-shadow:none;border-radius:16px}html[data-mode=dark] .uni .usec .tcard.tin{background:#2a2a2d}
+/*v295 schede temperatura più piccole, nome stanza in alto ben leggibile*/
+.tgrid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.tcard{padding:10px 12px 8px}
+.tcard .ttop{gap:7px}.tcard .tdot{width:24px;height:24px}.tcard .tdot svg,.tcard .tdot .ri{width:14px;height:14px;font-size:12px}
+.tcard .ttop .tnm{font-size:14px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.tcard .tval{font-size:26px;margin-top:6px;display:flex;align-items:baseline;gap:6px}.tcard .tval span{font-size:12px;margin-left:0}
+.tcard .tval em{font-style:normal;font-size:11px;font-weight:600;color:var(--c);margin-left:auto;letter-spacing:0}
+.tcard .tsp{height:26px;margin-top:4px}.tcard .tmm{font-size:11px}
+@media(min-width:900px){.tcols>div:first-child .tgrid{grid-template-columns:repeat(4,1fr)}}
+.troom{grid-template-columns:repeat(auto-fill,minmax(180px,220px))}
+.tcard .ttop{min-height:30px}.tcard .ttop .tnm{white-space:normal;overflow:visible;text-overflow:clip;font-size:13px;line-height:1.15}
