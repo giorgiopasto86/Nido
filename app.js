@@ -98,7 +98,7 @@ function onReady(){
 function subscribeEntities(){
   var go=function(){
     S.states={};
-    subscribe({type:'subscribe_entities',entity_ids:M.ids.concat(DYS_IDS,[POWER_ID,BST_S,BST_T],PRES.map(function(p){return p[0]}),[BELL_CAM,BELL_EV,BELL_MOT,BELL_IMG,'sun.sun'],netIds(),[NETGB_ID],Object.keys(S.reg||{}).filter(function(id){return /^update\./.test(id)||/^climate\.tze200/.test(id)}),AMB_M.map(function(x){return x[0]}),['clima_sala_clima_sala','clima_cucina_clima_cucina','clima_camera_clima_camera'].reduce(function(r,b){return r.concat(['switch.'+b+'_temporizzatore','sensor.'+b+'_ora_di_fine_del_temporizzatore'])},['number.cdz_studio_sleep_timer','sensor.cdz_studio_sleep_timer','number.cdz_vittoria_sleep_timer','sensor.cdz_vittoria_sleep_timer']) /*v316 timer clima*/,['climate.cdz_studio','climate.cdz_vittoria','climate.clima_sala_clima_sala','climate.clima_cucina_clima_cucina','climate.clima_camera_clima_camera'] /*v305 clima LG senza stanza: stato in tempo reale*/,Object.keys(KTD).map(function(k){return KTD[k]}),KIDPW,APIDS,WSIDS,AIDS,PIDS,M.ringIds,M.autos,M.persons,M.pwAll,Object.keys(DOORC).map(function(k){return DOORC[k]}),M.weather,M.local,M.cams,[].concat.apply([],Object.keys(M.temps).map(function(k){return M.temps[k]})))},applyCompressed).then(function(id){entSub=id});
+    subscribe({type:'subscribe_entities',entity_ids:M.ids.concat(DYS_IDS,[POWER_ID,BST_S,BST_T],PRES.map(function(p){return p[0]}),[BELL_CAM,BELL_EV,BELL_MOT,BELL_IMG,'sun.sun'],netIds(),[NETGB_ID],Object.keys(S.reg||{}).filter(function(id){return /^update\./.test(id)||/^climate\.tze200/.test(id)}),AMB_M.map(function(x){return x[0]}),['clima_sala_clima_sala','clima_cucina_clima_cucina','clima_camera_clima_camera'].reduce(function(r,b){return r.concat(['switch.'+b+'_temporizzatore','sensor.'+b+'_ora_di_fine_del_temporizzatore'])},['number.cdz_studio_sleep_timer','sensor.cdz_studio_sleep_timer','number.cdz_vittoria_sleep_timer','sensor.cdz_vittoria_sleep_timer']) /*v316 timer clima*/,['climate.cdz_studio','climate.cdz_vittoria','climate.clima_sala_clima_sala','climate.clima_cucina_clima_cucina','climate.clima_camera_clima_camera'] /*v305 clima LG senza stanza: stato in tempo reale*/,Object.keys(KTD).map(function(k){return KTD[k]}),KIDPW,APIDS,WSIDS,PRN_IDS /*v317 stampante*/,AIDS,PIDS,M.ringIds,M.autos,M.persons,M.pwAll,Object.keys(DOORC).map(function(k){return DOORC[k]}),M.weather,M.local,M.cams,[].concat.apply([],Object.keys(M.temps).map(function(k){return M.temps[k]})))},applyCompressed).then(function(id){entSub=id});
   };
   if(entSub){var old=entSub; entSub=null; delete subs[old]; send({type:'unsubscribe_events',subscription:old}).catch(function(){}).then(go)} else go();
 }
@@ -2647,5 +2647,27 @@ addEventListener('resize',function(){try{lvFit()}catch(e){}}); /*v315*/
     else _cl(id);
     try{lvMount()}catch(e){}};
   document.addEventListener('click',function(e){var w=e.target.closest&&e.target.closest('#sheet.camfs .livew'); if(!w) return; w.classList.toggle('fill'); var h=document.querySelector('#sheet .cfh'); if(h) h.remove()});
+})();
+/*STAMPANTE v317 (Giorgio 18/12 "la stampante portala"): blocco nella pagina della stanza della stampante (Studio) con stato e inchiostro nero/colore; promemoria quando l'inchiostro sta finendo. Se è spenta mostra gli ultimi livelli visti (salvati nel telefono).*/
+var PRN_ST='sensor.studio_stampante_studio', PRN_K='sensor.studio_stampante_studio_black_cartridge', PRN_C='sensor.studio_stampante_studio_tri_color_cartridge', PRN_IDS=[PRN_ST,PRN_K,PRN_C], PRN_LS='nido_prn_last';
+P.printer='<path d="M7 8V3.5h10V8"/><rect x="3" y="8" width="18" height="9" rx="2"/><path d="M7 14h10v6.5H7z"/><path d="M17.5 11h.01"/>';
+(function(){
+  function st(id){return S.states[id]||(ALLST&&ALLST[id])}
+  function lvl(id){var x=st(id); if(!okS(x)) return null; var v=parseFloat(x.state); return isNaN(v)?null:Math.max(0,Math.min(100,v))}
+  function last(){try{return JSON.parse(localStorage.getItem(PRN_LS)||'null')}catch(e){return null}}
+  function data(){var k=lvl(PRN_K), c=lvl(PRN_C), s=st(PRN_ST), on=okS(s), L=last();
+    if(k!=null||c!=null){var n={k:k,c:c,t:Date.now()}; if(!L||L.k!==k||L.c!==c||Date.now()-L.t>3600000){try{localStorage.setItem(PRN_LS,JSON.stringify(n))}catch(e){}} L=n}
+    return {on:on, s:on?s.state:null, k:k!=null?k:(L&&L.k), c:c!=null?c:(L&&L.c), old:k==null&&c==null&&L?L.t:null, any:!!(s||st(PRN_K))}}
+  function day(t){var d=new Date(t), n=new Date(); var dd=Math.round((new Date(n.getFullYear(),n.getMonth(),n.getDate())-new Date(d.getFullYear(),d.getMonth(),d.getDate()))/864e5); return dd<=0?'oggi':dd===1?'ieri':d.getDate()+'/'+(d.getMonth()+1)}
+  var STX={idle:['Pronta','#5f8f6f'],printing:['Sta stampando','#4f7fa8'],stopped:['Ferma: controlla carta o messaggi sul display','#c8791d']};
+  function bar(lb,v,cl){var low=v!=null&&v<=15; return '<div class="prnb'+(low?' low':'')+'"><div class="prnl"><span>'+lb+'</span><b>'+(v!=null?Math.round(v)+'%':'—')+'</b></div><div class="prnt"><i style="width:'+(v!=null?Math.max(3,v):0)+'%;background:'+cl+'"></i></div>'+(low?'<small>quasi finito, da comprare</small>':'')+'</div>'}
+  window._nidoPrnBlock=function(){var d=data(); if(!d.any) return ''; var sx=d.on?(STX[d.s]||[d.s,'#5f8f6f']):['Spenta o non collegata','#8a8f8b'];
+    return '<h2>Stampante</h2><div class="prn"><div class="prnh"><span class="prni" style="color:'+sx[1]+'">'+svg('printer')+'</span><div><b>HP ENVY 6400</b><span class="prns" style="color:'+sx[1]+'"><i style="background:'+sx[1]+'"></i>'+esc(sx[0])+'</span></div></div>'+
+      bar('Nero',d.k,'#3b3f3d')+bar('Colore',d.c,'linear-gradient(90deg,#2bb3d6,#d63a9a,#e8c21c)')+
+      (d.old?'<div class="prnf">Livelli visti '+day(d.old)+', quando era accesa</div>':(!d.on&&d.k==null&&d.c==null?'<div class="prnf">Accendila per vedere l’inchiostro</div>':''))+'</div>'};
+  window._nidoPrnRems=function(){var R=[], d=data(); if(d.k!=null&&d.k<=15) R.push({t:'Inchiostro nero quasi finito ('+Math.round(d.k)+'%)',sub:'stampante HP ENVY 6400 · cartuccia da comprare',ic:'printer'}); if(d.c!=null&&d.c<=15) R.push({t:'Inchiostro a colori quasi finito ('+Math.round(d.c)+'%)',sub:'stampante HP ENVY 6400 · cartuccia da comprare',ic:'printer'}); return R};
+  var _vr=vRoom; vRoom=function(a){var h=_vr(a); if(S.edit) return h; var pa=null; try{pa=areaOf(PRN_ST)}catch(e){} if(pa!==a) return h; var b=window._nidoPrnBlock(); if(!b) return h;
+    var i=h.indexOf('<h2>'); i=h.indexOf('<h2>Telecamere</h2>')===i&&i>=0?h.indexOf('<h2>',i+4):i; return i<0?h+b:h.slice(0,i)+b+h.slice(i)};
+  var _dp=devProbs; devProbs=function(){var R=_dp(); try{R=R.concat(window._nidoPrnRems())}catch(e){} return R};
 })();
 })();

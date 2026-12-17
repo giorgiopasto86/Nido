@@ -2257,3 +2257,12 @@ html[data-mode=dark] #toast{background:#3a3a3c!important;color:#f5f5f7!important
 /*v316 timer spegnimento clima*/
 .actm{font-style:normal;font-weight:600;font-size:11px;color:var(--c);margin-left:6px;white-space:nowrap;display:inline-flex;align-items:center;gap:3px;vertical-align:1px}.actm svg{width:11px;height:11px}
 .actmp{display:flex;align-items:center;gap:6px;margin:0 0 8px}.actmp svg{width:15px;height:15px}
+/*v317 stampante nella pagina della stanza*/
+.prn{display:flex;flex-direction:column;gap:12px;padding:2px 2px 4px;color:var(--text)}
+.prnh{display:flex;align-items:center;gap:12px}.prnh b{display:block;font-size:15px;font-weight:600}
+.prni{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,currentColor 12%,transparent);flex:none}.prni svg{width:24px;height:24px}
+.prns{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:500;margin-top:2px}.prns i{width:7px;height:7px;border-radius:50%;flex:none}
+.prnb{display:flex;flex-direction:column;gap:5px}.prnl{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}.prnl b{color:var(--text);font-weight:600}
+.prnt{height:8px;border-radius:99px;background:color-mix(in srgb,var(--text) 9%,transparent);overflow:hidden}.prnt i{display:block;height:100%;border-radius:99px}
+.prnb small{font-size:12px;color:#c8791d}.prnb.low .prnl b{color:#c8791d}
+.prnf{font-size:12px;color:var(--muted)}
