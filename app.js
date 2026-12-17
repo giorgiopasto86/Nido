@@ -1053,9 +1053,9 @@ function bonnyHalf(){var b=bonnyInfo(); if(!b) return '';
 /*LIVE TUTTE v278: iPhone, Telecamere = tutte in diretta in una schermata (WebRTC substream, riserva foto ogni 5 s)*/
 var LV={}, LVQ=[], LVT=null, LVF={};
 function lvKeep(){if(!phoneCams()) return false; var g=document.querySelector('main[data-v=cams] .lvgrid'); if(!g) return false; var ids=lvList().map(function(c){return c.id}).join(','); if(g.getAttribute('data-ids')!==ids) return false; var nb=document.querySelector('.nav button.act'); if(nb&&nb.dataset.v!=='cams') return false; lvBadge(); lvFit(); lvMount(); return true}
-function phoneCams(){try{return isIpad()||matchMedia('(max-width:719px)').matches}catch(e){return false}} /*v281: anche iPad*/
-function lvCols(n){var w=innerWidth,h=innerHeight; if(!isIpad()) return 2; return Math.max(1,Math.ceil(Math.sqrt(n*(w>h?1.33:.75))))}
-function lvFit(){var g=document.querySelector('main[data-v=cams] .lvgrid'); if(!g||!isIpad()) return; var n=g.children.length, c=lvCols(n); g.style.gridTemplateColumns='repeat('+c+',1fr)'; g.style.gridTemplateRows='repeat('+Math.ceil(n/c)+',1fr)'}
+function phoneCams(){return true} /*v281: anche iPad; v315: anche Mac (dirette in griglia come su iPhone)*/
+function lvCols(n){var w=innerWidth,h=innerHeight; if(!isIpad()&&w<720) return 2; return Math.max(1,Math.ceil(Math.sqrt(n*(w>h?1.33:.75))))}
+function lvFit(){var g=document.querySelector('main[data-v=cams] .lvgrid'); if(!g||(!isIpad()&&innerWidth<720)) return; var n=g.children.length, c=lvCols(n); g.style.gridTemplateColumns='repeat('+c+',1fr)'; g.style.gridTemplateRows='repeat('+Math.ceil(n/c)+',1fr)'}
 addEventListener('resize',function(){try{lvFit()}catch(e){}});
 function lvList(){var l=camList().filter(function(c){return c.ok}); if(S.states[PCAM]&&okS(S.states[PCAM])) l.push({id:PCAM,name:'Ciotola Bonny',ok:true}); return l}
 function vCamsLive(){var l=lvList(), on=Object.keys(LV).filter(function(k){return LV[k].ok}).length;
@@ -2605,6 +2605,7 @@ document.addEventListener('click',function(e){var el=e.target.closest('[data-act
   if(act==='ac-t'){var s=acS(id); if(!s) return; var nv=Math.max(16,Math.min(30,(acT[id]!=null?acT[id]:s.attributes.temperature)+parseFloat(el.getAttribute('data-d')))); acT[id]=nv; s.attributes.temperature=nv; renderSheet(); if(!S.sheet) render(); clearTimeout(acTT); acTT=setTimeout(function(){var v=acT[id]; delete acT[id]; call('climate','set_temperature',{entity_id:id,temperature:v}).then(function(){toast(acInfo(id)[1]+' a '+fmt(v)+'°')})},900)}
 },true);
 })();
+addEventListener('resize',function(){try{lvFit()}catch(e){}}); /*v315*/
 /*CAM GRANDE v314: tocco su una telecamera = diretta a tutto schermo*/
 (function(){
   var _os=openSheet; openSheet=function(type,id,live){_os(type,id,live); var cf=type==='cam'; $('#sheet-wrap').classList.toggle('camfs',cf); if(cf) $('#sheet').classList.add('camfs')};
