@@ -2254,3 +2254,6 @@ html[data-mode=dark] #toast{background:#3a3a3c!important;color:#f5f5f7!important
 #sheet.camfs .livew:has(video.strm.on) .lbadge{display:none}
 /*v315 Mac: dirette in griglia come su iPhone*/
 @media(min-width:720px){html:not(.ipad) main[data-v=cams] .lvgrid{gap:8px;height:calc(100dvh - 120px)}html:not(.ipad) main[data-v=cams] .lvc{border-radius:14px}html:not(.ipad) main[data-v=cams] .lvc span{font-size:13px;left:auto;right:8px;bottom:8px;padding:3px 9px;border-radius:99px;background:rgba(0,0,0,.45);text-shadow:none}}
+/*v316 timer spegnimento clima*/
+.actm{font-style:normal;font-weight:600;font-size:11px;color:var(--c);margin-left:6px;white-space:nowrap;display:inline-flex;align-items:center;gap:3px;vertical-align:1px}.actm svg{width:11px;height:11px}
+.actmp{display:flex;align-items:center;gap:6px;margin:0 0 8px}.actmp svg{width:15px;height:15px}

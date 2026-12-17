@@ -98,7 +98,7 @@ function onReady(){
 function subscribeEntities(){
   var go=function(){
     S.states={};
-    subscribe({type:'subscribe_entities',entity_ids:M.ids.concat(DYS_IDS,[POWER_ID,BST_S,BST_T],PRES.map(function(p){return p[0]}),[BELL_CAM,BELL_EV,BELL_MOT,BELL_IMG,'sun.sun'],netIds(),[NETGB_ID],Object.keys(S.reg||{}).filter(function(id){return /^update\./.test(id)||/^climate\.tze200/.test(id)}),AMB_M.map(function(x){return x[0]}),['climate.cdz_studio','climate.cdz_vittoria','climate.clima_sala_clima_sala','climate.clima_cucina_clima_cucina','climate.clima_camera_clima_camera'] /*v305 clima LG senza stanza: stato in tempo reale*/,Object.keys(KTD).map(function(k){return KTD[k]}),KIDPW,APIDS,WSIDS,AIDS,PIDS,M.ringIds,M.autos,M.persons,M.pwAll,Object.keys(DOORC).map(function(k){return DOORC[k]}),M.weather,M.local,M.cams,[].concat.apply([],Object.keys(M.temps).map(function(k){return M.temps[k]})))},applyCompressed).then(function(id){entSub=id});
+    subscribe({type:'subscribe_entities',entity_ids:M.ids.concat(DYS_IDS,[POWER_ID,BST_S,BST_T],PRES.map(function(p){return p[0]}),[BELL_CAM,BELL_EV,BELL_MOT,BELL_IMG,'sun.sun'],netIds(),[NETGB_ID],Object.keys(S.reg||{}).filter(function(id){return /^update\./.test(id)||/^climate\.tze200/.test(id)}),AMB_M.map(function(x){return x[0]}),['clima_sala_clima_sala','clima_cucina_clima_cucina','clima_camera_clima_camera'].reduce(function(r,b){return r.concat(['switch.'+b+'_temporizzatore','sensor.'+b+'_ora_di_fine_del_temporizzatore'])},['number.cdz_studio_sleep_timer','sensor.cdz_studio_sleep_timer','number.cdz_vittoria_sleep_timer','sensor.cdz_vittoria_sleep_timer']) /*v316 timer clima*/,['climate.cdz_studio','climate.cdz_vittoria','climate.clima_sala_clima_sala','climate.clima_cucina_clima_cucina','climate.clima_camera_clima_camera'] /*v305 clima LG senza stanza: stato in tempo reale*/,Object.keys(KTD).map(function(k){return KTD[k]}),KIDPW,APIDS,WSIDS,AIDS,PIDS,M.ringIds,M.autos,M.persons,M.pwAll,Object.keys(DOORC).map(function(k){return DOORC[k]}),M.weather,M.local,M.cams,[].concat.apply([],Object.keys(M.temps).map(function(k){return M.temps[k]})))},applyCompressed).then(function(id){entSub=id});
   };
   if(entSub){var old=entSub; entSub=null; delete subs[old]; send({type:'unsubscribe_events',subscription:old}).catch(function(){}).then(go)} else go();
 }
@@ -2588,17 +2588,44 @@ function acA(){var D=acD();
 function acB(){var D=acD(), on=D.filter(function(x){return x.on}), modes={}; on.forEach(function(x){modes[x.st]=(modes[x.st]||0)+1}); var dm=Object.keys(modes).sort(function(a,b){return modes[b]-modes[a]})[0], c=dm?ACC[dm]:'#8e8e93', tgs=on.map(function(x){return x.tg}).filter(function(v){return v!=null}), same=tgs.length&&tgs.every(function(v){return v===tgs[0]}), cs=D.map(function(x){return x.cur}).filter(function(v){return v!=null}), avg=cs.length?cs.reduce(function(a,b){return a+b},0)/cs.length:null;
   var h='<div class="acx acB"><div class="heroB" style="--c:'+c+'"><div><small>CONDIZIONATORI</small><b>'+(dm?(ACM[dm]+(same&&dm!=='dry'?' '+fmt(tgs[0])+'°':'')):'Tutti spenti')+'</b><span>'+acSum(D)+'</span></div><div class="avB"><i>'+svg(dm?ACI[dm]:'power')+'</i><span>'+(avg!=null?fmt(Math.round(avg*10)/10)+'°<small>media stanze</small>':'')+'</span></div></div>';
   h+='<div class="btnB">'+ACB.map(function(b){return '<button data-act="acall" data-m="'+b[0]+'" class="'+(b[0]===dm||(b[0]==='off'&&!dm)?'sel':'')+'" style="--c:'+ACC[b[0]]+'"><i>'+svg(b[1])+'</i><span>'+b[2]+'</span></button>'}).join('')+'</div>';
-  h+='<div class="lsB">'+D.map(function(x){return '<div class="rB'+(x.on?' on':'')+(x.st==='na'?' na':'')+'" style="--c:'+x.c+'"><div class="l" data-act="ac" data-id="'+x.id+'"><i>'+svg(x.ic)+'</i><span><b>'+esc(x.n)+'</b><small>'+esc(x.lab)+(x.cur!=null?' · stanza '+fmt(x.cur)+'°':'')+'</small></span></div>'+(x.on&&x.tg!=null&&x.st!=='dry'?'<div class="stp"><button data-act="ac-t" data-d="-0.5" data-id="'+x.id+'">−</button><b>'+fmt(x.tg)+'°</b><button data-act="ac-t" data-d="0.5" data-id="'+x.id+'">+</button></div>':'<div class="stp off" data-act="ac" data-id="'+x.id+'">'+(x.st==='na'?'—':x.on?'':'Spento')+'</div>')+'</div>'}).join('')+'</div></div>';
+  h+='<div class="lsB">'+D.map(function(x){return '<div class="rB'+(x.on?' on':'')+(x.st==='na'?' na':'')+'" style="--c:'+x.c+'"><div class="l" data-act="ac" data-id="'+x.id+'"><i>'+svg(x.ic)+'</i><span><b>'+esc(x.n)+(x.on&&acTmEnd(x.id)?' <em class="actm">'+svg('clock')+hhmm(acTmEnd(x.id))+'</em>':'')+'</b><small>'+esc(x.lab)+(x.cur!=null?' · stanza '+fmt(x.cur)+'°':'')+'</small></span></div>'+(x.on&&x.tg!=null&&x.st!=='dry'?'<div class="stp"><button data-act="ac-t" data-d="-0.5" data-id="'+x.id+'">−</button><b>'+fmt(x.tg)+'°</b><button data-act="ac-t" data-d="0.5" data-id="'+x.id+'">+</button></div>':'<div class="stp off" data-act="ac" data-id="'+x.id+'">'+(x.st==='na'?'—':x.on?'':'Spento')+'</div>')+'</div>'}).join('')+'</div></div>';
   return h}
 function acCv(){var D=acD();
   return '<div class="acx acC"><div class="segC">'+ACB.map(function(b){return '<button data-act="acall" data-m="'+b[0]+'" style="--c:'+ACC[b[0]]+'"><i>'+svg(b[1])+'</i><span>'+b[2].replace(' tutti','')+'</span></button>'}).join('')+'</div>'+
   '<div class="gC">'+D.map(function(x,i){return '<div class="tC'+(x.on?' on':'')+(x.st==='na'?' na':'')+(i===4?' wide':'')+'" data-act="ac" data-id="'+x.id+'" style="--c:'+x.c+'"><div class="tp"><i>'+svg(x.ic)+'</i>'+(x.on&&x.tg!=null&&x.st!=='dry'?'<em>'+fmt(x.tg)+'°</em>':'')+'</div><b>'+(x.cur!=null?fmt(x.cur)+'°':'—')+'</b><div class="bt"><span>'+esc(x.n)+'</span><small>'+esc(x.lab)+(x.hum!=null?' · '+Math.round(x.hum)+'%':'')+'</small></div></div>'}).join('')+'</div></div>'}
 var _vAC0=window.vAC; window.vAC=function(){var st='B'; /*v308 scelta di Giorgio: B Pannello*/ var D=acD(), on=D.filter(function(x){return x.on}).length; return pageHead('Clima','3 Sensibo e 2 LG')+(st==='A'?acA():st==='B'?acB():acCv())};
-var _rs=renderSheet; renderSheet=function(){var sh=S.sheet; if(sh&&sh.type==='ac'){$('#sheet').innerHTML='<div class="grab"></div>'+acSheet(sh.id); return} return _rs.apply(this,arguments)};
+/*TIMER SPEGNIMENTO v316 (Giorgio): usa il timer dei condizionatori stessi, così si spengono anche con Nido chiuso. Sensibo: sensibo.enable_timer (minuti); LG: number.*_sleep_timer (ore)*/
+function acB0(id){return id.replace('climate.','')}
+function acLG(id){return /cdz_/.test(id)}
+function acTmEnd(id){var b=acB0(id), now=Date.now(), L={}; try{L=JSON.parse(localStorage.getItem('acTm')||'{}')}catch(_){}
+  if(!acLG(id)){var sw=S.states['switch.'+b+'_temporizzatore'], en=S.states['sensor.'+b+'_ora_di_fine_del_temporizzatore']; if(sw&&sw.state==='on'){var t=en?Date.parse(en.state):NaN; if(t>now) return t; if(L[id]>now) return L[id]} return 0}
+  var rm=S.states['sensor.'+b+'_sleep_timer'], nu=S.states['number.'+b+'_sleep_timer'], r=rm?parseFloat(rm.state):NaN, n=nu?parseFloat(nu.state):NaN, s=acS(id);
+  if(s&&s.state==='off') return 0;
+  if(L[id]>now&&((r>0)||(n>0)||isNaN(r)&&isNaN(n))) return L[id];
+  if(r>0) return now+r*60000; return 0}
+function hhmm(t){var d=new Date(t); return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}
+function acTmSet(id,min){var L={}; try{L=JSON.parse(localStorage.getItem('acTm')||'{}')}catch(_){} if(min) L[id]=Date.now()+min*60000; else delete L[id]; localStorage.setItem('acTm',JSON.stringify(L));
+  var b=acB0(id);
+  if(acLG(id)) return call('number','set_value',{entity_id:'number.'+b+'_sleep_timer',value:min?Math.round(min/60):0});
+  return min?call('sensibo','enable_timer',{entity_id:id,minutes:min}):call('switch','turn_off',{entity_id:'switch.'+b+'_temporizzatore'})}
+var ACTMO=[[30,'30 min'],[60,'1 ora'],[120,'2 ore'],[180,'3 ore'],[240,'4 ore'],[360,'6 ore']];
+function acTmBox(id){var e=acTmEnd(id), lg=acLG(id);
+  return '<h4>Timer di spegnimento</h4>'+(e?'<p class="sub actmp">'+svg('clock')+' Si spegne alle <b>'+hhmm(e)+'</b></p>':'')+'<div class="modes acmodes">'+ACTMO.filter(function(o){return !lg||o[0]>=60}).map(function(o){return '<button class="tbtn" data-act="ac-tm" data-min="'+o[0]+'" data-id="'+id+'">'+o[1]+'</button>'}).join('')+(e?'<button class="tbtn" data-act="ac-tm" data-min="0" data-id="'+id+'">Annulla timer</button>':'')+'</div>'}
+var _acSh=window.acSheet; window.acSheet=function(id){var h=_acSh(id), s=acS(id); if(!acNa(s)&&s.state!=='off') h+=acTmBox(id); return h};
+function acOffSheet(){var on=AC.filter(function(a){var s=acS(a[0]); return !acNa(s)&&s.state!=='off'});
+  var h='<h3>Spegnere i condizionatori</h3><p class="sub" style="margin:8px 0 14px">'+(on.length?'Accesi: '+esc(on.map(function(a){return a[1]}).join(', ')):'Sono tutti spenti.')+'</p>';
+  h+='<button class="btn dan" style="width:100%" data-act="acoff-now">Spegni tutti adesso</button>';
+  if(on.length) h+='<h4>Oppure spegnili tra</h4><div class="modes acmodes">'+ACTMO.slice(1).map(function(o){return '<button class="tbtn" data-act="acoff-tm" data-min="'+o[0]+'">'+o[1]+'</button>'}).join('')+(on.some(function(a){return acTmEnd(a[0])})?'<button class="tbtn" data-act="acoff-tm" data-min="0">Annulla timer</button>':'')+'</div>';
+  return h}
+var _rs=renderSheet; renderSheet=function(){var sh=S.sheet; if(sh&&sh.type==='acoff'){$('#sheet').innerHTML='<div class="grab"></div>'+acOffSheet(); return} if(sh&&sh.type==='ac'){$('#sheet').innerHTML='<div class="grab"></div>'+acSheet(sh.id); return} return _rs.apply(this,arguments)};
 var acT={}, acTT=null;
-document.addEventListener('click',function(e){var el=e.target.closest('[data-act="ac"],[data-act="acall"],[data-act="ac-m"],[data-act="ac-f"],[data-act="ac-t"]'); if(!el) return; e.preventDefault(); e.stopPropagation();
+document.addEventListener('click',function(e){var el=e.target.closest('[data-act="ac-tm"],[data-act="acoff-now"],[data-act="acoff-tm"],[data-act="ac"],[data-act="acall"],[data-act="ac-m"],[data-act="ac-f"],[data-act="ac-t"]'); if(!el) return; e.preventDefault(); e.stopPropagation();
   var act=el.getAttribute('data-act'), id=el.getAttribute('data-id');
   if(act==='ac') return openSheet('ac',id,true);
+  if(act==='ac-tm'){var mi=+el.getAttribute('data-min'), nm=acInfo(id)[1]; acTmSet(id,mi).then(function(){toast(mi?nm+': si spegne alle '+hhmm(Date.now()+mi*60000):nm+': timer annullato'); renderSheet(); render()}).catch(function(){toast(nm+': timer non accettato')}); return}
+  if(act==='acoff-now'){closeSheet(); return acAll('off')}
+  if(act==='acoff-tm'){var mi2=+el.getAttribute('data-min'), on=AC.filter(function(a){var s=acS(a[0]); return !acNa(s)&&s.state!=='off'}); closeSheet(); on.reduce(function(p,a,k){return p.then(function(){return k?new Promise(function(r){setTimeout(r,1500)}):null}).then(function(){return acTmSet(a[0],mi2).catch(function(){})})},Promise.resolve()).then(function(){toast(mi2?on.map(function(a){return a[1]}).join(', ')+': si spengono alle '+hhmm(Date.now()+mi2*60000):'Timer annullati'); render()}); return}
+  if(act==='acall'&&el.getAttribute('data-m')==='off') return openSheet('acoff',null,true);
   if(act==='acall'){var m=el.getAttribute('data-m'), t=ALLM[m]; S.confirm=function(){acAll(m)}; return openSheet('confirm',{title:t[0],text:t[1],ok:t[2]})}
   if(act==='ac-m') return acDo(id,el.getAttribute('data-m'));
   if(act==='ac-f') return call('climate','set_fan_mode',{entity_id:id,fan_mode:el.getAttribute('data-f')});
