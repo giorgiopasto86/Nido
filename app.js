@@ -1490,7 +1490,7 @@ function vHome(){
 /*NET rete: NAS UGREEN + Deco (v134)*/
 P.wifi='<path d="M2 8.8a15 15 0 0 1 20 0M5 12.6a10 10 0 0 1 14 0M8.5 16.3a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1"/>';
 P.nas='<rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M4 9h16M4 15h16"/><circle cx="16" cy="6" r=".6"/><circle cx="16" cy="12" r=".6"/><circle cx="16" cy="18" r=".6"/>';
-function netIds(){return Object.keys(S.reg||{}).filter(function(id){return /^sensor\.ups_/.test(id)||/^input_(text|datetime)\.mac_backup_/.test(id)||/^sensor\.(pgeimpianti_it_|sito_pge_online|(imap_)?info_pgeimpianti_it)/.test(id)||/^(sensor|binary_sensor|button|select|update)\.(ugreen_nas_|(family_room|study_room|garage)_deco_)|^device_tracker\.(family_room|study_room|garage)_deco/.test(id)})}
+function netIds(){return Object.keys(S.reg||{}).filter(function(id){return /^sensor\.ups_/.test(id)||/^input_(text|datetime)\.mac_backup_/.test(id)||/^sensor\.speedtest_/.test(id)||/^sensor\.(pgeimpianti_it_|sito_pge_online|(imap_)?info_pgeimpianti_it)/.test(id)||/^(sensor|binary_sensor|button|select|update)\.(ugreen_nas_|(family_room|study_room|garage)_deco_)|^device_tracker\.(family_room|study_room|garage)_deco/.test(id)})}
 var NAS='sensor.ugreen_nas_', DECOS=[['study_room','Studio','principale'],['family_room','Soggiorno',''],['garage','Garage','']];
 function sv(id){var x=S.states[id]; return x&&!/unavailable|unknown/.test(x.state)?x.state:null}
 function nv(id){var v=sv(id); v=v==null?null:parseFloat(v); return isNaN(v)?null:v}
@@ -1530,6 +1530,11 @@ function vNet(){
     var bpill=brun?'Backup in corso':!bd?'Nessun backup ancora':bok?'Aggiornato':'Fermo da '+Math.floor(age)+' giorni';
     h+=B('b-nas b-tm sp4 '+(bok||brun?'ok':'ko'),'<div class="nhd">'+L('BACKUP MAC · TIME MACHINE')+'<span class="npill '+(bok||brun?'ok':'ko')+'">'+bpill+'</span></div>'+
       '<div class="nstats">'+[['Ultimo backup',rel(bd)],['Stato',esc(bst)],['Ultimo contatto',bdc?rel(bdc):'—']].map(function(x){return '<div><small>'+x[0]+'</small><b>'+x[1]+'</b></div>'}).join('')+'</div>')}
+  // Speed test v246
+  if(S.states['sensor.speedtest_scarica']){loadSpd(); var sdn=nv('sensor.speedtest_scarica'), sup=nv('sensor.speedtest_carica'), spg=nv('sensor.speedtest_ping'), sx=S.states['sensor.speedtest_scarica'], slt=sx&&sx.last_updated?new Date(sx.last_updated):null;
+    var dl=(SPD.d&&SPD.d['sensor.speedtest_scarica'])||[], avg=dl.length?dl.reduce(function(a,p){return a+p[1]},0)/dl.length:null, slow=sdn!=null&&avg!=null&&dl.length>=4&&sdn<avg*0.5;
+    h+=B('b-nas b-spd sp4 '+(sdn==null?'':slow?'ko':'ok'),'<div class="nhd">'+L('VELOCITÀ INTERNET · SPEED TEST')+'<span class="npill '+(slow?'ko':'ok')+'">'+(sdn==null?'In attesa della prima misura':slow?'Più lenta del solito':'Normale')+'</span></div>'+
+      '<div class="nstats">'+[['Download',sdn!=null?Math.round(sdn)+' Mbit/s':'—'],['Upload',sup!=null?Math.round(sup)+' Mbit/s':'—'],['Ping',spg!=null?Math.round(spg)+' ms':'—'],['Media 7 giorni',avg!=null?Math.round(avg)+' Mbit/s':'—'],['Ultima misura',slt&&!isNaN(slt)?('0'+slt.getHours()).slice(-2)+':'+('0'+slt.getMinutes()).slice(-2):'—']].map(function(x){return '<div><small>'+x[0]+'</small><b>'+x[1]+'</b></div>'}).join('')+'</div>'+spdChart())}
   // Sito, mail e dominio Webador v244
   if(S.states['sensor.pgeimpianti_it_scadenza']||S.states['sensor.sito_pge_online']){var gd=nv('sensor.pgeimpianti_it_giorni_prima_della_scadenza'), sc=sv('sensor.pgeimpianti_it_scadenza'), son=sv('sensor.sito_pge_online')==='online';
     var mid=Object.keys(S.states).filter(function(id){return /^sensor\.(imap_)?info_pgeimpianti_it/.test(id)})[0], mok=mid?sv(mid)!=null:null;
@@ -1555,6 +1560,13 @@ document.addEventListener('click',function(e){var el=e.target.closest('[data-act
     S.confirm=function(){call('button','press',{entity_id:'button.ugreen_nas_power_action_'+b}).then(function(){toast(b==='reboot'?'Riavvio del NAS inviato':'Spegnimento del NAS inviato')})}; openSheet('confirm',{title:T[0],text:T[1],ok:T[2]})}});
 var NETGB_ID='sensor.study_room_deco_mobile_data_usage', NETGB={};
 function gbTxt(kib){var g=kib/1048576; return g>=1000?fmt(Math.round(g/1024*100)/100)+' TB':(g>=100?fmt(Math.round(g)):fmt(Math.round(g*10)/10))+' GB'}
+var SPD={d:null,t:0}, SPD_IDS=['sensor.speedtest_scarica','sensor.speedtest_carica','sensor.speedtest_ping'];
+function loadSpd(){if(Date.now()-SPD.t<6e5) return; SPD.t=Date.now(); send({type:'history/history_during_period',start_time:new Date(Date.now()-7*864e5).toISOString(),entity_ids:SPD_IDS,minimal_response:true,no_attributes:true}).then(function(r){var o={}; SPD_IDS.forEach(function(id){o[id]=((r&&r[id])||[]).map(function(x){var v=parseFloat(x.s!=null?x.s:x.state), t=(x.lu!=null?x.lu*1000:Date.parse(x.last_updated||x.last_changed)); return isNaN(v)||isNaN(t)?null:[t,v]}).filter(Boolean)}); SPD.d=o; schedule()}).catch(function(){})}
+function spdChart(){var d=SPD.d; if(!d) return '<div class="bs">Carico il grafico…</div>'; var dn=d['sensor.speedtest_scarica']||[], up=d['sensor.speedtest_carica']||[]; if(dn.length<2) return '<div class="bs">Il grafico compare dopo le prime misure (una ogni 3 ore).</div>';
+  var W=600,H=120,t1=Date.now(),t0=t1-7*864e5, mx=Math.max.apply(null,dn.concat(up).map(function(p){return p[1]}).concat([1]))*1.1;
+  var pl=function(a){return a.map(function(p){return Math.round((p[0]-t0)/(t1-t0)*W)+','+Math.round(H-p[1]/mx*H)}).join(' ')};
+  var days=''; for(var i=1;i<7;i++){var x=Math.round(i/7*W); days+='<line x1="'+x+'" y1="0" x2="'+x+'" y2="'+H+'" stroke="currentColor" stroke-opacity=".08"/>'}
+  return '<svg class="spdc" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" style="width:100%;height:120px;display:block;margin-top:8px">'+days+'<polyline fill="none" stroke="#34c759" stroke-width="2" vector-effect="non-scaling-stroke" points="'+pl(dn)+'"/><polyline fill="none" stroke="#0a84ff" stroke-width="2" vector-effect="non-scaling-stroke" points="'+pl(up)+'"/></svg><div class="bs"><span style="color:#34c759">● Download</span> · <span style="color:#0a84ff">● Upload</span> · ultimi 7 giorni · max '+Math.round(mx/1.1)+' Mbit/s</div>'}
 function loadNetGB(){['day','month','year'].forEach(function(p){send({type:'recorder/statistic_during_period',statistic_id:NETGB_ID,calendar:{period:p},types:['change']}).then(function(r){NETGB[p]=r&&r.change!=null?Math.max(0,r.change):null; schedule()}).catch(function(){})})}
 function isMacD(){var u=navigator.userAgent||''; return /Macintosh/.test(u)&&!(navigator.maxTouchPoints>1)}
 if(isIpad()||isMacD()) document.documentElement.classList.add('ipad'); if(isMacD()) document.documentElement.classList.add('mac');
