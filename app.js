@@ -1490,7 +1490,7 @@ function vHome(){
 /*NET rete: NAS UGREEN + Deco (v134)*/
 P.wifi='<path d="M2 8.8a15 15 0 0 1 20 0M5 12.6a10 10 0 0 1 14 0M8.5 16.3a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1"/>';
 P.nas='<rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M4 9h16M4 15h16"/><circle cx="16" cy="6" r=".6"/><circle cx="16" cy="12" r=".6"/><circle cx="16" cy="18" r=".6"/>';
-function netIds(){return Object.keys(S.reg||{}).filter(function(id){return /^sensor\.ups_/.test(id)||/^input_(text|datetime)\.mac_backup_/.test(id)||/^(sensor|binary_sensor|button|select|update)\.(ugreen_nas_|(family_room|study_room|garage)_deco_)|^device_tracker\.(family_room|study_room|garage)_deco/.test(id)})}
+function netIds(){return Object.keys(S.reg||{}).filter(function(id){return /^sensor\.ups_/.test(id)||/^input_(text|datetime)\.mac_backup_/.test(id)||/^sensor\.(pgeimpianti_it_|sito_pge_online|info_pgeimpianti_it)/.test(id)||/^(sensor|binary_sensor|button|select|update)\.(ugreen_nas_|(family_room|study_room|garage)_deco_)|^device_tracker\.(family_room|study_room|garage)_deco/.test(id)})}
 var NAS='sensor.ugreen_nas_', DECOS=[['study_room','Studio','principale'],['family_room','Soggiorno',''],['garage','Garage','']];
 function sv(id){var x=S.states[id]; return x&&!/unavailable|unknown/.test(x.state)?x.state:null}
 function nv(id){var v=sv(id); v=v==null?null:parseFloat(v); return isNaN(v)?null:v}
@@ -1530,6 +1530,14 @@ function vNet(){
     var bpill=brun?'Backup in corso':!bd?'Nessun backup ancora':bok?'Aggiornato':'Fermo da '+Math.floor(age)+' giorni';
     h+=B('b-nas b-tm sp4 '+(bok||brun?'ok':'ko'),'<div class="nhd">'+L('BACKUP MAC · TIME MACHINE')+'<span class="npill '+(bok||brun?'ok':'ko')+'">'+bpill+'</span></div>'+
       '<div class="nstats">'+[['Ultimo backup',rel(bd)],['Stato',esc(bst)],['Ultimo contatto',bdc?rel(bdc):'—']].map(function(x){return '<div><small>'+x[0]+'</small><b>'+x[1]+'</b></div>'}).join('')+'</div>')}
+  // Sito, mail e dominio Webador v244
+  if(S.states['sensor.pgeimpianti_it_scadenza']||S.states['sensor.sito_pge_online']){var gd=nv('sensor.pgeimpianti_it_giorni_prima_della_scadenza'), sc=sv('sensor.pgeimpianti_it_scadenza'), son=sv('sensor.sito_pge_online')==='online';
+    var mid=Object.keys(S.states).filter(function(id){return /^sensor\.info_pgeimpianti_it/.test(id)})[0], mok=mid?sv(mid)!=null:null;
+    var dok=gd==null||gd>30, wok=son&&mok!==false&&dok;
+    var sd=sc?new Date(sc):null, sdt=sd&&!isNaN(sd)?sd.toLocaleDateString('it-IT',{day:'numeric',month:'short',year:'numeric'}):'—';
+    var wp=!son?'Sito non raggiungibile':mok===false?'Mail non raggiungibile':!dok?'Dominio in scadenza':'Tutto online';
+    h+=B('b-nas b-web sp4 '+(wok?'ok':'ko'),'<div class="nhd">'+L('SITO E MAIL · PGEIMPIANTI.IT')+'<span class="npill '+(wok?'ok':'ko')+'">'+wp+'</span></div>'+
+      '<div class="nstats">'+[['Sito',son?'Online':'Offline'],['Mail',mok==null?'—':mok?'Online':'Offline'],['Dominio scade',sdt],['Giorni rimasti',gd!=null?Math.round(gd):'—'],['Rinnovo','Automatico']].map(function(x){return '<div><small>'+x[0]+'</small><b>'+x[1]+'</b></div>'}).join('')+'</div>')}
   // Deco
   DECOS.forEach(function(d){var p='_deco_', on=sv('binary_sensor.'+d[0]+p+'deco_online'); if(on==null&&!S.states['binary_sensor.'+d[0]+p+'deco_online']) return;
     var bh=sv('sensor.'+d[0]+p+'backhaul_type'), BH={wired:'via cavo',band5:'Wi‑Fi 5 GHz',band2_4:'Wi‑Fi 2,4 GHz'};
