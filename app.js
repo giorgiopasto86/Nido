@@ -1531,8 +1531,8 @@ function vNet(){
     h+=B('b-nas b-tm sp4 '+(bok||brun?'ok':'ko'),'<div class="nhd">'+L('BACKUP MAC · TIME MACHINE')+'<span class="npill '+(bok||brun?'ok':'ko')+'">'+bpill+'</span></div>'+
       '<div class="nstats">'+[['Ultimo backup',rel(bd)],['Stato',esc(bst)],['Ultimo contatto',bdc?rel(bdc):'—']].map(function(x){return '<div><small>'+x[0]+'</small><b>'+x[1]+'</b></div>'}).join('')+'</div>')}
   // Speed test v246
-  if(S.states['sensor.speedtest_scarica']){loadSpd(); var sdn=nv('sensor.speedtest_scarica'), sup=nv('sensor.speedtest_carica'), spg=nv('sensor.speedtest_ping'), sx=S.states['sensor.speedtest_scarica'], slt=sx&&sx.last_updated?new Date(sx.last_updated):null;
-    var dl=(SPD.d&&SPD.d['sensor.speedtest_scarica'])||[], avg=dl.length?dl.reduce(function(a,p){return a+p[1]},0)/dl.length:null, slow=sdn!=null&&avg!=null&&dl.length>=4&&sdn<avg*0.5;
+  if(S.states['sensor.speedtest_scarica']){loadSpd(); var sdn=nv('sensor.speedtest_scarica'), sup=nv('sensor.speedtest_carica'), spg=nv('sensor.speedtest_ping'), sx=S.states['sensor.speedtest_scarica'], slt=null;
+    var dl=(SPD.d&&SPD.d['sensor.speedtest_scarica'])||[], _slt=dl.length?(slt=new Date(dl[dl.length-1][0])):null, avg=dl.length?dl.reduce(function(a,p){return a+p[1]},0)/dl.length:null, slow=sdn!=null&&avg!=null&&dl.length>=4&&sdn<avg*0.5;
     h+=B('b-nas b-spd sp4 '+(sdn==null?'':slow?'ko':'ok'),'<div class="nhd">'+L('VELOCITÀ INTERNET · SPEED TEST')+'<span class="npill '+(slow?'ko':'ok')+'">'+(sdn==null?'In attesa della prima misura':slow?'Più lenta del solito':'Normale')+'</span></div>'+
       '<div class="nstats">'+[['Download',sdn!=null?Math.round(sdn)+' Mbit/s':'—'],['Upload',sup!=null?Math.round(sup)+' Mbit/s':'—'],['Ping',spg!=null?Math.round(spg)+' ms':'—'],['Media 7 giorni',avg!=null?Math.round(avg)+' Mbit/s':'—'],['Ultima misura',slt&&!isNaN(slt)?('0'+slt.getHours()).slice(-2)+':'+('0'+slt.getMinutes()).slice(-2):'—']].map(function(x){return '<div><small>'+x[0]+'</small><b>'+x[1]+'</b></div>'}).join('')+'</div>'+spdChart())}
   // Sito, mail e dominio Webador v244
