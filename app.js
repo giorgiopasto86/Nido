@@ -1736,7 +1736,7 @@ function vNet(){
     var np=!cs.logged_in?'Non collegato':!aok?'Abbonamento '+(SST[sst]||sst).toLowerCase():!cok?'Cloud scollegato':!rok?'Accesso da fuori spento':'Tutto attivo';
     h+=B('b-nas b-nc sp4 '+(nok?'ok':'ko'),'<div class="nhd">'+L('NABU CASA · ACCESSO DA FUORI')+'<span class="npill '+(nok?'ok':'ko')+'">'+np+'</span></div>'+
       '<div class="nstats">'+[['Cloud',cok?'Connesso':cs.cloud==='connecting'?'Si collega…':'Scollegato'],['Accesso da fuori',rok?'Attivo':'Spento'],['Abbonamento',SST[sst]||esc(sst)],['Rinnovo',rd?rd.toLocaleDateString('it-IT',{day:'numeric',month:'short',year:'numeric'}):'—'],['Giorni al rinnovo',rg!=null?rg:'—']].map(function(x){return '<div><small>'+x[0]+'</small><b>'+x[1]+'</b></div>'}).join('')+'</div>'+
-      (sb.human_description?'<div class="bs" style="margin-top:8px">'+esc(sb.human_description)+(aok?' · si rinnova da solo':'')+'</div>':''))}
+      (rd?'<div class="bs" style="margin-top:8px">'+(aok?'Si rinnova da solo il ':'Scade il ')+rd.toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric'})+'</div>':''))}
   // Sito, mail e dominio Webador v244
   if(S.states['sensor.pgeimpianti_it_scadenza']||S.states['sensor.sito_pge_online']){var gd=nv('sensor.pgeimpianti_it_giorni_prima_della_scadenza'), sc=sv('sensor.pgeimpianti_it_scadenza'), son=sv('sensor.sito_pge_online')==='online';
     var mid=Object.keys(S.states).filter(function(id){return /^sensor\.(imap_)?info_pgeimpianti_it/.test(id)})[0], mok=mid?sv(mid)!=null:null;
