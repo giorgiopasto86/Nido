@@ -1710,9 +1710,12 @@ function vNet(){
     var age=bd?(now-bd)/86400000:null, bok=age!=null&&age<3, brun=/In corso/.test(bst);
     var rel=function(d){if(!d||isNaN(d)) return 'mai'; var t=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2), y=new Date(now); y.setDate(y.getDate()-1);
       return d.toDateString()===now.toDateString()?'oggi alle '+t:d.toDateString()===y.toDateString()?'ieri alle '+t:Math.floor((now-d)/86400000)+' giorni fa'};
-    var bpill=brun?'Backup in corso':!bd?'Nessun backup ancora':bok?'Aggiornato':'Fermo da '+Math.floor(age)+' giorni';
-    h+=B('b-nas b-tm sp4 '+(bok||brun?'ok':'ko'),'<div class="nhd">'+L('BACKUP MAC · TIME MACHINE')+'<span class="npill '+(bok||brun?'ok':'ko')+'">'+bpill+'</span></div>'+
-      '<div class="nstats">'+[['Ultimo backup',rel(bd)],['Stato',esc(bst)],['Ultimo contatto',bdc?rel(bdc):'—']].map(function(x){return '<div><small>'+x[0]+'</small><b>'+x[1]+'</b></div>'}).join('')+'</div>')}
+    /*v325: esito chiaro. OK = ultimo backup da meno di 26 ore; da controllare = più di 26 ore; fermo = più di 3 giorni */
+    var bOK=age!=null&&age<26/24, bon=bdc&&(now-bdc)<75*6e4;
+    var bpill=brun?'Backup in corso':!bd?'Nessun backup ancora':bOK?'Backup OK':bok?'Da controllare':'Fermo da '+Math.floor(age)+' giorni';
+    var bnext=brun?'adesso':bon&&bd?(function(){var n=new Date(Math.max(bd.getTime()+36e5,now.getTime())); return 'verso le '+('0'+n.getHours()).slice(-2)+':'+('0'+n.getMinutes()).slice(-2)})():bon?'entro un\'ora':'quando il Mac è a casa';
+    h+=B('b-nas b-tm sp4 '+(bOK||brun?'ok':'ko'),'<div class="nhd">'+L('BACKUP MAC · TIME MACHINE')+'<span class="npill '+(bOK||brun?'ok':'ko')+'">'+bpill+'</span></div>'+
+      '<div class="nstats">'+[['Esito',brun?'In corso':bOK?'✓ OK':bd?'Da controllare':'—'],['Ultimo backup',rel(bd)],['Prossimo',bnext],['Stato',esc(bst)],['Mac collegato',bdc?(bon?'Sì · ':'No · ')+rel(bdc):'—']].map(function(x){return '<div><small>'+x[0]+'</small><b>'+x[1]+'</b></div>'}).join('')+'</div>')}
   // Speed test v246
   if(S.states['sensor.speedtest_scarica']){loadSpd(); var sdn=nv('sensor.speedtest_scarica'), sup=nv('sensor.speedtest_carica'), spg=nv('sensor.speedtest_ping'), sx=S.states['sensor.speedtest_scarica'], slt=null;
     var dl=(SPD.d&&SPD.d['sensor.speedtest_scarica'])||[], _slt=dl.length?(slt=new Date(dl[dl.length-1][0])):null, avg=dl.length?dl.reduce(function(a,p){return a+p[1]},0)/dl.length:null, slow=sdn!=null&&avg!=null&&dl.length>=4&&sdn<avg*0.5;
