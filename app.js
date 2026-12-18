@@ -1523,7 +1523,7 @@ function vNet(){
       '<div class="nstats">'+[['Batteria',nv('sensor.ups_carica_batterie'),'%'],['Carico',nv('sensor.ups_carico'),'%'],['Autonomia',rt!=null?Math.round(rt/60):null,' min'],['Ingresso',nv('sensor.ups_tensione_di_ingresso'),' V'],['Uscita',nv('sensor.ups_tensione_di_uscita'),' V']].map(function(x){return '<div><small>'+x[0]+'</small><b>'+(x[1]!=null?Math.round(x[1])+x[2]:'—')+'</b></div>'}).join('')+'</div>')}
   // Backup Mac (Time Machine sul NAS) v242
   if(S.states['input_datetime.mac_backup_ultimo']){var bu=sv('input_datetime.mac_backup_ultimo'), bc=sv('input_datetime.mac_backup_contatto'), bst=sv('input_text.mac_backup_stato')||'—';
-    var bd=bu?new Date(bu.replace(' ','T')):null, bdc=bc?new Date(bc.replace(' ','T')):null, now=new Date();
+    var bd=bu&&!/^(19|20[01])/.test(bu)?new Date(bu.replace(' ','T')):null, bdc=bc?new Date(bc.replace(' ','T')):null, now=new Date();
     var age=bd?(now-bd)/86400000:null, bok=age!=null&&age<3, brun=/In corso/.test(bst);
     var rel=function(d){if(!d||isNaN(d)) return 'mai'; var t=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2), y=new Date(now); y.setDate(y.getDate()-1);
       return d.toDateString()===now.toDateString()?'oggi alle '+t:d.toDateString()===y.toDateString()?'ieri alle '+t:Math.floor((now-d)/86400000)+' giorni fa'};
