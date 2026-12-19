@@ -2318,3 +2318,12 @@ html[data-mode=dark] .ostrip{background:#1d3326}html[data-mode=dark] .olr{backgr
 @media(max-width:699px){.b-tm .nstats div:nth-child(n+4){display:none}}
 
 /*v326 copia NAS su disco USB: pillola grigia in attesa del disco*/.npill.wt{background:#ececef;color:#6b6b70}html[data-mode=dark] .npill.wt{background:#2c2c2e;color:#a1a1a6}
+/*v327 speed test: valori sul grafico (stessa altezza 120 px)*/
+.spdw{position:relative;height:120px;margin-top:8px}
+.spdw .spdc{position:absolute;inset:0;width:100%;height:120px;display:block}
+.spdd{position:absolute;width:5px;height:5px;margin:-2.5px 0 0 -2.5px;border-radius:50%;background:#34c759;box-shadow:0 0 0 1.5px #fff}.spdd.up{background:#0a84ff}
+.spdl{position:absolute;transform:translateX(-50%);font-size:10px;line-height:12px;font-weight:600;color:#248a3d;white-space:nowrap;pointer-events:none;font-variant-numeric:tabular-nums}
+.spdl.up{color:#0a6fd6}.spdl.low{color:#d70015}.spdl.last{font-size:11px;font-weight:700}
+.spdt{position:absolute;bottom:0;transform:translateX(-50%);font-size:9.5px;line-height:12px;color:#86868b;white-space:nowrap}
+html[data-mode=dark] .spdd{box-shadow:0 0 0 1.5px #1c1c1e}html[data-mode=dark] .spdl{color:#30d158}html[data-mode=dark] .spdl.up{color:#409cff}html[data-mode=dark] .spdl.low{color:#ff453a}
+.spdl,.spdt{text-shadow:0 0 3px #fff,0 0 2px #fff,0 0 1px #fff}html[data-mode=dark] .spdl,html[data-mode=dark] .spdt{text-shadow:0 0 3px #1c1c1e,0 0 2px #1c1c1e,0 0 1px #1c1c1e}
