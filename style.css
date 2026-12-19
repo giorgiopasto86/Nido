@@ -2335,3 +2335,7 @@ html[data-mode=dark] .spdd{box-shadow:0 0 0 1.5px #1c1c1e}html[data-mode=dark] .
 .sbc span{font-size:9px;line-height:12px;color:#86868b;white-space:nowrap}
 @media(max-width:699px){.sbc:nth-last-child(n+9){display:none}}
 html[data-mode=dark] .sbc b{color:#30d158}html[data-mode=dark] .sbc b.low{color:#ff453a}
+/*v329 Internet consumato: 4 caselle (oggi, settimana, mese, totale), stessa altezza*/
+.ngb.ngb4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.ngb.ngb4 small{white-space:nowrap}.ngb.ngb4 div{overflow:hidden}.bx .ngb.ngb4 b{white-space:nowrap}
+@media(max-width:699px){.ngb.ngb4{gap:6px}.ngb.ngb4 div{padding:10px 8px}.bx .ngb.ngb4 b{font-size:16px;line-height:21px;margin-top:2px}}

@@ -1690,7 +1690,7 @@ function vNet(){
   if(anyD){var dn=0, up=0; DECOS.forEach(function(d){dn+=nv('sensor.'+d[0]+'_deco_'+d[0]+'_down')||0; up+=nv('sensor.'+d[0]+'_deco_'+d[0]+'_up')||0});
     h+=B('b-inet sp2 '+(inet?'ok':'ko'),L('INTERNET')+'<b>'+(inet?'Online':'Offline')+'</b><span class="bs">↓ '+kbs(dn)+' · ↑ '+kbs(up)+'</span>');
     h+=B('b-cl sp2',L('DISPOSITIVI COLLEGATI')+'<b>'+cl+'</b><span class="bs">'+DECOS.map(function(d){var c=nv('sensor.'+d[0]+'_deco_connected_clients'); return c!=null?d[1]+' '+c:null}).filter(Boolean).join(' · ')+'</span>','data-act="netcl"')}
-  if(S.states[NETGB_ID]) h+=B('b-gb sp4',L('INTERNET CONSUMATO')+'<div class="ngb">'+[['Oggi','day'],['Questo mese','month'],['Quest\'anno','year']].map(function(x){var v=NETGB[x[1]]; return '<div><small>'+x[0]+'</small><b>'+(v!=null?gbTxt(v):'…')+'</b></div>'}).join('')+'</div>');
+  if(S.states[NETGB_ID]) h+=B('b-gb sp4',L('INTERNET CONSUMATO')+'<div class="ngb ngb4">'+[['Oggi','day'],['Settimana','week'],['Mese','month'],['Totale','tot']].map(function(x){var v=x[1]==='tot'?nv(NETGB_ID):NETGB[x[1]]; /*v329 oggi/settimana/mese/totale (Giorgio); totale = contatore del Deco principale*/ return '<div><small>'+x[0]+'</small><b>'+(v!=null?gbTxt(v):'…')+'</b></div>'}).join('')+'</div>');
   // NAS
   if(hasNas){var tot=nv(NAS+'pool_1_volume_1_total_size_raw'), usd=nv(NAS+'pool_1_volume_1_used_size_raw'), pc=tot?Math.round(usd/tot*100):null, ok=/^normal$/i.test(nst||'');
     h+=B('b-nas sp4 '+(ok?'ok':'ko'),'<div class="nhd">'+L('NAS · '+esc(sv(NAS+'nas_model')||'UGREEN'))+'<span class="npill '+(ok?'ok':'ko')+'">'+(ok?'Funziona normalmente':esc(itOk(nst)))+'</span></div>'+
@@ -1803,7 +1803,7 @@ function spdChart(){var d=SPD.d; if(!d) return '<div class="bs">Carico il grafic
   var cols=dn.map(function(p,i){var u=ua(p[0]), low=p[1]<110, hd=Math.max(2,p[1]/mx*78), hu=u!=null?Math.max(2,Math.min(u,mx)/mx*78):0;
     return '<div class="sbc'+(i===dn.length-1?' last':'')+'" title="'+hm(p[0])+' · ↓ '+Math.round(p[1])+(u!=null?' ↑ '+Math.round(u):'')+' Mbit/s"><b'+(low?' class="low"':'')+'>'+Math.round(p[1])+'</b><div class="sbb"><i class="d'+(low?' low':'')+'" style="height:'+hd.toFixed(1)+'px"></i><i class="u" style="height:'+hu.toFixed(1)+'px"></i></div><span>'+hm(p[0])+'</span></div>'}).join('');
   return '<div class="sbA">'+cols+'</div><div class="bs"><span style="color:#34c759">■ Download</span> · <span style="color:#0a84ff">■ Upload</span> · Mbit/s · rosso = sotto 110</div>'}
-function loadNetGB(){['day','month','year'].forEach(function(p){send({type:'recorder/statistic_during_period',statistic_id:NETGB_ID,calendar:{period:p},types:['change']}).then(function(r){NETGB[p]=r&&r.change!=null?Math.max(0,r.change):null; schedule()}).catch(function(){})})}
+function loadNetGB(){['day','week','month','year'].forEach(function(p){send({type:'recorder/statistic_during_period',statistic_id:NETGB_ID,calendar:{period:p},types:['change']}).then(function(r){NETGB[p]=r&&r.change!=null?Math.max(0,r.change):null; schedule()}).catch(function(){})})}
 function isMacD(){var u=navigator.userAgent||''; return /Macintosh/.test(u)&&!(navigator.maxTouchPoints>1)}
 if(isIpad()||isMacD()) document.documentElement.classList.add('ipad'); if(isMacD()) document.documentElement.classList.add('mac');
 /*CLOCK+DOORS+REM v144*/
