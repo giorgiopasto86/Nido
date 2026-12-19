@@ -2316,3 +2316,5 @@ html[data-mode=dark] .ostrip{background:#1d3326}html[data-mode=dark] .olr{backgr
 
 /*v325 backup Mac: su iPhone solo 3 caselle, card alta come prima*/
 @media(max-width:699px){.b-tm .nstats div:nth-child(n+4){display:none}}
+
+/*v326 copia NAS su disco USB: pillola grigia in attesa del disco*/.npill.wt{background:#ececef;color:#6b6b70}html[data-mode=dark] .npill.wt{background:#2c2c2e;color:#a1a1a6}
