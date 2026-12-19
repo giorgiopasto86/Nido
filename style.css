@@ -2339,3 +2339,15 @@ html[data-mode=dark] .sbc b{color:#30d158}html[data-mode=dark] .sbc b.low{color:
 .ngb.ngb4{grid-template-columns:repeat(4,minmax(0,1fr))}
 .ngb.ngb4 small{white-space:nowrap}.ngb.ngb4 div{overflow:hidden}.bx .ngb.ngb4 b{white-space:nowrap}
 @media(max-width:699px){.ngb.ngb4{gap:6px}.ngb.ngb4 div{padding:10px 8px}.bx .ngb.ngb4 b{font-size:16px;line-height:21px;margin-top:2px}}
+/*v330 pacchetto SIM 300 GB (card nuova, pagina Rete)*/
+.pkt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.pkt div{background:#f4f4f6;border-radius:12px;padding:7px 10px;min-width:0}.pkt small{display:block;font-size:10px;color:#86868b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bx .pkt b{display:block;font-size:17px;margin-top:2px;white-space:nowrap}
+.pkbar{height:10px;border-radius:5px;background:#e9e9ee;margin:10px 0 4px;overflow:hidden}.pkbar i{display:block;height:100%;border-radius:5px;background:#34c759}
+.b-pkg.warn .pkbar i{background:#ff9f0a}.b-pkg.ko .pkbar i{background:#ff3b30}
+.pkd{position:relative;display:flex;gap:3px;height:72px;align-items:flex-end;margin-top:4px}
+.pkd:after{content:'';position:absolute;left:0;right:0;bottom:calc(14px + var(--ev));border-top:1px dashed rgba(255,59,48,.5);pointer-events:none}
+.pkc{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center}.pkc b{font-size:9px;line-height:11px;height:11px;font-weight:700;color:#3a3a3c;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pkb{height:46px;display:flex;align-items:flex-end;width:100%;justify-content:center}.pkb i{width:min(14px,80%);border-radius:3px 3px 1px 1px;background:#34c759}.pkb i.hi{background:#ff9f0a}
+.pkc span{font-size:9px;line-height:12px;height:12px;color:#86868b}.pkc.now span{color:#1d1d1f;font-weight:700}.pkc.fut .pkb{background:repeating-linear-gradient(0deg,transparent 0 5px,rgba(0,0,0,.04) 5px 6px);border-radius:3px}
+@media(max-width:699px){.bx .pkt b{font-size:14px}.pkt{gap:6px}.pkt div{padding:7px 8px}.pkc b{font-size:7.5px}}
+html[data-mode=dark] .pkt div{background:#232327}html[data-mode=dark] .pkbar{background:#2c2c2e}html[data-mode=dark] .pkc b{color:#e5e5ea}html[data-mode=dark] .pkc.now span{color:#f5f5f7}

@@ -1691,6 +1691,7 @@ function vNet(){
     h+=B('b-inet sp2 '+(inet?'ok':'ko'),L('INTERNET')+'<b>'+(inet?'Online':'Offline')+'</b><span class="bs">↓ '+kbs(dn)+' · ↑ '+kbs(up)+'</span>');
     h+=B('b-cl sp2',L('DISPOSITIVI COLLEGATI')+'<b>'+cl+'</b><span class="bs">'+DECOS.map(function(d){var c=nv('sensor.'+d[0]+'_deco_connected_clients'); return c!=null?d[1]+' '+c:null}).filter(Boolean).join(' · ')+'</span>','data-act="netcl"')}
   if(S.states[NETGB_ID]) h+=B('b-gb sp4',L('INTERNET CONSUMATO')+'<div class="ngb ngb4">'+[['Oggi','day'],['Settimana','week'],['Mese','month'],['Totale','tot']].map(function(x){var v=x[1]==='tot'?nv(NETGB_ID):NETGB[x[1]]; /*v329 oggi/settimana/mese/totale (Giorgio); totale = contatore del Deco principale*/ return '<div><small>'+x[0]+'</small><b>'+(v!=null?gbTxt(v):'…')+'</b></div>'}).join('')+'</div>');
+  if(S.states[NETGB_ID]) h+=pkgCard(B,L); /*v330*/
   // NAS
   if(hasNas){var tot=nv(NAS+'pool_1_volume_1_total_size_raw'), usd=nv(NAS+'pool_1_volume_1_used_size_raw'), pc=tot?Math.round(usd/tot*100):null, ok=/^normal$/i.test(nst||'');
     h+=B('b-nas sp4 '+(ok?'ok':'ko'),'<div class="nhd">'+L('NAS · '+esc(sv(NAS+'nas_model')||'UGREEN'))+'<span class="npill '+(ok?'ok':'ko')+'">'+(ok?'Funziona normalmente':esc(itOk(nst)))+'</span></div>'+
@@ -1803,6 +1804,26 @@ function spdChart(){var d=SPD.d; if(!d) return '<div class="bs">Carico il grafic
   var cols=dn.map(function(p,i){var u=ua(p[0]), low=p[1]<110, hd=Math.max(2,p[1]/mx*78), hu=u!=null?Math.max(2,Math.min(u,mx)/mx*78):0;
     return '<div class="sbc'+(i===dn.length-1?' last':'')+'" title="'+hm(p[0])+' · ↓ '+Math.round(p[1])+(u!=null?' ↑ '+Math.round(u):'')+' Mbit/s"><b'+(low?' class="low"':'')+'>'+Math.round(p[1])+'</b><div class="sbb"><i class="d'+(low?' low':'')+'" style="height:'+hd.toFixed(1)+'px"></i><i class="u" style="height:'+hu.toFixed(1)+'px"></i></div><span>'+hm(p[0])+'</span></div>'}).join('');
   return '<div class="sbA">'+cols+'</div><div class="bs"><span style="color:#34c759">■ Download</span> · <span style="color:#0a84ff">■ Upload</span> · Mbit/s · rosso = sotto 110</div>'}
+/*PACCHETTO SIM v330: 300 GB attivati da Giorgio il 19/12/2026 ~18:55, validi fino al 04/01/2027. Contatore = NETGB_ID (KiB); K0 = valore all'attivazione. GB decimali come l'operatore.*/
+var PKG={gb:300,t0:Date.parse('2026-12-19T17:54:00Z'),k0:642086541,end:new Date(2027,0,4,23,59,59).getTime(),h:null,ht:0};
+function pkgGB(kib){return kib*1024/1e9}
+function loadPkg(){if(Date.now()>PKG.end+864e5||Date.now()-PKG.ht<3e5) return; PKG.ht=Date.now(); send({type:'recorder/statistics_during_period',start_time:new Date(PKG.t0-36e5).toISOString(),period:'hour',statistic_ids:[NETGB_ID],types:['change','sum']}).then(function(r){var a=(r&&r[NETGB_ID])||[]; PKG.h=a.map(function(p){return [typeof p.start==='number'?p.start:Date.parse(p.start),Math.max(0,p.change||0)]}).filter(function(p){return p[0]+36e5>PKG.t0}); schedule()}).catch(function(){})}
+function pkgCard(B,L){if(Date.now()>PKG.end+864e5) return ''; loadPkg();
+  var live=nv(NETGB_ID), last=null; try{last=+localStorage.getItem('nido_pkg_last')||null}catch(_){}
+  if(live!=null&&live>=PKG.k0){last=live; try{localStorage.setItem('nido_pkg_last',live)}catch(_){}}
+  var sumH=(PKG.h||[]).reduce(function(s,p){return s+(p[0]<PKG.t0?p[1]*Math.max(0,(p[0]+36e5-PKG.t0)/36e5):p[1])},0);
+  var usedK=Math.max(last!=null?last-PKG.k0:0,sumH), used=pkgGB(usedK), left=Math.max(0,PKG.gb-used), pct=Math.min(100,used/PKG.gb*100);
+  var now=Date.now(), dleft=Math.max(0,Math.ceil((PKG.end-now)/864e5)), perDay=dleft?left/dleft:0, st=pct>=90||left<perDay?'ko':(used/PKG.gb>(now-PKG.t0)/(PKG.end-PKG.t0)+0.1?'warn':'ok');
+  var d0=new Date(PKG.t0); d0.setHours(0,0,0,0); var days=[], dd=new Date(d0); while(dd.getTime()<=PKG.end){days.push(dd.getTime()); dd.setDate(dd.getDate()+1)}
+  var per={}; (PKG.h||[]).forEach(function(p){var k=new Date(p[0]); k.setHours(0,0,0,0); per[k.getTime()]=(per[k.getTime()]||0)+pkgGB(p[0]<PKG.t0?p[1]*Math.max(0,(p[0]+36e5-PKG.t0)/36e5):p[1])});
+  var today=new Date(); today.setHours(0,0,0,0); var tk=today.getTime(); if(PKG.h){var oth=0; Object.keys(per).forEach(function(k){if(+k!==tk) oth+=per[k]}); per[tk]=Math.max(per[tk]||0,used-oth)}
+  var even=PKG.gb/((PKG.end-PKG.t0)/864e5), mx=Math.max.apply(null,days.map(function(k){return per[k]||0}).concat([even*1.6]));
+  var bars=days.map(function(k){var v=per[k], fut=k>tk, d=new Date(k), hgt=v!=null?Math.max(2,v/mx*44):0;
+    return '<div class="pkc'+(k===tk?' now':'')+(fut?' fut':'')+'"><b>'+(v!=null&&!fut?(v>=10?Math.round(v):fmt(Math.round(v*10)/10)):'')+'</b><div class="pkb"><i class="'+(v>even*1.5?'hi':'')+'" style="height:'+hgt.toFixed(1)+'px"></i></div><span>'+d.getDate()+'</span></div>'}).join('');
+  return B('b-pkg sp4 '+st,'<div class="nhd">'+L('PACCHETTO INTERNET · '+PKG.gb+' GB FINO AL 4 GENNAIO')+'<span class="npill '+(st==='ok'?'ok':'ko')+'">'+(dleft?'Mancano '+dleft+(dleft>1?' giorni':' giorno'):'Ultimo giorno')+'</span></div>'+
+    '<div class="pkt"><div><small>Usati</small><b>'+fmt(Math.round(used*10)/10)+' GB</b></div><div><small>Restano</small><b>'+fmt(Math.round(left*10)/10)+' GB</b></div><div><small>Al giorno puoi usare</small><b>'+(dleft?'~'+fmt(Math.round(perDay*10)/10)+' GB':'—')+'</b></div></div>'+
+    '<div class="pkbar"><i style="width:'+pct.toFixed(1)+'%"></i></div>'+
+    '<div class="pkd" style="--ev:'+(even/mx*44).toFixed(1)+'px">'+bars+'</div><div class="bs">GB usati ogni giorno · linea = '+fmt(Math.round(even*10)/10)+' GB al giorno per arrivare giusti al 4/1'+(live==null?' · Deco non raggiungibile: ultimo dato '+(last!=null?'salvato':'—'):'')+'</div>')}
 function loadNetGB(){['day','week','month','year'].forEach(function(p){send({type:'recorder/statistic_during_period',statistic_id:NETGB_ID,calendar:{period:p},types:['change']}).then(function(r){NETGB[p]=r&&r.change!=null?Math.max(0,r.change):null; schedule()}).catch(function(){})})}
 function isMacD(){var u=navigator.userAgent||''; return /Macintosh/.test(u)&&!(navigator.maxTouchPoints>1)}
 if(isIpad()||isMacD()) document.documentElement.classList.add('ipad'); if(isMacD()) document.documentElement.classList.add('mac');
