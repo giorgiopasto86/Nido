@@ -1673,7 +1673,7 @@ function vHome(){
 /*NET rete: NAS UGREEN + Deco (v134)*/
 P.wifi='<path d="M2 8.8a15 15 0 0 1 20 0M5 12.6a10 10 0 0 1 14 0M8.5 16.3a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1"/>';
 P.nas='<rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M4 9h16M4 15h16"/><circle cx="16" cy="6" r=".6"/><circle cx="16" cy="12" r=".6"/><circle cx="16" cy="18" r=".6"/>';
-function netIds(){return Object.keys(S.reg||{}).filter(function(id){return /^sensor\.ups_/.test(id)||/^input_(text|datetime)\.mac_backup_/.test(id)||/^sensor\.speedtest_/.test(id)||/^sensor\.(pgeimpianti_it_|sito_pge_online|(imap_)?info_pgeimpianti_it)/.test(id)||/^(sensor|binary_sensor|button|select|update)\.(ugreen_nas_|(family_room|study_room|garage)_deco_)|^device_tracker\.(family_room|study_room|garage)_deco/.test(id)})}
+function netIds(){return Object.keys(S.reg||{}).filter(function(id){return /^sensor\.ups_/.test(id)||/^input_(text|datetime)\.mac_backup_/.test(id)||/^sensor\.speedtest_/.test(id)||/^binary_sensor\.(1_1_1_1|8_8_8_8|192_168_1_1)$/.test(id)||/^sensor\.(pgeimpianti_it_|sito_pge_online|(imap_)?info_pgeimpianti_it)/.test(id)||/^(sensor|binary_sensor|button|select|update)\.(ugreen_nas_|(family_room|study_room|garage)_deco_)|^device_tracker\.(family_room|study_room|garage)_deco/.test(id)}).concat(['sensor.nido_disco_usb'])} /*v326 scritto via REST, non è nel registro*/
 var NAS='sensor.ugreen_nas_', DECOS=[['study_room','Studio','principale'],['family_room','Soggiorno',''],['garage','Garage','']];
 function sv(id){var x=S.states[id]; return x&&!/unavailable|unknown/.test(x.state)?x.state:null}
 function nv(id){var v=sv(id); v=v==null?null:parseFloat(v); return isNaN(v)?null:v}
@@ -1710,14 +1710,47 @@ function vNet(){
     var age=bd?(now-bd)/86400000:null, bok=age!=null&&age<3, brun=/In corso/.test(bst);
     var rel=function(d){if(!d||isNaN(d)) return 'mai'; var t=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2), y=new Date(now); y.setDate(y.getDate()-1);
       return d.toDateString()===now.toDateString()?'oggi alle '+t:d.toDateString()===y.toDateString()?'ieri alle '+t:Math.floor((now-d)/86400000)+' giorni fa'};
-    var bpill=brun?'Backup in corso':!bd?'Nessun backup ancora':bok?'Aggiornato':'Fermo da '+Math.floor(age)+' giorni';
-    h+=B('b-nas b-tm sp4 '+(bok||brun?'ok':'ko'),'<div class="nhd">'+L('BACKUP MAC · TIME MACHINE')+'<span class="npill '+(bok||brun?'ok':'ko')+'">'+bpill+'</span></div>'+
-      '<div class="nstats">'+[['Ultimo backup',rel(bd)],['Stato',esc(bst)],['Ultimo contatto',bdc?rel(bdc):'—']].map(function(x){return '<div><small>'+x[0]+'</small><b>'+x[1]+'</b></div>'}).join('')+'</div>')}
+    /*v325: esito chiaro. OK = ultimo backup da meno di 26 ore; da controllare = più di 26 ore; fermo = più di 3 giorni */
+    var bOK=age!=null&&age<26/24, bon=bdc&&(now-bdc)<75*6e4;
+    var bpill=brun?'Backup in corso':!bd?'Nessun backup ancora':bOK?'Backup OK':bok?'Da controllare':'Fermo da '+Math.floor(age)+' giorni';
+    var bnext=brun?'adesso':bon&&bd?(function(){var n=new Date(Math.max(bd.getTime()+36e5,now.getTime())); return 'verso le '+('0'+n.getHours()).slice(-2)+':'+('0'+n.getMinutes()).slice(-2)})():bon?'entro un\'ora':'quando il Mac è a casa';
+    h+=B('b-nas b-tm sp4 '+(bOK||brun?'ok':'ko'),'<div class="nhd">'+L('BACKUP MAC · TIME MACHINE')+'<span class="npill '+(bOK||brun?'ok':'ko')+'">'+bpill+'</span></div>'+
+      '<div class="nstats">'+[['Esito',brun?'In corso':bOK?'✓ OK':bd?'Da controllare':'—'],['Ultimo backup',rel(bd)],['Prossimo',bnext],['Stato',esc(bst)],['Mac collegato',bdc?(bon?'Sì · ':'No · ')+rel(bdc):'—']].map(function(x){return '<div><small>'+x[0]+'</small><b>'+x[1]+'</b></div>'}).join('')+'</div>')}
+  // Copia NAS su disco USB v326 (Seagate Expansion 2 TB in arrivo). Collegato = l'integrazione UGREEN vede un disco USB (sensor.ugreen_nas_usb_device_N_*). Ultimo backup e spazio arrivano in sensor.nido_disco_usb (stato = data ultimo backup, attributi liberi/totali in byte, esito, versioni) quando la copia notturna sarà impostata.
+  (function(){var uid=Object.keys(S.states).filter(function(id){return /^sensor\.ugreen_nas_usb_device_\d+_(model|vendor|type)$/.test(id)}), ug=uid.map(function(id){return (sv(id)||'')}).join(' '), con=/seagate|expansion|disk|storage|mass/i.test(ug);
+    var ux=S.states['sensor.nido_disco_usb'], ua=ux?ux.attributes||{}:{}, ul=ux&&sv('sensor.nido_disco_usb')?new Date(ux.state):null; if(ul&&isNaN(ul)) ul=null;
+    var now=new Date(), uage=ul?(now-ul)/36e5:null, ufree=ua.liberi!=null?+ua.liberi:null, utot=ua.totali!=null?+ua.totali:null, upc=ufree!=null&&utot?ufree/utot*100:null, uerr=ua.esito&&!/^ok$/i.test(ua.esito);
+    var set=!!ux, uok=con&&set&&uage!=null&&uage<26&&!uerr&&(upc==null||upc>=10), wait=!con&&!set;
+    var rel=function(d){if(!d) return 'mai'; var t=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2), y=new Date(now); y.setDate(y.getDate()-1); return d.toDateString()===now.toDateString()?'oggi alle '+t:d.toDateString()===y.toDateString()?'ieri alle '+t:Math.floor((now-d)/864e5)+' giorni fa'};
+    var up=!con?(set?'Disco scollegato':'Disco non collegato'):!set?'Collegato · copia da impostare':uerr?'Ultima copia non riuscita':uage==null?'Nessuna copia ancora':uage>=26?'Copia ferma da '+(uage<48?Math.round(uage)+' ore':Math.floor(uage/24)+' giorni'):upc!=null&&upc<10?'Disco quasi pieno':'Copia OK';
+    var nu=nv(NAS+'pool_1_volume_1_used_size_raw');
+    h+=B('b-nas b-usb sp4 '+(wait?'':uok?'ok':'ko'),'<div class="nhd">'+L('COPIA NAS · DISCO USB')+'<span class="npill '+(wait?'wt':uok?'ok':'ko')+'">'+up+'</span></div>'+
+      '<div class="nstats">'+[['Disco',con?esc((ug.match(/seagate[^ ]*|expansion/i)||['Collegato'])[0]):'Non collegato'],['Ultima copia',set?rel(ul):'—'],['Spazio libero',ufree!=null?gbs(ufree)+(upc!=null?' · '+Math.round(upc)+'%':''):'—'],['Da copiare',nu!=null?gbs(nu):'—'],['Versioni',ua.versioni!=null?esc(String(ua.versioni)):'—']].map(function(x){return '<div><small>'+x[0]+'</small><b>'+x[1]+'</b></div>'}).join('')+'</div>'+
+      (wait?'<div class="bs" style="margin-top:8px">Seagate Expansion 2 TB in arrivo: quando lo colleghi al NAS imposto la copia di ogni notte.</div>':''))})();
   // Speed test v246
   if(S.states['sensor.speedtest_scarica']){loadSpd(); var sdn=nv('sensor.speedtest_scarica'), sup=nv('sensor.speedtest_carica'), spg=nv('sensor.speedtest_ping'), sx=S.states['sensor.speedtest_scarica'], slt=null;
     var dl=(SPD.d&&SPD.d['sensor.speedtest_scarica'])||[], _slt=dl.length?(slt=new Date(dl[dl.length-1][0])):null, avg=dl.length?dl.reduce(function(a,p){return a+p[1]},0)/dl.length:null, slow=sdn!=null&&avg!=null&&dl.length>=4&&sdn<avg*0.5;
     h+=B('b-nas b-spd sp4 '+(sdn==null?'':slow?'ko':'ok'),'<div class="nhd">'+L('VELOCITÀ INTERNET · SPEED TEST')+'<span class="npill '+(slow?'ko':'ok')+'">'+(sdn==null?'In attesa della prima misura':slow?'Più lenta del solito':'Normale')+'</span></div>'+
       '<div class="nstats">'+[['Download',sdn!=null?Math.round(sdn)+' Mbit/s':'—'],['Upload',sup!=null?Math.round(sup)+' Mbit/s':'—'],['Ping',spg!=null?Math.round(spg)+' ms':'—'],['Media 7 giorni',avg!=null?Math.round(avg)+' Mbit/s':'—'],['Ultima misura',slt&&!isNaN(slt)?('0'+slt.getHours()).slice(-2)+':'+('0'+slt.getMinutes()).slice(-2):'—']].map(function(x){return '<div><small>'+x[0]+'</small><b>'+x[1]+'</b></div>'}).join('')+'</div>'+spdChart())}
+  // Internet caduto v322
+  if(S.states['binary_sensor.1_1_1_1']){loadOut(); var oo=outList(), od=OUT.d!=null, nowDown=sv('binary_sensor.1_1_1_1')==='off'&&sv('binary_sensor.8_8_8_8')==='off', w7=Date.now()-7*864e5;
+    var o7=oo.filter(function(o){return o[1]>w7}), m7=o7.reduce(function(a,o){return a+(o[1]-Math.max(o[0],w7))},0)/6e4, last=oo[oo.length-1];
+    var hm=function(t){var d=new Date(t); return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}, dmin=function(m){m=Math.max(1,Math.round(m)); return m<60?m+' min':Math.floor(m/60)+' h '+(m%60?m%60+' min':'')};
+    var dd=function(t){var d=new Date(t), n=new Date(), y=new Date(); y.setDate(y.getDate()-1); return d.toDateString()===n.toDateString()?'oggi':d.toDateString()===y.toDateString()?'ieri':d.toLocaleDateString('it-IT',{weekday:'short',day:'numeric',month:'short'})};
+    var since=last?(Date.now()-last[1])/864e5:null, opill=nowDown?'Internet assente adesso':!od?'Carico lo storico…':!o7.length?'Nessuna caduta in 7 giorni':o7.length+(o7.length>1?' cadute':' caduta')+' in 7 giorni';
+    var strip=''; o7.forEach(function(o){var a=Math.max(o[0],w7), l=(a-w7)/(7*864e5)*100, wd=Math.max(.6,(o[1]-a)/(7*864e5)*100); strip+='<i style="left:'+l.toFixed(2)+'%;width:'+wd.toFixed(2)+'%"></i>'});
+    var lst=oo.slice(-4).reverse().map(function(o){return '<div class="olr"><b>'+dd(o[0])+' · '+hm(o[0])+' → '+(o[3]?'adesso':hm(o[1]))+'</b><span>'+dmin((o[1]-o[0])/6e4)+' · '+(o[2]?'anche il router spento (corrente o router)':'linea del gestore')+'</span></div>'}).join('');
+    h+=B('b-nas b-out sp4 '+(nowDown||o7.length?'ko':'ok'),'<div class="nhd">'+L('INTERNET CADUTO · STORICO')+'<span class="npill '+(nowDown||o7.length?'ko':'ok')+'">'+opill+'</span></div>'+
+      '<div class="nstats">'+[['Adesso',nowDown?'Offline':'Online'],['Cadute 7 giorni',od?o7.length:'—'],['Offline 7 giorni',od?(o7.length?dmin(m7):'0 min'):'—'],['Ultima caduta',last?(dd(last[0]).length<6?dd(last[0]):new Date(last[0]).toLocaleDateString('it-IT',{day:'numeric',month:'short'}))+' '+hm(last[0]):od?'nessuna':'—'],['Online da',nowDown?'—':since!=null?(since>=1?Math.floor(since)+' giorni':dmin(since*1440)):od?'oltre '+OUT.days+' giorni':'—']].map(function(x){return '<div><small>'+x[0]+'</small><b>'+x[1]+'</b></div>'}).join('')+'</div>'+
+      '<div class="ostrip">'+strip+'</div><div class="bs">Ultimi 7 giorni · in rosso quando internet mancava</div>'+(lst?'<div class="olst">'+lst+'</div>':''))}
+  // Nabu Casa v323
+  loadCloud(); if(CLD.st){var cs=CLD.st, sb=CLD.sub||{}, sst=(sb.subscription&&sb.subscription.status)||(cs.active_subscription?'active':'unknown'), rd=sb.plan_renewal_date?new Date(sb.plan_renewal_date*1000):null, rg=rd?Math.ceil((rd-Date.now())/864e5):null;
+    var cok=cs.cloud==='connected', rok=!!cs.remote_connected, aok=sst==='active'||sst==='trialing', nok=cok&&rok&&aok;
+    var SST={active:'Attivo',trialing:'In prova',canceled:'Disdetto',expired:'Scaduto',unknown:'—'};
+    var np=!cs.logged_in?'Non collegato':!aok?'Abbonamento '+(SST[sst]||sst).toLowerCase():!cok?'Cloud scollegato':!rok?'Accesso da fuori spento':'Tutto attivo';
+    h+=B('b-nas b-nc sp4 '+(nok?'ok':'ko'),'<div class="nhd">'+L('NABU CASA · ACCESSO DA FUORI')+'<span class="npill '+(nok?'ok':'ko')+'">'+np+'</span></div>'+
+      '<div class="nstats">'+[['Cloud',cok?'Connesso':cs.cloud==='connecting'?'Si collega…':'Scollegato'],['Accesso da fuori',rok?'Attivo':'Spento'],['Abbonamento',SST[sst]||esc(sst)],['Rinnovo',rd?rd.toLocaleDateString('it-IT',{day:'numeric',month:'short',year:'numeric'}):'—'],['Giorni al rinnovo',rg!=null?rg:'—']].map(function(x){return '<div><small>'+x[0]+'</small><b>'+x[1]+'</b></div>'}).join('')+'</div>'+
+      (rd?'<div class="bs" style="margin-top:8px">'+(aok?'Si rinnova da solo il ':'Scade il ')+rd.toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric'})+'</div>':''))}
   // Sito, mail e dominio Webador v244
   if(S.states['sensor.pgeimpianti_it_scadenza']||S.states['sensor.sito_pge_online']){var gd=nv('sensor.pgeimpianti_it_giorni_prima_della_scadenza'), sc=sv('sensor.pgeimpianti_it_scadenza'), son=sv('sensor.sito_pge_online')==='online';
     var mid=Object.keys(S.states).filter(function(id){return /^sensor\.(imap_)?info_pgeimpianti_it/.test(id)})[0], mok=mid?sv(mid)!=null:null;
@@ -1745,6 +1778,22 @@ document.addEventListener('click',function(e){var el=e.target.closest('[data-act
     S.confirm=function(){call('button','press',{entity_id:'button.ugreen_nas_power_action_'+b}).then(function(){toast(b==='reboot'?'Riavvio del NAS inviato':'Spegnimento del NAS inviato')})}; openSheet('confirm',{title:T[0],text:T[1],ok:T[2]})}});
 var NETGB_ID='sensor.study_room_deco_mobile_data_usage', NETGB={};
 function gbTxt(kib){var g=kib/1048576; return g>=1000?fmt(Math.round(g/1024*100)/100)+' TB':(g>=100?fmt(Math.round(g)):fmt(Math.round(g*10)/10))+' GB'}
+var CLD={st:null,sub:null,t:0};
+/* v323: stato Nabu Casa via WS (cloud/status, cloud/subscription); Nido lo copia in sensor.nido_nabu_casa (REST) per l'automazione HA "Nido · Nabu Casa" */
+function loadCloud(){if(Date.now()-CLD.t<36e5) return; CLD.t=Date.now();
+  send({type:'cloud/status'}).then(function(st){CLD.st=st||null; schedule(); if(!st||!st.logged_in) return;
+    return send({type:'cloud/subscription'}).then(function(sb){CLD.sub=sb||null; schedule();
+      var sst=(sb&&sb.subscription&&sb.subscription.status)||(st.active_subscription?'active':'unknown'), rd=sb&&sb.plan_renewal_date?new Date(sb.plan_renewal_date*1000):null;
+      api('POST','states/sensor.nido_nabu_casa',{state:rd?String(Math.ceil((rd-Date.now())/864e5)):'unknown',attributes:{friendly_name:'Nabu Casa giorni al rinnovo',unit_of_measurement:'d',stato:sst,rinnovo:rd?rd.toISOString():null,cloud:st.cloud,accesso_remoto:!!st.remote_connected,piano:sb&&sb.human_description||'',aggiornato:new Date().toISOString()}}).catch(function(){})})}).catch(function(){CLD.t=Date.now()-33e5})}
+var OUT={d:null,t:0,days:10}, OUT_IDS=['binary_sensor.1_1_1_1','binary_sensor.8_8_8_8','binary_sensor.192_168_1_1'];
+function loadOut(){if(Date.now()-OUT.t<3e5) return; OUT.t=Date.now(); send({type:'history/history_during_period',start_time:new Date(Date.now()-OUT.days*864e5).toISOString(),entity_ids:OUT_IDS,minimal_response:true,no_attributes:true}).then(function(r){var o={}; OUT_IDS.forEach(function(id){o[id]=((r&&r[id])||[]).map(function(x){var t=(x.lu!=null?x.lu*1000:Date.parse(x.last_changed||x.last_updated)); return isNaN(t)?null:[t,x.s!=null?x.s:x.state]}).filter(Boolean)}); OUT.d=o; schedule()}).catch(function(){})}
+/* cadute = intervalli in cui 1.1.1.1 E 8.8.8.8 sono entrambi 'off' (unavailable = HA riavviato, non conta); [inizio, fine, router spento?, in corso?] */
+function outList(){var d=OUT.d; if(!d) return []; var ev=[]; OUT_IDS.forEach(function(id,k){(d[id]||[]).forEach(function(p){ev.push([p[0],k,p[1]])})});
+  OUT_IDS.forEach(function(id,k){var x=S.states[id]; if(x) ev.push([Date.parse(x.last_changed),k,x.state])});
+  ev.sort(function(a,b){return a[0]-b[0]}); var st=['on','on','on'], res=[], cur=null;
+  ev.forEach(function(e){st[e[1]]=e[2]; var down=st[0]==='off'&&st[1]==='off';
+    if(down&&!cur) cur=[e[0],null,st[2]==='off']; else if(cur&&down&&st[2]==='off') cur[2]=true; else if(cur&&!down){cur[1]=e[0]; if(cur[1]-cur[0]>=6e4) res.push(cur); cur=null}});
+  if(cur){cur[1]=Date.now(); cur[3]=true; res.push(cur)} return res}
 var SPD={d:null,t:0}, SPD_IDS=['sensor.speedtest_scarica','sensor.speedtest_carica','sensor.speedtest_ping'];
 function loadSpd(){if(Date.now()-SPD.t<6e5) return; SPD.t=Date.now(); send({type:'history/history_during_period',start_time:new Date(Date.now()-7*864e5).toISOString(),entity_ids:SPD_IDS,minimal_response:true,no_attributes:true}).then(function(r){var o={}; SPD_IDS.forEach(function(id){o[id]=((r&&r[id])||[]).map(function(x){var v=parseFloat(x.s!=null?x.s:x.state), t=(x.lu!=null?x.lu*1000:Date.parse(x.last_updated||x.last_changed)); return isNaN(v)||isNaN(t)?null:[t,v]}).filter(Boolean)}); SPD.d=o; schedule()}).catch(function(){})}
 function spdChart(){var d=SPD.d; if(!d) return '<div class="bs">Carico il grafico…</div>'; var dn=d['sensor.speedtest_scarica']||[], up=d['sensor.speedtest_carica']||[]; if(dn.length<2) return '<div class="bs">Il grafico compare dopo le prime misure (una ogni 3 ore).</div>';

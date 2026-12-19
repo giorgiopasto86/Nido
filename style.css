@@ -2307,3 +2307,14 @@ html[data-mode=dark] .gdi.a{background:#3a2f1e}html[data-mode=dark] .gdi.r{backg
   .gd-cons{grid-column:1;grid-row:1}.gd-gua{grid-column:1;grid-row:2}.gd-amb{grid-column:2;grid-row:1/3}.gd-bon{grid-column:3;grid-row:1}.gd-casa{grid-column:3;grid-row:2}
   .gdc{padding:14px}.gdmap{height:130px}.gdr{padding:7px 0}.gdi{width:34px;height:34px}
 }
+
+/*INTERNET CADUTO v322*/
+.ostrip{position:relative;height:14px;border-radius:7px;background:#e3efe7;margin:12px 0 4px;overflow:hidden}.ostrip i{position:absolute;top:0;bottom:0;background:#e5534b;border-radius:3px;min-width:3px}
+.olst{margin-top:8px;display:grid;gap:4px}.olr{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:6px 8px;background:#f4f4f6;border-radius:10px}.bx.b-out .olr b{font-size:13px!important;font-weight:600;margin:0;display:inline;line-height:1.3}.olr span{color:#86868b;text-align:right}
+html[data-mode=dark] .ostrip{background:#1d3326}html[data-mode=dark] .olr{background:#232327}
+@media(max-width:699px){.olr{flex-direction:column;gap:0}.olr span{text-align:left}}
+
+/*v325 backup Mac: su iPhone solo 3 caselle, card alta come prima*/
+@media(max-width:699px){.b-tm .nstats div:nth-child(n+4){display:none}}
+
+/*v326 copia NAS su disco USB: pillola grigia in attesa del disco*/.npill.wt{background:#ececef;color:#6b6b70}html[data-mode=dark] .npill.wt{background:#2c2c2e;color:#a1a1a6}
