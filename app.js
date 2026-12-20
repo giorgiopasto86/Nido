@@ -98,7 +98,7 @@ function onReady(){
 function subscribeEntities(){
   var go=function(){
     S.states={};
-    subscribe({type:'subscribe_entities',entity_ids:M.ids.concat(DYS_IDS,[POWER_ID,BST_S,BST_T],PRES.map(function(p){return p[0]}),[BELL_CAM,BELL_EV,BELL_MOT,BELL_IMG,'sun.sun'],netIds(),[NETGB_ID],Object.keys(S.reg||{}).filter(function(id){return /^update\./.test(id)||/^climate\.tze200/.test(id)}),AMB_M.map(function(x){return x[0]}),['clima_sala_clima_sala','clima_cucina_clima_cucina','clima_camera_clima_camera'].reduce(function(r,b){return r.concat(['switch.'+b+'_temporizzatore','sensor.'+b+'_ora_di_fine_del_temporizzatore'])},['number.cdz_studio_sleep_timer','sensor.cdz_studio_sleep_timer','number.cdz_vittoria_sleep_timer','sensor.cdz_vittoria_sleep_timer']) /*v316 timer clima*/,['climate.cdz_studio','climate.cdz_vittoria','climate.clima_sala_clima_sala','climate.clima_cucina_clima_cucina','climate.clima_camera_clima_camera'] /*v305 clima LG senza stanza: stato in tempo reale*/,Object.keys(KTD).map(function(k){return KTD[k]}),KIDPW,APIDS,WSIDS,PRN_IDS /*v317 stampante*/,AIDS,PIDS,M.ringIds,M.autos,M.persons,M.pwAll,Object.keys(DOORC).map(function(k){return DOORC[k]}),M.weather,M.local,M.cams,[].concat.apply([],Object.keys(M.temps).map(function(k){return M.temps[k]})))},applyCompressed).then(function(id){entSub=id});
+    subscribe({type:'subscribe_entities',entity_ids:M.ids.concat(DYS_IDS,[POWER_ID,BST_S,BST_T],PRES.map(function(p){return p[0]}),[BELL_CAM,BELL_EV,BELL_MOT,BELL_IMG,'sun.sun'],netIds(),[NETGB_ID,GM_ID],Object.keys(S.reg||{}).filter(function(id){return /^update\./.test(id)||/^climate\.tze200/.test(id)}),AMB_M.map(function(x){return x[0]}),['clima_sala_clima_sala','clima_cucina_clima_cucina','clima_camera_clima_camera'].reduce(function(r,b){return r.concat(['switch.'+b+'_temporizzatore','sensor.'+b+'_ora_di_fine_del_temporizzatore'])},['number.cdz_studio_sleep_timer','sensor.cdz_studio_sleep_timer','number.cdz_vittoria_sleep_timer','sensor.cdz_vittoria_sleep_timer']) /*v316 timer clima*/,['climate.cdz_studio','climate.cdz_vittoria','climate.clima_sala_clima_sala','climate.clima_cucina_clima_cucina','climate.clima_camera_clima_camera'] /*v305 clima LG senza stanza: stato in tempo reale*/,Object.keys(KTD).map(function(k){return KTD[k]}),KIDPW,APIDS,WSIDS,PRN_IDS /*v317 stampante*/,AIDS,PIDS,M.ringIds,M.autos,M.persons,M.pwAll,Object.keys(DOORC).map(function(k){return DOORC[k]}),M.weather,M.local,M.cams,[].concat.apply([],Object.keys(M.temps).map(function(k){return M.temps[k]})))},applyCompressed).then(function(id){entSub=id});
   };
   if(entSub){var old=entSub; entSub=null; delete subs[old]; send({type:'unsubscribe_events',subscription:old}).catch(function(){}).then(go)} else go();
 }
@@ -1691,6 +1691,7 @@ function vNet(){
     h+=B('b-inet sp2 '+(inet?'ok':'ko'),L('INTERNET')+'<b>'+(inet?'Online':'Offline')+'</b><span class="bs">↓ '+kbs(dn)+' · ↑ '+kbs(up)+'</span>');
     h+=B('b-cl sp2',L('DISPOSITIVI COLLEGATI')+'<b>'+cl+'</b><span class="bs">'+DECOS.map(function(d){var c=nv('sensor.'+d[0]+'_deco_connected_clients'); return c!=null?d[1]+' '+c:null}).filter(Boolean).join(' · ')+'</span>','data-act="netcl"')}
   if(S.states[NETGB_ID]) h+=B('b-gb sp4',L('INTERNET CONSUMATO')+'<div class="ngb ngb4">'+[['Oggi','day'],['Settimana','week'],['Mese','month'],['Totale','tot']].map(function(x){var v=x[1]==='tot'?nv(NETGB_ID):NETGB[x[1]]; /*v329 oggi/settimana/mese/totale (Giorgio); totale = contatore del Deco principale*/ return '<div><small>'+x[0]+'</small><b>'+(v!=null?gbTxt(v):'…')+'</b></div>'}).join('')+'</div>');
+  if(S.states[GM_ID]) h+=gmCard(B,L); /*v334 giga del mese TIM*/
   if(S.states[NETGB_ID]) h+=pkgCard(B,L); /*v330*/
   // NAS
   if(hasNas){var tot=nv(NAS+'pool_1_volume_1_total_size_raw'), usd=nv(NAS+'pool_1_volume_1_used_size_raw'), pc=tot?Math.round(usd/tot*100):null, ok=/^normal$/i.test(nst||'');
@@ -1778,7 +1779,7 @@ document.addEventListener('click',function(e){var el=e.target.closest('[data-act
   var nb=e.target.closest('[data-act="nasbtn"]'); if(nb){var b=nb.getAttribute('data-b'), T={reboot:['Riavviare il NAS?','Il NAS si riavvia e per qualche minuto file e backup non saranno raggiungibili.','Riavvia'],shutdown:['Spegnere il NAS?','Il NAS si spegne. Per riaccenderlo serve il tasto fisico o la riaccensione da rete.','Spegni']}[b];
     S.confirm=function(){call('button','press',{entity_id:'button.ugreen_nas_power_action_'+b}).then(function(){toast(b==='reboot'?'Riavvio del NAS inviato':'Spegnimento del NAS inviato')})}; openSheet('confirm',{title:T[0],text:T[1],ok:T[2]})}});
 var NETGB_ID='sensor.study_room_deco_mobile_data_usage', NETGB={};
-function gbTxt(kib){var g=kib/1048576; return g>=1000?fmt(Math.round(g/1024*100)/100)+' TB':(g>=100?fmt(Math.round(g)):fmt(Math.round(g*10)/10))+' GB'}
+function gbTxt(kib){var g=kib*1024/1e9; /*v334 GB decimali come TIM e come le card Giga del mese/Pacchetto*/ return g>=1000?fmt(Math.round(g/1000*100)/100)+' TB':(g>=100?fmt(Math.round(g)):fmt(Math.round(g*10)/10))+' GB'}
 var CLD={st:null,sub:null,t:0};
 /* v323: stato Nabu Casa via WS (cloud/status, cloud/subscription); Nido lo copia in sensor.nido_nabu_casa (REST) per l'automazione HA "Nido · Nabu Casa" */
 function loadCloud(){if(Date.now()-CLD.t<36e5) return; CLD.t=Date.now();
@@ -1807,9 +1808,16 @@ function spdChart(){var d=SPD.d; if(!d) return '<div class="bs">Carico il grafic
     return '<div class="sbc'+(i===dn.length-1?' last':'')+'" title="'+hm(p[0])+' · ↓ '+Math.round(p[1])+(u!=null?' ↑ '+Math.round(u):'')+' Mbit/s"><b'+(low?' class="low"':'')+'>'+Math.round(p[1])+'</b><div class="sbb"><i class="d'+(low?' low':'')+'" style="height:'+hd.toFixed(1)+'px"></i><i class="u" style="height:'+hu.toFixed(1)+'px"></i></div><span>'+lb(p[0])+'</span></div>'}).join('');
   return '<div class="sbA">'+cols+'</div><div class="bs"><span style="color:#34c759">■ Download</span> · <span style="color:#0a84ff">■ Upload</span> · Mbit/s · rosso = sotto 110</div>'}
 /*PACCHETTO SIM v330: 300 GB attivati da Giorgio il 19/12/2026 ~18:55, validi fino al 04/01/2027. Contatore = NETGB_ID (KiB); K0 = valore all'attivazione. GB decimali come l'operatore.*/
-var PKG={gb:300,t0:Date.parse('2026-12-19T17:54:00Z'),k0:642086541,end:new Date(2027,0,4,23,59,59).getTime(),h:null,ht:0};
+var PKG={gb:300,t0:Date.parse('2026-12-19T17:54:00Z'),k0:642086541,end:new Date(2027,0,2,23,59,59).getTime() /*v334: dal 3/1 ripartono gli illimitati TIM (600 GB/mese)*/,h:null,ht:0};
 function pkgGB(kib){return kib*1024/1e9}
 function loadPkg(){if(Date.now()>PKG.end+864e5||Date.now()-PKG.ht<3e5) return; PKG.ht=Date.now(); send({type:'recorder/statistics_during_period',start_time:new Date(PKG.t0-36e5).toISOString(),period:'hour',statistic_ids:[NETGB_ID],types:['change','sum']}).then(function(r){var a=(r&&r[NETGB_ID])||[]; PKG.h=a.map(function(p){return [typeof p.start==='number'?p.start:Date.parse(p.start),Math.max(0,p.change||0)]}).filter(function(p){return p[0]+36e5>PKG.t0}); schedule()}).catch(function(){})}
+/*GIGA DEL MESE v334 (Giorgio 20/12): TIM illimitati = uso lecito 600 GB/mese; utility meter HA che si azzera il 3 di ogni mese (KiB). Avvisi HA a 500 e 580 GB.*/
+var GM_ID='sensor.study_room_deco_giga_del_mese_tim', GM_MAX=600;
+function gmCard(B,L){var x=S.states[GM_ID], k=nv(GM_ID); if(k==null) return ''; var used=pkgGB(k), over=used>GM_MAX, left=Math.max(0,GM_MAX-used), pct=Math.min(100,used/GM_MAX*100), nr=x.attributes&&x.attributes.next_reset?new Date(x.attributes.next_reset):null;
+  var dl=nr&&!isNaN(nr)?Math.max(0,Math.ceil((nr-Date.now())/864e5)):null, st=over?'ko':used>=500?'warn':'ok', r1=function(v){return fmt(Math.round(v*10)/10)};
+  return B('b-pkg b-gm sp4 '+st,'<div class="nhd">'+L('GIGA DEL MESE · TIM ILLIMITATI')+'<span class="npill '+(st==='ok'?'ok':'ko')+'">'+(over?'Oltre i 600: linea lenta':used>=500?'Vicino ai 600':'Sotto i 600')+'</span></div>'+
+    '<div class="pkt"><div><small>Usati</small><b>'+r1(used)+' GB</b></div><div><small>'+(over?'Oltre di':'Restano')+'</small><b>'+r1(over?used-GM_MAX:left)+' GB</b></div><div><small>Si azzera</small><b>'+(nr&&!isNaN(nr)?nr.getDate()+'/'+(nr.getMonth()+1)+(dl!=null?' · '+dl+' g':''):'—')+'</b></div></div>'+
+    '<div class="pkbar"><i style="width:'+pct.toFixed(1)+'%"></i></div><div class="bs">Soglia uso lecito TIM 600 GB al mese · avvisi sull\'iPhone a 500 e 580 GB</div>')}
 function pkgCard(B,L){if(Date.now()>PKG.end+864e5) return ''; loadPkg();
   var live=nv(NETGB_ID), last=null; try{last=+localStorage.getItem('nido_pkg_last')||null}catch(_){}
   if(live!=null&&live>=PKG.k0){last=live; try{localStorage.setItem('nido_pkg_last',live)}catch(_){}}
@@ -1822,7 +1830,7 @@ function pkgCard(B,L){if(Date.now()>PKG.end+864e5) return ''; loadPkg();
   var even=PKG.gb/((PKG.end-PKG.t0)/864e5), mx=Math.max.apply(null,days.map(function(k){return per[k]||0}).concat([even*1.6]));
   var bars=days.map(function(k){var v=per[k], fut=k>tk, d=new Date(k), hgt=v!=null?Math.max(2,v/mx*44):0;
     return '<div class="pkc'+(k===tk?' now':'')+(fut?' fut':'')+'"><b>'+(v!=null&&!fut?(v>=10?Math.round(v):fmt(Math.round(v*10)/10)):'')+'</b><div class="pkb"><i class="'+(v>even*1.5?'hi':'')+'" style="height:'+hgt.toFixed(1)+'px"></i></div><span>'+d.getDate()+'</span></div>'}).join('');
-  return B('b-pkg sp4 '+st,'<div class="nhd">'+L('PACCHETTO '+PKG.gb+' GB · FINO AL 4/1')+'<span class="npill '+(st==='ok'?'ok':'ko')+'">'+(dleft?dleft+(dleft>1?' giorni':' giorno'):'Ultimo giorno')+'</span></div>'+
+  return B('b-pkg sp4 '+st,'<div class="nhd">'+L('PACCHETTO '+PKG.gb+' GB · FINO AL 2/1')+'<span class="npill '+(st==='ok'?'ok':'ko')+'">'+(dleft?dleft+(dleft>1?' giorni':' giorno'):'Ultimo giorno')+'</span></div>'+
     '<div class="pkt"><div><small>Usati</small><b>'+fmt(Math.round(used*10)/10)+' GB</b></div><div><small>Restano</small><b>'+fmt(Math.round(left*10)/10)+' GB</b></div><div><small>Al giorno</small><b>'+(dleft?'~'+fmt(Math.round(perDay*10)/10)+' GB':'—')+'</b></div></div>'+
     '<div class="pkbar"><i style="width:'+pct.toFixed(1)+'%"></i></div>'+
     '<div class="pkd" style="--ev:'+(even/mx*44).toFixed(1)+'px">'+bars+'</div><div class="bs">GB al giorno · tratteggio = '+fmt(Math.round(even*10)/10)+' GB/giorno'+(live==null?' · Deco non raggiungibile: ultimo dato '+(last!=null?'salvato':'—'):'')+'</div>')}
