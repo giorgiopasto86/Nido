@@ -1691,6 +1691,7 @@ function vNet(){
     h+=B('b-inet sp2 '+(inet?'ok':'ko'),L('INTERNET')+'<b>'+(inet?'Online':'Offline')+'</b><span class="bs">↓ '+kbs(dn)+' · ↑ '+kbs(up)+'</span>');
     h+=B('b-cl sp2',L('DISPOSITIVI COLLEGATI')+'<b>'+cl+'</b><span class="bs">'+DECOS.map(function(d){var c=nv('sensor.'+d[0]+'_deco_connected_clients'); return c!=null?d[1]+' '+c:null}).filter(Boolean).join(' · ')+'</span>','data-act="netcl"')}
   if(S.states[NETGB_ID]) h+=B('b-gb sp4',L('INTERNET CONSUMATO')+'<div class="ngb ngb4">'+[['Oggi','day'],['Settimana','week'],['Mese','month'],['Totale','tot']].map(function(x){var v=x[1]==='tot'?nv(NETGB_ID):NETGB[x[1]]; /*v329 oggi/settimana/mese/totale (Giorgio); totale = contatore del Deco principale*/ return '<div><small>'+x[0]+'</small><b>'+(v!=null?gbTxt(v):'…')+'</b></div>'}).join('')+'</div>');
+  if(S.states[NETGB_ID]) h+=gbdCard(B,L); /*v335 grafico giga al giorno (Giorgio 20/12)*/
   if(S.states[GM_ID]) h+=gmCard(B,L); /*v334 giga del mese TIM*/
   if(S.states[NETGB_ID]) h+=pkgCard(B,L); /*v330*/
   // NAS
@@ -1834,6 +1835,20 @@ function pkgCard(B,L){if(Date.now()>PKG.end+864e5) return ''; loadPkg();
     '<div class="pkt"><div><small>Usati</small><b>'+fmt(Math.round(used*10)/10)+' GB</b></div><div><small>Restano</small><b>'+fmt(Math.round(left*10)/10)+' GB</b></div><div><small>Al giorno</small><b>'+(dleft?'~'+fmt(Math.round(perDay*10)/10)+' GB':'—')+'</b></div></div>'+
     '<div class="pkbar"><i style="width:'+pct.toFixed(1)+'%"></i></div>'+
     '<div class="pkd" style="--ev:'+(even/mx*44).toFixed(1)+'px">'+bars+'</div><div class="bs">GB al giorno · tratteggio = '+fmt(Math.round(even*10)/10)+' GB/giorno'+(live==null?' · Deco non raggiungibile: ultimo dato '+(last!=null?'salvato':'—'):'')+'</div>')}
+/*GIGA AL GIORNO v335 (Giorgio 20/12: "grafico giornaliero dei giga consumati"): statistiche giornaliere HA del contatore SIM (NETGB_ID, KiB), ultimi 30 giorni (iPhone ultimi 10). Oggi = NETGB.day (aggiornato a adesso). Tratteggio = 20 GB/giorno, cioè 600 GB al mese (uso lecito TIM).*/
+var GBD={d:null,t:0};
+function loadGbd(){if(Date.now()-GBD.t<6e5) return; GBD.t=Date.now(); var s=new Date(); s.setHours(0,0,0,0); s.setDate(s.getDate()-29);
+  send({type:'recorder/statistics_during_period',start_time:s.toISOString(),period:'day',statistic_ids:[NETGB_ID],types:['change']}).then(function(r){var a=(r&&r[NETGB_ID])||[], o={}; a.forEach(function(p){var t=typeof p.start==='number'?p.start:Date.parse(p.start), k=new Date(t); k.setHours(0,0,0,0); o[k.getTime()]=(o[k.getTime()]||0)+Math.max(0,p.change||0)}); GBD.d=o; schedule()}).catch(function(){GBD.t=Date.now()-54e4})}
+function gbdCard(B,L){loadGbd(); var d=GBD.d, hd='<div class="nhd">'+L('GIGA AL GIORNO')+'</div>'; if(!d) return B('b-gbd sp4',hd+'<div class="bs">Carico il grafico…</div>');
+  var today=new Date(); today.setHours(0,0,0,0); var tk=today.getTime(), o={}; Object.keys(d).forEach(function(k){o[k]=d[k]}); if(NETGB.day!=null) o[tk]=Math.max(o[tk]||0,NETGB.day);
+  var ks=Object.keys(o).map(Number).sort(function(a,b){return a-b}); while(ks.length&&!o[ks[0]]) ks.shift(); if(!ks.length) return B('b-gbd sp4',hd+'<div class="bs">Il grafico compare dopo il primo giorno di dati.</div>');
+  var first=ks[0], days=[], dd=new Date(first); while(dd.getTime()<=tk){days.push(dd.getTime()); dd.setDate(dd.getDate()+1)} days=days.slice(-30);
+  var g=function(k){return o[k]!=null?pkgGB(o[k]):null}, LIM=20, vals=days.map(g).filter(function(v){return v!=null}), srt=vals.slice().sort(function(a,b){return b-a});
+  var mx=Math.max(LIM*1.5,srt[0]||0); if(srt.length>2&&srt[0]>srt[1]*2) mx=Math.max(LIM*1.5,srt[1]*1.3); /*un giorno fuori scala (es. 195 GB del 19/12) non schiaccia gli altri: barra tagliata*/
+  var past=days.filter(function(k){return k<tk}).slice(-7).map(g).filter(function(v){return v!=null}), avg=past.length?past.reduce(function(s,v){return s+v},0)/past.length:null, r=function(v){return v>=10?String(Math.round(v)):fmt(Math.round(v*10)/10)};
+  var cols=days.map(function(k){var v=g(k), x=new Date(k), cut=v!=null&&v>mx, hh=v!=null?Math.max(2,Math.min(v,mx)/mx*70):0;
+    return '<div class="ggc'+(k===tk?' now':'')+'" title="'+x.getDate()+'/'+(x.getMonth()+1)+' · '+(v!=null?fmt(Math.round(v*10)/10)+' GB':'nessun dato')+'"><b>'+(v!=null?r(v):'')+'</b><div class="ggb"><i class="'+(v>LIM?'hi':'')+(cut?' cut':'')+'" style="height:'+hh.toFixed(1)+'px"></i></div><span>'+x.getDate()+'/'+(x.getMonth()+1)+'</span></div>'}).join('');
+  return B('b-gbd sp4',hd+'<div class="ggA" style="--lim:'+(LIM/mx*70).toFixed(1)+'px">'+cols+'</div><div class="bs">GB al giorno'+(avg!=null?' · media 7 giorni '+r(avg)+' GB':'')+' · tratteggio = 20 GB al giorno (600 al mese)</div>')}
 function loadNetGB(){['day','week','month','year'].forEach(function(p){send({type:'recorder/statistic_during_period',statistic_id:NETGB_ID,calendar:{period:p},types:['change']}).then(function(r){NETGB[p]=r&&r.change!=null?Math.max(0,r.change):null; schedule()}).catch(function(){})})}
 function isMacD(){var u=navigator.userAgent||''; return /Macintosh/.test(u)&&!(navigator.maxTouchPoints>1)}
 if(isIpad()||isMacD()) document.documentElement.classList.add('ipad'); if(isMacD()) document.documentElement.classList.add('mac');

@@ -2351,3 +2351,16 @@ html[data-mode=dark] .sbc b{color:#30d158}html[data-mode=dark] .sbc b.low{color:
 .pkc span{font-size:9px;line-height:12px;height:12px;color:#86868b}.pkc.now span{color:#1d1d1f;font-weight:700}.pkc.fut .pkb{background:repeating-linear-gradient(0deg,transparent 0 5px,rgba(0,0,0,.04) 5px 6px);border-radius:3px}
 @media(max-width:699px){.bx .pkt b{font-size:14px}.pkt{gap:6px}.pkt div{padding:7px 8px}.pkc b{font-size:7.5px}}
 html[data-mode=dark] .pkt div{background:#232327}html[data-mode=dark] .pkbar{background:#2c2c2e}html[data-mode=dark] .pkc b{color:#e5e5ea}html[data-mode=dark] .pkc.now span{color:#f5f5f7}
+
+/*v335 card Giga al giorno (pagina Rete, card nuova): barre giornaliere, oggi in grassetto, iPhone ultimi 10 giorni*/
+.ggA{position:relative;display:flex;gap:3px;height:108px;margin-top:8px;align-items:flex-end}
+.ggA:after{content:'';position:absolute;left:0;right:0;bottom:calc(14px + var(--lim));border-top:1px dashed rgba(255,59,48,.5);pointer-events:none}
+.ggc{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center}
+.bento.net .bx .ggc b{font-size:9.5px;line-height:12px;height:12px;font-weight:700;color:#3a3a3c;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ggb{height:72px;display:flex;align-items:flex-end;width:100%;justify-content:center;margin-bottom:2px}
+.ggb i{width:min(14px,80%);border-radius:3px 3px 1px 1px;background:#34c759}.ggb i.hi{background:#ff9f0a}
+.ggb i.cut{background-image:linear-gradient(180deg,transparent 0 6px,rgba(255,255,255,.9) 6px 8px,transparent 8px)}
+.ggc span{font-size:8.5px;line-height:12px;height:12px;color:#86868b;white-space:nowrap}.bento.net .bx .ggc.now b,.ggc.now span{color:#1d1d1f;font-weight:800}
+@media(max-width:699px){.ggc:nth-last-child(n+11){display:none}.bento.net .bx .ggc b{font-size:9px}}
+@media(min-width:700px) and (max-width:1100px){.ggc span{font-size:8px;letter-spacing:-.2px}.bento.net .bx .ggc b{font-size:10px}}
+html[data-mode=dark] .bento.net .bx .ggc b{color:#e5e5ea}html[data-mode=dark] .bento.net .bx .ggc.now b,html[data-mode=dark] .ggc.now span{color:#f5f5f7}
