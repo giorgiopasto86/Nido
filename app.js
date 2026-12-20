@@ -1690,7 +1690,7 @@ function vNet(){
   if(anyD){var dn=0, up=0; DECOS.forEach(function(d){dn+=nv('sensor.'+d[0]+'_deco_'+d[0]+'_down')||0; up+=nv('sensor.'+d[0]+'_deco_'+d[0]+'_up')||0});
     h+=B('b-inet sp2 '+(inet?'ok':'ko'),L('INTERNET')+'<b>'+(inet?'Online':'Offline')+'</b><span class="bs">↓ '+kbs(dn)+' · ↑ '+kbs(up)+'</span>');
     h+=B('b-cl sp2',L('DISPOSITIVI COLLEGATI')+'<b>'+cl+'</b><span class="bs">'+DECOS.map(function(d){var c=nv('sensor.'+d[0]+'_deco_connected_clients'); return c!=null?d[1]+' '+c:null}).filter(Boolean).join(' · ')+'</span>','data-act="netcl"')}
-  if(S.states[NETGB_ID]) h+=B('b-gb sp4',L('INTERNET CONSUMATO')+'<div class="ngb ngb4">'+[['Oggi','day'],['Settimana','week'],['Mese','month'],['Totale','tot']].map(function(x){var v=x[1]==='tot'?nv(NETGB_ID):NETGB[x[1]]; /*v329 oggi/settimana/mese/totale (Giorgio); totale = contatore del Deco principale*/ return '<div><small>'+x[0]+'</small><b>'+(v!=null?gbTxt(v):'…')+'</b></div>'}).join('')+'</div>');
+  if(S.states[NETGB_ID]) h+=B('b-gb sp4',L('INTERNET CONSUMATO')+'<div class="ngb ngb4">'+[['Oggi','day'],['Settimana','week'],['Mese','month'],['Totale','tot']].map(function(x){var v=x[1]==='tot'?(nv(NETGB_ID)!=null?nv(NETGB_ID)-netFix(0):null):NETGB[x[1]]; /*v329 oggi/settimana/mese/totale (Giorgio); totale = contatore del Deco principale*/ return '<div><small>'+x[0]+'</small><b>'+(v!=null?gbTxt(v):'…')+'</b></div>'}).join('')+'</div>');
   if(S.states[NETGB_ID]) h+=gbdCard(B,L); /*v335 grafico giga al giorno (Giorgio 20/12)*/
   if(S.states[GM_ID]) h+=gmCard(B,L); /*v334 giga del mese TIM*/
   if(S.states[NETGB_ID]) h+=pkgCard(B,L); /*v330*/
@@ -1780,6 +1780,9 @@ document.addEventListener('click',function(e){var el=e.target.closest('[data-act
   var nb=e.target.closest('[data-act="nasbtn"]'); if(nb){var b=nb.getAttribute('data-b'), T={reboot:['Riavviare il NAS?','Il NAS si riavvia e per qualche minuto file e backup non saranno raggiungibili.','Riavvia'],shutdown:['Spegnere il NAS?','Il NAS si spegne. Per riaccenderlo serve il tasto fisico o la riaccensione da rete.','Spegni']}[b];
     S.confirm=function(){call('button','press',{entity_id:'button.ugreen_nas_power_action_'+b}).then(function(){toast(b==='reboot'?'Riavvio del NAS inviato':'Spegnimento del NAS inviato')})}; openSheet('confirm',{title:T[0],text:T[1],ok:T[2]})}});
 var NETGB_ID='sensor.study_room_deco_mobile_data_usage', NETGB={};
+/*v337 SALTI FINTI del contatore Deco (KiB), da togliere ovunque: 20/12 22:38 ricollegamento 5G = +36 GB in 5 min (MyTIM confermava 33,8 GB usati). Nuovo salto = aggiungere qui [epoch ms, KiB] (l'automazione HA nido_salto_contatore_sim avvisa e corregge il Giga del mese).*/
+var NETFIX=[[Date.parse('2026-12-20T21:38:30Z'),35104586]];
+function netFix(a,b){return NETFIX.reduce(function(s,f){return s+(f[0]>=a&&f[0]<(b==null?Infinity:b)?f[1]:0)},0)}
 function gbTxt(kib){var g=kib*1024/1e9; /*v334 GB decimali come TIM e come le card Giga del mese/Pacchetto*/ return g>=1000?fmt(Math.round(g/1000*100)/100)+' TB':(g>=100?fmt(Math.round(g)):fmt(Math.round(g*10)/10))+' GB'}
 var CLD={st:null,sub:null,t:0};
 /* v323: stato Nabu Casa via WS (cloud/status, cloud/subscription); Nido lo copia in sensor.nido_nabu_casa (REST) per l'automazione HA "Nido · Nabu Casa" */
@@ -1809,7 +1812,7 @@ function spdChart(){var d=SPD.d; if(!d) return '<div class="bs">Carico il grafic
     return '<div class="sbc'+(i===dn.length-1?' last':'')+'" title="'+hm(p[0])+' · ↓ '+Math.round(p[1])+(u!=null?' ↑ '+Math.round(u):'')+' Mbit/s"><b'+(low?' class="low"':'')+'>'+Math.round(p[1])+'</b><div class="sbb"><i class="d'+(low?' low':'')+'" style="height:'+hd.toFixed(1)+'px"></i><i class="u" style="height:'+hu.toFixed(1)+'px"></i></div><span>'+lb(p[0])+'</span></div>'}).join('');
   return '<div class="sbA">'+cols+'</div><div class="bs"><span style="color:#34c759">■ Download</span> · <span style="color:#0a84ff">■ Upload</span> · Mbit/s · rosso = sotto 110</div>'}
 /*PACCHETTO SIM v330: 300 GB attivati da Giorgio il 19/12/2026 ~18:55, validi fino al 04/01/2027. Contatore = NETGB_ID (KiB); K0 = valore all'attivazione. GB decimali come l'operatore.*/
-var PKG={gb:300,t0:Date.parse('2026-12-19T17:54:00Z'),k0:642086541,end:new Date(2027,0,2,23,59,59).getTime() /*v334: dal 3/1 ripartono gli illimitati TIM (600 GB/mese)*/,h:null,ht:0};
+var PKG={gb:280 /*v337: 300 Giga = 280 in Italia + 20 UE (MyTIM)*/,t0:Date.parse('2026-12-19T17:54:00Z'),k0:644237758 /*v337 allineato a MyTIM 20/12 23:00 (33,77 GB usati)*/,end:new Date(2027,0,2,23,59,59).getTime() /*v334: dal 3/1 ripartono gli illimitati TIM (600 GB/mese)*/,h:null,ht:0};
 function pkgGB(kib){return kib*1024/1e9}
 function loadPkg(){if(Date.now()>PKG.end+864e5||Date.now()-PKG.ht<3e5) return; PKG.ht=Date.now(); send({type:'recorder/statistics_during_period',start_time:new Date(PKG.t0-36e5).toISOString(),period:'hour',statistic_ids:[NETGB_ID],types:['change','sum']}).then(function(r){var a=(r&&r[NETGB_ID])||[]; PKG.h=a.map(function(p){return [typeof p.start==='number'?p.start:Date.parse(p.start),Math.max(0,p.change||0)]}).filter(function(p){return p[0]+36e5>PKG.t0}); schedule()}).catch(function(){})}
 /*GIGA DEL MESE v334 (Giorgio 20/12): TIM illimitati = uso lecito 600 GB/mese; utility meter HA che si azzera il 3 di ogni mese (KiB). Avvisi HA a 500 e 580 GB.*/
@@ -1823,10 +1826,10 @@ function pkgCard(B,L){if(Date.now()>PKG.end+864e5) return ''; loadPkg();
   var live=nv(NETGB_ID), last=null; try{last=+localStorage.getItem('nido_pkg_last')||null}catch(_){}
   if(live!=null&&live>=PKG.k0){last=live; try{localStorage.setItem('nido_pkg_last',live)}catch(_){}}
   var sumH=(PKG.h||[]).reduce(function(s,p){return s+(p[0]<PKG.t0?p[1]*Math.max(0,(p[0]+36e5-PKG.t0)/36e5):p[1])},0);
-  var usedK=Math.max(last!=null?last-PKG.k0:0,sumH), used=pkgGB(usedK), left=Math.max(0,PKG.gb-used), pct=Math.min(100,used/PKG.gb*100);
+  var usedK=Math.max(last!=null?last-PKG.k0-netFix(PKG.t0):0,sumH-netFix(PKG.t0)-(644237758-642086541)), used=pkgGB(usedK), left=Math.max(0,PKG.gb-used), pct=Math.min(100,used/PKG.gb*100);
   var now=Date.now(), dleft=Math.max(0,Math.ceil((PKG.end-now)/864e5)), perDay=dleft?left/dleft:0, st=pct>=90||left<perDay?'ko':(used/PKG.gb>(now-PKG.t0)/(PKG.end-PKG.t0)+0.1?'warn':'ok');
   var d0=new Date(PKG.t0); d0.setHours(0,0,0,0); var days=[], dd=new Date(d0); while(dd.getTime()<=PKG.end){days.push(dd.getTime()); dd.setDate(dd.getDate()+1)}
-  var per={}; (PKG.h||[]).forEach(function(p){var k=new Date(p[0]); k.setHours(0,0,0,0); per[k.getTime()]=(per[k.getTime()]||0)+pkgGB(p[0]<PKG.t0?p[1]*Math.max(0,(p[0]+36e5-PKG.t0)/36e5):p[1])});
+  var per={}; (PKG.h||[]).forEach(function(p){var k=new Date(p[0]); k.setHours(0,0,0,0); per[k.getTime()]=(per[k.getTime()]||0)+pkgGB(Math.max(0,(p[0]<PKG.t0?p[1]*Math.max(0,(p[0]+36e5-PKG.t0)/36e5):p[1])-netFix(p[0],p[0]+36e5)))});
   var today=new Date(); today.setHours(0,0,0,0); var tk=today.getTime(); if(PKG.h){var oth=0; Object.keys(per).forEach(function(k){if(+k!==tk) oth+=per[k]}); per[tk]=Math.max(per[tk]||0,used-oth)}
   var even=PKG.gb/((PKG.end-PKG.t0)/864e5), mx=Math.max.apply(null,days.map(function(k){return per[k]||0}).concat([even*1.6]));
   var bars=days.map(function(k){var v=per[k], fut=k>tk, d=new Date(k), hgt=v!=null?Math.max(2,v/mx*44):0;
@@ -1839,7 +1842,7 @@ function pkgCard(B,L){if(Date.now()>PKG.end+864e5) return ''; loadPkg();
 var GBD={d:null,t:0,s:0};
 function gbdStart(){var n=new Date(), s=new Date(n.getFullYear(),n.getMonth(),3); if(n.getDate()<3) s.setMonth(s.getMonth()-1); return s}
 function loadGbd(){var s=gbdStart(); if(Date.now()-GBD.t<6e5&&GBD.s===s.getTime()) return; GBD.t=Date.now(); GBD.s=s.getTime();
-  send({type:'recorder/statistics_during_period',start_time:s.toISOString(),period:'day',statistic_ids:[NETGB_ID],types:['change']}).then(function(r){var a=(r&&r[NETGB_ID])||[], o={}; a.forEach(function(p){var t=typeof p.start==='number'?p.start:Date.parse(p.start), k=new Date(t); k.setHours(0,0,0,0); o[k.getTime()]=(o[k.getTime()]||0)+Math.max(0,p.change||0)}); GBD.d=o; schedule()}).catch(function(){GBD.t=Date.now()-54e4})}
+  send({type:'recorder/statistics_during_period',start_time:s.toISOString(),period:'day',statistic_ids:[NETGB_ID],types:['change']}).then(function(r){var a=(r&&r[NETGB_ID])||[], o={}; a.forEach(function(p){var t=typeof p.start==='number'?p.start:Date.parse(p.start), k=new Date(t); k.setHours(0,0,0,0); o[k.getTime()]=(o[k.getTime()]||0)+Math.max(0,(p.change||0)-netFix(t,t+864e5))}); GBD.d=o; schedule()}).catch(function(){GBD.t=Date.now()-54e4})}
 function gbdCard(B,L){loadGbd(); var s0=gbdStart(), e0=new Date(s0); e0.setMonth(e0.getMonth()+1); e0.setDate(2);
   var hd='<div class="nhd">'+L('GIGA AL GIORNO · DAL '+s0.getDate()+'/'+(s0.getMonth()+1)+' AL '+e0.getDate()+'/'+(e0.getMonth()+1))+'</div>', d=GBD.d; if(!d) return B('b-gbd sp4',hd+'<div class="bs">Carico il grafico…</div>');
   var today=new Date(); today.setHours(0,0,0,0); var tk=today.getTime(), o={}; Object.keys(d).forEach(function(k){o[k]=d[k]}); if(NETGB.day!=null) o[tk]=Math.max(o[tk]||0,NETGB.day);
@@ -1850,7 +1853,7 @@ function gbdCard(B,L){loadGbd(); var s0=gbdStart(), e0=new Date(s0); e0.setMonth
   var cols=days.map(function(k){var v=g(k), x=new Date(k), cut=v!=null&&v>mx, hh=v!=null?Math.max(2,Math.min(v,mx)/mx*66):0;
     return '<div class="ggc'+(k===tk?' now':'')+(k>tk?' fut':'')+'" title="'+x.getDate()+'/'+(x.getMonth()+1)+' · '+(v!=null?fmt(Math.round(v*10)/10)+' GB':'nessun dato')+'"><b>'+(v!=null?'<em>'+r(v)+'</em>':'')+'</b><div class="ggb"><i class="'+(v>LIM?'hi':'')+(cut?' cut':'')+'" style="height:'+hh.toFixed(1)+'px"></i></div><span>'+x.getDate()+'</span></div>'}).join('');
   return B('b-gbd sp4',hd+'<div class="ggA" style="--lim:'+(LIM/mx*66).toFixed(1)+'px">'+cols+'</div><div class="bs">GB al giorno · nel mese '+r(tot)+' GB · tratteggio = 20 GB al giorno (600 al mese)</div>')}
-function loadNetGB(){['day','week','month','year'].forEach(function(p){send({type:'recorder/statistic_during_period',statistic_id:NETGB_ID,calendar:{period:p},types:['change']}).then(function(r){NETGB[p]=r&&r.change!=null?Math.max(0,r.change):null; schedule()}).catch(function(){})})}
+function loadNetGB(){['day','week','month','year'].forEach(function(p){send({type:'recorder/statistic_during_period',statistic_id:NETGB_ID,calendar:{period:p},types:['change']}).then(function(r){var n=new Date(), st=new Date(n.getFullYear(),p==='year'?0:n.getMonth(),p==='month'||p==='year'?1:n.getDate()); if(p==='week') st.setDate(st.getDate()-((st.getDay()+6)%7)); NETGB[p]=r&&r.change!=null?Math.max(0,r.change-netFix(st.getTime())):null; schedule()}).catch(function(){})})}
 function isMacD(){var u=navigator.userAgent||''; return /Macintosh/.test(u)&&!(navigator.maxTouchPoints>1)}
 if(isIpad()||isMacD()) document.documentElement.classList.add('ipad'); if(isMacD()) document.documentElement.classList.add('mac');
 /*CLOCK+DOORS+REM v144*/
