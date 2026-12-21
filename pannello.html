@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Nido pannello</title>
+<!-- Pannello Sonoff dell'ingresso (NSPanel Pro). Pagina autonoma e leggera: non carica app.js, segue solo le entità che mostra.
+     Una schermata alla volta, scelta da pick(). JS senza sintassi recente e niente gap nei flex: la WebView del pannello può essere vecchia.
+     A ogni modifica alzare PV: il pannello la ricontrolla ogni 5 minuti e si ricarica da solo. -->
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{height:100%;overflow:hidden;background:#000}
+body{font-family:-apple-system,Inter,Roboto,"Helvetica Neue",Arial,sans-serif;font-size:4.4vw}
+button{font:inherit;color:inherit;border:0;background:none;display:block;width:100%;text-align:left;cursor:pointer}
+svg{display:block;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.s{position:absolute;top:0;right:0;bottom:0;left:0;display:flex;flex-direction:column;padding:8vw 7vw 7vw}
+.t{font-weight:700;font-size:27vw;line-height:1;letter-spacing:-.045em}
+.d{font-size:5vw;margin-top:2vw;opacity:.75}
+.f{flex:1;min-height:0}
+.big{font-size:15vw;font-weight:700;line-height:1.05;letter-spacing:-.03em}
+.sub{font-size:5vw;line-height:1.4;margin-top:2vw;opacity:.85}
+.xm{font-size:4.4vw;margin-top:3vw;opacity:.75}
+.mattina{background:#f3d9a4;color:#2d2410}.giorno{background:#dfe8dc;color:#1f2f25}.sera{background:#131c2b;color:#eef1f5}
+.notte{background:#000;color:#8a6640;align-items:center;justify-content:center;text-align:center}.notte .t{font-weight:600}
+.esci,.fatto{background:#5f8f6f;color:#fff}.allarme{background:#a5322b;color:#fff}.attesa{background:#131c2b;color:#c9d2dc;justify-content:center;text-align:center}
+.ico{width:26vw;height:26vw;align-self:flex-end}.mattina .ico{color:#c47c12}.giorno .ico{color:#4c7a5b}.sera .ico{color:#d9d3b8}
+.st{display:flex;align-items:center;font-size:5vw;line-height:1.3}.st svg{width:7vw;height:7vw;margin-right:3vw;flex:none}
+.sera .wa{color:#f0cf7a}.giorno .wa,.mattina .wa{color:#7d5205}
+.tondo{width:56vw;height:56vw;max-height:36vh;max-width:36vh;border-radius:50%;background:#fff;color:#3f6b4f;font-size:8vw;font-weight:700;text-align:center;align-self:center;flex:none}
+.no{text-align:center;padding:4vw 0;margin-top:5vw;font-size:5vw;opacity:.9}
+.v{font-size:5.6vw;line-height:1.3;padding:1.6vw 0}
+.porta{padding:0;background:#1b211e;color:#fff}.porta .h{padding:7vw;font-size:9vw;font-weight:700;display:flex;justify-content:space-between;align-items:baseline}.porta .h small{font-size:4.6vw;font-weight:400;opacity:.8}
+.porta .im{flex:1;min-height:0;background:#000 center/contain no-repeat}
+.porta button{flex:none;padding:6vw;text-align:center;font-size:5.4vw;font-weight:600;background:#5f8f6f}
+.menu{padding:0;background:#0b0c0b;color:#f4f5f3}
+.menu button{flex:1;min-height:0;display:flex;align-items:center;padding:0 7vw;border-bottom:1px solid #262a27}
+.menu button svg{width:10vw;height:10vw;margin-right:5vw;flex:none;color:#93bfa0}.menu b{display:block;font-size:6.2vw;font-weight:650}.menu small{display:block;font-size:4.4vw;color:#a4aaa5;margin-top:.6vw}
+.menu .on{background:#f3d387;color:#2f2508;border-color:#f3d387}.menu .on svg,.menu .on small{color:#5d4a14}.menu .wa svg,.menu .wa small{color:#f0cf7a}
+.menu .diag{flex:none;padding:2.6vw 7vw;font-size:3.6vw;color:#8b918c}
+.conf{background:#131c2b;color:#fff}.conf .si,.conf .an{flex:none;text-align:center;border-radius:5vw;padding:6vw;font-size:6vw;font-weight:650;margin-top:4vw}.conf .si{background:#5f8f6f}.conf .an{background:#273347}
+#msg{position:absolute;left:7vw;right:7vw;bottom:6vw;background:#fff;color:#1d1d1f;border-radius:4vw;padding:4vw;font-size:4.6vw;text-align:center;display:none}
+#rete{position:absolute;top:0;left:0;right:0;background:#8f5a10;color:#fff;font-size:3.8vw;text-align:center;padding:1.4vw;display:none}
+</style>
+</head>
+<body>
+<div id="app"></div><div id="rete">Collegamento perso, riprovo…</div><div id="msg"></div>
+<script>
+(function(){
+'use strict';
+var PV=1, O=location.origin, TZ='Europe/Rome';
+var LED='switch.led_ingresso', BIN='switch.faretti_ingresso', LOFF='scene.light_off', AL='alarm_control_panel.casa_scelby_alarm',
+  GAR='cover.smart_garage_door_2207182603322261070148e1e99a6ce1_garage_1', COND='cover.smart_garage_door_2203183036623636103348e1e98c2d0a_garage',
+  VER='lock.veranda', POR='lock.portone_casa_scelby', BELL='binary_sensor.portone_visitatore', CAM='camera.portone_scorrevole',
+  DOOR='binary_sensor.portone', PERS='binary_sensor.soggiorno_ingresso_persona', WX='weather.forecast_casa', TOUT='sensor.sonoff_snzb_02wd_temperatura_2', SUN='sun.sun';
+var CONT={'binary_sensor.contatto_veranda':'Porta veranda aperta','binary_sensor.contatto_cucina':'Finestra cucina aperta','binary_sensor.finestrone_salone':'Finestrone salone aperto','binary_sensor.finestra_salone':'Finestra salone aperta','binary_sensor.finestrone_camera_matrimoniale':'Finestrone camera aperto','binary_sensor.finestrone_studio':'Finestrone Vittoria aperto','binary_sensor.finestrone_studio_2':'Finestrone studio aperto'};
+var ST={}, FC=null, bellT=0, exitT=0, doneT=0, menuT=0, conf=null, persOff=0, up=false, first=true;
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function load(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
+function store(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function s(id){return ST[id]?ST[id].s:null}
+function msg(t){var m=$('msg'); m.textContent=t; m.style.display='block'; clearTimeout(msg.t); msg.t=setTimeout(function(){m.style.display='none'},3000)}
+function rome(o){o.timeZone=TZ; return new Date(now()).toLocaleString('it-IT',o)}
+function now(){return Date.now()}
+function hm(){return rome({hour:'2-digit',minute:'2-digit',hour12:false})}
+function hour(){return parseInt(rome({hour:'2-digit',hour12:false}),10)%24}
+function dateS(){return rome({weekday:'long',day:'numeric',month:'long'})}
+function ymd(){var p=new Date(now()).toLocaleDateString('en-CA',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit'}).split(/\D/); return p[0].length===4?p:[p[2],p[0],p[1]]}
+function xmas(){var p=ymd(); if(+p[1]!==12||+p[2]>25) return ''; var g=25-p[2]; return '<div class="xm">'+(g===0?'Buon Natale!':g===1?'Domani è Natale':'Mancano '+g+' giorni a Natale')+'</div>'}
+
+/* diario locale: distingue pagina ripartita (riavvio o pagina riaperta) da semplice caduta di rete */
+function diary(k){var d=load('nido_pn_log')||{}, g=ymd().join('-'); if(d.g!==g) d={g:g,avvii:0,rete:0}; if(k) d[k]++; store('nido_pn_log',d); return d}
+
+/* accesso: stessi token di Nido */
+function tokReq(b){return fetch(O+'/auth/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:Object.keys(b).map(function(k){return k+'='+encodeURIComponent(b[k])}).join('&')}).then(function(r){if(!r.ok){var e=new Error('auth'); e.status=r.status; throw e} return r.json()})}
+function keep(t,o){var x={access_token:t.access_token,refresh_token:t.refresh_token||(o&&o.refresh_token),expires:Date.now()+t.expires_in*1000}; store('casa_tokens',x); return x.access_token}
+function login(){location.href=O+'/auth/authorize?response_type=code&client_id='+encodeURIComponent(O+'/')+'&redirect_uri='+encodeURIComponent(O+location.pathname)+'&state=pannello'; return new Promise(function(){})}
+function token(){
+  var c=/[?&]code=([^&]+)/.exec(location.search);
+  if(c){history.replaceState(null,'',location.pathname); return tokReq({grant_type:'authorization_code',code:decodeURIComponent(c[1]),client_id:O+'/'}).then(function(t){return keep(t)})}
+  var t=load('casa_tokens'); if(!t||!t.refresh_token) t=load('hassTokens');
+  if(!t||!t.refresh_token) return login();
+  if((t.expires||0)-Date.now()>60000) return Promise.resolve(t.access_token);
+  return tokReq({grant_type:'refresh_token',refresh_token:t.refresh_token,client_id:O+'/'}).then(function(n){return keep(n,t)}).catch(function(e){if(e.status>=400&&e.status<500){localStorage.removeItem('casa_tokens'); return login()} throw e})}
+
+/* collegamento a Home Assistant */
+var ws=null, id=1, pend={}, subs={}, retry=0, pong=0;
+function send(m,cb){return new Promise(function(ok,no){if(!ws||ws.readyState!==1) return no({message:'Non collegato'}); m.id=id++; pend[m.id]=[ok,no]; if(cb) subs[m.id]=cb; ws.send(JSON.stringify(m))})}
+function call(d,v,data){return send({type:'call_service',domain:d,service:v,service_data:data}).catch(function(e){msg('Non riuscito: '+(e.message||'riprova'))})}
+function again(){setTimeout(connect,Math.min(20000,1000*Math.pow(2,retry++)))}
+function connect(){
+  token().then(function(tk){
+    var w=ws=new WebSocket(O.replace(/^http/,'ws')+'/api/websocket');
+    w.onmessage=function(ev){var L=JSON.parse(ev.data); (Array.isArray(L)?L:[L]).forEach(function(m){
+      if(m.type==='auth_required') w.send(JSON.stringify({type:'auth',access_token:tk}));
+      else if(m.type==='auth_invalid'){localStorage.removeItem('casa_tokens'); w.close()}
+      else if(m.type==='auth_ok'){retry=0; up=true; pong=Date.now(); follow()}
+      else if(m.type==='pong') pong=Date.now();
+      else if(m.type==='result'){var p=pend[m.id]; if(p){delete pend[m.id]; m.success?p[0](m.result):p[1](m.error||{})}}
+      else if(m.type==='event'&&subs[m.id]) subs[m.id](m.event)})};
+    w.onclose=function(){if(ws!==w) return; ws=null; if(up) diary('rete'); up=false; Object.keys(pend).forEach(function(k){pend[k][1]({message:'collegamento perso'})}); pend={}; subs={}; draw(); again()};
+  }).catch(again)}
+setInterval(function(){if(!ws||!up) return; if(Date.now()-pong>75000){ws.close(); return} try{ws.send(JSON.stringify({id:id++,type:'ping'}))}catch(e){}},30000);
+function follow(){
+  first=true;
+  send({type:'subscribe_entities',entity_ids:[LOFF]},function(ev){
+    var a=ev.a&&ev.a[LOFF]; if(!a||follow.w===ws) return; follow.w=ws;
+    var L=(a.a&&a.a.entity_id)||[]; follow.luci=L.filter(function(x){return /^(light|switch)\./.test(x)});
+    send({type:'subscribe_entities',entity_ids:follow.luci.concat([LED,BIN,AL,GAR,COND,VER,POR,BELL,CAM,DOOR,PERS,WX,TOUT,SUN],Object.keys(CONT))},apply)});
+  meteo()}
+function meteo(){send({type:'call_service',domain:'weather',service:'get_forecasts',service_data:{type:'daily'},target:{entity_id:WX},return_response:true}).then(function(r){FC=r.response[WX].forecast; draw()}).catch(function(){})}
+setInterval(meteo,1800000);
+function apply(ev){var k;
+  if(ev.a) for(k in ev.a) ST[k]={s:ev.a[k].s,a:ev.a[k].a||{}};
+  if(ev.c) for(k in ev.c){var c=ST[k], p=ev.c[k]['+']; if(!c||!p) continue; var old=c.s; if(p.s!==undefined) c.s=p.s; if(p.a) for(var q in p.a) c.a[q]=p.a[q]; if(c.s!==old) changed(k,old,c.s)}
+  if(ev.r) ev.r.forEach(function(x){delete ST[x]});
+  first=false; draw()}
+function changed(k,a,b){
+  if(k===PERS&&a==='on') persOff=now();
+  if(b!=='on'||a!=='off') return;
+  if(k===BELL){bellT=now(); menuT=0; conf=null}
+  /* si esce: la porta si apre e un attimo prima c'era qualcuno in ingresso */
+  if(k===DOOR&&(s(PERS)==='on'||now()-persOff<30000)&&todo().length) exitT=now()}
+
+function lights(){return (follow.luci||[]).filter(function(x){return s(x)==='on'})}
+function todo(){var W=[], n=lights().length; if(s(VER)==='unlocked') W.push('Veranda sbloccata'); Object.keys(CONT).forEach(function(k){if(s(k)==='on') W.push(CONT[k])});
+  if(s(GAR)==='open') W.push('Garage aperto'); if(s(COND)==='open') W.push('Condominio aperto'); if(n) W.push(n===1?'1 luce accesa':n+' luci accese'); return W}
+function canFix(){return lights().length||(s(VER)==='unlocked'&&s('binary_sensor.contatto_veranda')==='off')}
+function fix(){var L=lights(), v=s(VER)==='unlocked'&&s('binary_sensor.contatto_veranda')==='off', J=[];
+  if(L.length) J.push(send({type:'call_service',domain:'homeassistant',service:'turn_off',service_data:{entity_id:L}}));
+  if(v) J.push(send({type:'call_service',domain:'lock',service:'lock',service_data:{entity_id:VER}}));
+  msg('Fatto, controllo…');
+  Promise.all(J).then(function(){exitT=0; doneT=now(); draw()}).catch(function(e){msg('Non riuscito: '+(e.message||'riprova'))})}
+
+var P={sun:'<circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2 12h2.5M19.5 12H22M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/>',moon:'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',cloud:'<path d="M7 18h10a4 4 0 0 0 .6-8A6 6 0 0 0 6.200 9.200 4.500 4.500 0 0 0 7 18z"/>',rain:'<path d="M7 14h10a4 4 0 0 0 .6-8A6 6 0 0 0 6.200 5.200 4.500 4.500 0 0 0 7 14zM8 18l-1 3M12 18l-1 3M16 18l-1 3"/>',snow:'<path d="M12 3v18M4.200 7.500l15.600 9M19.800 7.500l-15.600 9"/>',fog:'<path d="M4 8h16M6 12h12M4 16h16"/>',
+  bulb:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.500 10.900V16h7v-2.100A6 6 0 0 0 12 3z"/>',off:'<path d="M12 3v9M6.500 7a8 8 0 1 0 11 0"/>',gar:'<path d="M3 21V9l9-5 9 5v12"/><path d="M7 21v-8h10v8M7 16h10"/>',gate:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 12h.01"/>',sh:'<path d="M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6z"/>',ok:'<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>',warn:'<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.01"/>'};
+function ic(k,c){return '<svg viewBox="0 0 24 24"'+(c?' class="'+c+'"':'')+'>'+P[k]+'</svg>'}
+var WN={sunny:['sole','sun'],'clear-night':['sereno','moon'],partlycloudy:['poco nuvoloso','cloud'],cloudy:['nuvoloso','cloud'],rainy:['pioggia','rain'],pouring:['pioggia forte','rain'],lightning:['temporale','rain'],'lightning-rainy':['temporale','rain'],snowy:['neve','snow'],'snowy-rainy':['neve e pioggia','snow'],fog:['nebbia','fog'],hail:['grandine','snow'],windy:['vento','fog'],'windy-variant':['vento','fog'],exceptional:['meteo insolito','cloud']};
+function wn(c){return WN[c]||['','cloud']}
+function outT(){var v=parseFloat(s(TOUT)); if(isNaN(v)&&ST[WX]) v=ST[WX].a.temperature; return v==null||isNaN(v)?'—':Math.round(v)+'°'}
+function fday(n){if(!FC) return null; var d=new Date(now()+n*864e5).toLocaleDateString('it-IT',{timeZone:TZ}); for(var i=0;i<FC.length;i++) if(new Date(FC[i].datetime).toLocaleDateString('it-IT',{timeZone:TZ})===d) return FC[i]; return null}
+function status(){var W=todo(); return W.length?'<div class="st wa">'+ic('warn')+'<span>'+esc(W[0])+(W.length>1?' e '+(W.length===2?'un\'altra cosa':'altre '+(W.length-1)+' cose'):'')+'</span></div>':'<div class="st">'+ic('ok')+'<span>Tutto chiuso, luci spente</span></div>'}
+
+function pick(){var t=now(), h=hour();
+  if(conf) return 'conf';
+  if(s(AL)==='triggered') return 'allarme';
+  if(t-bellT<60000) return 'porta';
+  if(t-menuT<20000) return 'menu';
+  if(t-doneT<6000) return 'fatto';
+  if(t-exitT<60000&&todo().length) return 'esci';
+  if(first&&!ST[SUN]) return 'attesa';
+  if(h>=23||h<6) return 'notte';
+  if(h<10) return 'mattina';
+  return s(SUN)==='below_horizon'?'sera':'giorno'}
+var V={
+  attesa:function(){return '<div class="t">'+hm()+'</div><div class="d">Mi collego a casa…</div>'},
+  allarme:function(){return '<div class="big">Allarme!</div><div class="sub">L\'allarme di casa sta suonando.</div><div class="f"></div><button class="tondo" data-a="disarm" style="color:#a5322b">Spegni</button><div class="f"></div>'},
+  notte:function(){return '<div class="t">'+hm()+'</div>'},
+  mattina:function(){var f=fday(0), w=wn(f?f.condition:s(WX)); return '<div class="t">'+hm()+'</div><div class="d">'+dateS()+'</div>'+xmas()+'<div class="f"></div>'+ic(w[1],'ico')+'<div class="big">'+outT()+'</div><div class="sub">'+(f?'Oggi '+w[0]+', fino a '+Math.round(f.temperature)+'°'+(f.precipitation>=1?'<br>Prendi l\'ombrello':''):'fuori, adesso')+'</div>'},
+  giorno:function(){var w=wn(s(WX)); return '<div class="t">'+hm()+'</div><div class="d">'+dateS()+'</div>'+xmas()+'<div class="f"></div>'+ic(w[1]==='moon'?'sun':w[1],'ico')+'<div class="big">'+outT()+'</div><div class="sub">fuori, '+w[0]+'</div><div style="height:6vw"></div>'+status()},
+  sera:function(){var f=fday(1), w=wn(s(WX)); return '<div class="t">'+hm()+'</div><div class="d">'+dateS()+'</div>'+xmas()+'<div class="f"></div>'+ic(w[1]==='sun'?'moon':w[1],'ico')+'<div class="big">'+outT()+'</div><div class="sub">'+(f?'Domani '+wn(f.condition)[0]+', '+Math.round(f.templow)+'° / '+Math.round(f.temperature)+'°':'fuori, adesso')+'</div><div style="height:6vw"></div>'+status()},
+  esci:function(){var W=todo(); return '<div class="big">Esci?</div><div style="height:4vw"></div>'+W.slice(0,4).map(function(x){return '<div class="v">'+esc(x)+'</div>'}).join('')+(W.length>4?'<div class="v">e altre '+(W.length-4)+'</div>':'')+'<div class="f"></div>'+(canFix()?'<button class="tondo" data-a="fix">Sistema</button>':'')+'<button class="no" data-a="noexit">Va bene così</button>'},
+  fatto:function(){var W=todo(); return '<div class="f"></div><div class="big">'+(W.length?'Quasi':'Tutto a posto')+'</div><div class="sub">'+(W.length?'Resta: '+esc(W.join(', ')):'Buona uscita')+'</div><div class="f"></div>'},
+  porta:function(){return '<div class="h">Al portone<small>'+hm()+'</small></div><div class="im" id="cam"></div><button data-a="nobell">Chiudi</button>'},
+  menu:function(){var a=s(AL), n=lights().length, d=diary(), r=function(act,i,t,x,c){return '<button data-a="'+act+'" class="'+(c||'')+'">'+ic(i)+'<span><b>'+t+'</b><small>'+x+'</small></span></button>'},
+      cv=function(x){return {open:'Aperto',closed:'Chiuso',opening:'Si apre…',closing:'Si chiude…'}[s(x)]||'Non disponibile'}, on=function(x){return s(x)==='on'?'Accesa':s(x)==='off'?'Spenta':'Non disponibile'};
+    return r('led','bulb','Led ingresso',on(LED),s(LED)==='on'?'on':'')+r('bin','bulb','Binario ingresso',on(BIN),s(BIN)==='on'?'on':'')+r('luci','off','Spegni tutte le luci',n?(n===1?'1 accesa':n+' accese'):'Già spente')+
+      r('gar','gar','Garage',cv(GAR),s(GAR)==='open'?'wa':'')+r('cond','gate','Condominio',cv(COND),s(COND)==='open'?'wa':'')+
+      r('al','sh','Allarme',{disarmed:'Disinserito',armed_home:'Inserito in casa',armed_away:'Inserito fuori casa',arming:'Si sta inserendo…',pending:'In attesa…'}[a]||'Non disponibile')+
+      '<div class="diag">Oggi: pagina ripartita '+d.avvii+', rete persa '+d.rete+'</div>'},
+  conf:function(){return '<div class="big" style="font-size:11vw">'+conf.t+'</div><div class="sub">'+(conf.x||'')+'</div><div class="f"></div>'+conf.o.map(function(o,i){return '<button class="si" data-a="si" data-i="'+i+'">'+o[0]+'</button>'}).join('')+'<button class="an" data-a="annulla">Annulla</button>'}};
+var last='', cur='';
+function draw(){var v=pick(), h='<div class="s '+v+'"'+(v==='conf'||v==='menu'||v==='porta'||v==='esci'||v==='allarme'?'':' data-a="apri"')+'>'+V[v]()+'</div>';
+  $('rete').style.display=up||first?'none':'block';
+  if(h===last) return; last=h; $('app').innerHTML=h; if(v!==cur){cur=v; if(v==='porta') shot()} else if(v==='porta'&&shot.u) $('cam').style.backgroundImage='url("'+shot.u+'")'}
+/* foto del portone ogni 2 secondi: molto più leggera della diretta video */
+function shot(){if(cur!=='porta') return; var c=ST[CAM], im=new Image(), n=function(){setTimeout(shot,2000)}; if(!c) return n(); im.onload=function(){shot.u=im.src; var e=$('cam'); if(e) e.style.backgroundImage='url("'+im.src+'")'; n()}; im.onerror=n; im.src=O+'/api/camera_proxy/'+CAM+'?token='+encodeURIComponent(c.a.access_token||'')+'&t='+Date.now()}
+setInterval(draw,1000);
+
+function ask(t,x,o){conf={t:t,x:x,o:o}; clearTimeout(ask.t); ask.t=setTimeout(function(){conf=null; draw()},20000)}
+function toggle(e){call('switch',s(e)==='on'?'turn_off':'turn_on',{entity_id:e})}
+var A={
+  apri:function(){if(cur==='notte'&&s(LED)==='off') toggle(LED); menuT=now()},
+  led:function(){toggle(LED)}, bin:function(){toggle(BIN)},
+  luci:function(){var L=lights(); if(L.length) ask('Spegnere '+(L.length===1?'la luce?':'tutte le luci?'),L.length===1?'':L.length+' accese in casa',[['Spegni',function(){call('homeassistant','turn_off',{entity_id:L})}]])},
+  gar:function(){cover(GAR,'il garage')}, cond:function(){cover(COND,'il portone del condominio')},
+  al:function(){var a=s(AL); if(a==='disarmed') ask('Inserire l\'allarme?','',[['Esco, casa vuota',function(){call('alarm_control_panel','alarm_arm_away',{entity_id:AL})}],['Resto in casa',function(){call('alarm_control_panel','alarm_arm_home',{entity_id:AL})}]]); else if(a&&a!=='unavailable') ask('Disinserire l\'allarme?','',[['Disinserisci',dis]])},
+  disarm:function(){ask('Spegnere l\'allarme?','',[['Spegni',dis]])},
+  fix:fix, noexit:function(){exitT=0}, nobell:function(){bellT=0}, annulla:function(){conf=null}};
+function dis(){call('alarm_control_panel','alarm_disarm',{entity_id:AL})}
+function cover(e,n){var o=s(e); if(o!=='open'&&o!=='closed') return msg('Non disponibile adesso'); ask(o==='open'?'Chiudere '+n+'?':'Aprire '+n+'?','',[[o==='open'?'Chiudi':'Apri',function(){call('cover',o==='open'?'close_cover':'open_cover',{entity_id:e})}]])}
+document.addEventListener('click',function(ev){var b=ev.target; while(b&&b!==document&&!(b.getAttribute&&b.getAttribute('data-a'))) b=b.parentNode; if(!b||b===document) return;
+  var a=b.getAttribute('data-a'); if(a==='si'){var f=conf&&conf.o[+b.getAttribute('data-i')]; conf=null; if(f){f[1](); msg('Inviato')}} else A[a]();
+  if(a!=='apri'&&menuT) menuT=now(); draw()});
+
+function upd(){fetch('pannello.html?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){var m=/var PV=(\d+)/.exec(t); if(m&&+m[1]>PV&&(cur==='giorno'||cur==='sera'||cur==='mattina'||cur==='notte')) location.replace('pannello.html?v='+m[1])}).catch(function(){})}
+setInterval(upd,300000);
+diary('avvii'); draw(); connect();
+})();
+</script>
+</body>
+</html>
