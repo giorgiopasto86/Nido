@@ -47,7 +47,9 @@ svg{display:block;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:
 <script>
 (function(){
 'use strict';
-var PV=1, O=location.origin, TZ='Europe/Rome';
+/* bocciata da Giorgio il 21/12: il pannello torna alla schermata di Nido. Per rivederla: pannello.html?prova=1 */
+if(!/[?&](prova=1|code=)/.test(location.search)){location.replace('index.html?pannello=1#panel'); return}
+var PV=2, O=location.origin, TZ='Europe/Rome';
 var LED='switch.led_ingresso', BIN='switch.faretti_ingresso', LOFF='scene.light_off', AL='alarm_control_panel.casa_scelby_alarm',
   GAR='cover.smart_garage_door_2207182603322261070148e1e99a6ce1_garage_1', COND='cover.smart_garage_door_2203183036623636103348e1e98c2d0a_garage',
   VER='lock.veranda', POR='lock.portone_casa_scelby', BELL='binary_sensor.portone_visitatore', CAM='camera.portone_scorrevole',
