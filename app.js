@@ -135,7 +135,7 @@ function applyTheme(){
   var r=document.documentElement; r.dataset.theme=t; r.dataset.size=CFG.size; if(!CFG.mode) CFG.mode='light'; var md=CFG.mode; if(md==='sun'||(md==='auto'&&isIpad())){var _su=sunSt(); md=_su?(_su==='below_horizon'?'dark':'light'):(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')} else if(md==='auto') md=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'; r.dataset.mode=md;
   r.style.setProperty('--accent',CFG.accent); if(CFG.radius===22) CFG.radius=16; r.style.setProperty('--radius',CFG.radius+'px');
   $('#bg').className=CFG.bg;
-  var m=document.querySelector('meta[name=theme-color]'); if(m) m.content=r.dataset.mode==='dark'?'#0f0f11':'#f5f5f7';
+  var m=document.querySelector('meta[name=theme-color]'); if(m) m.content=r.dataset.mode==='dark'?(window.NIDO_MONO?'#000':'#0f0f11'):(window.NIDO_MONO?'#fff':'#f5f5f7');
 }
 matchMedia('(prefers-color-scheme: light)').addEventListener('change',function(){if(CFG.theme==='auto')applyTheme()});
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(){if(CFG.mode==='auto')applyTheme()});
@@ -383,6 +383,7 @@ function vSettings(){
   var h=pageHead('Impostazioni','<span class="conn'+(S.connected?'':' off')+'"></span>'+(S.connected?'Connesso a Home Assistant':'Non connesso')+(S.user?' · '+esc(S.user.name):''));
   h+='<h2>Aspetto</h2><div class="card">';
   h+='<div class="field">Tema'+seg('mode',[['light','Chiaro'],['dark','Scuro'],['auto','Automatico'],['sun','Alba/tramonto']])+'</div>';
+  h+='<div class="field">Stile (solo questo dispositivo)<div class="seg"><button class="'+(window.NIDO_MONO?'':'sel')+'" data-act="tema-st" data-t="salvia">Salvia</button><button class="'+(window.NIDO_MONO?'sel':'')+'" data-act="tema-st" data-t="mono">Bianco e nero</button></div></div>';
   h+='<div class="field">Prova<div class="row" style="gap:8px"><button class="nbt" data-act="simsun" data-s="above_horizon">Simula alba (2 min)</button><button class="nbt" data-act="simsun" data-s="below_horizon">Simula tramonto (2 min)</button></div></div>';
   
   h+='<div class="field">Colore<div class="colors">'+ACCENTS.map(function(c){return '<button data-act="cfg" data-k="accent" data-v="'+c+'" style="background:'+c+'" class="'+(CFG.accent===c?'sel':'')+'"></button>'}).join('')+'<input type="color" data-in="accent" value="'+esc(CFG.accent)+'"></div></div>';
@@ -1895,6 +1896,9 @@ var SIMSUN=null;
 function sunSt(){if(SIMSUN&&Date.now()<SIMSUN.until) return SIMSUN.s; var x=S.states&&S.states['sun.sun']; return x?x.state:null}
 document.addEventListener('click',function(e){var b=e.target.closest('[data-act="simsun"]'); if(!b) return; if(CFG.mode!=='sun'&&!(CFG.mode==='auto'&&isIpad())){toast('Scegli prima il tema Alba/tramonto'); return}
   SIMSUN={s:b.getAttribute('data-s'),until:Date.now()+120000}; applyTheme(); toast(SIMSUN.s==='above_horizon'?'Alba simulata per 2 minuti':'Tramonto simulato per 2 minuti'); setTimeout(function(){SIMSUN=null; applyTheme(); schedule()},120500)});
+
+/*MONO v338*/
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-act="tema-st"]'); if(!b) return; try{if(b.getAttribute('data-t')==='mono') localStorage.setItem('nidoTema','mono'); else localStorage.removeItem('nidoTema')}catch(x){} location.reload()});
 
 /*BATUPD v150*/
 function isBatDev(id){var b=id.replace(/^update\./,'').replace(/_firmware(_update)?(_\d+)?$/,''); if(!b) return false; return Object.keys(S.states).some(function(k){return k.indexOf('sensor.'+b+'_')===0&&/_batt|_battery/.test(k)})}
