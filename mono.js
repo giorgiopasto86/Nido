@@ -4,11 +4,20 @@
 (function(){
   if('NIDO_MONO' in window) return;
   var K='nidoTema';
-  try{var q=location.search.match(/[?&]tema=(mono|salvia)/); if(q){if(q[1]==='mono') localStorage.setItem(K,'mono'); else localStorage.removeItem(K)}}catch(e){}
-  var on=false; try{on=localStorage.getItem(K)==='mono'}catch(e){}
-  window.NIDO_MONO=on;
-  if(!on) return;
+  /*NATALE v341: temi rossi. Sull'iPad a muro (1 dic - 6 gen) parte da solo il Natale se non e' stato scelto altro.*/
+  var T={mono:{h:27,yel:'acc'},natale:{h:354,yel:'acc'},'natale-oro':{h:354,yel:'gold'},'natale-bast':{h:354,yel:'acc'}};
+  try{var q=location.search.match(/[?&]tema=([a-z-]+)/); if(q&&(T[q[1]]||q[1]==='salvia')) localStorage.setItem(K,q[1])}catch(e){}
+  var tm=null; try{tm=localStorage.getItem(K)}catch(e){}
+  var u=navigator.userAgent||'', ipad=/iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1), dt=new Date(), mo=dt.getMonth(), dd=dt.getDate();
+  var xmas=mo===11||(mo===0&&dd<7);
+  if(!tm&&ipad&&xmas) tm=window.NIDO_XMAS_DEF||'natale';
+  if(/^natale/.test(tm||'')&&!xmas) tm=null;  /* dal 7 gennaio torna Salvia da solo */
+  var cf=T[tm]; window.NIDO_TEMA=cf?tm:'salvia';
+  window.NIDO_MONO=!!cf;
+  if(!cf) return;
+  var H=cf.h;
   document.documentElement.dataset.tema='mono';
+  document.documentElement.dataset.tema2=tm;
 
   function hex2(n){n=Math.max(0,Math.min(255,Math.round(n))); return (n<16?'0':'')+n.toString(16)}
   function hsl2rgb(h,s,l){h/=360; function f(p,q,t){if(t<0)t+=1; if(t>1)t-=1; if(t<1/6)return p+(q-p)*6*t; if(t<1/2)return q; if(t<2/3)return p+(q-p)*(2/3-t)*6; return p}
@@ -21,12 +30,13 @@
     if(h>=80&&h<=175&&s>=.08&&d>.03){            /* verdi (salvia, verdi di sistema) */
       if(l>=.86) return [Math.max(y,236),Math.max(y,236),Math.max(y,236)];   /* tinte chiare -> grigio chiaro */
       if(l<=.22) return [Math.min(y,34)+4,Math.min(y,34)+4,Math.min(y,34)+4]; /* tinte scure -> grigio scuro */
-      return hsl2rgb(27,1,l<.36?.40:l>.6?.66:.5);                            /* accento -> arancio */
+      return hsl2rgb(H,H===27?1:.82,l<.36?.38:l>.6?.62:.46);                   /* accento -> arancio / rosso */
     }
     if(h>=36&&h<=54&&s>=.45&&(d>.15||(l>=.84&&d>.07))){              /* gialli (luci accese, avvisi) -> arancio */
-      if(l>=.84) return [255,241,228];
-      if(l<=.3) return [44,28,14];
-      return hsl2rgb(27,1,l<.4?.42:.52);
+      if(cf.yel==='gold'){if(l>=.84) return [253,244,220]; if(l<=.3) return [46,36,12]; return hsl2rgb(42,.78,l<.4?.40:.48)}
+      if(l>=.84) return H===27?[255,241,228]:[255,236,238];
+      if(l<=.3) return H===27?[44,28,14]:[46,10,14];
+      return hsl2rgb(H,H===27?1:.82,l<.4?.40:.48);
     }
     if(d<.06||s<.12){                              /* grigi un po' blu -> grigi neutri */
       if(mx<=.13) return [y*0.55,y*0.55,y*0.55];  /* fondi scuri piu' neri */
@@ -56,6 +66,25 @@
     'html[data-tema=mono][data-mode=dark] .bx.gon,html[data-tema=mono][data-mode=dark] .b-vc>div.gon{background:#1c1c1c!important;border-color:#2c2c2c!important}'+
     'html[data-tema=mono][data-mode=dark] .rmc.lit,html[data-tema=mono][data-mode=dark] main.uni .rmc.lit{background:#22160b!important;background-image:none!important}'+
     'html[data-tema=mono] .bx.gon .apg>div{background:rgba(255,255,255,.08)!important}';
+  if(H!==27){var RD='#c8102e', RT='#ffecee';
+    EXTRA=EXTRA.replace(/#ff7a00/g,RD).replace(/#fff1e4/g,RT).replace(/#2a1606/g,'#2a070b').replace(/#22160b/g,'#24080c');
+    /* luci accese / card accese */
+    if(tm==='natale-oro'||tm==='natale-bast'){
+      EXTRA+='html[data-tema=mono] .bx.gon,html[data-tema=mono] .b-vc>div.gon{background:'+RD+'!important;border-color:'+RD+'!important}'+
+        'html[data-tema=mono][data-mode=dark] .bx.gon,html[data-tema=mono][data-mode=dark] .b-vc>div.gon{background:#5a0b16!important;border-color:#7a1020!important}'+
+        'html[data-tema=mono] .bx.gon .apg>div{background:rgba(255,255,255,.14)!important}'}
+    if(tm==='natale-oro'){
+      EXTRA+='html[data-tema=mono] .rmc.lit{background:linear-gradient(160deg,#fbe9b8,#fff7e2)!important}'+
+        'html[data-tema=mono][data-mode=dark] .rmc.lit,html[data-tema=mono][data-mode=dark] main.uni .rmc.lit{background:#2b210a!important;background-image:none!important}'+
+        'html[data-tema=mono] .hd h1,html[data-tema=mono] .hero h1{color:'+RD+'}'}
+    if(tm==='natale-bast'){
+      /* bordino a bastoncino di zucchero in cima alle card: e' solo sfondo, la grandezza non cambia */
+      var st='repeating-linear-gradient(-45deg,'+RD+' 0 7px,#fff 7px 14px)', sn='repeating-linear-gradient(-45deg,'+RD+' 0 7px,#111 7px 14px)';
+      EXTRA+='html[data-tema=mono] .bx{background-image:'+st+'!important;background-size:100% 4px!important;background-repeat:no-repeat!important}'+
+        'html[data-tema=mono][data-mode=dark] .bx{background-image:'+sn+'!important}'+
+        'html[data-tema=mono] .bx.gon{background-image:repeating-linear-gradient(-45deg,#fff 0 7px,'+RD+' 7px 14px)!important;background-size:100% 4px!important;background-repeat:no-repeat!important}'+
+        'html[data-tema=mono][data-mode=dark] .bx{border-color:#2a0a0f!important}'}
+  }
   var src=null;
   try{var x=new XMLHttpRequest(); x.open('GET','style.css?v='+(window.CASA_V||Date.now()),false); x.send(); if(x.status===200) src=x.responseText}catch(e){}
   if(src){window.NIDO_MONO_CSS=1; var el=document.createElement('style'); el.id='monocss'; el.textContent=rc(src)+EXTRA; (document.head||document.documentElement).appendChild(el);

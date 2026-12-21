@@ -385,7 +385,8 @@ function vSettings(){
   var h=pageHead('Impostazioni','<span class="conn'+(S.connected?'':' off')+'"></span>'+(S.connected?'Connesso a Home Assistant':'Non connesso')+(S.user?' · '+esc(S.user.name):''));
   h+='<h2>Aspetto</h2><div class="card">';
   h+='<div class="field">Tema'+seg('mode',[['light','Chiaro'],['dark','Scuro'],['auto','Automatico'],['sun','Alba/tramonto']])+'</div>';
-  h+='<div class="field">Stile (solo questo dispositivo)<div class="seg"><button class="'+(window.NIDO_MONO?'':'sel')+'" data-act="tema-st" data-t="salvia">Salvia</button><button class="'+(window.NIDO_MONO?'sel':'')+'" data-act="tema-st" data-t="mono">Bianco e nero</button></div></div>';
+  var _tm=window.NIDO_TEMA||(window.NIDO_MONO?'mono':'salvia'), _dm=new Date(), _xm=_dm.getMonth()===11||(_dm.getMonth()===0&&_dm.getDate()<7);
+  h+='<div class="field">Stile (solo questo dispositivo)<div class="seg"><button class="'+(_tm==='salvia'?'sel':'')+'" data-act="tema-st" data-t="salvia">Salvia</button><button class="'+(_tm==='mono'?'sel':'')+'" data-act="tema-st" data-t="mono">Bianco e nero</button>'+(_xm?'<button class="'+(/^natale/.test(_tm)?'sel':'')+'" data-act="tema-st" data-t="'+(window.NIDO_XMAS_DEF||'natale')+'">Natale</button>':'')+'</div></div>';
   h+='<div class="field">Prova<div class="row" style="gap:8px"><button class="nbt" data-act="simsun" data-s="above_horizon">Simula alba (2 min)</button><button class="nbt" data-act="simsun" data-s="below_horizon">Simula tramonto (2 min)</button></div></div>';
   
   h+='<div class="field">Colore<div class="colors">'+ACCENTS.map(function(c){return '<button data-act="cfg" data-k="accent" data-v="'+c+'" style="background:'+c+'" class="'+(CFG.accent===c?'sel':'')+'"></button>'}).join('')+'<input type="color" data-in="accent" value="'+esc(CFG.accent)+'"></div></div>';
@@ -1904,7 +1905,7 @@ document.addEventListener('click',function(e){var b=e.target.closest('[data-act=
   SIMSUN={s:b.getAttribute('data-s'),until:Date.now()+120000}; applyTheme(); toast(SIMSUN.s==='above_horizon'?'Alba simulata per 2 minuti':'Tramonto simulato per 2 minuti'); setTimeout(function(){SIMSUN=null; applyTheme(); schedule()},120500)});
 
 /*MONO v338*/
-document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-act="tema-st"]'); if(!b) return; try{if(b.getAttribute('data-t')==='mono') localStorage.setItem('nidoTema','mono'); else localStorage.removeItem('nidoTema')}catch(x){} location.reload()});
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-act="tema-st"]'); if(!b) return; try{localStorage.setItem('nidoTema',b.getAttribute('data-t'))}catch(x){} location.reload()});
 
 /*BATUPD v150*/
 function isBatDev(id){var b=id.replace(/^update\./,'').replace(/_firmware(_update)?(_\d+)?$/,''); if(!b) return false; return Object.keys(S.states).some(function(k){return k.indexOf('sensor.'+b+'_')===0&&/_batt|_battery/.test(k)})}
