@@ -1,5 +1,7 @@
 (function(){
 'use strict';
+/*PANNELLO LEGGERO v344: il pannello Sonoff (#panel) usa la pagina a parte pannello.html, che non si ricarica a ogni versione; quella dentro l'app resta con ?vecchio=1#panel*/
+if(location.hash==='#panel'&&!/[?&](vecchio=1|code=)/.test(location.search)){location.replace('pannello.html?v='+Date.now()); return}
 var ORIGIN = location.origin, CLIENT_ID = ORIGIN + '/', REDIRECT = ORIGIN + location.pathname;
 var CFG_KEY = 'casa_app';
 /*MONO v339: l'iPhone/iPad tengono index.html in cache per settimane, quindi lo stile si carica anche da qui*/
