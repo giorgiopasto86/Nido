@@ -2,6 +2,8 @@
 'use strict';
 var ORIGIN = location.origin, CLIENT_ID = ORIGIN + '/', REDIRECT = ORIGIN + location.pathname;
 var CFG_KEY = 'casa_app';
+/*MONO v339: l'iPhone/iPad tengono index.html in cache per settimane, quindi lo stile si carica anche da qui*/
+if(!('NIDO_MONO' in window)){try{var _mx=new XMLHttpRequest(); _mx.open('GET','mono.js?v='+(window.CASA_V||Date.now()),false); _mx.send(); if(_mx.status===200) (0,eval)(_mx.responseText)}catch(e){}}
 var DEF = {theme:'dark', accent:'#0a84ff', bg:'aurora', size:'normal', radius:16, showArealess:false, rooms:{}, roomOrder:[], ents:{}, favorites:[]};
 var S = {states:{}, areas:{}, reg:{}, devs:{}, user:null, ws:null, connected:false, ready:false, view:'home', room:null, edit:false, sheet:null, drag:false};
 var M = {rooms:[], byRoom:{}, ids:[], scenes:[], security:[], weather:[]};

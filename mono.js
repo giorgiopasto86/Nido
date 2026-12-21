@@ -2,6 +2,7 @@
    Si attiva per dispositivo: Impostazioni > Aspetto > Stile, oppure ?tema=mono / ?tema=salvia nell'indirizzo.
    Non tocca style.css: lo ricolora al volo (verdi salvia -> arancio, grigi bluastri -> grigi neutri). */
 (function(){
+  if('NIDO_MONO' in window) return;
   var K='nidoTema';
   try{var q=location.search.match(/[?&]tema=(mono|salvia)/); if(q){if(q[1]==='mono') localStorage.setItem(K,'mono'); else localStorage.removeItem(K)}}catch(e){}
   var on=false; try{on=localStorage.getItem(K)==='mono'}catch(e){}
@@ -57,7 +58,9 @@
     'html[data-tema=mono] .bx.gon .apg>div{background:rgba(255,255,255,.08)!important}';
   var src=null;
   try{var x=new XMLHttpRequest(); x.open('GET','style.css?v='+(window.CASA_V||Date.now()),false); x.send(); if(x.status===200) src=x.responseText}catch(e){}
-  if(src){window.NIDO_MONO_CSS=1; document.write('<style id="monocss">'+rc(src).replace(/<\/style/gi,'<\\/style')+EXTRA+'</style>')}
+  if(src){window.NIDO_MONO_CSS=1; var el=document.createElement('style'); el.id='monocss'; el.textContent=rc(src)+EXTRA; (document.head||document.documentElement).appendChild(el);
+    /* se style.css e' gia' caricato (index.html vecchio in cache) lo spegne */
+    var ls=document.querySelectorAll('link[rel=stylesheet]'); for(var i=0;i<ls.length;i++) if(/style\.css/.test(ls[i].href)) ls[i].disabled=true}
   /* colori scritti dentro l'HTML generato (grafici, pallini): ricolorati al volo */
   var RX=/#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b|rgba?\([^)]*\)/;
   function fix(el){
