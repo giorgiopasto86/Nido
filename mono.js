@@ -5,6 +5,7 @@
   if('NIDO_MONO' in window) return;
   var K='nidoTema';
   /*NATALE v341: temi rossi. Sull'iPad a muro (1 dic - 6 gen) parte da solo il Natale se non e' stato scelto altro.*/
+  window.NIDO_XMAS_DEF=window.NIDO_XMAS_DEF||'natale-oro';  /* scelta di Giorgio 21/12: B Rosso e oro */
   var T={mono:{h:27,yel:'acc'},natale:{h:354,yel:'acc'},'natale-oro':{h:354,yel:'gold'},'natale-bast':{h:354,yel:'acc'}};
   try{var q=location.search.match(/[?&]tema=([a-z-]+)/); if(q&&(T[q[1]]||q[1]==='salvia')) localStorage.setItem(K,q[1])}catch(e){}
   var tm=null; try{tm=localStorage.getItem(K)}catch(e){}
