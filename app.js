@@ -102,7 +102,7 @@ function onReady(){
 function subscribeEntities(){
   var go=function(){
     S.states={};
-    subscribe({type:'subscribe_entities',entity_ids:M.ids.concat(DYS_IDS,[POWER_ID,BST_S,BST_T],PRES.map(function(p){return p[0]}),[BELL_CAM,BELL_EV,BELL_MOT,BELL_IMG,'sun.sun'],netIds(),[NETGB_ID,GM_ID],Object.keys(S.reg||{}).filter(function(id){return /^update\./.test(id)||/^climate\.tze200/.test(id)}),AMB_M.map(function(x){return x[0]}),['clima_sala_clima_sala','clima_cucina_clima_cucina','clima_camera_clima_camera'].reduce(function(r,b){return r.concat(['switch.'+b+'_temporizzatore','sensor.'+b+'_ora_di_fine_del_temporizzatore'])},['number.cdz_studio_sleep_timer','sensor.cdz_studio_sleep_timer','number.cdz_vittoria_sleep_timer','sensor.cdz_vittoria_sleep_timer']) /*v316 timer clima*/,['climate.cdz_studio','climate.cdz_vittoria','climate.clima_sala_clima_sala','climate.clima_cucina_clima_cucina','climate.clima_camera_clima_camera'] /*v305 clima LG senza stanza: stato in tempo reale*/,Object.keys(KTD).map(function(k){return KTD[k]}),KIDPW,APIDS,WSIDS,PRN_IDS /*v317 stampante*/,AIDS,PIDS,M.ringIds,M.autos,M.persons,M.pwAll,Object.keys(DOORC).map(function(k){return DOORC[k]}),M.weather,M.local,M.cams,[].concat.apply([],Object.keys(M.temps).map(function(k){return M.temps[k]})))},applyCompressed).then(function(id){entSub=id});
+    subscribe({type:'subscribe_entities',entity_ids:M.ids.concat(DYS_IDS,[POWER_ID,BST_S,BST_T],PRES.map(function(p){return p[0]}),[BELL_CAM,BELL_EV,BELL_MOT,BELL_IMG,'sun.sun'],netIds(),[NETGB_ID],Object.keys(S.reg||{}).filter(function(id){return /^update\./.test(id)||/^climate\.tze200/.test(id)}),AMB_M.map(function(x){return x[0]}),['clima_sala_clima_sala','clima_cucina_clima_cucina','clima_camera_clima_camera'].reduce(function(r,b){return r.concat(['switch.'+b+'_temporizzatore','sensor.'+b+'_ora_di_fine_del_temporizzatore'])},['number.cdz_studio_sleep_timer','sensor.cdz_studio_sleep_timer','number.cdz_vittoria_sleep_timer','sensor.cdz_vittoria_sleep_timer']) /*v316 timer clima*/,['climate.cdz_studio','climate.cdz_vittoria','climate.clima_sala_clima_sala','climate.clima_cucina_clima_cucina','climate.clima_camera_clima_camera'] /*v305 clima LG senza stanza: stato in tempo reale*/,Object.keys(KTD).map(function(k){return KTD[k]}),KIDPW,APIDS,WSIDS,PRN_IDS /*v317 stampante*/,AIDS,PIDS,M.ringIds,M.autos,M.persons,M.pwAll,Object.keys(DOORC).map(function(k){return DOORC[k]}),M.weather,M.local,M.cams,[].concat.apply([],Object.keys(M.temps).map(function(k){return M.temps[k]})))},applyCompressed).then(function(id){entSub=id});
   };
   if(entSub){var old=entSub; entSub=null; delete subs[old]; send({type:'unsubscribe_events',subscription:old}).catch(function(){}).then(go)} else go();
 }
@@ -1697,10 +1697,9 @@ function vNet(){
   if(anyD){var dn=0, up=0; DECOS.forEach(function(d){dn+=nv('sensor.'+d[0]+'_deco_'+d[0]+'_down')||0; up+=nv('sensor.'+d[0]+'_deco_'+d[0]+'_up')||0});
     h+=B('b-inet sp2 '+(inet?'ok':'ko'),L('INTERNET')+'<b>'+(inet?'Online':'Offline')+'</b><span class="bs">↓ '+kbs(dn)+' · ↑ '+kbs(up)+'</span>');
     h+=B('b-cl sp2',L('DISPOSITIVI COLLEGATI')+'<b>'+cl+'</b><span class="bs">'+DECOS.map(function(d){var c=nv('sensor.'+d[0]+'_deco_connected_clients'); return c!=null?d[1]+' '+c:null}).filter(Boolean).join(' · ')+'</span>','data-act="netcl"')}
-  if(S.states[NETGB_ID]) h+=B('b-gb sp4',L('INTERNET CONSUMATO')+'<div class="ngb ngb4">'+[['Oggi','day'],['Settimana','week'],['Mese','month'],['Totale','tot']].map(function(x){var v=x[1]==='tot'?(nv(NETGB_ID)!=null?nv(NETGB_ID)-netFix(0):null):x[1]==='month'&&nv(GM_ID)!=null?nv(GM_ID):NETGB[x[1]]; /*v345 Mese = Giga del mese TIM (dal 3), come le altre card*/ /*v329 oggi/settimana/mese/totale (Giorgio); totale = contatore del Deco principale*/ return '<div><small>'+x[0]+'</small><b>'+(v!=null?gbTxt(v):'…')+'</b></div>'}).join('')+'</div>');
+  var A=alpGB();
+  if(S.states[NETGB_ID]) h+=B('b-gb sp4',L('INTERNET CONSUMATO')+'<div class="ngb ngb4">'+[['Oggi','day'],['Settimana','week'],['Mese','month'],['Totale','tot']].map(function(x){var v=A[x[1]]; /*v329 oggi/settimana/mese/totale (Giorgio); v351 solo Alpsim*/ return '<div><small>'+x[0]+'</small><b>'+(v!=null?gbTxt(v):'…')+'</b></div>'}).join('')+'</div>');
   if(S.states[NETGB_ID]) h+=gbdCard(B,L); /*v335 grafico giga al giorno (Giorgio 20/12)*/
-  if(S.states[GM_ID]) h+=gmCard(B,L); /*v334 giga del mese TIM*/
-  if(S.states[NETGB_ID]) h+=pkgCard(B,L); /*v330*/
   // NAS
   if(hasNas){var tot=nv(NAS+'pool_1_volume_1_total_size_raw'), usd=nv(NAS+'pool_1_volume_1_used_size_raw'), pc=tot?Math.round(usd/tot*100):null, ok=/^normal$/i.test(nst||'');
     h+=B('b-nas sp4 '+(ok?'ok':'ko'),'<div class="nhd">'+L('NAS · '+esc(sv(NAS+'nas_model')||'UGREEN'))+'<span class="npill '+(ok?'ok':'ko')+'">'+(ok?'Funziona normalmente':esc(itOk(nst)))+'</span></div>'+
@@ -1794,7 +1793,7 @@ var NETGB_ID='sensor.study_room_deco_mobile_data_usage', NETGB={};
 /*v337 SALTI FINTI del contatore Deco (KiB), da togliere ovunque: 20/12 22:38 ricollegamento 5G = +36 GB in 5 min (MyTIM confermava 33,8 GB usati). Nuovo salto = aggiungere qui [epoch ms, KiB] (l'automazione HA nido_salto_contatore_sim avvisa e corregge il Giga del mese).*/
 var NETFIX=[[Date.parse('2026-12-20T21:38:30Z'),35104586]];
 function netFix(a,b){return NETFIX.reduce(function(s,f){return s+(f[0]>=a&&f[0]<(b==null?Infinity:b)?f[1]:0)},0)}
-function gbTxt(kib){var g=kib*1024/1e9; /*v334 GB decimali come TIM e come le card Giga del mese/Pacchetto*/ return g>=1000?fmt(Math.round(g/1000*100)/100)+' TB':(g>=100?fmt(Math.round(g)):fmt(Math.round(g*10)/10))+' GB'}
+function gbTxt(kib){var g=kib*1024/1e9; /*v334 GB decimali*/ return g>=1000?fmt(Math.round(g/1000*100)/100)+' TB':(g>=100?fmt(Math.round(g)):fmt(Math.round(g*10)/10))+' GB'}
 var CLD={st:null,sub:null,t:0};
 /* v323: stato Nabu Casa via WS (cloud/status, cloud/subscription); Nido lo copia in sensor.nido_nabu_casa (REST) per l'automazione HA "Nido · Nabu Casa" */
 function loadCloud(){if(Date.now()-CLD.t<36e5) return; CLD.t=Date.now();
@@ -1822,57 +1821,28 @@ function spdChart(){var d=SPD.d; if(!d) return '<div class="bs">Carico il grafic
   var cols=dn.map(function(p,i){var u=ua(p[0]), low=p[1]<110, hd=Math.max(2,p[1]/mx*78), hu=u!=null?Math.max(2,Math.min(u,mx)/mx*78):0;
     return '<div class="sbc'+(i===dn.length-1?' last':'')+'" title="'+hm(p[0])+' · ↓ '+Math.round(p[1])+(u!=null?' ↑ '+Math.round(u):'')+' Mbit/s"><b'+(low?' class="low"':'')+'>'+Math.round(p[1])+'</b><div class="sbb"><i class="d'+(low?' low':'')+'" style="height:'+hd.toFixed(1)+'px"></i><i class="u" style="height:'+hu.toFixed(1)+'px"></i></div><span>'+lb(p[0])+'</span></div>'}).join('');
   return '<div class="sbA">'+cols+'</div><div class="bs"><span style="color:#34c759">■ Download</span> · <span style="color:#0a84ff">■ Upload</span> · Mbit/s · rosso = sotto 110</div>'}
-/*PACCHETTO SIM v330: 300 GB attivati da Giorgio il 19/12/2026 ~18:55, validi fino al 04/01/2027. Contatore = NETGB_ID (KiB); K0 = valore all'attivazione. GB decimali come l'operatore.*/
-var PKG={gb:280 /*v337: 300 Giga = 280 in Italia + 20 UE (MyTIM)*/,t0:Date.parse('2026-12-19T17:54:00Z'),k0:644237758 /*v337 allineato a MyTIM 20/12 23:00 (33,77 GB usati)*/,end:new Date(2027,0,2,23,59,59).getTime() /*v334: dal 3/1 ripartono gli illimitati TIM (600 GB/mese)*/,h:null,ht:0};
 function pkgGB(kib){return kib*1024/1e9}
-function loadPkg(){if(Date.now()>PKG.end+864e5||Date.now()-PKG.ht<3e5) return; PKG.ht=Date.now(); send({type:'recorder/statistics_during_period',start_time:new Date(PKG.t0-36e5).toISOString(),period:'hour',statistic_ids:[NETGB_ID],types:['change','sum']}).then(function(r){var a=(r&&r[NETGB_ID])||[]; PKG.h=a.map(function(p){return [typeof p.start==='number'?p.start:Date.parse(p.start),Math.max(0,p.change||0)]}).filter(function(p){return p[0]+36e5>PKG.t0}); schedule()}).catch(function(){})}
-/*SIM ALPSIM v350: dal 22/12/2026 nel Deco c'è Alpsim (giga illimitati) al posto della TIM. k0 = contatore del Deco (KiB) al cambio SIM. Con SIM attiva: Giga del mese senza soglia dei 600, Giga al giorno senza tratteggio, niente card Pacchetto TIM. Per tornare alla TIM: SIM=null.*/
-var SIM={n:'Alpsim',t0:Date.parse('2026-12-22T13:28:54Z'),k0:756608427,d:'22/12'};
-/*GIGA DEL MESE v334 (Giorgio 20/12): TIM illimitati = uso lecito 600 GB/mese; utility meter HA che si azzera il 3 di ogni mese (KiB). Avvisi HA a 500 e 580 GB.*/
-var GM_ID='sensor.study_room_deco_giga_del_mese_tim', GM_MAX=600;
-function gmCard(B,L){var x=S.states[GM_ID], k=nv(GM_ID); if(k==null) return ''; var used=pkgGB(k), over=used>GM_MAX, left=Math.max(0,GM_MAX-used), pct=Math.min(100,used/GM_MAX*100), nr=x.attributes&&x.attributes.next_reset?new Date(x.attributes.next_reset):null;
-  var dl=nr&&!isNaN(nr)?Math.max(0,Math.ceil((nr-Date.now())/864e5)):null, st=over?'ko':used>=500?'warn':'ok', r1=function(v){return fmt(Math.round(v*10)/10)};
-  if(SIM){var lv=nv(NETGB_ID), al=lv!=null&&lv>=SIM.k0?pkgGB(lv-SIM.k0-netFix(SIM.t0)):null, z=nr&&!isNaN(nr)?new Date(nr):null; if(z) z.setMonth(z.getMonth()-1); var mix=!z||z.getTime()<SIM.t0; /*mix = mese del cambio, TIM + Alpsim*/
-    return B('b-pkg b-gm sp4 ok','<div class="nhd">'+L('GIGA DEL MESE')+'<span class="npill ok">'+SIM.n+' · illimitati</span></div>'+
-    '<div class="pkt"><div><small>Usati</small><b>'+r1(used)+' GB</b></div><div><small>'+(mix?'Con '+SIM.n:'Al giorno')+'</small><b>'+(mix?(al!=null?r1(Math.max(0,al))+' GB':'—'):'~'+r1(used/Math.max(1,(Date.now()-z)/864e5))+' GB')+'</b></div><div><small>Si azzera</small><b>'+(nr&&!isNaN(nr)?nr.getDate()+'/'+(nr.getMonth()+1)+(dl!=null?' · '+dl+' g':''):'—')+'</b></div></div>'+
-    '<div class="pkbar" style="visibility:hidden"></div><div class="bs">'+(mix?'Fino al '+SIM.d+' con TIM, poi '+SIM.n+' senza limiti · si riparte da zero il 3 di ogni mese':'Nessun limite di giga con '+SIM.n+' · si riparte da zero il 3 di ogni mese')+'</div>')}
-  return B('b-pkg b-gm sp4 '+st,'<div class="nhd">'+L('GIGA DEL MESE · TIM ILLIMITATI')+'<span class="npill '+(st==='ok'?'ok':'ko')+'">'+(over?'Oltre i 600: linea lenta':used>=500?'Vicino ai 600':'Sotto i 600')+'</span></div>'+
-    '<div class="pkt"><div><small>Usati</small><b>'+r1(used)+' GB</b></div><div><small>'+(over?'Oltre di':'Restano')+'</small><b>'+r1(over?used-GM_MAX:left)+' GB</b></div><div><small>Si azzera</small><b>'+(nr&&!isNaN(nr)?nr.getDate()+'/'+(nr.getMonth()+1)+(dl!=null?' · '+dl+' g':''):'—')+'</b></div></div>'+
-    '<div class="pkbar"><i style="width:'+pct.toFixed(1)+'%"></i></div><div class="bs">Soglia uso lecito TIM 600 GB al mese · avvisi sull\'iPhone a 500 e 580 GB</div>')}
-function pkgCard(B,L){if(SIM||Date.now()>PKG.end+864e5) return ''; loadPkg();
-  var live=nv(NETGB_ID), last=null; try{last=+localStorage.getItem('nido_pkg_last')||null}catch(_){}
-  if(live!=null&&live>=PKG.k0){last=live; try{localStorage.setItem('nido_pkg_last',live)}catch(_){}}
-  var sumH=(PKG.h||[]).reduce(function(s,p){return s+(p[0]<PKG.t0?p[1]*Math.max(0,(p[0]+36e5-PKG.t0)/36e5):p[1])},0);
-  var usedK=Math.max(last!=null?last-PKG.k0-netFix(PKG.t0):0,sumH-netFix(PKG.t0)-(644237758-642086541)), used=pkgGB(usedK), left=Math.max(0,PKG.gb-used), pct=Math.min(100,used/PKG.gb*100);
-  var now=Date.now(), dleft=Math.max(0,Math.ceil((PKG.end-now)/864e5)), perDay=dleft?left/dleft:0, st=pct>=90||left<perDay?'ko':(used/PKG.gb>(now-PKG.t0)/(PKG.end-PKG.t0)+0.1?'warn':'ok');
-  var d0=new Date(PKG.t0); d0.setHours(0,0,0,0); var days=[], dd=new Date(d0); while(dd.getTime()<=PKG.end){days.push(dd.getTime()); dd.setDate(dd.getDate()+1)}
-  var per={}; (PKG.h||[]).forEach(function(p){var k=new Date(p[0]); k.setHours(0,0,0,0); per[k.getTime()]=(per[k.getTime()]||0)+pkgGB(Math.max(0,(p[0]<PKG.t0?p[1]*Math.max(0,(p[0]+36e5-PKG.t0)/36e5):p[1])-netFix(p[0],p[0]+36e5)))});
-  var today=new Date(); today.setHours(0,0,0,0); var tk=today.getTime(); if(PKG.h){var oth=0; Object.keys(per).forEach(function(k){if(+k!==tk) oth+=per[k]}); per[tk]=NETGB.day!=null?pkgGB(Math.max(0,NETGB.day)):Math.max(per[tk]||0,used-oth)} /*v345 oggi = stesso valore di Giga al giorno*/
-  var even=dleft?perDay:PKG.gb/((PKG.end-PKG.t0)/864e5) /*v345 tratteggio = 'Al giorno' (quanto puoi usare da oggi), non più la media sul pacchetto*/, mx=Math.max.apply(null,days.map(function(k){return per[k]||0}).concat([even*1.6]));
-  var bars=days.map(function(k){var v=per[k], fut=k>tk, d=new Date(k), hgt=v!=null?Math.max(2,v/mx*44):0;
-    return '<div class="pkc'+(k===tk?' now':'')+(fut?' fut':'')+'"><b>'+(v!=null&&!fut?(v>=10?Math.round(v):fmt(Math.round(v*10)/10)):'')+'</b><div class="pkb"><i class="'+(v>even*1.5?'hi':'')+'" style="height:'+hgt.toFixed(1)+'px"></i></div><span>'+d.getDate()+'</span></div>'}).join('');
-  return B('b-pkg sp4 '+st,'<div class="nhd">'+L('PACCHETTO '+PKG.gb+' GB · FINO AL 2/1')+'<span class="npill '+(st==='ok'?'ok':'ko')+'">'+(dleft?dleft+(dleft>1?' giorni':' giorno'):'Ultimo giorno')+'</span></div>'+
-    '<div class="pkt"><div><small>Usati</small><b>'+fmt(Math.round(used*10)/10)+' GB</b></div><div><small>Restano</small><b>'+fmt(Math.round(left*10)/10)+' GB</b></div><div><small>Al giorno</small><b>'+(dleft?'~'+fmt(Math.round(perDay*10)/10)+' GB':'—')+'</b></div></div>'+
-    '<div class="pkbar"><i style="width:'+pct.toFixed(1)+'%"></i></div>'+
-    '<div class="pkd" style="--ev:'+(even/mx*44).toFixed(1)+'px">'+bars+'</div><div class="bs">GB al giorno · tratteggio = '+fmt(Math.round(even*10)/10)+' GB/giorno'+(live==null?' · Deco non raggiungibile: ultimo dato '+(last!=null?'salvato':'—'):'')+'</div>')}
-/*GIGA AL GIORNO v335-336 (Giorgio 20/12: "grafico giornaliero dei giga consumati", poi "voglio vedere tutto il mese"): statistiche giornaliere HA del contatore SIM (NETGB_ID, KiB) per tutto il mese TIM (dal 3 al 2 del mese dopo, come la card Giga del mese), giorni futuri vuoti. Oggi = NETGB.day (aggiornato a adesso). Tratteggio = 20 GB/giorno, cioè 600 GB al mese (uso lecito TIM).*/
-var GBD={d:null,t:0,s:0};
-function gbdStart(){var n=new Date(), s=new Date(n.getFullYear(),n.getMonth(),3); if(n.getDate()<3) s.setMonth(s.getMonth()-1); return s}
-function loadGbd(){var s=gbdStart(); if(Date.now()-GBD.t<6e5&&GBD.s===s.getTime()) return; GBD.t=Date.now(); GBD.s=s.getTime();
-  send({type:'recorder/statistics_during_period',start_time:s.toISOString(),period:'day',statistic_ids:[NETGB_ID],types:['change']}).then(function(r){var a=(r&&r[NETGB_ID])||[], o={}; a.forEach(function(p){var t=typeof p.start==='number'?p.start:Date.parse(p.start), k=new Date(t); k.setHours(0,0,0,0); o[k.getTime()]=(o[k.getTime()]||0)+Math.max(0,(p.change||0)-netFix(t,t+864e5))}); GBD.d=o; schedule()}).catch(function(){GBD.t=Date.now()-54e4})}
-function gbdCard(B,L){loadGbd(); var s0=gbdStart(), e0=new Date(s0); e0.setMonth(e0.getMonth()+1); e0.setDate(2);
-  var hd='<div class="nhd">'+L('GIGA AL GIORNO · DAL '+s0.getDate()+'/'+(s0.getMonth()+1)+' AL '+e0.getDate()+'/'+(e0.getMonth()+1))+'</div>', d=GBD.d; if(!d) return B('b-gbd sp4',hd+'<div class="bs">Carico il grafico…</div>');
-  var today=new Date(); today.setHours(0,0,0,0); var tk=today.getTime(), o={}; Object.keys(d).forEach(function(k){o[k]=d[k]}); if(NETGB.day!=null) o[tk]=Math.max(o[tk]||0,NETGB.day);
-  var days=[], dd=new Date(s0); while(dd.getTime()<=e0.getTime()){days.push(dd.getTime()); dd.setDate(dd.getDate()+1)}
-  var g=function(k){return k<=tk&&o[k]!=null?pkgGB(o[k]):null}, LIM=20, vals=days.map(g).filter(function(v){return v!=null}), srt=vals.slice().sort(function(a,b){return b-a});
-  var mx=Math.max(LIM*1.5,srt[0]||0); if(srt.length>2&&srt[0]>srt[1]*2) mx=Math.max(LIM*1.5,srt[1]*1.3); /*un giorno fuori scala (es. 195 GB del 19/12) non schiaccia gli altri: barra tagliata*/
-  var tot=vals.reduce(function(a,v){return a+v},0), gm=nv(GM_ID), gap=0, gapK=null; /*v345: HA ha il dettaglio solo dal 5/12 alle 3: i GB di prima (3-5/12) sono nel Giga del mese ma non nelle barre → barra grigia sull'ultimo giorno senza dati e totale = Giga del mese*/
-  if(gm!=null){var gmG=pkgGB(gm); if(gmG-tot>1){for(var i=0;i<days.length&&days[i]<=tk&&g(days[i])==null;i++) gapK=days[i]; if(gapK!=null){gap=gmG-tot; tot=gmG}}}
+/*GIGA ALPSIM v351 (Giorgio 22/12: "un grafico dei consumi a partire dalle 14:30 di oggi per Alpsim", via tutto quello che riguarda la SIM di prima): tutto parte dal cambio SIM.
+  t0 = 22/12/2026 14:30, giorno del cambio; pre = KiB gia' contati dal Deco quel giorno prima delle 14:30 (756608427 alle 14:30 - 747126060 a mezzanotte), da togliere. Dati: statistiche giornaliere HA del contatore SIM (NETGB_ID, KiB), senza soglie.*/
+var ALP={day:new Date(2026,11,22).getTime(),pre:9482367}, GBD={d:null,t:0};
+function loadGbd(){if(Date.now()-GBD.t<6e5) return; GBD.t=Date.now();
+  send({type:'recorder/statistics_during_period',start_time:new Date(ALP.day).toISOString(),period:'day',statistic_ids:[NETGB_ID],types:['change']}).then(function(r){var a=(r&&r[NETGB_ID])||[], o={}; a.forEach(function(p){var t=typeof p.start==='number'?p.start:Date.parse(p.start), k=new Date(t); k.setHours(0,0,0,0); k=k.getTime(); if(k<ALP.day) return; o[k]=(o[k]||0)+Math.max(0,(p.change||0)-netFix(t,t+864e5)-(k===ALP.day?ALP.pre:0))}); GBD.d=o; schedule()}).catch(function(){GBD.t=Date.now()-54e4})}
+/*giga Alpsim (KiB): giorno per giorno + oggi/settimana/mese/totale, stessi numeri in "Internet consumato" e nel grafico*/
+function alpGB(){var td=new Date(); td.setHours(0,0,0,0); var tk=td.getTime(), wk=new Date(td), mo=new Date(td.getFullYear(),td.getMonth(),1).getTime(), o={}; wk.setDate(wk.getDate()-((wk.getDay()+6)%7)); wk=wk.getTime();
+  if(!GBD.d) return {d:null,day:NETGB.day,week:null,month:null,tot:null};
+  Object.keys(GBD.d).forEach(function(k){o[k]=GBD.d[k]}); if(NETGB.day!=null&&NETGB.dayK===tk) o[tk]=Math.max(o[tk]||0,NETGB.day);
+  var sum=function(from){return Object.keys(o).reduce(function(s,k){return s+(+k>=from?o[k]:0)},0)};
+  return {d:o,day:o[tk]||0,week:sum(wk),month:sum(mo),tot:sum(0)}}
+function gbdCard(B,L){var A=alpGB(), hd='<div class="nhd">'+L('GIGA AL GIORNO · ALPSIM')+'</div>'; if(!A.d) return B('b-gbd sp4',hd+'<div class="bs">Carico il grafico…</div>');
+  var td=new Date(); td.setHours(0,0,0,0); var tk=td.getTime(), s0=new Date(td); s0.setDate(s0.getDate()-30); if(s0.getTime()<ALP.day) s0=new Date(ALP.day); /*31 giorni: dal cambio SIM, poi scorre*/
+  var days=[], dd=new Date(s0); for(var i=0;i<31;i++){days.push(dd.getTime()); dd.setDate(dd.getDate()+1)}
+  var g=function(k){return k<=tk&&A.d[k]!=null?pkgGB(A.d[k]):null}, srt=days.map(g).filter(function(v){return v!=null}).sort(function(a,b){return b-a});
+  var mx=Math.max(5,srt[0]||0); if(srt.length>2&&srt[0]>srt[1]*2) mx=Math.max(5,srt[1]*1.3); /*un giorno fuori scala non schiaccia gli altri: barra tagliata*/
   var r=function(v){return v>=10?String(Math.round(v)):fmt(Math.round(v*10)/10)};
-  var cols=days.map(function(k){var gp=k===gapK, v=gp?gap:g(k), x=new Date(k), cut=v!=null&&v>mx, hh=v!=null?Math.max(2,Math.min(v,mx)/mx*66):0;
-    return '<div class="ggc'+(k===tk?' now':'')+(k>tk?' fut':'')+'" title="'+x.getDate()+'/'+(x.getMonth()+1)+' · '+(v!=null?fmt(Math.round(v*10)/10)+' GB'+(gp?' (dall\'inizio del mese, senza dettaglio)':''):'nessun dato')+'"><b>'+(v!=null?'<em>'+r(v)+'</em>':'')+'</b><div class="ggb"><i class="'+(gp?'gap':!SIM&&v>LIM?'hi':'')+(cut?' cut':'')+'" style="height:'+hh.toFixed(1)+'px"></i></div><span>'+x.getDate()+'</span></div>'}).join('');
-  return B('b-gbd sp4',hd+'<div class="ggA'+(SIM?' nolim':'')+'" style="--lim:'+(LIM/mx*66).toFixed(1)+'px">'+cols+'</div><div class="bs">GB al giorno · nel mese '+fmt(Math.round(tot*10)/10)+' GB'+(gapK!=null?' · grigio = dal '+s0.getDate()+' al '+new Date(gapK).getDate()+' insieme':'')+(SIM?' · '+SIM.n+' dal '+SIM.d:' · tratteggio = 20 GB al giorno (600 al mese)')+'</div>')}
-function loadNetGB(){['day','week','month','year'].forEach(function(p){send({type:'recorder/statistic_during_period',statistic_id:NETGB_ID,calendar:{period:p},types:['change']}).then(function(r){var n=new Date(), st=new Date(n.getFullYear(),p==='year'?0:n.getMonth(),p==='month'||p==='year'?1:n.getDate()); if(p==='week') st.setDate(st.getDate()-((st.getDay()+6)%7)); NETGB[p]=r&&r.change!=null?Math.max(0,r.change-netFix(st.getTime())):null; schedule()}).catch(function(){})})}
+  var cols=days.map(function(k){var v=g(k), x=new Date(k), cut=v!=null&&v>mx, hh=v!=null?Math.max(2,Math.min(v,mx)/mx*66):0;
+    return '<div class="ggc'+(k===tk?' now':'')+(k>tk?' fut':'')+'" title="'+x.getDate()+'/'+(x.getMonth()+1)+' · '+(v!=null?fmt(Math.round(v*10)/10)+' GB'+(k===ALP.day?' (dalle 14:30)':''):'nessun dato')+'"><b>'+(v!=null?'<em>'+r(v)+'</em>':'')+'</b><div class="ggb"><i class="'+(cut?'cut':'')+'" style="height:'+hh.toFixed(1)+'px"></i></div><span>'+x.getDate()+'</span></div>'}).join('');
+  return B('b-gbd sp4',hd+'<div class="ggA">'+cols+'</div><div class="bs">GB al giorno · in tutto '+gbTxt(A.tot)+' dalle 14:30 del 22/12 · conteggio del Deco, indicativo</div>')}
+function loadNetGB(){loadGbd(); var td=new Date(); td.setHours(0,0,0,0); var k=td.getTime(); send({type:'recorder/statistic_during_period',statistic_id:NETGB_ID,calendar:{period:'day'},types:['change']}).then(function(r){NETGB.dayK=k; NETGB.day=r&&r.change!=null?Math.max(0,r.change-netFix(k)-(k===ALP.day?ALP.pre:0)):null; schedule()}).catch(function(){})}
 function isMacD(){var u=navigator.userAgent||''; return /Macintosh/.test(u)&&!(navigator.maxTouchPoints>1)}
 if(isIpad()||isMacD()) document.documentElement.classList.add('ipad'); if(isMacD()) document.documentElement.classList.add('mac');
 /*CLOCK+DOORS+REM v144*/

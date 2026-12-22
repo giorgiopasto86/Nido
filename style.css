@@ -2354,7 +2354,6 @@ html[data-mode=dark] .pkt div{background:#232327}html[data-mode=dark] .pkbar{bac
 
 /*v335-336 card Giga al giorno (pagina Rete, card nuova): tutto il mese TIM, una barra per giorno; su iPhone numeri in verticale per far stare 31 giorni*/
 .ggA{position:relative;display:flex;gap:2px;height:108px;margin-top:8px;align-items:flex-end}
-.ggA:after{content:'';position:absolute;left:0;right:0;bottom:calc(14px + var(--lim));border-top:1px dashed rgba(255,59,48,.5);pointer-events:none}
 .ggc{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center}
 .bento.net .bx .ggc b{display:flex;align-items:flex-end;justify-content:center;font-size:9.5px;line-height:12px;height:16px;margin:0;font-weight:700;color:#3a3a3c;white-space:nowrap;font-variant-numeric:tabular-nums}
 .bento.net .bx .ggc b em{font-style:normal;font-size:inherit;line-height:inherit;color:inherit;font-weight:inherit;margin:0;padding:0;display:inline}
@@ -2401,4 +2400,3 @@ html[data-mode=dark] .bento.net .bx .ggc b{color:#e5e5ea}html[data-mode=dark] .b
 .curi .seg{flex-wrap:nowrap;background:color-mix(in srgb,var(--text) 8%,transparent)!important}.curi .seg button{flex:1;padding:8px 2px;min-width:0}
 .curi .seg button.sel{background:#5f8f6f!important;color:#fff!important}
 .curc{justify-content:flex-end}
-/*v350 Alpsim: niente tratteggio 20 GB*/.ggA.nolim:after{display:none}
