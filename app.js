@@ -2913,17 +2913,23 @@ P.scent='<path d="M8 10h8a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-7a2 2 0
       (on?'<div class="curc"><div class="thr"><button class="thb" data-cury="-10" data-i="'+i+'" aria-label="Meno intenso">−</button><span>'+(p!=null?Math.round(p)+'%':'—')+'<small>intensità</small></span><button class="thb" data-cury="10" data-i="'+i+'" aria-label="Più intenso">+</button></div><button class="tbtn curb'+(bo?' on':'')+'" data-cury="bo" data-i="'+i+'">'+(bo?'Ferma Boost':'Boost')+'</button></div>':'')+'</div>'}
   window._nidoCury=function(){return '<div class="cury">'+(val(CURY_AW)==='on'?'<div class="curp"><span>In pausa perché siete fuori. Riparte da solo al rientro.</span><button class="tbtn" data-cury="aw">Riaccendi ora</button></div>':'')+CURY_SL.map(row).join('')+'</div>'};
   function block(){return '<h2>Profumo</h2>'+window._nidoCury()}
-  /*BOZZA posizioni Home*/
-  function hs(){var on=CURY_SL.filter(function(x){return val(x.sw)==='on'}), aw=val(CURY_AW)==='on'; return {on:on.length>0,t:aw?'In pausa':on.length?(val(on[0].bo)==='on'||on[1]&&val(on[1].bo)==='on'?'Boost':'Acceso'):'Spento'}}
-  var CH=window.CURYH; if(CH==='A') document.documentElement.classList.add('curyA'); var _vh=vHome; vHome=function(){var h=_vh(); if(!CH||!st(CURY_SW)) return h; var o=hs(), c=o.on?' on':'';
-    if(CH==='A') return h.replace(/(<small class="bl">PREFERITI<\/small><div class="bico">)([\s\S]*?)(<\/div>)/,function(m,a,b,z){return a+b+'<button class="bic bfv plug'+c+'" data-act="curyh"><i>'+svg('scent')+'</i><b>Profumo</b><small>'+o.t+'</small></button>'+z});
-    if(CH==='B') return h.split(dysBlock()).join(dysBlock()+'<button class="curhb'+c+'" data-act="curyh" aria-label="Profumo">'+svg('scent')+'</button>');
-    return h.replace(/(<span class="prs sunc">[\s\S]*?<\/span>)/,'$1<span class="prs curhc'+c+'" data-act="curyh">'+svg('scent')+'Profumo · '+o.t.toLowerCase()+'</span>')};
-  document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('[data-act="curyh"]')){e.preventDefault(); e.stopPropagation(); openSheet('cury',null,true)}},true);
+  /*v348 (Giorgio 22/12 "nella riga purificatore e Bonny, nel mezzo aggiungi Cury"): tre card strette; testi corti, interruttore accanto al valore, stessa altezza di prima*/
+  function hs(){var on=CURY_SL.filter(function(x){return val(x.sw)==='on'}), aw=val(CURY_AW)==='on', bo=on.some(function(x){return val(x.bo)==='on'}), nd=CURY_SL.every(function(x){return val(x.sw)==null});
+    return {on:on,aw:aw,nd:nd,t:nd?'Offline':aw?'In pausa':on.length?(bo?'Boost':'Acceso'):'Spento',sub:nd?'non risponde':aw?'siete fuori casa':on.length?on.map(function(x){return val(x.nm)||'fiala '+x.k}).join(' + '):'tocca per i comandi'}}
+  function sw3(on,attr,dis){return '<button class="dysw'+(on?' on':'')+'" '+attr+' aria-label="Accendi o spegni"'+(dis?' disabled':'')+'><i></i></button>'}
+  function cury3(){var o=hs(); return '<small class="bl">CURY</small><div class="b3v"><b class="bmid">'+o.t+'</b>'+sw3(o.on.length>0,'data-cury="all"',o.nd||o.aw)+'</div><span class="bs">'+esc(o.sub)+'</span>'}
+  function dys3(){var f=S.states[DYS], on=f.state==='on', q=DYQ[dyv('air_quality_category')]||null, pm=dyv('pm2_5'), t=q?q[0].replace('Aria ',''):'—'; t=t.charAt(0).toUpperCase()+t.slice(1);
+    return '<small class="bl">PURIFICATORE</small><div class="b3v"><b class="bmid dyq '+(q?q[1]:'')+(t.length>9?' lg':'')+'">'+t+'</b>'+sw3(on,'data-dyt="1"')+'</div><span class="bs">'+(pm!=null?'PM2.5 '+pm+' · ':'')+dyMode().replace('Velocità','vel.')+'</span>'}
+  var _vh=vHome; vHome=function(){var h=_vh(); if(!st(CURY_SW)||!S.states[DYS]||!bonnySplit()) return h; var on=hs().on.length>0, d0=dysBlock();
+    ['b-dyi sp4','b-dy sp2'].forEach(function(c,k){var a=h.indexOf('<div class="bx '+c+' bsplit"'); if(a<0) return; var b=h.indexOf('<div class="bx bh b-bnh"',a); if(b<0) return;
+      h=h.slice(0,a)+h.slice(a,b).replace(' bsplit"',' bsplit b3"').replace(d0,function(){return dys3()})+'<div class="bx bh b-cu'+(on?(k?' on':' gon'):'')+'" data-act="curyh">'+cury3()+'</div>'+h.slice(b)}); return h};
+  document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('[data-act="curyh"]')&&!e.target.closest('[data-cury]')){e.preventDefault(); e.stopPropagation(); openSheet('cury',null,true)}},true);
   var _vr=vRoom; vRoom=function(a){var h=_vr(a); if(S.edit||!st(CURY_SW)||areaOf(CURY_SW)!==a) return h; var i=h.indexOf('<h2>'); if(i>=0&&h.indexOf('<h2>Telecamere</h2>')===i) i=h.indexOf('<h2>',i+4); return i<0?h+block():h.slice(0,i)+block()+h.slice(i)};
   var _dp=devProbs; devProbs=function(){var R=_dp(); CURY_SL.forEach(function(x){var l=num(x.lv), n=val(x.nm); if(l!=null&&l<=10&&n) R.push({t:'Profumo '+n+' quasi finito ('+Math.round(l)+'%)',sub:'diffusore Shelly Cury · fiala '+x.k+' da cambiare',ic:'scent'})}); return R};
   document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-cury]'); if(!b) return; e.preventDefault(); e.stopPropagation(); var x=CURY_SL[+b.getAttribute('data-i')], k=b.getAttribute('data-cury'), p, msg;
-    if(k==='aw'){msg='Profumo riacceso'; p=call('switch','turn_off',{entity_id:CURY_AW})}
+    if(k==='all'){var L=hs().on, off=L.length>0; if(off){try{localStorage.setItem('nido_cury_last',JSON.stringify(L.map(function(y){return y.k})))}catch(_e){}} else{var kk=null; try{kk=JSON.parse(localStorage.getItem('nido_cury_last')||'null')}catch(_e){} L=CURY_SL.filter(function(y){return kk&&kk.length?kk.indexOf(y.k)>=0:y.k==='sinistra'})} /*riaccende le fiale che erano accese*/
+      msg=off?'Profumo spento':'Profumo acceso'; p=call('switch',off?'turn_off':'turn_on',{entity_id:L.map(function(y){return y.sw})})}
+    else if(k==='aw'){msg='Profumo riacceso'; p=call('switch','turn_off',{entity_id:CURY_AW})}
     else if(k==='sw'||k==='bo'){var id=k==='sw'?x.sw:x.bo, on=val(id)==='on'; msg=k==='sw'?(on?'Profumo spento':'Profumo acceso'):(on?'Boost fermato':'Boost avviato'); p=call('switch',on?'turn_off':'turn_on',{entity_id:id})}
     else{var v=num(x.nu); if(v==null) return; v=Math.max(10,Math.min(100,Math.round(v/10)*10+(+k))); msg='Intensità '+v+'%'; p=call('number','set_value',{entity_id:x.nu,value:v})}
     p.then(function(r){if(r!==undefined) toast(msg)})},true);

@@ -2377,9 +2377,22 @@ html[data-mode=dark] .bento.net .bx .ggc b{color:#e5e5ea}html[data-mode=dark] .b
 .curc{display:flex;align-items:center;justify-content:space-between;gap:12px}.curc .thr{gap:12px;margin:0!important}.curc .thb{width:36px;height:36px;font-size:20px}.curc .thr span small{display:block!important}
 .curb.on{background:#5f8f6f!important;color:#fff!important}
 .curp{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13.5px;color:var(--muted)}.curp .tbtn{flex:none}
-/*BOZZA posizioni Home del profumo*/
-.b-dyi .bh:first-child,.b-dy .bh:first-child{position:relative}
-.curhb{all:unset;cursor:pointer;position:absolute;right:12px;top:41px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#f0f0f2;color:#86868b}.curhb svg{width:17px;height:17px}
-.curhb.on{background:#5f8f6f;color:#fff}.gon .curhb.on{background:#fff;color:#5f8f6f}
-.prs.curhc{cursor:pointer;white-space:nowrap}.prs.curhc svg{width:14px;height:14px;flex:none;margin-right:5px}.prs.curhc.on{color:#3f6f50}
-@container (max-width:719px){html.curyA .b-fv .bico:has(>:nth-child(5)){grid-template-columns:repeat(3,minmax(0,1fr))}}
+/*v348 riga Home Purificatore + Cury + Bonny*/
+.bx.bsplit.b3>.bx{padding-left:11px;padding-right:11px}
+.bx.b3 .bl{font-size:10px;letter-spacing:.3px}
+.bx.b3 .b3v{display:flex;align-items:center;justify-content:space-between;gap:4px;min-width:0;margin-top:3px}
+.bx.b3 .bmid{font-size:14.5px!important;margin:0;min-width:0}.bx.b3 .bmid.lg{font-size:12px!important;white-space:normal;line-height:1.1}
+.bx.b3 .b-bnh .bmid,.bx.b3 .b-bnh.bx .bmid{margin-top:3px;min-height:20px}
+.bx.b3 .b-bnh .bndot{display:none}.bx.b3 .bnic svg{width:15px;height:15px}
+.bx.b3 .bs{font-size:11px;white-space:normal;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;margin-top:3px}
+.bx.b3 .dysw{width:32px;height:19px}.bx.b3 .dysw i{width:15px;height:15px}.bx.b3 .dysw.on i{left:15px}
+.bwrap .bento>.bx.b-dyi.b3{min-height:94.7px}.bwrap .bento>.bx.b-dy.b3{min-height:84.1px}html.ipad:not(.mac) .bwrap .bento>.bx.b-dy.b3{min-height:0}
+.bx.bsplit.b3{container-type:inline-size;container-name:tre}
+@container tre (max-width:339px){ /*Mac: card strette, interruttore sotto al valore*/
+  .bx.b3>.bx{padding-left:9px!important;padding-right:8px!important}
+  .bx.b3 .bl{font-size:8.5px;letter-spacing:0}
+  .bx.b3 .b3v{flex-direction:column;align-items:flex-start;gap:5px}
+  .bx.b3 .b3v+.bs{display:none}
+  .bx.b3 .bmid{font-size:13px!important;white-space:normal!important;line-height:1.15!important}
+  .bx.b3 .bs{font-size:10px}
+}
