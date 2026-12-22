@@ -1,7 +1,11 @@
 (function(){
 'use strict';
+/*PANNELLO LEGGERO v344: il pannello Sonoff (#panel) usa la pagina a parte pannello.html, che non si ricarica a ogni versione; quella dentro l'app resta con ?vecchio=1#panel*/
+if(location.hash==='#panel'&&!/[?&](vecchio=1|code=)/.test(location.search)){location.replace('pannello.html?v='+Date.now()); return}
 var ORIGIN = location.origin, CLIENT_ID = ORIGIN + '/', REDIRECT = ORIGIN + location.pathname;
 var CFG_KEY = 'casa_app';
+/*MONO v339: l'iPhone/iPad tengono index.html in cache per settimane, quindi lo stile si carica anche da qui*/
+if(!('NIDO_MONO' in window)){try{var _mx=new XMLHttpRequest(); _mx.open('GET','mono.js?v='+(window.CASA_V||Date.now()),false); _mx.send(); if(_mx.status===200) (0,eval)(_mx.responseText)}catch(e){}}
 var DEF = {theme:'dark', accent:'#0a84ff', bg:'aurora', size:'normal', radius:16, showArealess:false, rooms:{}, roomOrder:[], ents:{}, favorites:[]};
 var S = {states:{}, areas:{}, reg:{}, devs:{}, user:null, ws:null, connected:false, ready:false, view:'home', room:null, edit:false, sheet:null, drag:false};
 var M = {rooms:[], byRoom:{}, ids:[], scenes:[], security:[], weather:[]};
@@ -135,14 +139,14 @@ function applyTheme(){
   var r=document.documentElement; r.dataset.theme=t; r.dataset.size=CFG.size; if(!CFG.mode) CFG.mode='light'; var md=CFG.mode; if(md==='sun'||(md==='auto'&&isIpad())){var _su=sunSt(); md=_su?(_su==='below_horizon'?'dark':'light'):(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')} else if(md==='auto') md=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'; r.dataset.mode=md;
   r.style.setProperty('--accent',CFG.accent); if(CFG.radius===22) CFG.radius=16; r.style.setProperty('--radius',CFG.radius+'px');
   $('#bg').className=CFG.bg;
-  var m=document.querySelector('meta[name=theme-color]'); if(m) m.content=r.dataset.mode==='dark'?'#0f0f11':'#f5f5f7';
+  var m=document.querySelector('meta[name=theme-color]'); if(m) m.content=r.dataset.mode==='dark'?(window.NIDO_MONO?'#000':'#0f0f11'):(window.NIDO_MONO?'#fff':'#f5f5f7');
 }
 matchMedia('(prefers-color-scheme: light)').addEventListener('change',function(){if(CFG.theme==='auto')applyTheme()});
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(){if(CFG.mode==='auto')applyTheme()});
 document.addEventListener('click',function(e){var el=e.target.closest('[data-act="reload"]'); if(!el) return; el.classList.add('spin'); setTimeout(function(){location.replace(location.pathname+'?r='+Date.now()+location.hash)},150)});
 
 /* ---------------- MODEL ---------------- */
-var BAN=/^(switch\.ambrogio_dock_|light\.43pus7304_12_|switch\.43pus7304_12_|light\.salone_salone$|scene\.salone_salone_|fan\.zhimi_airpurifier_mb3$|switch\.clima_.*_(temporizzatore|reazione_climatica)$|switch\.smart_garage_door_2207182603322261070148e1e99a6ce1_outlet$)/;
+var BAN=/^(switch\.cury_|switch\.ambrogio_dock_|light\.43pus7304_12_|switch\.43pus7304_12_|light\.salone_salone$|scene\.salone_salone_|fan\.zhimi_airpurifier_mb3$|switch\.clima_.*_(temporizzatore|reazione_climatica)$|switch\.smart_garage_door_2207182603322261070148e1e99a6ce1_outlet$)/;
 var WSI='sensor.unknown_70_ee_50_52_c6_b2_', WSO='sensor.unknown_70_ee_50_52_c6_b2_unknown_02_00_00_53_4a_3a_';
 /*v293 temperatura esterna dal Sonoff in terrazza (Giorgio 16/12), Netatmo di riserva*/
 var OUT_S='sensor.sonoff_snzb_02wd_temperatura_2';
@@ -163,7 +167,7 @@ var MERGE={salone:'soggiorno',camera_da_letto:'camera_matrimoniale',clima_camera
 var FINAL=['ingresso','soggiorno','cucina','veranda','corridoio','bagno_giorno','vittoria','camera_matrimoniale','bagno_scelby','studio','terrazza','garage','condominio','quadro_elettrico'];
 var RNAME={soggiorno:'Soggiorno',vittoria:'Camera Vittoria',camera_matrimoniale:'Camera matrimoniale',bagno_giorno:'Bagno giorno',quadro_elettrico:'Quadro elettrico',bagno_scelby:'Bagno matrimoniale'};
 function isIngr(id){var e=S.reg[id]||{}; var s=S.states[id]; var n=(id+' '+(e.en||'')+' '+((s&&s.attributes.friendly_name)||'')); return /ingresso|portone_casa|portone casa/i.test(n)}
-var DEFROOM={'sensor.shellyhtg3_b81f3f5b1004_temperatura':'garage','sensor.shellyhtg3_b81f3f5b1004_umidita':'garage',/*v319 Shelly H&T garage*/'sensor.sonoff_snzb_02wd_temperatura':'veranda','sensor.sonoff_snzb_02wd_umidita':'veranda','sensor.sonoff_snzb_02wd_temperatura_2':'terrazza','sensor.sonoff_snzb_02wd_umidita_2':'terrazza',/*v292 ex Congelatore*//*v291 ex Sensore Frigo, ora in veranda*/'switch.smart_plug':'garage',/*v285 presa Meross Ferrari*/'switch.wallbox':'quadro_elettrico','switch.cdz_mitsubishi':'quadro_elettrico','switch.cdz_lg':'quadro_elettrico','cover.tapparella_finestra_soggiorno':'soggiorno','cover.smart_garage_door_2207182603322261070148e1e99a6ce1_garage_1':'garage','switch.generale_luce':'quadro_elettrico','switch.generale_prese':'quadro_elettrico','switch.tapparelle':'quadro_elettrico'};
+var DEFROOM={'switch.cury_58e6c53797a0_slot_sinistro':'soggiorno',/*v346 Shelly Cury*/'sensor.shellyhtg3_b81f3f5b1004_temperatura':'garage','sensor.shellyhtg3_b81f3f5b1004_umidita':'garage',/*v319 Shelly H&T garage*/'sensor.sonoff_snzb_02wd_temperatura':'veranda','sensor.sonoff_snzb_02wd_umidita':'veranda','sensor.sonoff_snzb_02wd_temperatura_2':'terrazza','sensor.sonoff_snzb_02wd_umidita_2':'terrazza',/*v292 ex Congelatore*//*v291 ex Sensore Frigo, ora in veranda*/'switch.smart_plug':'garage',/*v285 presa Meross Ferrari*/'switch.wallbox':'quadro_elettrico','switch.cdz_mitsubishi':'quadro_elettrico','switch.cdz_lg':'quadro_elettrico','cover.tapparella_finestra_soggiorno':'soggiorno','cover.smart_garage_door_2207182603322261070148e1e99a6ce1_garage_1':'garage','switch.generale_luce':'quadro_elettrico','switch.generale_prese':'quadro_elettrico','switch.tapparelle':'quadro_elettrico'};
 var DEFNAME={'switch.smart_plug':'Ferrari','switch.wallbox':'Garage','light.hue_sala':'Bloom Hue','fan.dyson_16v_eu_vga2858a':'Purificatore Dyson','switch.dyson_16v_eu_vga2858a_night_mode':'Purificatore · modalità notte','switch.cdz_mitsubishi':'CDZ Mitsubishi','switch.cdz_lg':'CDZ LG','switch.macchina_del_caffe':'Prese cucina','switch.prese_garage':'Prese garage','switch.smart_switch_23062102673714510d0348e1e9cb156c_outlet':'Baby Brezza','switch.generale_luce':'Generale luce','switch.generale_prese':'Generale prese','switch.tapparelle':'Linea tapparelle'};
 function mr(a){return (a&&MERGE[a])||a}
 function areaOf(id){var r=areaOf0(id); if(r==='soggiorno'&&!(CFG.ents[id]&&CFG.ents[id].room)&&isIngr(id)) return 'ingresso'; return r}
@@ -383,6 +387,8 @@ function vSettings(){
   var h=pageHead('Impostazioni','<span class="conn'+(S.connected?'':' off')+'"></span>'+(S.connected?'Connesso a Home Assistant':'Non connesso')+(S.user?' · '+esc(S.user.name):''));
   h+='<h2>Aspetto</h2><div class="card">';
   h+='<div class="field">Tema'+seg('mode',[['light','Chiaro'],['dark','Scuro'],['auto','Automatico'],['sun','Alba/tramonto']])+'</div>';
+  var _tm=window.NIDO_TEMA||(window.NIDO_MONO?'mono':'salvia'), _dm=new Date(), _xm=_dm.getMonth()===11||(_dm.getMonth()===0&&_dm.getDate()<7);
+  h+='<div class="field">Stile (solo questo dispositivo)<div class="seg"><button class="'+(_tm==='salvia'?'sel':'')+'" data-act="tema-st" data-t="salvia">Salvia</button><button class="'+(_tm==='mono'?'sel':'')+'" data-act="tema-st" data-t="mono">Bianco e nero</button>'+(_xm?'<button class="'+(/^natale/.test(_tm)?'sel':'')+'" data-act="tema-st" data-t="'+(window.NIDO_XMAS_DEF||'natale')+'">Natale</button>':'')+'</div></div>';
   h+='<div class="field">Prova<div class="row" style="gap:8px"><button class="nbt" data-act="simsun" data-s="above_horizon">Simula alba (2 min)</button><button class="nbt" data-act="simsun" data-s="below_horizon">Simula tramonto (2 min)</button></div></div>';
   
   h+='<div class="field">Colore<div class="colors">'+ACCENTS.map(function(c){return '<button data-act="cfg" data-k="accent" data-v="'+c+'" style="background:'+c+'" class="'+(CFG.accent===c?'sel':'')+'"></button>'}).join('')+'<input type="color" data-in="accent" value="'+esc(CFG.accent)+'"></div></div>';
@@ -422,6 +428,7 @@ function renderSheet(){
   else if(sh.type==='rem') h+=remSheet();
   else if(sh.type==='th') h+=thSheet();
   else if(sh.type==='dys') h+=dySheet();
+  else if(sh.type==='cury') h+='<h3>Profumo</h3>'+window._nidoCury();
   else if(sh.type==='apl') h+=aplSheet();
   else if(sh.type==='sc-add') h+=sheetScAdd();
   else if(sh.type==='confirm') h+='<h3>'+esc(sh.id.title)+'</h3><p class="sub" style="margin:10px 0 20px">'+esc(sh.id.text)+'</p><div class="row"><button class="btn" data-act="close">Annulla</button><button class="btn dan" data-act="confirm-ok">'+esc(sh.id.ok)+'</button></div>';
@@ -1660,7 +1667,7 @@ function vHome(){
   if(fav.length) h+=B('b-fv sp2',L('PREFERITI')+'<div class="bico">'+fav.map(function(id){var k=kind(id), on=isOn(id)&&!na(id); return '<button class="bic bfv '+k+(on?' on':'')+(na(id)?' na':'')+'" data-act="tile" data-id="'+id+'"><i>'+icon(id)+'</i><b>'+esc(name(id))+'</b><small>'+esc(label(id))+'</small></button>'}).join('')+'</div>');
   if(S.states[DYS]){var _dg=S.states[DYS].state==='on'; h+=bonnySplit()?B('b-dyi sp4 bsplit',B('bh'+(_dg?' gon':''),dysBlock(),'data-act="dys"')+B('bh b-bnh',bonnyHalf(),'data-act="view" data-v="pet"')):B('b-dyi sp4'+(_dg?' gon':''),dysBlock(),'data-act="dys"')} /*v238 iPhone: purificatore sotto Serrature; v275 metà Bonny*/
   var anyD=DECOS.some(function(d){return S.states['binary_sensor.'+d[0]+'_deco_internet_online']});
-  if(anyD){var inet=DECOS.some(function(d){return sv('binary_sensor.'+d[0]+'_deco_internet_online')==='on'}), cl=0; DECOS.forEach(function(d){cl+=nv('sensor.'+d[0]+'_deco_connected_clients')||0}); var ns=sv(NAS+'server_status');
+  if(anyD){var inet=DECOS.some(function(d){return sv('binary_sensor.'+d[0]+'_deco_internet_online')==='on'})||sv('binary_sensor.1_1_1_1')==='on'||sv('binary_sensor.8_8_8_8')==='on'/*v332: se il Deco non risponde, decide il ping*/, cl=0; DECOS.forEach(function(d){cl+=nv('sensor.'+d[0]+'_deco_connected_clients')||0}); var ns=sv(NAS+'server_status');
     var netm=B('b-netm sp4 '+(inet?'ok':'ko'),L('RETE')+'<b class="bmid">'+(inet?'Internet attivo':'Internet assente')+'</b><span class="bs">'+cl+' dispositivi'+(ns?' · NAS '+(/^normal$/i.test(ns)?'ok':esc(ns)):'')+(NETGB.day!=null?' · oggi '+gbTxt(NETGB.day):'')+'</span>','data-act="view" data-v="net"')} else var netm='';
   var ev=evCard(); if(ev) h+=B('b-ev sp4',L('ULTIMI EVENTI')+ev.replace('<h2>Ultimi eventi</h2>',''));
   h+=netm+B('b-remm sp4',remBlock(),'data-act="rems"'); /*v208 Promemoria sotto Rete su iPhone*/
@@ -1673,7 +1680,7 @@ function vHome(){
 /*NET rete: NAS UGREEN + Deco (v134)*/
 P.wifi='<path d="M2 8.8a15 15 0 0 1 20 0M5 12.6a10 10 0 0 1 14 0M8.5 16.3a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1"/>';
 P.nas='<rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M4 9h16M4 15h16"/><circle cx="16" cy="6" r=".6"/><circle cx="16" cy="12" r=".6"/><circle cx="16" cy="18" r=".6"/>';
-function netIds(){return Object.keys(S.reg||{}).filter(function(id){return /^sensor\.ups_/.test(id)||/^input_(text|datetime)\.mac_backup_/.test(id)||/^sensor\.speedtest_/.test(id)||/^sensor\.(pgeimpianti_it_|sito_pge_online|(imap_)?info_pgeimpianti_it)/.test(id)||/^(sensor|binary_sensor|button|select|update)\.(ugreen_nas_|(family_room|study_room|garage)_deco_)|^device_tracker\.(family_room|study_room|garage)_deco/.test(id)})}
+function netIds(){return Object.keys(S.reg||{}).filter(function(id){return /^sensor\.ups_/.test(id)||/^input_(text|datetime)\.mac_backup_/.test(id)||/^sensor\.speedtest_/.test(id)||/^binary_sensor\.(1_1_1_1|8_8_8_8|192_168_1_1)$/.test(id)||/^sensor\.(pgeimpianti_it_|sito_pge_online|(imap_)?info_pgeimpianti_it)/.test(id)||/^(sensor|binary_sensor|button|select|update)\.(ugreen_nas_|(family_room|study_room|garage)_deco_)|^device_tracker\.(family_room|study_room|garage)_deco/.test(id)}).concat(['sensor.nido_disco_usb'])} /*v326 scritto via REST, non è nel registro*/
 var NAS='sensor.ugreen_nas_', DECOS=[['study_room','Studio','principale'],['family_room','Soggiorno',''],['garage','Garage','']];
 function sv(id){var x=S.states[id]; return x&&!/unavailable|unknown/.test(x.state)?x.state:null}
 function nv(id){var v=sv(id); v=v==null?null:parseFloat(v); return isNaN(v)?null:v}
@@ -1681,7 +1688,7 @@ function itOk(v){return v==null?'—':/^normal$/i.test(v)?'Normale':v}
 function upTxt(sec){if(sec==null) return '—'; var d=Math.floor(sec/86400), h=Math.floor(sec%86400/3600); return d?d+' g '+h+' h':h+' h'}
 function vNet(){
   var B=function(cls,inner,attrs){return '<div class="bx '+cls+'" '+(attrs||'')+'>'+inner+'</div>'}, L=function(t){return '<small class="bl">'+t+'</small>'};
-  var inet=DECOS.some(function(d){return sv('binary_sensor.'+d[0]+'_deco_internet_online')==='on'}), anyD=DECOS.some(function(d){return S.states['binary_sensor.'+d[0]+'_deco_internet_online']});
+  var inet=DECOS.some(function(d){return sv('binary_sensor.'+d[0]+'_deco_internet_online')==='on'})||sv('binary_sensor.1_1_1_1')==='on'||sv('binary_sensor.8_8_8_8')==='on'/*v332: se il Deco non risponde, decide il ping*/, anyD=DECOS.some(function(d){return S.states['binary_sensor.'+d[0]+'_deco_internet_online']});
   var cl=0; DECOS.forEach(function(d){cl+=nv('sensor.'+d[0]+'_deco_connected_clients')||0});
   var nst=sv(NAS+'server_status'), hasNas=!!S.states[NAS+'server_status'];
   var h=pageHead('Rete',(anyD?(inet?'Internet attivo':'Internet assente')+' · '+cl+' dispositivi collegati':'Deco non disponibili')+(hasNas?' · NAS '+itOk(nst).toLowerCase():''));
@@ -1690,7 +1697,9 @@ function vNet(){
   if(anyD){var dn=0, up=0; DECOS.forEach(function(d){dn+=nv('sensor.'+d[0]+'_deco_'+d[0]+'_down')||0; up+=nv('sensor.'+d[0]+'_deco_'+d[0]+'_up')||0});
     h+=B('b-inet sp2 '+(inet?'ok':'ko'),L('INTERNET')+'<b>'+(inet?'Online':'Offline')+'</b><span class="bs">↓ '+kbs(dn)+' · ↑ '+kbs(up)+'</span>');
     h+=B('b-cl sp2',L('DISPOSITIVI COLLEGATI')+'<b>'+cl+'</b><span class="bs">'+DECOS.map(function(d){var c=nv('sensor.'+d[0]+'_deco_connected_clients'); return c!=null?d[1]+' '+c:null}).filter(Boolean).join(' · ')+'</span>','data-act="netcl"')}
-  if(S.states[NETGB_ID]) h+=B('b-gb sp4',L('INTERNET CONSUMATO')+'<div class="ngb">'+[['Oggi','day'],['Questo mese','month'],['Quest\'anno','year']].map(function(x){var v=NETGB[x[1]]; return '<div><small>'+x[0]+'</small><b>'+(v!=null?gbTxt(v):'…')+'</b></div>'}).join('')+'</div>');
+  var A=alpGB();
+  if(S.states[NETGB_ID]) h+=B('b-gb sp4',L('INTERNET CONSUMATO')+'<div class="ngb ngb4">'+[['Oggi','day'],['Settimana','week'],['Mese','month'],['Totale','tot']].map(function(x){var v=A[x[1]]; /*v329 oggi/settimana/mese/totale (Giorgio); v351 solo Alpsim*/ return '<div><small>'+x[0]+'</small><b>'+(v!=null?gbTxt(v):'…')+'</b></div>'}).join('')+'</div>');
+  if(S.states[NETGB_ID]) h+=gbdCard(B,L); /*v335 grafico giga al giorno (Giorgio 20/12)*/
   // NAS
   if(hasNas){var tot=nv(NAS+'pool_1_volume_1_total_size_raw'), usd=nv(NAS+'pool_1_volume_1_used_size_raw'), pc=tot?Math.round(usd/tot*100):null, ok=/^normal$/i.test(nst||'');
     h+=B('b-nas sp4 '+(ok?'ok':'ko'),'<div class="nhd">'+L('NAS · '+esc(sv(NAS+'nas_model')||'UGREEN'))+'<span class="npill '+(ok?'ok':'ko')+'">'+(ok?'Funziona normalmente':esc(itOk(nst)))+'</span></div>'+
@@ -1710,14 +1719,51 @@ function vNet(){
     var age=bd?(now-bd)/86400000:null, bok=age!=null&&age<3, brun=/In corso/.test(bst);
     var rel=function(d){if(!d||isNaN(d)) return 'mai'; var t=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2), y=new Date(now); y.setDate(y.getDate()-1);
       return d.toDateString()===now.toDateString()?'oggi alle '+t:d.toDateString()===y.toDateString()?'ieri alle '+t:Math.floor((now-d)/86400000)+' giorni fa'};
-    var bpill=brun?'Backup in corso':!bd?'Nessun backup ancora':bok?'Aggiornato':'Fermo da '+Math.floor(age)+' giorni';
-    h+=B('b-nas b-tm sp4 '+(bok||brun?'ok':'ko'),'<div class="nhd">'+L('BACKUP MAC · TIME MACHINE')+'<span class="npill '+(bok||brun?'ok':'ko')+'">'+bpill+'</span></div>'+
-      '<div class="nstats">'+[['Ultimo backup',rel(bd)],['Stato',esc(bst)],['Ultimo contatto',bdc?rel(bdc):'—']].map(function(x){return '<div><small>'+x[0]+'</small><b>'+x[1]+'</b></div>'}).join('')+'</div>')}
+    /*v325: esito chiaro. OK = ultimo backup da meno di 26 ore; da controllare = più di 26 ore; fermo = più di 3 giorni */
+    var bOK=age!=null&&age<26/24, bon=bdc&&(now-bdc)<75*6e4;
+    var bpill=brun?'Backup in corso':!bd?'Nessun backup ancora':bOK?'Backup OK':bok?'Da controllare':'Fermo da '+Math.floor(age)+' giorni';
+    var bnext=brun?'adesso':bon&&bd?(function(){var n=new Date(Math.max(bd.getTime()+36e5,now.getTime())); return 'verso le '+('0'+n.getHours()).slice(-2)+':'+('0'+n.getMinutes()).slice(-2)})():bon?'entro un\'ora':'quando il Mac è a casa';
+    h+=B('b-nas b-tm sp4 '+(bOK||brun?'ok':'ko'),'<div class="nhd">'+L('BACKUP MAC · TIME MACHINE')+'<span class="npill '+(bOK||brun?'ok':'ko')+'">'+bpill+'</span></div>'+
+      '<div class="nstats">'+[['Esito',brun?'In corso':bOK?'✓ OK':bd?'Da controllare':'—'],['Ultimo backup',rel(bd)],['Prossimo',bnext],['Stato',esc(bst)],['Mac collegato',bdc?(bon?'Sì · ':'No · ')+rel(bdc):'—']].map(function(x){return '<div><small>'+x[0]+'</small><b>'+x[1]+'</b></div>'}).join('')+'</div>')}
+  // Copia NAS su disco USB v340: Seagate collegato (sensor.ugreen_nas_usb_device_*), attività di UGREEN Sync & Backup lette dall'integrazione UGREEN (sensor.ugreen_nas_* con UGNAS_part_category Backup: stato running/…, progress, next_backup). Stesse 5 caselle della v326.
+  (function(){var uid=Object.keys(S.states).filter(function(id){return /^sensor\.ugreen_nas_usb_device_(\d+_)?(model|vendor|type)$/.test(id)}), ug=uid.map(function(id){return (sv(id)||'')}).join(' '), con=/seagate|expansion|disk|storage|mass|ST\d/i.test(ug);
+    var now=new Date(), T=Object.keys(S.states).filter(function(id){var a=S.states[id].attributes||{}; return id.indexOf(NAS)===0&&a.UGNAS_part_category==='Backup'&&/@usb|usb/i.test(String(a.destination||''))}).map(function(id){var x=S.states[id], a=x.attributes||{}, st=String(x.state||''), run=/run|progress|sync|copy/i.test(st)||a.raw_status===3, err=/fail|error|errore|abort|interr/i.test(st), hs=(a.history||[]).filter(function(r){return r&&r.finished}).sort(function(p,q){return Date.parse(q.finished)-Date.parse(p.finished)}), lc=hs.length?new Date(hs[0].finished):x.last_changed?new Date(x.last_changed):null; /*v353 ultima copia dallo storico UGREEN: S.states non ha last_changed*/ if(!run&&hs.length&&!/succ|ok|complet/i.test(String(hs[0].result||''))) err=true; var nb=a.next_backup?new Date(a.next_backup):null;
+      return {n:String(a.friendly_name||id).replace(/^UGREEN NAS\s*/,''),run:run,err:err,pr:a.progress,lc:lc&&!isNaN(lc)?lc:null,nb:nb&&!isNaN(nb)?nb:null,off:st==='unavailable'||a.enabled===false}});
+    var hm=function(d){return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)};
+    var rel=function(d){if(!d) return 'mai'; var y=new Date(now); y.setDate(y.getDate()-1); return d.toDateString()===now.toDateString()?'oggi '+hm(d):d.toDateString()===y.toDateString()?'ieri '+hm(d):Math.floor((now-d)/864e5)+' giorni fa'};
+    var tx=function(t){return !t?'—':t.run?'In corso'+(t.pr!=null?' · '+t.pr+'%':''):t.err?'Non riuscita':rel(t.lc)};
+    var set=T.length>0, run=T.some(function(t){return t.run}), err=T.some(function(t){return t.err}), old=T.some(function(t){return !t.run&&t.lc&&(now-t.lc)/36e5>=26}), nod=T.some(function(t){return !t.run&&!t.lc}), wait=!con&&!set, uok=con&&set&&!err&&!old&&!nod;
+    var fm=T.filter(function(t){return !/telecamer|time ?machine/i.test(t.n)})[0], tc=T.filter(function(t){return /telecamer|time ?machine/i.test(t.n)})[0];
+    var nb=T.map(function(t){return t.nb}).filter(Boolean).sort(function(a,b){return a-b})[0];
+    var up=!con?(set?'Disco scollegato':'Disco non collegato'):!set?'Collegato · copia da impostare':err?'Ultima copia non riuscita':run?'Copia in corso':old?'Copia ferma':nod?'Da controllare':'Copia OK';
+    var nu=nv(NAS+'pool_1_volume_1_used_size_raw');
+    h+=B('b-nas b-usb sp4 '+(wait?'':uok?'ok':'ko'),'<div class="nhd">'+L('COPIA NAS · DISCO USB')+'<span class="npill '+(wait?'wt':uok?'ok':'ko')+'">'+up+'</span></div>'+
+      '<div class="nstats">'+[['Disco',con?esc((ug.match(/seagate|expansion/i)||['Collegato'])[0]):'Non collegato'],['Foto e file',tx(fm)],['Telecamere e Time Machine',tx(tc)],['Prossima copia',nb?(nb.toDateString()===now.toDateString()?'oggi ':'domani ')+hm(nb):'—'],['Sul NAS',nu!=null?gbs(nu):'—']].map(function(x){return '<div><small>'+x[0]+'</small><b>'+x[1]+'</b></div>'}).join('')+'</div>'+
+      (wait?'<div class="bs" style="margin-top:8px">Seagate Expansion 2 TB in arrivo: quando lo colleghi al NAS imposto la copia di ogni notte.</div>':''))})();
   // Speed test v246
-  if(S.states['sensor.speedtest_scarica']){loadSpd(); var sdn=nv('sensor.speedtest_scarica'), sup=nv('sensor.speedtest_carica'), spg=nv('sensor.speedtest_ping'), sx=S.states['sensor.speedtest_scarica'], slt=null;
-    var dl=(SPD.d&&SPD.d['sensor.speedtest_scarica'])||[], _slt=dl.length?(slt=new Date(dl[dl.length-1][0])):null, avg=dl.length?dl.reduce(function(a,p){return a+p[1]},0)/dl.length:null, slow=sdn!=null&&avg!=null&&dl.length>=4&&sdn<avg*0.5;
+  if(SPD_ON&&S.states['sensor.speedtest_scarica']){loadSpd(); var sdn=nv('sensor.speedtest_scarica'), sup=nv('sensor.speedtest_carica'), spg=nv('sensor.speedtest_ping'), sx=S.states['sensor.speedtest_scarica'], slt=null;
+    var dl=((SPD.d&&SPD.d['sensor.speedtest_scarica'])||[]).filter(function(p){return p[0]>Date.now()-7*864e5}), _slt=dl.length?(slt=new Date(dl[dl.length-1][0])):null, avg=dl.length?dl.reduce(function(a,p){return a+p[1]},0)/dl.length:null, slow=sdn!=null&&avg!=null&&dl.length>=4&&sdn<avg*0.5;
     h+=B('b-nas b-spd sp4 '+(sdn==null?'':slow?'ko':'ok'),'<div class="nhd">'+L('VELOCITÀ INTERNET · SPEED TEST')+'<span class="npill '+(slow?'ko':'ok')+'">'+(sdn==null?'In attesa della prima misura':slow?'Più lenta del solito':'Normale')+'</span></div>'+
       '<div class="nstats">'+[['Download',sdn!=null?Math.round(sdn)+' Mbit/s':'—'],['Upload',sup!=null?Math.round(sup)+' Mbit/s':'—'],['Ping',spg!=null?Math.round(spg)+' ms':'—'],['Media 7 giorni',avg!=null?Math.round(avg)+' Mbit/s':'—'],['Ultima misura',slt&&!isNaN(slt)?('0'+slt.getHours()).slice(-2)+':'+('0'+slt.getMinutes()).slice(-2):'—']].map(function(x){return '<div><small>'+x[0]+'</small><b>'+x[1]+'</b></div>'}).join('')+'</div>'+spdChart())}
+  // Internet caduto v322
+  if(S.states['binary_sensor.1_1_1_1']){loadOut(); var oo=outList(), od=OUT.d!=null, nowDown=sv('binary_sensor.1_1_1_1')==='off'&&sv('binary_sensor.8_8_8_8')==='off', w7=Date.now()-7*864e5;
+    var o7=oo.filter(function(o){return o[1]>w7}), m7=o7.reduce(function(a,o){return a+(o[1]-Math.max(o[0],w7))},0)/6e4, last=oo[oo.length-1];
+    var hm=function(t){var d=new Date(t); return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}, dmin=function(m){m=Math.max(1,Math.round(m)); return m<60?m+' min':Math.floor(m/60)+' h '+(m%60?m%60+' min':'')};
+    var dd=function(t){var d=new Date(t), n=new Date(), y=new Date(); y.setDate(y.getDate()-1); return d.toDateString()===n.toDateString()?'oggi':d.toDateString()===y.toDateString()?'ieri':d.toLocaleDateString('it-IT',{weekday:'short',day:'numeric',month:'short'})};
+    var since=last?(Date.now()-last[1])/864e5:null, opill=nowDown?'Internet assente adesso':!od?'Carico lo storico…':!o7.length?'Nessuna caduta in 7 giorni':o7.length+(o7.length>1?' cadute':' caduta')+' in 7 giorni';
+    var strip=''; o7.forEach(function(o){var a=Math.max(o[0],w7), l=(a-w7)/(7*864e5)*100, wd=Math.max(.6,(o[1]-a)/(7*864e5)*100); strip+='<i style="left:'+l.toFixed(2)+'%;width:'+wd.toFixed(2)+'%"></i>'});
+    var lst=oo.slice(-4).reverse().map(function(o){return '<div class="olr"><b>'+dd(o[0])+' · '+hm(o[0])+' → '+(o[3]?'adesso':hm(o[1]))+'</b><span>'+dmin((o[1]-o[0])/6e4)+' · '+(o[2]?'anche il router spento (corrente o router)':'linea del gestore')+'</span></div>'}).join('');
+    h+=B('b-nas b-out sp4 '+(nowDown||o7.length?'ko':'ok'),'<div class="nhd">'+L('INTERNET CADUTO · STORICO')+'<span class="npill '+(nowDown||o7.length?'ko':'ok')+'">'+opill+'</span></div>'+
+      '<div class="nstats">'+[['Adesso',nowDown?'Offline':'Online'],['Cadute 7 giorni',od?o7.length:'—'],['Offline 7 giorni',od?(o7.length?dmin(m7):'0 min'):'—'],['Ultima caduta',last?(dd(last[0]).length<6?dd(last[0]):new Date(last[0]).toLocaleDateString('it-IT',{day:'numeric',month:'short'}))+' '+hm(last[0]):od?'nessuna':'—'],['Online da',nowDown?'—':since!=null?(since>=1?Math.floor(since)+' giorni':dmin(since*1440)):od?'oltre '+OUT.days+' giorni':'—']].map(function(x){return '<div><small>'+x[0]+'</small><b>'+x[1]+'</b></div>'}).join('')+'</div>'+
+      '<div class="ostrip">'+strip+'</div><div class="bs">Ultimi 7 giorni · in rosso quando internet mancava</div>'+(lst?'<div class="olst">'+lst+'</div>':''))}
+  // Nabu Casa v323
+  loadCloud(); if(CLD.st){var cs=CLD.st, sb=CLD.sub||{}, sst=(sb.subscription&&sb.subscription.status)||(cs.active_subscription?'active':'unknown'), rd=sb.plan_renewal_date?new Date(sb.plan_renewal_date*1000):null, rg=rd?Math.ceil((rd-Date.now())/864e5):null;
+    var cok=cs.cloud==='connected', rok=!!cs.remote_connected, aok=sst==='active'||sst==='trialing', nok=cok&&rok&&aok;
+    var SST={active:'Attivo',trialing:'In prova',canceled:'Disdetto',expired:'Scaduto',unknown:'—'};
+    var np=!cs.logged_in?'Non collegato':!aok?'Abbonamento '+(SST[sst]||sst).toLowerCase():!cok?'Cloud scollegato':!rok?'Accesso da fuori spento':'Tutto attivo';
+    h+=B('b-nas b-nc sp4 '+(nok?'ok':'ko'),'<div class="nhd">'+L('NABU CASA · ACCESSO DA FUORI')+'<span class="npill '+(nok?'ok':'ko')+'">'+np+'</span></div>'+
+      '<div class="nstats">'+[['Cloud',cok?'Connesso':cs.cloud==='connecting'?'Si collega…':'Scollegato'],['Accesso da fuori',rok?'Attivo':'Spento'],['Abbonamento',SST[sst]||esc(sst)],['Rinnovo',rd?rd.toLocaleDateString('it-IT',{day:'numeric',month:'short',year:'numeric'}):'—'],['Giorni al rinnovo',rg!=null?rg:'—']].map(function(x){return '<div><small>'+x[0]+'</small><b>'+x[1]+'</b></div>'}).join('')+'</div>'+
+      (rd?'<div class="bs" style="margin-top:8px">'+(aok?'Si rinnova da solo il ':'Scade il ')+rd.toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric'})+'</div>':''))}
   // Sito, mail e dominio Webador v244
   if(S.states['sensor.pgeimpianti_it_scadenza']||S.states['sensor.sito_pge_online']){var gd=nv('sensor.pgeimpianti_it_giorni_prima_della_scadenza'), sc=sv('sensor.pgeimpianti_it_scadenza'), son=sv('sensor.sito_pge_online')==='online';
     var mid=Object.keys(S.states).filter(function(id){return /^sensor\.(imap_)?info_pgeimpianti_it/.test(id)})[0], mok=mid?sv(mid)!=null:null;
@@ -1744,15 +1790,60 @@ document.addEventListener('click',function(e){var el=e.target.closest('[data-act
   var nb=e.target.closest('[data-act="nasbtn"]'); if(nb){var b=nb.getAttribute('data-b'), T={reboot:['Riavviare il NAS?','Il NAS si riavvia e per qualche minuto file e backup non saranno raggiungibili.','Riavvia'],shutdown:['Spegnere il NAS?','Il NAS si spegne. Per riaccenderlo serve il tasto fisico o la riaccensione da rete.','Spegni']}[b];
     S.confirm=function(){call('button','press',{entity_id:'button.ugreen_nas_power_action_'+b}).then(function(){toast(b==='reboot'?'Riavvio del NAS inviato':'Spegnimento del NAS inviato')})}; openSheet('confirm',{title:T[0],text:T[1],ok:T[2]})}});
 var NETGB_ID='sensor.study_room_deco_mobile_data_usage', NETGB={};
-function gbTxt(kib){var g=kib/1048576; return g>=1000?fmt(Math.round(g/1024*100)/100)+' TB':(g>=100?fmt(Math.round(g)):fmt(Math.round(g*10)/10))+' GB'}
+/*v337 SALTI FINTI del contatore Deco (KiB), da togliere ovunque: 20/12 22:38 ricollegamento 5G = +36 GB in 5 min (MyTIM confermava 33,8 GB usati). Nuovo salto = aggiungere qui [epoch ms, KiB] (l'automazione HA nido_salto_contatore_sim avvisa e corregge il Giga del mese).*/
+var NETFIX=[[Date.parse('2026-12-20T21:38:30Z'),35104586]];
+function netFix(a,b){return NETFIX.reduce(function(s,f){return s+(f[0]>=a&&f[0]<(b==null?Infinity:b)?f[1]:0)},0)}
+function gbTxt(kib){var g=kib*1024/1e9; /*v334 GB decimali*/ return g>=1000?fmt(Math.round(g/1000*100)/100)+' TB':(g>=100?fmt(Math.round(g)):fmt(Math.round(g*10)/10))+' GB'}
+var CLD={st:null,sub:null,t:0};
+/* v323: stato Nabu Casa via WS (cloud/status, cloud/subscription); Nido lo copia in sensor.nido_nabu_casa (REST) per l'automazione HA "Nido · Nabu Casa" */
+function loadCloud(){if(Date.now()-CLD.t<36e5) return; CLD.t=Date.now();
+  send({type:'cloud/status'}).then(function(st){CLD.st=st||null; schedule(); if(!st||!st.logged_in) return;
+    return send({type:'cloud/subscription'}).then(function(sb){CLD.sub=sb||null; schedule();
+      var sst=(sb&&sb.subscription&&sb.subscription.status)||(st.active_subscription?'active':'unknown'), rd=sb&&sb.plan_renewal_date?new Date(sb.plan_renewal_date*1000):null;
+      api('POST','states/sensor.nido_nabu_casa',{state:rd?String(Math.ceil((rd-Date.now())/864e5)):'unknown',attributes:{friendly_name:'Nabu Casa giorni al rinnovo',unit_of_measurement:'d',stato:sst,rinnovo:rd?rd.toISOString():null,cloud:st.cloud,accesso_remoto:!!st.remote_connected,piano:sb&&sb.human_description||'',aggiornato:new Date().toISOString()}}).catch(function(){})})}).catch(function(){CLD.t=Date.now()-33e5})}
+var OUT={d:null,t:0,days:10}, OUT_IDS=['binary_sensor.1_1_1_1','binary_sensor.8_8_8_8','binary_sensor.192_168_1_1'];
+function loadOut(){if(Date.now()-OUT.t<3e5) return; OUT.t=Date.now(); send({type:'history/history_during_period',start_time:new Date(Date.now()-OUT.days*864e5).toISOString(),entity_ids:OUT_IDS,minimal_response:true,no_attributes:true}).then(function(r){var o={}; OUT_IDS.forEach(function(id){o[id]=((r&&r[id])||[]).map(function(x){var t=(x.lu!=null?x.lu*1000:Date.parse(x.last_changed||x.last_updated)); return isNaN(t)?null:[t,x.s!=null?x.s:x.state]}).filter(Boolean)}); OUT.d=o; schedule()}).catch(function(){})}
+/* cadute = intervalli in cui 1.1.1.1 E 8.8.8.8 sono entrambi 'off' (unavailable = HA riavviato, non conta); [inizio, fine, router spento?, in corso?] */
+function outList(){var d=OUT.d; if(!d) return []; var ev=[]; OUT_IDS.forEach(function(id,k){(d[id]||[]).forEach(function(p){ev.push([p[0],k,p[1]])})});
+  OUT_IDS.forEach(function(id,k){var x=S.states[id]; if(x) ev.push([Date.parse(x.last_changed),k,x.state])});
+  ev.sort(function(a,b){return a[0]-b[0]}); var st=['on','on','on'], res=[], cur=null;
+  ev.forEach(function(e){st[e[1]]=e[2]; var down=st[0]==='off'&&st[1]==='off';
+    if(down&&!cur) cur=[e[0],null,st[2]==='off']; else if(cur&&down&&st[2]==='off') cur[2]=true; else if(cur&&!down){cur[1]=e[0]; if(cur[1]-cur[0]>=6e4) res.push(cur); cur=null}});
+  if(cur){cur[1]=Date.now(); cur[3]=true; res.push(cur)} return res}
+var SPD_ON=false; /*v352 card Speed test tolta (Giorgio 22/12: con Alpsim HA misura solo verso server lontani, numeri falsi). Per rimetterla: true + riaccendere l'automazione "Nido - Speed test una volta al giorno"*/
 var SPD={d:null,t:0}, SPD_IDS=['sensor.speedtest_scarica','sensor.speedtest_carica','sensor.speedtest_ping'];
-function loadSpd(){if(Date.now()-SPD.t<6e5) return; SPD.t=Date.now(); send({type:'history/history_during_period',start_time:new Date(Date.now()-7*864e5).toISOString(),entity_ids:SPD_IDS,minimal_response:true,no_attributes:true}).then(function(r){var o={}; SPD_IDS.forEach(function(id){o[id]=((r&&r[id])||[]).map(function(x){var v=parseFloat(x.s!=null?x.s:x.state), t=(x.lu!=null?x.lu*1000:Date.parse(x.last_updated||x.last_changed)); return isNaN(v)||isNaN(t)?null:[t,v]}).filter(Boolean)}); SPD.d=o; schedule()}).catch(function(){})}
-function spdChart(){var d=SPD.d; if(!d) return '<div class="bs">Carico il grafico…</div>'; var dn=d['sensor.speedtest_scarica']||[], up=d['sensor.speedtest_carica']||[]; if(dn.length<2) return '<div class="bs">Il grafico compare dopo le prime misure (una ogni 3 ore).</div>';
-  var W=600,H=120,t1=Date.now(),t0=t1-7*864e5, mx=Math.max.apply(null,dn.concat(up).map(function(p){return p[1]}).concat([1]))*1.1;
-  var pl=function(a){return a.map(function(p){return Math.round((p[0]-t0)/(t1-t0)*W)+','+Math.round(H-p[1]/mx*H)}).join(' ')};
-  var days=''; for(var i=1;i<7;i++){var x=Math.round(i/7*W); days+='<line x1="'+x+'" y1="0" x2="'+x+'" y2="'+H+'" stroke="currentColor" stroke-opacity=".08"/>'}
-  return '<svg class="spdc" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" style="width:100%;height:120px;display:block;margin-top:8px">'+days+'<polyline fill="none" stroke="#34c759" stroke-width="2" vector-effect="non-scaling-stroke" points="'+pl(dn)+'"/><polyline fill="none" stroke="#0a84ff" stroke-width="2" vector-effect="non-scaling-stroke" points="'+pl(up)+'"/></svg><div class="bs"><span style="color:#34c759">● Download</span> · <span style="color:#0a84ff">● Upload</span> · ultimi 7 giorni · max '+Math.round(mx/1.1)+' Mbit/s</div>'}
-function loadNetGB(){['day','month','year'].forEach(function(p){send({type:'recorder/statistic_during_period',statistic_id:NETGB_ID,calendar:{period:p},types:['change']}).then(function(r){NETGB[p]=r&&r.change!=null?Math.max(0,r.change):null; schedule()}).catch(function(){})})}
+function loadSpd(){if(Date.now()-SPD.t<6e5) return; SPD.t=Date.now(); send({type:'history/history_during_period',start_time:new Date(Date.now()-18*864e5).toISOString(),entity_ids:SPD_IDS,minimal_response:true,no_attributes:true}).then(function(r){var o={}; SPD_IDS.forEach(function(id){o[id]=((r&&r[id])||[]).map(function(x){var v=parseFloat(x.s!=null?x.s:x.state), t=(x.lu!=null?x.lu*1000:Date.parse(x.last_updated||x.last_changed)); return isNaN(v)||isNaN(t)?null:[t,v]}).filter(Boolean)}); SPD.d=o; schedule()}).catch(function(){})}
+function spdChart(){var d=SPD.d; if(!d) return '<div class="bs">Carico il grafico…</div>'; var dn=d['sensor.speedtest_scarica']||[], up=d['sensor.speedtest_carica']||[]; if(dn.length<2) return '<div class="bs">Il grafico compare dopo le prime misure (una al giorno, alle 14:07).</div>';
+  /*v328 grafico a barre (scelta A di Giorgio): una barra per misura, numero sopra, ora sotto, rosso sotto 110; stessa altezza 120 px. iPhone ultime 8, iPad/Mac ultime 18*/
+  dn=dn.filter(function(p){return p[1]<1e5}).slice(-18); var mx=Math.max.apply(null,dn.map(function(p){return p[1]}).concat([1])), hm=function(t){var x=new Date(t); return ('0'+x.getHours()).slice(-2)+':'+('0'+x.getMinutes()).slice(-2)};
+  /*v333 speed test una volta al giorno (20/12, per risparmiare GB): sotto la barra la data (gg/mm); l'ora solo se quel giorno ha più misure*/
+  var dk=function(t){return new Date(t).toDateString()}, nd={}; dn.forEach(function(p){nd[dk(p[0])]=(nd[dk(p[0])]||0)+1}); var lb=function(t){var x=new Date(t); return nd[dk(t)]>1?hm(t):x.getDate()+'/'+(x.getMonth()+1)};
+  var ua=function(t){var b=null; up.forEach(function(p){if(Math.abs(p[0]-t)<6e5) b=p[1]}); return b};
+  var cols=dn.map(function(p,i){var u=ua(p[0]), low=p[1]<110, hd=Math.max(2,p[1]/mx*78), hu=u!=null?Math.max(2,Math.min(u,mx)/mx*78):0;
+    return '<div class="sbc'+(i===dn.length-1?' last':'')+'" title="'+hm(p[0])+' · ↓ '+Math.round(p[1])+(u!=null?' ↑ '+Math.round(u):'')+' Mbit/s"><b'+(low?' class="low"':'')+'>'+Math.round(p[1])+'</b><div class="sbb"><i class="d'+(low?' low':'')+'" style="height:'+hd.toFixed(1)+'px"></i><i class="u" style="height:'+hu.toFixed(1)+'px"></i></div><span>'+lb(p[0])+'</span></div>'}).join('');
+  return '<div class="sbA">'+cols+'</div><div class="bs"><span style="color:#34c759">■ Download</span> · <span style="color:#0a84ff">■ Upload</span> · Mbit/s · rosso = sotto 110</div>'}
+function pkgGB(kib){return kib*1024/1e9}
+/*GIGA ALPSIM v351 (Giorgio 22/12: "un grafico dei consumi a partire dalle 14:30 di oggi per Alpsim", via tutto quello che riguarda la SIM di prima): tutto parte dal cambio SIM.
+  t0 = 22/12/2026 14:30, giorno del cambio; pre = KiB gia' contati dal Deco quel giorno prima delle 14:30 (756608427 alle 14:30 - 747126060 a mezzanotte), da togliere. Dati: statistiche giornaliere HA del contatore SIM (NETGB_ID, KiB), senza soglie.*/
+var ALP={day:new Date(2026,11,22).getTime(),pre:9482367}, GBD={d:null,t:0};
+function loadGbd(){if(Date.now()-GBD.t<6e5) return; GBD.t=Date.now();
+  send({type:'recorder/statistics_during_period',start_time:new Date(ALP.day).toISOString(),period:'day',statistic_ids:[NETGB_ID],types:['change']}).then(function(r){var a=(r&&r[NETGB_ID])||[], o={}; a.forEach(function(p){var t=typeof p.start==='number'?p.start:Date.parse(p.start), k=new Date(t); k.setHours(0,0,0,0); k=k.getTime(); if(k<ALP.day) return; o[k]=(o[k]||0)+Math.max(0,(p.change||0)-netFix(t,t+864e5)-(k===ALP.day?ALP.pre:0))}); GBD.d=o; schedule()}).catch(function(){GBD.t=Date.now()-54e4})}
+/*giga Alpsim (KiB): giorno per giorno + oggi/settimana/mese/totale, stessi numeri in "Internet consumato" e nel grafico*/
+function alpGB(){var td=new Date(); td.setHours(0,0,0,0); var tk=td.getTime(), wk=new Date(td), mo=new Date(td.getFullYear(),td.getMonth(),1).getTime(), o={}; wk.setDate(wk.getDate()-((wk.getDay()+6)%7)); wk=wk.getTime();
+  if(!GBD.d) return {d:null,day:NETGB.day,week:null,month:null,tot:null};
+  Object.keys(GBD.d).forEach(function(k){o[k]=GBD.d[k]}); if(NETGB.day!=null&&NETGB.dayK===tk) o[tk]=Math.max(o[tk]||0,NETGB.day);
+  var sum=function(from){return Object.keys(o).reduce(function(s,k){return s+(+k>=from?o[k]:0)},0)};
+  return {d:o,day:o[tk]||0,week:sum(wk),month:sum(mo),tot:sum(0)}}
+function gbdCard(B,L){var A=alpGB(), hd='<div class="nhd">'+L('GIGA AL GIORNO · ALPSIM')+'</div>'; if(!A.d) return B('b-gbd sp4',hd+'<div class="bs">Carico il grafico…</div>');
+  var td=new Date(); td.setHours(0,0,0,0); var tk=td.getTime(), s0=new Date(td); s0.setDate(s0.getDate()-30); if(s0.getTime()<ALP.day) s0=new Date(ALP.day); /*31 giorni: dal cambio SIM, poi scorre*/
+  var days=[], dd=new Date(s0); for(var i=0;i<31;i++){days.push(dd.getTime()); dd.setDate(dd.getDate()+1)}
+  var g=function(k){return k<=tk&&A.d[k]!=null?pkgGB(A.d[k]):null}, srt=days.map(g).filter(function(v){return v!=null}).sort(function(a,b){return b-a});
+  var mx=Math.max(5,srt[0]||0); if(srt.length>2&&srt[0]>srt[1]*2) mx=Math.max(5,srt[1]*1.3); /*un giorno fuori scala non schiaccia gli altri: barra tagliata*/
+  var r=function(v){return v>=10?String(Math.round(v)):fmt(Math.round(v*10)/10)};
+  var cols=days.map(function(k){var v=g(k), x=new Date(k), cut=v!=null&&v>mx, hh=v!=null?Math.max(2,Math.min(v,mx)/mx*66):0;
+    return '<div class="ggc'+(k===tk?' now':'')+(k>tk?' fut':'')+'" title="'+x.getDate()+'/'+(x.getMonth()+1)+' · '+(v!=null?fmt(Math.round(v*10)/10)+' GB'+(k===ALP.day?' (dalle 14:30)':''):'nessun dato')+'"><b>'+(v!=null?'<em>'+r(v)+'</em>':'')+'</b><div class="ggb"><i class="'+(cut?'cut':'')+'" style="height:'+hh.toFixed(1)+'px"></i></div><span>'+x.getDate()+'</span></div>'}).join('');
+  return B('b-gbd sp4',hd+'<div class="ggA">'+cols+'</div><div class="bs">GB al giorno · in tutto '+gbTxt(A.tot)+' dalle 14:30 del 22/12 · conteggio del Deco, indicativo</div>')}
+function loadNetGB(){loadGbd(); var td=new Date(); td.setHours(0,0,0,0); var k=td.getTime(); send({type:'recorder/statistic_during_period',statistic_id:NETGB_ID,calendar:{period:'day'},types:['change']}).then(function(r){NETGB.dayK=k; NETGB.day=r&&r.change!=null?Math.max(0,r.change-netFix(k)-(k===ALP.day?ALP.pre:0)):null; schedule()}).catch(function(){})}
 function isMacD(){var u=navigator.userAgent||''; return /Macintosh/.test(u)&&!(navigator.maxTouchPoints>1)}
 if(isIpad()||isMacD()) document.documentElement.classList.add('ipad'); if(isMacD()) document.documentElement.classList.add('mac');
 /*CLOCK+DOORS+REM v144*/
@@ -1794,6 +1885,9 @@ var SIMSUN=null;
 function sunSt(){if(SIMSUN&&Date.now()<SIMSUN.until) return SIMSUN.s; var x=S.states&&S.states['sun.sun']; return x?x.state:null}
 document.addEventListener('click',function(e){var b=e.target.closest('[data-act="simsun"]'); if(!b) return; if(CFG.mode!=='sun'&&!(CFG.mode==='auto'&&isIpad())){toast('Scegli prima il tema Alba/tramonto'); return}
   SIMSUN={s:b.getAttribute('data-s'),until:Date.now()+120000}; applyTheme(); toast(SIMSUN.s==='above_horizon'?'Alba simulata per 2 minuti':'Tramonto simulato per 2 minuti'); setTimeout(function(){SIMSUN=null; applyTheme(); schedule()},120500)});
+
+/*MONO v338*/
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-act="tema-st"]'); if(!b) return; try{localStorage.setItem('nidoTema',b.getAttribute('data-t'))}catch(x){} location.reload()});
 
 /*BATUPD v150*/
 function isBatDev(id){var b=id.replace(/^update\./,'').replace(/_firmware(_update)?(_\d+)?$/,''); if(!b) return false; return Object.keys(S.states).some(function(k){return k.indexOf('sensor.'+b+'_')===0&&/_batt|_battery/.test(k)})}
@@ -2780,4 +2874,44 @@ function vDay(){if(!ALLST){try{ALLT=0; loadAll()}catch(e){}} gdLoad(); var n=new
   casa+='<div class="gdr"><span class="gdi">'+svg('door')+'</span><span class="gdx"><b>Portone aperto '+op+(op===1?' volta':' volte')+'</b><small>'+[alT,gdS(GD_COND)?cp+(cp===1?' persona vista':' persone viste')+' dalla telecamera del Portone':''].filter(Boolean).join(' · ')+'</small></span></div>';
   var sn=GD.hist?gdSeen():[]; casa+='<div class="gdr"><span class="gdi b">'+svg('cam')+'</span><span class="gdx"><b>'+(sn.length?'Visti in casa con i telefoni fuori':'Con i telefoni fuori, nessuno in casa')+'</b>'+(sn.length?'<small>'+sn.slice(-3).map(function(e){return gdHm(e[0])+(e[1]-e[0]>6e4?' – '+gdHm(e[1]):'')+' ('+esc(e[2].slice(0,3).join(', ')+(e[2].length>3?'…':''))+')'}).join('<br>')+(sn.length>3?'<br>'+(sn.length===4?'e 1 altra volta prima':'e altre '+(sn.length-3)+' volte prima'):'')+'</small>':'<small>Nessuna persona vista dalle telecamere</small>')+'</span></div></div>';
   return h+'<div class="gdgrid">'+cons+gua+amb+bon+casa+'</div>'}
+/*PROFUMO v346 (Giorgio 22/12 "messo su Shelly Cury"): blocco nella pagina della stanza del diffusore: le due fiale con acceso/spento, intensità, Boost e livello; promemoria quando una fiala sta finendo. Stanza: area del dispositivo in HA oppure DEFROOM[CURY_SW]*/
+var CURL=[25,50,75,100]; /*v349: 4 livelli come nell'app Shelly (scelta di Giorgio)*/
+var CURY='cury_58e6c53797a0', CURY_SW='switch.'+CURY+'_slot_sinistro';
+var CURY_SL=[['sinistro','sinistra'],['destro','destra']].map(function(x){return {k:x[1],sw:'switch.'+CURY+'_slot_'+x[0],bo:'switch.'+CURY+'_potenziamento_dello_slot_'+x[0],nu:'number.'+CURY+'_intensita_slot_'+x[0],lv:'sensor.'+CURY+'_livello_della_sede_'+x[1],nm:'sensor.'+CURY+'_fiala_sede_'+x[1]}});
+var CURY_AW='switch.'+CURY+'_modalita_fuori_casa'; DYS_IDS.push(CURY_AW); /*v347 pausa quando siete fuori*/
+CURY_SL.forEach(function(x){DYS_IDS.push(x.sw,x.bo,x.nu,x.lv,x.nm)});
+P.scent='<path d="M8 10h8a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2z"/><path d="M10 10V7h4v3M6 15h12"/><path d="M10 4c0-1 1-1 1-2M14 4c0-1 1-1 1-2"/>';
+(function(){
+  function st(id){return S.states[id]||(ALLST&&ALLST[id])||null}
+  function val(id){var x=st(id); return okS(x)?x.state:null}
+  function num(id){var v=parseFloat(val(id)); return isNaN(v)?null:v}
+  function row(x,i){var aw=val(CURY_AW)==='on', s=val(x.sw), on=s==='on', bo=val(x.bo)==='on', p=num(x.nu), l=num(x.lv), low=l!=null&&l<=10, n=val(x.nm);
+    return '<div class="cur'+(on?' on':'')+'"><div class="curh"><div><b>'+esc(n||'Fiala '+x.k)+'</b><small>Fiala '+x.k+' · '+(s==null?'non risponde':on?(bo?'Boost attivo':'accesa'):aw?'in pausa':'spenta')+'</small></div><button class="dysw big'+(on?' on':'')+'" data-cury="sw" data-i="'+i+'" aria-label="Accendi o spegni la fiala '+x.k+'"'+(s==null||aw?' disabled':'')+'><i></i></button></div>'+
+      '<div class="prnb'+(low?' low':'')+'"><div class="prnl"><span>Profumo rimasto</span><b>'+(l!=null?Math.round(l)+'%':'—')+'</b></div><div class="prnt"><i style="width:'+(l!=null?Math.max(3,l):0)+'%;background:'+(low?'#c8791d':'#5f8f6f')+'"></i></div></div>'+
+      (on?'<div class="curi"><span>Intensità'+(p!=null&&CURL.indexOf(p)<0?' · ora '+Math.round(p)+'%':'')+'</span><div class="seg">'+CURL.map(function(v){return '<button class="'+(p===v?'sel':'')+'" data-cury="l'+v+'" data-i="'+i+'">'+v+'%</button>'}).join('')+'</div></div><div class="curc"><button class="tbtn curb'+(bo?' on':'')+'" data-cury="bo" data-i="'+i+'">'+(bo?'Ferma Boost':'Boost 30 min')+'</button></div>':'')+'</div>'}
+  /*l'app Shelly spegne portando l'intensità a 0: riaccendendo da Nido la rimetto a 50%*/
+  function lift(L,r){if(r===undefined) return r; var z=L.filter(function(y){return num(y.nu)===0}).map(function(y){return y.nu}); return z.length?call('number','set_value',{entity_id:z,value:50}):r}
+  window._nidoCury=function(){return '<div class="cury">'+(val(CURY_AW)==='on'?'<div class="curp"><span>In pausa perché siete fuori. Riparte da solo al rientro.</span><button class="tbtn" data-cury="aw">Riaccendi ora</button></div>':'')+CURY_SL.map(row).join('')+'</div>'};
+  function block(){return '<h2>Profumo</h2>'+window._nidoCury()}
+  /*v348 (Giorgio 22/12 "nella riga purificatore e Bonny, nel mezzo aggiungi Cury"): tre card strette; testi corti, interruttore accanto al valore, stessa altezza di prima*/
+  function hs(){var on=CURY_SL.filter(function(x){return val(x.sw)==='on'}), aw=val(CURY_AW)==='on', bo=on.some(function(x){return val(x.bo)==='on'}), nd=CURY_SL.every(function(x){return val(x.sw)==null});
+    return {on:on,aw:aw,nd:nd,t:nd?'Offline':aw?'In pausa':on.length?(bo?'Boost':'Acceso'):'Spento',sub:nd?'non risponde':aw?'siete fuori casa':on.length?on.map(function(x){return val(x.nm)||'fiala '+x.k}).join(' + '):'tocca per i comandi'}}
+  function sw3(on,attr,dis){return '<button class="dysw'+(on?' on':'')+'" '+attr+' aria-label="Accendi o spegni"'+(dis?' disabled':'')+'><i></i></button>'}
+  function cury3(){var o=hs(); return '<small class="bl">CURY</small><div class="b3v"><b class="bmid">'+o.t+'</b>'+sw3(o.on.length>0,'data-cury="all"',o.nd||o.aw)+'</div><span class="bs">'+esc(o.sub)+'</span>'}
+  function dys3(){var f=S.states[DYS], on=f.state==='on', q=DYQ[dyv('air_quality_category')]||null, pm=dyv('pm2_5'), t=q?q[0].replace('Aria ',''):'—'; t=t.charAt(0).toUpperCase()+t.slice(1);
+    return '<small class="bl">PURIFICATORE</small><div class="b3v"><b class="bmid dyq '+(q?q[1]:'')+(t.length>9?' lg':'')+'">'+t+'</b>'+sw3(on,'data-dyt="1"')+'</div><span class="bs">'+(pm!=null?'PM2.5 '+pm+' · ':'')+dyMode().replace('Velocità','vel.')+'</span>'}
+  var _vh=vHome; vHome=function(){var h=_vh(); if(!st(CURY_SW)||!S.states[DYS]||!bonnySplit()) return h; var on=hs().on.length>0, d0=dysBlock();
+    ['b-dyi sp4','b-dy sp2'].forEach(function(c,k){var a=h.indexOf('<div class="bx '+c+' bsplit"'); if(a<0) return; var b=h.indexOf('<div class="bx bh b-bnh"',a); if(b<0) return;
+      h=h.slice(0,a)+h.slice(a,b).replace(' bsplit"',' bsplit b3"').replace(d0,function(){return dys3()})+'<div class="bx bh b-cu'+(on?(k?' on':' gon'):'')+'" data-act="curyh">'+cury3()+'</div>'+h.slice(b)}); return h};
+  document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('[data-act="curyh"]')&&!e.target.closest('[data-cury]')){e.preventDefault(); e.stopPropagation(); openSheet('cury',null,true)}},true);
+  var _vr=vRoom; vRoom=function(a){var h=_vr(a); if(S.edit||!st(CURY_SW)||areaOf(CURY_SW)!==a) return h; var i=h.indexOf('<h2>'); if(i>=0&&h.indexOf('<h2>Telecamere</h2>')===i) i=h.indexOf('<h2>',i+4); return i<0?h+block():h.slice(0,i)+block()+h.slice(i)};
+  var _dp=devProbs; devProbs=function(){var R=_dp(); CURY_SL.forEach(function(x){var l=num(x.lv), n=val(x.nm); if(l!=null&&l<=10&&n) R.push({t:'Profumo '+n+' quasi finito ('+Math.round(l)+'%)',sub:'diffusore Shelly Cury · fiala '+x.k+' da cambiare',ic:'scent'})}); return R};
+  document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-cury]'); if(!b) return; e.preventDefault(); e.stopPropagation(); var x=CURY_SL[+b.getAttribute('data-i')], k=b.getAttribute('data-cury'), p, msg;
+    if(k==='all'){var L=hs().on, off=L.length>0; if(off){try{localStorage.setItem('nido_cury_last',JSON.stringify(L.map(function(y){return y.k})))}catch(_e){}} else{var kk=null; try{kk=JSON.parse(localStorage.getItem('nido_cury_last')||'null')}catch(_e){} L=CURY_SL.filter(function(y){return kk&&kk.length?kk.indexOf(y.k)>=0:y.k==='sinistra'})} /*riaccende le fiale che erano accese*/
+      msg=off?'Profumo spento':'Profumo acceso'; p=call('switch',off?'turn_off':'turn_on',{entity_id:L.map(function(y){return y.sw})}); if(!off) p=p.then(function(r){return lift(L,r)})}
+    else if(k==='aw'){msg='Profumo riacceso'; p=call('switch','turn_off',{entity_id:CURY_AW})}
+    else if(k==='sw'||k==='bo'){var id=k==='sw'?x.sw:x.bo, on=val(id)==='on'; msg=k==='sw'?(on?'Profumo spento':'Profumo acceso'):(on?'Boost fermato':'Boost avviato'); p=call('switch',on?'turn_off':'turn_on',{entity_id:id}); if(k==='sw'&&!on) p=p.then(function(r){return lift([x],r)})}
+    else{var v=+k.slice(1); if(CURL.indexOf(v)<0) return; msg='Intensità '+v+'%'; p=call('number','set_value',{entity_id:x.nu,value:v})}
+    p.then(function(r){if(r!==undefined) toast(msg)})},true);
+})();
 })();

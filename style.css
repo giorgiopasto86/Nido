@@ -2307,3 +2307,96 @@ html[data-mode=dark] .gdi.a{background:#3a2f1e}html[data-mode=dark] .gdi.r{backg
   .gd-cons{grid-column:1;grid-row:1}.gd-gua{grid-column:1;grid-row:2}.gd-amb{grid-column:2;grid-row:1/3}.gd-bon{grid-column:3;grid-row:1}.gd-casa{grid-column:3;grid-row:2}
   .gdc{padding:14px}.gdmap{height:130px}.gdr{padding:7px 0}.gdi{width:34px;height:34px}
 }
+
+/*INTERNET CADUTO v322*/
+.ostrip{position:relative;height:14px;border-radius:7px;background:#e3efe7;margin:12px 0 4px;overflow:hidden}.ostrip i{position:absolute;top:0;bottom:0;background:#e5534b;border-radius:3px;min-width:3px}
+.olst{margin-top:8px;display:grid;gap:4px}.olr{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:6px 8px;background:#f4f4f6;border-radius:10px}.bx.b-out .olr b{font-size:13px!important;font-weight:600;margin:0;display:inline;line-height:1.3}.olr span{color:#86868b;text-align:right}
+html[data-mode=dark] .ostrip{background:#1d3326}html[data-mode=dark] .olr{background:#232327}
+@media(max-width:699px){.olr{flex-direction:column;gap:0}.olr span{text-align:left}}
+
+/*v325 backup Mac: su iPhone solo 3 caselle, card alta come prima*/
+@media(max-width:699px){.b-tm .nstats div:nth-child(n+4){display:none}}
+
+/*v326 copia NAS su disco USB: pillola grigia in attesa del disco*/.npill.wt{background:#ececef;color:#6b6b70}html[data-mode=dark] .npill.wt{background:#2c2c2e;color:#a1a1a6}
+/*v327 speed test: valori sul grafico (stessa altezza 120 px)*/
+.spdw{position:relative;height:120px;margin-top:8px}
+.spdw .spdc{position:absolute;inset:0;width:100%;height:120px;display:block}
+.spdd{position:absolute;width:5px;height:5px;margin:-2.5px 0 0 -2.5px;border-radius:50%;background:#34c759;box-shadow:0 0 0 1.5px #fff}.spdd.up{background:#0a84ff}
+.spdl{position:absolute;transform:translateX(-50%);font-size:10px;line-height:12px;font-weight:600;color:#248a3d;white-space:nowrap;pointer-events:none;font-variant-numeric:tabular-nums}
+.spdl.up{color:#0a6fd6}.spdl.low{color:#d70015}.spdl.last{font-size:11px;font-weight:700}
+.spdt{position:absolute;bottom:0;transform:translateX(-50%);font-size:9.5px;line-height:12px;color:#86868b;white-space:nowrap}
+html[data-mode=dark] .spdd{box-shadow:0 0 0 1.5px #1c1c1e}html[data-mode=dark] .spdl{color:#30d158}html[data-mode=dark] .spdl.up{color:#409cff}html[data-mode=dark] .spdl.low{color:#ff453a}
+.spdl,.spdt{text-shadow:0 0 3px #fff,0 0 2px #fff,0 0 1px #fff}html[data-mode=dark] .spdl,html[data-mode=dark] .spdt{text-shadow:0 0 3px #1c1c1e,0 0 2px #1c1c1e,0 0 1px #1c1c1e}
+/*v328 speed test a barre (scelta A), stessa altezza 120 px*/
+.sbA{display:flex;gap:4px;height:120px;margin-top:8px;align-items:flex-end}
+.sbc{flex:1;display:flex;flex-direction:column;align-items:center;min-width:0}
+.sbc b{font-size:10px;line-height:12px;font-weight:700;color:#248a3d;font-variant-numeric:tabular-nums;white-space:nowrap}.sbc b.low{color:#d70015}.sbc.last b{font-size:12px;font-weight:800}
+.sbb{height:80px;display:flex;align-items:flex-end;gap:2px;margin:2px 0}.sbb i{width:9px;border-radius:3px 3px 1px 1px;background:#34c759}.sbb i.low{background:#ff3b30}.sbb i.u{background:#0a84ff;width:6px}
+.sbc span{font-size:9px;line-height:12px;color:#86868b;white-space:nowrap}
+@media(max-width:699px){.sbc:nth-last-child(n+9){display:none}}
+html[data-mode=dark] .sbc b{color:#30d158}html[data-mode=dark] .sbc b.low{color:#ff453a}
+/*v329 Internet consumato: 4 caselle (oggi, settimana, mese, totale), stessa altezza*/
+.ngb.ngb4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.ngb.ngb4 small{white-space:nowrap}.ngb.ngb4 div{overflow:hidden}.bx .ngb.ngb4 b{white-space:nowrap}
+@media(max-width:699px){.ngb.ngb4{gap:6px}.ngb.ngb4 div{padding:10px 8px}.bx .ngb.ngb4 b{font-size:16px;line-height:21px;margin-top:2px}}
+/*v330 pacchetto SIM 300 GB (card nuova, pagina Rete)*/
+.pkt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.pkt div{background:#f4f4f6;border-radius:12px;padding:7px 10px;min-width:0}.pkt small{display:block;font-size:10px;color:#86868b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bx .pkt b{display:block;font-size:17px;margin-top:2px;white-space:nowrap}
+.pkbar{height:10px;border-radius:5px;background:#e9e9ee;margin:10px 0 4px;overflow:hidden}.pkbar i{display:block;height:100%;border-radius:5px;background:#34c759}
+.b-pkg.warn .pkbar i{background:#ff9f0a}.b-pkg.ko .pkbar i{background:#ff3b30}
+.pkd{position:relative;display:flex;gap:3px;height:72px;align-items:flex-end;margin-top:4px}
+.pkd:after{content:'';position:absolute;left:0;right:0;bottom:calc(14px + var(--ev));border-top:1px dashed rgba(255,59,48,.5);pointer-events:none}
+.pkc{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center}.pkc b{font-size:9px;line-height:11px;height:11px;font-weight:700;color:#3a3a3c;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pkb{height:46px;display:flex;align-items:flex-end;width:100%;justify-content:center}.pkb i{width:min(14px,80%);border-radius:3px 3px 1px 1px;background:#34c759}.pkb i.hi{background:#ff9f0a}
+.pkc span{font-size:9px;line-height:12px;height:12px;color:#86868b}.pkc.now span{color:#1d1d1f;font-weight:700}.pkc.fut .pkb{background:repeating-linear-gradient(0deg,transparent 0 5px,rgba(0,0,0,.04) 5px 6px);border-radius:3px}
+@media(max-width:699px){.bx .pkt b{font-size:14px}.pkt{gap:6px}.pkt div{padding:7px 8px}.pkc b{font-size:7.5px}}
+html[data-mode=dark] .pkt div{background:#232327}html[data-mode=dark] .pkbar{background:#2c2c2e}html[data-mode=dark] .pkc b{color:#e5e5ea}html[data-mode=dark] .pkc.now span{color:#f5f5f7}
+
+/*v335-336 card Giga al giorno (pagina Rete, card nuova): tutto il mese TIM, una barra per giorno; su iPhone numeri in verticale per far stare 31 giorni*/
+.ggA{position:relative;display:flex;gap:2px;height:108px;margin-top:8px;align-items:flex-end}
+.ggc{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center}
+.bento.net .bx .ggc b{display:flex;align-items:flex-end;justify-content:center;font-size:9.5px;line-height:12px;height:16px;margin:0;font-weight:700;color:#3a3a3c;white-space:nowrap;font-variant-numeric:tabular-nums}
+.bento.net .bx .ggc b em{font-style:normal;font-size:inherit;line-height:inherit;color:inherit;font-weight:inherit;margin:0;padding:0;display:inline}
+.ggb{height:76px;display:flex;align-items:flex-end;width:100%;justify-content:center;margin-bottom:2px}
+.ggb i{width:min(12px,78%);border-radius:3px 3px 1px 1px;background:#34c759}.ggb i.hi{background:#ff9f0a}
+.ggb i.cut{background-image:linear-gradient(180deg,transparent 0 6px,rgba(255,255,255,.9) 6px 8px,transparent 8px)}
+.ggc.fut .ggb{background:repeating-linear-gradient(0deg,transparent 0 5px,rgba(0,0,0,.04) 5px 6px);border-radius:3px}
+.ggc span{font-size:9px;line-height:12px;height:12px;color:#86868b;white-space:nowrap}.bento.net .bx .ggc.now b,.ggc.now span{color:#1d1d1f;font-weight:800}
+@media(max-width:699px){.ggA{gap:1px}.bento.net .bx .ggc b{height:20px;font-size:8px;line-height:9px;overflow:visible}.bento.net .bx .ggc b em{display:block;transform:rotate(-90deg);transform-origin:center;width:9px;height:9px;margin-bottom:6px}.ggb{height:72px}.ggc span{font-size:7.5px;letter-spacing:-.3px}}
+html[data-mode=dark] .bento.net .bx .ggc b{color:#e5e5ea}html[data-mode=dark] .bento.net .bx .ggc.now b,html[data-mode=dark] .ggc.now span{color:#f5f5f7}html[data-mode=dark] .ggc.fut .ggb{background:repeating-linear-gradient(0deg,transparent 0 5px,rgba(255,255,255,.05) 5px 6px)}
+
+/*v345 Giga al giorno: barra grigia = GB d'inizio mese senza dettaglio giornaliero*/
+.ggb i.gap{background:#c7c7cc}html[data-mode=dark] .ggb i.gap{background:#48484a}
+
+/*v346 profumo Shelly Cury*/
+.cury{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;color:var(--text)}
+.cur{display:flex;flex-direction:column;gap:12px;padding:14px;border-radius:16px;background:color-mix(in srgb,var(--text) 4%,transparent)}
+.cur.on{background:color-mix(in srgb,#5f8f6f 13%,transparent)}
+.curh{display:flex;align-items:center;justify-content:space-between;gap:10px}.curh b{display:block;font-size:15px;font-weight:600}.curh small{font-size:12.5px;color:var(--muted)}
+.curc{display:flex;align-items:center;justify-content:space-between;gap:12px}.curc .thr{gap:12px;margin:0!important}.curc .thb{width:36px;height:36px;font-size:20px}.curc .thr span small{display:block!important}
+.curb.on{background:#5f8f6f!important;color:#fff!important}
+.curp{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13.5px;color:var(--muted)}.curp .tbtn{flex:none}
+/*v348 riga Home Purificatore + Cury + Bonny*/
+.bx.bsplit.b3>.bx{padding-left:11px;padding-right:11px}
+.bx.b3 .bl{font-size:10px;letter-spacing:.3px}
+.bx.b3 .b3v{display:flex;align-items:center;justify-content:space-between;gap:4px;min-width:0;margin-top:3px}
+.bx.b3 .bmid{font-size:14.5px!important;margin:0;min-width:0}.bx.b3 .bmid.lg{font-size:12px!important;white-space:normal;line-height:1.1}
+.bx.b3 .b-bnh .bmid,.bx.b3 .b-bnh.bx .bmid{margin-top:3px;min-height:20px}
+.bx.b3 .b-bnh .bndot{display:none}.bx.b3 .bnic svg{width:15px;height:15px}
+.bx.b3 .bs{font-size:11px;white-space:normal;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;margin-top:3px}
+.bx.b3 .dysw{width:32px;height:19px}.bx.b3 .dysw i{width:15px;height:15px}.bx.b3 .dysw.on i{left:15px}
+.bwrap .bento>.bx.b-dyi.b3{min-height:94.7px}.bwrap .bento>.bx.b-dy.b3{min-height:84.1px}html.ipad:not(.mac) .bwrap .bento>.bx.b-dy.b3{min-height:0}
+.bx.bsplit.b3{container-type:inline-size;container-name:tre}
+@container tre (max-width:339px){ /*Mac: card strette, interruttore sotto al valore*/
+  .bx.b3>.bx{padding-left:9px!important;padding-right:8px!important}
+  .bx.b3 .bl{font-size:8.5px;letter-spacing:0}
+  .bx.b3 .b3v{flex-direction:column;align-items:flex-start;gap:5px}
+  .bx.b3 .b3v+.bs{display:none}
+  .bx.b3 .bmid{font-size:13px!important;white-space:normal!important;line-height:1.15!important}
+  .bx.b3 .bs{font-size:10px}
+}
+/*v349 intensità a 4 livelli*/
+.curi{display:flex;flex-direction:column;gap:6px}.curi>span{font-size:13px;color:var(--muted)}
+.curi .seg{flex-wrap:nowrap;background:color-mix(in srgb,var(--text) 8%,transparent)!important}.curi .seg button{flex:1;padding:8px 2px;min-width:0}
+.curi .seg button.sel{background:#5f8f6f!important;color:#fff!important}
+.curc{justify-content:flex-end}
