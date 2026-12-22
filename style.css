@@ -2401,3 +2401,4 @@ html[data-mode=dark] .bento.net .bx .ggc b{color:#e5e5ea}html[data-mode=dark] .b
 .curi .seg{flex-wrap:nowrap;background:color-mix(in srgb,var(--text) 8%,transparent)!important}.curi .seg button{flex:1;padding:8px 2px;min-width:0}
 .curi .seg button.sel{background:#5f8f6f!important;color:#fff!important}
 .curc{justify-content:flex-end}
+/*v350 Alpsim: niente tratteggio 20 GB*/.ggA.nolim:after{display:none}
