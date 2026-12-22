@@ -2419,3 +2419,45 @@ html[data-mode=dark] .bento.net .bx .ggc b{color:#e5e5ea}html[data-mode=dark] .b
 }
 .b-net2.ok b{color:#3f6f50}.b-net2.ko b{color:#b03a2e}.b-net2 .nko{font-style:normal;color:#b03a2e}
 html[data-mode=dark] .b-net2.ok b{color:#8fc19f}html[data-mode=dark] .b-net2.ko b,html[data-mode=dark] .b-net2 .nko{color:#ff8a7a}
+
+/*v356 pagina Orto (prova)*/
+.orpv{display:inline-block;vertical-align:middle;font-size:12px;font-weight:600;letter-spacing:0;padding:4px 10px;border-radius:99px;background:rgba(224,164,88,.2);color:#b26a1d}
+.orpg{display:grid;gap:12px;margin-top:12px;color:var(--text)}
+.orhero{background:var(--card);border-radius:22px;box-shadow:var(--u-sh);padding:18px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.orring{width:min(250px,70vw)}.orring *{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.orring .r0{stroke:color-mix(in srgb,var(--text) 8%,transparent);stroke-width:10}.orring .r1{stroke:#e0a93a;stroke-width:10}.orring .r1.no{opacity:.35}.orring .now{fill:#fff;stroke:#1c1c1e;stroke-width:3.5}
+.orring .lamp{stroke:var(--muted);stroke-width:2.4}.orring .ray{stroke:#e0a93a;stroke-width:2}.orring .pl{stroke:hsl(140,20%,47%);stroke-width:1.9}.orring .vs{stroke:var(--muted);stroke-width:2}
+.ortx{text-align:center;width:100%}.ortx>b{display:block;font-size:24px;font-weight:600}.ortx>span{font-size:14px;color:var(--muted)}
+.orsw{display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding-top:13px;border-top:1px solid color-mix(in srgb,var(--text) 8%,transparent);font-size:15px}
+.orside{display:grid;gap:12px;align-content:start;min-width:0}.orbs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.orb{position:relative;display:flex;flex-direction:column;padding:13px 14px;border-radius:18px;background:var(--card);box-shadow:var(--u-sh)}.orb:nth-child(odd):last-child{grid-column:1/-1}
+.orb i{position:absolute;right:12px;top:12px;color:var(--muted)}.orb svg{width:17px;height:17px;display:block}.orb span{font-size:12.5px;color:var(--muted)}.orb b{font-size:17px;font-weight:600;margin-top:2px}.orb small{font-size:11.5px;color:var(--muted);margin-top:1px}
+.orb.wa{background:#fbf0df}.orb.wa b,.orb.wa i{color:#b26a1d}
+html[data-mode=dark] .orb.wa{background:#3a2c17}html[data-mode=dark] .orb.wa b,html[data-mode=dark] .orb.wa i,html[data-mode=dark] .orpv{color:#e6a75a}
+.orwh{display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:18px;background:var(--card);box-shadow:var(--u-sh);min-width:0}.orpr{background:none;box-shadow:none;border:1px dashed color-mix(in srgb,var(--text) 20%,transparent)}
+.orr{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}.orr b{color:var(--text);font-weight:600}
+.ort{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ort label{display:flex;justify-content:space-between;align-items:center;gap:4px;min-width:0;background:color-mix(in srgb,var(--text) 4%,transparent);border-radius:12px;padding:8px 12px;font-size:13px;color:var(--muted)}
+.ort label{position:relative;min-height:26px}.ort b{font-size:16px;font-weight:600;color:var(--text)}
+.ort input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;margin:0;padding:0;font-size:16px;cursor:pointer}
+@media(hover:hover) and (pointer:fine){.ort b{display:none}.ort input{position:static;opacity:1;width:auto;height:auto;background:none;color:var(--text);font-family:inherit;font-weight:600;color-scheme:light}html[data-mode=dark] .ort input{color-scheme:dark}}
+.orseg{flex-wrap:nowrap!important;background:color-mix(in srgb,var(--text) 8%,transparent)!important}.orseg button{flex:1;white-space:nowrap;padding:8px 4px}.orseg button.sel{background:#5f8f6f!important;color:#fff!important}
+@media(min-width:900px){.orpg{grid-template-columns:5fr 6fr;align-items:start}.orring{width:280px}}
+/*v356 Home iPhone: card Ambrogio divisa con Orto. L'altezza la dà la card di prima, invisibile*/
+.amsp{display:none}
+@container (max-width:559px){
+  .b-vc>.amb3m.amho{visibility:hidden;position:relative}
+  .amho>.amsp{display:flex;gap:8px;visibility:visible;position:absolute;inset:-1px}
+  .amsp>.amh{flex:1 1 0;min-width:0;box-sizing:border-box;position:relative;overflow:hidden;padding:10px 4px 4px 9px;border-radius:18px;background:#fff;border:1px solid rgba(0,0,0,.04);box-shadow:0 1px 3px rgba(0,0,0,.06);cursor:pointer}
+  .amsp>.amh.gon{background:#5f8f6f;border-color:#5f8f6f}
+  .amh .bl{display:block;font-size:clamp(8.5px,2.6vw,10px);letter-spacing:.04em;line-height:13px;margin:0;white-space:nowrap}
+  .amh b{display:block;font-size:13px;letter-spacing:-.2px;line-height:17px;margin:2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .amh .bs{display:block;font-size:10.5px;letter-spacing:-.1px;line-height:13px;padding:0!important;white-space:normal!important}
+  .amh .bs u{display:flex;align-items:center;gap:3px;text-decoration:none}.amh .bs u svg{width:14px;height:13px;fill:none;stroke:currentColor;stroke-width:1.5}
+  .amh .bs em{display:block;font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .b-vc>.amb3m .amh .apb{left:9px!important;right:9px!important;bottom:7px!important}
+  .amh .bs em.er{white-space:normal;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+  .amh .amp{position:absolute;left:9px;bottom:5px;font-style:normal;font-weight:600;font-size:9px;line-height:13px;padding:0 6px;border-radius:9px;background:rgba(224,164,88,.2);color:#b26a1d}
+  .amsp>.amh.amor .bl,.amsp>.amh.amor .bs{color:#86868b!important}.amsp>.amh.amor b{color:#3f6f50!important}
+  .amh.gon .bl,.amh.gon b,.amh.gon .bs{color:#fff!important}
+}
+html[data-mode=dark] .amsp>.amh{background:#17171a;border-color:#232327;box-shadow:none}html[data-mode=dark] .amsp>.amh.gon{background:#2f5a3e;border-color:#3d6e4e}html[data-mode=dark] .amsp>.amh.amor b{color:#8fc19f!important}html[data-mode=dark] .amh .amp{color:#e6a75a}
