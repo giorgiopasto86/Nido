@@ -2899,21 +2899,23 @@ function vDay(){if(!ALLST){try{ALLT=0; loadAll()}catch(e){}} gdLoad(); var n=new
 /*PROFUMO v346 (Giorgio 22/12 "messo su Shelly Cury"): blocco nella pagina della stanza del diffusore: le due fiale con acceso/spento, intensità, Boost e livello; promemoria quando una fiala sta finendo. Stanza: area del dispositivo in HA oppure DEFROOM[CURY_SW]*/
 var CURY='cury_58e6c53797a0', CURY_SW='switch.'+CURY+'_slot_sinistro';
 var CURY_SL=[['sinistro','sinistra'],['destro','destra']].map(function(x){return {k:x[1],sw:'switch.'+CURY+'_slot_'+x[0],bo:'switch.'+CURY+'_potenziamento_dello_slot_'+x[0],nu:'number.'+CURY+'_intensita_slot_'+x[0],lv:'sensor.'+CURY+'_livello_della_sede_'+x[1],nm:'sensor.'+CURY+'_fiala_sede_'+x[1]}});
+var CURY_AW='switch.'+CURY+'_modalita_fuori_casa'; DYS_IDS.push(CURY_AW); /*v347 pausa quando siete fuori*/
 CURY_SL.forEach(function(x){DYS_IDS.push(x.sw,x.bo,x.nu,x.lv,x.nm)});
 P.scent='<path d="M8 10h8a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2z"/><path d="M10 10V7h4v3M6 15h12"/><path d="M10 4c0-1 1-1 1-2M14 4c0-1 1-1 1-2"/>';
 (function(){
   function st(id){return S.states[id]||(ALLST&&ALLST[id])||null}
   function val(id){var x=st(id); return okS(x)?x.state:null}
   function num(id){var v=parseFloat(val(id)); return isNaN(v)?null:v}
-  function row(x,i){var s=val(x.sw), on=s==='on', bo=val(x.bo)==='on', p=num(x.nu), l=num(x.lv), low=l!=null&&l<=10, n=val(x.nm);
-    return '<div class="cur'+(on?' on':'')+'"><div class="curh"><div><b>'+esc(n||'Fiala '+x.k)+'</b><small>Fiala '+x.k+' · '+(s==null?'non risponde':on?(bo?'Boost attivo':'accesa'):'spenta')+'</small></div><button class="dysw big'+(on?' on':'')+'" data-cury="sw" data-i="'+i+'" aria-label="Accendi o spegni la fiala '+x.k+'"'+(s==null?' disabled':'')+'><i></i></button></div>'+
+  function row(x,i){var aw=val(CURY_AW)==='on', s=val(x.sw), on=s==='on', bo=val(x.bo)==='on', p=num(x.nu), l=num(x.lv), low=l!=null&&l<=10, n=val(x.nm);
+    return '<div class="cur'+(on?' on':'')+'"><div class="curh"><div><b>'+esc(n||'Fiala '+x.k)+'</b><small>Fiala '+x.k+' · '+(s==null?'non risponde':on?(bo?'Boost attivo':'accesa'):aw?'in pausa':'spenta')+'</small></div><button class="dysw big'+(on?' on':'')+'" data-cury="sw" data-i="'+i+'" aria-label="Accendi o spegni la fiala '+x.k+'"'+(s==null||aw?' disabled':'')+'><i></i></button></div>'+
       '<div class="prnb'+(low?' low':'')+'"><div class="prnl"><span>Profumo rimasto</span><b>'+(l!=null?Math.round(l)+'%':'—')+'</b></div><div class="prnt"><i style="width:'+(l!=null?Math.max(3,l):0)+'%;background:'+(low?'#c8791d':'#5f8f6f')+'"></i></div></div>'+
       (on?'<div class="curc"><div class="thr"><button class="thb" data-cury="-10" data-i="'+i+'" aria-label="Meno intenso">−</button><span>'+(p!=null?Math.round(p)+'%':'—')+'<small>intensità</small></span><button class="thb" data-cury="10" data-i="'+i+'" aria-label="Più intenso">+</button></div><button class="tbtn curb'+(bo?' on':'')+'" data-cury="bo" data-i="'+i+'">'+(bo?'Ferma Boost':'Boost')+'</button></div>':'')+'</div>'}
-  function block(){return '<h2>Profumo</h2><div class="cury">'+CURY_SL.map(row).join('')+'</div>'}
+  function block(){return '<h2>Profumo</h2><div class="cury">'+(val(CURY_AW)==='on'?'<div class="curp"><span>In pausa perché siete fuori. Riparte da solo al rientro.</span><button class="tbtn" data-cury="aw">Riaccendi ora</button></div>':'')+CURY_SL.map(row).join('')+'</div>'}
   var _vr=vRoom; vRoom=function(a){var h=_vr(a); if(S.edit||!st(CURY_SW)||areaOf(CURY_SW)!==a) return h; var i=h.indexOf('<h2>'); if(i>=0&&h.indexOf('<h2>Telecamere</h2>')===i) i=h.indexOf('<h2>',i+4); return i<0?h+block():h.slice(0,i)+block()+h.slice(i)};
   var _dp=devProbs; devProbs=function(){var R=_dp(); CURY_SL.forEach(function(x){var l=num(x.lv), n=val(x.nm); if(l!=null&&l<=10&&n) R.push({t:'Profumo '+n+' quasi finito ('+Math.round(l)+'%)',sub:'diffusore Shelly Cury · fiala '+x.k+' da cambiare',ic:'scent'})}); return R};
   document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-cury]'); if(!b) return; e.preventDefault(); e.stopPropagation(); var x=CURY_SL[+b.getAttribute('data-i')], k=b.getAttribute('data-cury'), p, msg;
-    if(k==='sw'||k==='bo'){var id=k==='sw'?x.sw:x.bo, on=val(id)==='on'; msg=k==='sw'?(on?'Profumo spento':'Profumo acceso'):(on?'Boost fermato':'Boost avviato'); p=call('switch',on?'turn_off':'turn_on',{entity_id:id})}
+    if(k==='aw'){msg='Profumo riacceso'; p=call('switch','turn_off',{entity_id:CURY_AW})}
+    else if(k==='sw'||k==='bo'){var id=k==='sw'?x.sw:x.bo, on=val(id)==='on'; msg=k==='sw'?(on?'Profumo spento':'Profumo acceso'):(on?'Boost fermato':'Boost avviato'); p=call('switch',on?'turn_off':'turn_on',{entity_id:id})}
     else{var v=num(x.nu); if(v==null) return; v=Math.max(10,Math.min(100,Math.round(v/10)*10+(+k))); msg='Intensità '+v+'%'; p=call('number','set_value',{entity_id:x.nu,value:v})}
     p.then(function(r){if(r!==undefined) toast(msg)})},true);
 })();
