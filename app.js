@@ -428,6 +428,7 @@ function renderSheet(){
   else if(sh.type==='rem') h+=remSheet();
   else if(sh.type==='th') h+=thSheet();
   else if(sh.type==='dys') h+=dySheet();
+  else if(sh.type==='cury') h+='<h3>Profumo</h3>'+window._nidoCury();
   else if(sh.type==='apl') h+=aplSheet();
   else if(sh.type==='sc-add') h+=sheetScAdd();
   else if(sh.type==='confirm') h+='<h3>'+esc(sh.id.title)+'</h3><p class="sub" style="margin:10px 0 20px">'+esc(sh.id.text)+'</p><div class="row"><button class="btn" data-act="close">Annulla</button><button class="btn dan" data-act="confirm-ok">'+esc(sh.id.ok)+'</button></div>';
@@ -2910,7 +2911,15 @@ P.scent='<path d="M8 10h8a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-7a2 2 0
     return '<div class="cur'+(on?' on':'')+'"><div class="curh"><div><b>'+esc(n||'Fiala '+x.k)+'</b><small>Fiala '+x.k+' · '+(s==null?'non risponde':on?(bo?'Boost attivo':'accesa'):aw?'in pausa':'spenta')+'</small></div><button class="dysw big'+(on?' on':'')+'" data-cury="sw" data-i="'+i+'" aria-label="Accendi o spegni la fiala '+x.k+'"'+(s==null||aw?' disabled':'')+'><i></i></button></div>'+
       '<div class="prnb'+(low?' low':'')+'"><div class="prnl"><span>Profumo rimasto</span><b>'+(l!=null?Math.round(l)+'%':'—')+'</b></div><div class="prnt"><i style="width:'+(l!=null?Math.max(3,l):0)+'%;background:'+(low?'#c8791d':'#5f8f6f')+'"></i></div></div>'+
       (on?'<div class="curc"><div class="thr"><button class="thb" data-cury="-10" data-i="'+i+'" aria-label="Meno intenso">−</button><span>'+(p!=null?Math.round(p)+'%':'—')+'<small>intensità</small></span><button class="thb" data-cury="10" data-i="'+i+'" aria-label="Più intenso">+</button></div><button class="tbtn curb'+(bo?' on':'')+'" data-cury="bo" data-i="'+i+'">'+(bo?'Ferma Boost':'Boost')+'</button></div>':'')+'</div>'}
-  function block(){return '<h2>Profumo</h2><div class="cury">'+(val(CURY_AW)==='on'?'<div class="curp"><span>In pausa perché siete fuori. Riparte da solo al rientro.</span><button class="tbtn" data-cury="aw">Riaccendi ora</button></div>':'')+CURY_SL.map(row).join('')+'</div>'}
+  window._nidoCury=function(){return '<div class="cury">'+(val(CURY_AW)==='on'?'<div class="curp"><span>In pausa perché siete fuori. Riparte da solo al rientro.</span><button class="tbtn" data-cury="aw">Riaccendi ora</button></div>':'')+CURY_SL.map(row).join('')+'</div>'};
+  function block(){return '<h2>Profumo</h2>'+window._nidoCury()}
+  /*BOZZA posizioni Home*/
+  function hs(){var on=CURY_SL.filter(function(x){return val(x.sw)==='on'}), aw=val(CURY_AW)==='on'; return {on:on.length>0,t:aw?'In pausa':on.length?(val(on[0].bo)==='on'||on[1]&&val(on[1].bo)==='on'?'Boost':'Acceso'):'Spento'}}
+  var CH=window.CURYH; if(CH==='A') document.documentElement.classList.add('curyA'); var _vh=vHome; vHome=function(){var h=_vh(); if(!CH||!st(CURY_SW)) return h; var o=hs(), c=o.on?' on':'';
+    if(CH==='A') return h.replace(/(<small class="bl">PREFERITI<\/small><div class="bico">)([\s\S]*?)(<\/div>)/,function(m,a,b,z){return a+b+'<button class="bic bfv plug'+c+'" data-act="curyh"><i>'+svg('scent')+'</i><b>Profumo</b><small>'+o.t+'</small></button>'+z});
+    if(CH==='B') return h.split(dysBlock()).join(dysBlock()+'<button class="curhb'+c+'" data-act="curyh" aria-label="Profumo">'+svg('scent')+'</button>');
+    return h.replace(/(<span class="prs sunc">[\s\S]*?<\/span>)/,'$1<span class="prs curhc'+c+'" data-act="curyh">'+svg('scent')+'Profumo · '+o.t.toLowerCase()+'</span>')};
+  document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('[data-act="curyh"]')){e.preventDefault(); e.stopPropagation(); openSheet('cury',null,true)}},true);
   var _vr=vRoom; vRoom=function(a){var h=_vr(a); if(S.edit||!st(CURY_SW)||areaOf(CURY_SW)!==a) return h; var i=h.indexOf('<h2>'); if(i>=0&&h.indexOf('<h2>Telecamere</h2>')===i) i=h.indexOf('<h2>',i+4); return i<0?h+block():h.slice(0,i)+block()+h.slice(i)};
   var _dp=devProbs; devProbs=function(){var R=_dp(); CURY_SL.forEach(function(x){var l=num(x.lv), n=val(x.nm); if(l!=null&&l<=10&&n) R.push({t:'Profumo '+n+' quasi finito ('+Math.round(l)+'%)',sub:'diffusore Shelly Cury · fiala '+x.k+' da cambiare',ic:'scent'})}); return R};
   document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-cury]'); if(!b) return; e.preventDefault(); e.stopPropagation(); var x=CURY_SL[+b.getAttribute('data-i')], k=b.getAttribute('data-cury'), p, msg;

@@ -2377,3 +2377,9 @@ html[data-mode=dark] .bento.net .bx .ggc b{color:#e5e5ea}html[data-mode=dark] .b
 .curc{display:flex;align-items:center;justify-content:space-between;gap:12px}.curc .thr{gap:12px;margin:0!important}.curc .thb{width:36px;height:36px;font-size:20px}.curc .thr span small{display:block!important}
 .curb.on{background:#5f8f6f!important;color:#fff!important}
 .curp{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13.5px;color:var(--muted)}.curp .tbtn{flex:none}
+/*BOZZA posizioni Home del profumo*/
+.b-dyi .bh:first-child,.b-dy .bh:first-child{position:relative}
+.curhb{all:unset;cursor:pointer;position:absolute;right:12px;top:41px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#f0f0f2;color:#86868b}.curhb svg{width:17px;height:17px}
+.curhb.on{background:#5f8f6f;color:#fff}.gon .curhb.on{background:#fff;color:#5f8f6f}
+.prs.curhc{cursor:pointer;white-space:nowrap}.prs.curhc svg{width:14px;height:14px;flex:none;margin-right:5px}.prs.curhc.on{color:#3f6f50}
+@container (max-width:719px){html.curyA .b-fv .bico:has(>:nth-child(5)){grid-template-columns:repeat(3,minmax(0,1fr))}}
