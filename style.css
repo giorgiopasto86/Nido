@@ -2365,3 +2365,6 @@ html[data-mode=dark] .pkt div{background:#232327}html[data-mode=dark] .pkbar{bac
 .ggc span{font-size:9px;line-height:12px;height:12px;color:#86868b;white-space:nowrap}.bento.net .bx .ggc.now b,.ggc.now span{color:#1d1d1f;font-weight:800}
 @media(max-width:699px){.ggA{gap:1px}.bento.net .bx .ggc b{height:20px;font-size:8px;line-height:9px;overflow:visible}.bento.net .bx .ggc b em{display:block;transform:rotate(-90deg);transform-origin:center;width:9px;height:9px;margin-bottom:6px}.ggb{height:72px}.ggc span{font-size:7.5px;letter-spacing:-.3px}}
 html[data-mode=dark] .bento.net .bx .ggc b{color:#e5e5ea}html[data-mode=dark] .bento.net .bx .ggc.now b,html[data-mode=dark] .ggc.now span{color:#f5f5f7}html[data-mode=dark] .ggc.fut .ggb{background:repeating-linear-gradient(0deg,transparent 0 5px,rgba(255,255,255,.05) 5px 6px)}
+
+/*v345 Giga al giorno: barra grigia = GB d'inizio mese senza dettaglio giornaliero*/
+.ggb i.gap{background:#c7c7cc}html[data-mode=dark] .ggb i.gap{background:#48484a}
