@@ -2898,6 +2898,7 @@ function vDay(){if(!ALLST){try{ALLT=0; loadAll()}catch(e){}} gdLoad(); var n=new
   var sn=GD.hist?gdSeen():[]; casa+='<div class="gdr"><span class="gdi b">'+svg('cam')+'</span><span class="gdx"><b>'+(sn.length?'Visti in casa con i telefoni fuori':'Con i telefoni fuori, nessuno in casa')+'</b>'+(sn.length?'<small>'+sn.slice(-3).map(function(e){return gdHm(e[0])+(e[1]-e[0]>6e4?' – '+gdHm(e[1]):'')+' ('+esc(e[2].slice(0,3).join(', ')+(e[2].length>3?'…':''))+')'}).join('<br>')+(sn.length>3?'<br>'+(sn.length===4?'e 1 altra volta prima':'e altre '+(sn.length-3)+' volte prima'):'')+'</small>':'<small>Nessuna persona vista dalle telecamere</small>')+'</span></div></div>';
   return h+'<div class="gdgrid">'+cons+gua+amb+bon+casa+'</div>'}
 /*PROFUMO v346 (Giorgio 22/12 "messo su Shelly Cury"): blocco nella pagina della stanza del diffusore: le due fiale con acceso/spento, intensità, Boost e livello; promemoria quando una fiala sta finendo. Stanza: area del dispositivo in HA oppure DEFROOM[CURY_SW]*/
+var CURL=[25,50,75,100]; /*v349: 4 livelli come nell'app Shelly (scelta di Giorgio)*/
 var CURY='cury_58e6c53797a0', CURY_SW='switch.'+CURY+'_slot_sinistro';
 var CURY_SL=[['sinistro','sinistra'],['destro','destra']].map(function(x){return {k:x[1],sw:'switch.'+CURY+'_slot_'+x[0],bo:'switch.'+CURY+'_potenziamento_dello_slot_'+x[0],nu:'number.'+CURY+'_intensita_slot_'+x[0],lv:'sensor.'+CURY+'_livello_della_sede_'+x[1],nm:'sensor.'+CURY+'_fiala_sede_'+x[1]}});
 var CURY_AW='switch.'+CURY+'_modalita_fuori_casa'; DYS_IDS.push(CURY_AW); /*v347 pausa quando siete fuori*/
@@ -2910,7 +2911,9 @@ P.scent='<path d="M8 10h8a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-7a2 2 0
   function row(x,i){var aw=val(CURY_AW)==='on', s=val(x.sw), on=s==='on', bo=val(x.bo)==='on', p=num(x.nu), l=num(x.lv), low=l!=null&&l<=10, n=val(x.nm);
     return '<div class="cur'+(on?' on':'')+'"><div class="curh"><div><b>'+esc(n||'Fiala '+x.k)+'</b><small>Fiala '+x.k+' · '+(s==null?'non risponde':on?(bo?'Boost attivo':'accesa'):aw?'in pausa':'spenta')+'</small></div><button class="dysw big'+(on?' on':'')+'" data-cury="sw" data-i="'+i+'" aria-label="Accendi o spegni la fiala '+x.k+'"'+(s==null||aw?' disabled':'')+'><i></i></button></div>'+
       '<div class="prnb'+(low?' low':'')+'"><div class="prnl"><span>Profumo rimasto</span><b>'+(l!=null?Math.round(l)+'%':'—')+'</b></div><div class="prnt"><i style="width:'+(l!=null?Math.max(3,l):0)+'%;background:'+(low?'#c8791d':'#5f8f6f')+'"></i></div></div>'+
-      (on?'<div class="curc"><div class="thr"><button class="thb" data-cury="-10" data-i="'+i+'" aria-label="Meno intenso">−</button><span>'+(p!=null?Math.round(p)+'%':'—')+'<small>intensità</small></span><button class="thb" data-cury="10" data-i="'+i+'" aria-label="Più intenso">+</button></div><button class="tbtn curb'+(bo?' on':'')+'" data-cury="bo" data-i="'+i+'">'+(bo?'Ferma Boost':'Boost')+'</button></div>':'')+'</div>'}
+      (on?'<div class="curi"><span>Intensità'+(p!=null&&CURL.indexOf(p)<0?' · ora '+Math.round(p)+'%':'')+'</span><div class="seg">'+CURL.map(function(v){return '<button class="'+(p===v?'sel':'')+'" data-cury="l'+v+'" data-i="'+i+'">'+v+'%</button>'}).join('')+'</div></div><div class="curc"><button class="tbtn curb'+(bo?' on':'')+'" data-cury="bo" data-i="'+i+'">'+(bo?'Ferma Boost':'Boost 30 min')+'</button></div>':'')+'</div>'}
+  /*l'app Shelly spegne portando l'intensità a 0: riaccendendo da Nido la rimetto a 50%*/
+  function lift(L,r){if(r===undefined) return r; var z=L.filter(function(y){return num(y.nu)===0}).map(function(y){return y.nu}); return z.length?call('number','set_value',{entity_id:z,value:50}):r}
   window._nidoCury=function(){return '<div class="cury">'+(val(CURY_AW)==='on'?'<div class="curp"><span>In pausa perché siete fuori. Riparte da solo al rientro.</span><button class="tbtn" data-cury="aw">Riaccendi ora</button></div>':'')+CURY_SL.map(row).join('')+'</div>'};
   function block(){return '<h2>Profumo</h2>'+window._nidoCury()}
   /*v348 (Giorgio 22/12 "nella riga purificatore e Bonny, nel mezzo aggiungi Cury"): tre card strette; testi corti, interruttore accanto al valore, stessa altezza di prima*/
@@ -2928,10 +2931,10 @@ P.scent='<path d="M8 10h8a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-7a2 2 0
   var _dp=devProbs; devProbs=function(){var R=_dp(); CURY_SL.forEach(function(x){var l=num(x.lv), n=val(x.nm); if(l!=null&&l<=10&&n) R.push({t:'Profumo '+n+' quasi finito ('+Math.round(l)+'%)',sub:'diffusore Shelly Cury · fiala '+x.k+' da cambiare',ic:'scent'})}); return R};
   document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-cury]'); if(!b) return; e.preventDefault(); e.stopPropagation(); var x=CURY_SL[+b.getAttribute('data-i')], k=b.getAttribute('data-cury'), p, msg;
     if(k==='all'){var L=hs().on, off=L.length>0; if(off){try{localStorage.setItem('nido_cury_last',JSON.stringify(L.map(function(y){return y.k})))}catch(_e){}} else{var kk=null; try{kk=JSON.parse(localStorage.getItem('nido_cury_last')||'null')}catch(_e){} L=CURY_SL.filter(function(y){return kk&&kk.length?kk.indexOf(y.k)>=0:y.k==='sinistra'})} /*riaccende le fiale che erano accese*/
-      msg=off?'Profumo spento':'Profumo acceso'; p=call('switch',off?'turn_off':'turn_on',{entity_id:L.map(function(y){return y.sw})})}
+      msg=off?'Profumo spento':'Profumo acceso'; p=call('switch',off?'turn_off':'turn_on',{entity_id:L.map(function(y){return y.sw})}); if(!off) p=p.then(function(r){return lift(L,r)})}
     else if(k==='aw'){msg='Profumo riacceso'; p=call('switch','turn_off',{entity_id:CURY_AW})}
-    else if(k==='sw'||k==='bo'){var id=k==='sw'?x.sw:x.bo, on=val(id)==='on'; msg=k==='sw'?(on?'Profumo spento':'Profumo acceso'):(on?'Boost fermato':'Boost avviato'); p=call('switch',on?'turn_off':'turn_on',{entity_id:id})}
-    else{var v=num(x.nu); if(v==null) return; v=Math.max(10,Math.min(100,Math.round(v/10)*10+(+k))); msg='Intensità '+v+'%'; p=call('number','set_value',{entity_id:x.nu,value:v})}
+    else if(k==='sw'||k==='bo'){var id=k==='sw'?x.sw:x.bo, on=val(id)==='on'; msg=k==='sw'?(on?'Profumo spento':'Profumo acceso'):(on?'Boost fermato':'Boost avviato'); p=call('switch',on?'turn_off':'turn_on',{entity_id:id}); if(k==='sw'&&!on) p=p.then(function(r){return lift([x],r)})}
+    else{var v=+k.slice(1); if(CURL.indexOf(v)<0) return; msg='Intensità '+v+'%'; p=call('number','set_value',{entity_id:x.nu,value:v})}
     p.then(function(r){if(r!==undefined) toast(msg)})},true);
 })();
 })();

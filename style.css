@@ -2396,3 +2396,8 @@ html[data-mode=dark] .bento.net .bx .ggc b{color:#e5e5ea}html[data-mode=dark] .b
   .bx.b3 .bmid{font-size:13px!important;white-space:normal!important;line-height:1.15!important}
   .bx.b3 .bs{font-size:10px}
 }
+/*v349 intensità a 4 livelli*/
+.curi{display:flex;flex-direction:column;gap:6px}.curi>span{font-size:13px;color:var(--muted)}
+.curi .seg{flex-wrap:nowrap;background:color-mix(in srgb,var(--text) 8%,transparent)!important}.curi .seg button{flex:1;padding:8px 2px;min-width:0}
+.curi .seg button.sel{background:#5f8f6f!important;color:#fff!important}
+.curc{justify-content:flex-end}
