@@ -2368,3 +2368,11 @@ html[data-mode=dark] .bento.net .bx .ggc b{color:#e5e5ea}html[data-mode=dark] .b
 
 /*v345 Giga al giorno: barra grigia = GB d'inizio mese senza dettaglio giornaliero*/
 .ggb i.gap{background:#c7c7cc}html[data-mode=dark] .ggb i.gap{background:#48484a}
+
+/*v346 profumo Shelly Cury*/
+.cury{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;color:var(--text)}
+.cur{display:flex;flex-direction:column;gap:12px;padding:14px;border-radius:16px;background:color-mix(in srgb,var(--text) 4%,transparent)}
+.cur.on{background:color-mix(in srgb,#5f8f6f 13%,transparent)}
+.curh{display:flex;align-items:center;justify-content:space-between;gap:10px}.curh b{display:block;font-size:15px;font-weight:600}.curh small{font-size:12.5px;color:var(--muted)}
+.curc{display:flex;align-items:center;justify-content:space-between;gap:12px}.curc .thr{gap:12px;margin:0!important}.curc .thb{width:36px;height:36px;font-size:20px}.curc .thr span small{display:block!important}
+.curb.on{background:#5f8f6f!important;color:#fff!important}
