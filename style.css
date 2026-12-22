@@ -2400,3 +2400,17 @@ html[data-mode=dark] .bento.net .bx .ggc b{color:#e5e5ea}html[data-mode=dark] .b
 .curi .seg{flex-wrap:nowrap;background:color-mix(in srgb,var(--text) 8%,transparent)!important}.curi .seg button{flex:1;padding:8px 2px;min-width:0}
 .curi .seg button.sel{background:#5f8f6f!important;color:#fff!important}
 .curc{justify-content:flex-end}
+
+/*v354 iPhone: lo spazio di Allarme diviso in due card, Allarme e Rete (stesso ingombro di prima)*/
+.bwrap .bento>.bx.bal2{display:none}
+@container (max-width:559px){
+  .bwrap .bento>.bx.nsp{display:none!important}
+  .bwrap .bento>.bx.bal2{display:flex;gap:8px;min-height:84px}
+  .bx.bal2>.bx{padding:12px 4px 8px 9px;border-radius:18px}
+  .bx.bal2 .bl{font-size:10px;letter-spacing:.04em}
+  .bx.bal2 b{font-size:13px;letter-spacing:-.2px;white-space:nowrap}
+  .bx.bal2 .bs{font-size:10.5px;letter-spacing:-.1px;line-height:13px;white-space:normal}
+  .bx.bal2 .bs .alk{white-space:normal;border:0;text-decoration:underline dashed 1px;text-underline-offset:2px}
+}
+.b-net2.ok b{color:#3f6f50}.b-net2.ko b{color:#b03a2e}.b-net2 .nko{font-style:normal;color:#b03a2e}
+html[data-mode=dark] .b-net2.ok b{color:#8fc19f}html[data-mode=dark] .b-net2.ko b,html[data-mode=dark] .b-net2 .nko{color:#ff8a7a}
