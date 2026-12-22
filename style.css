@@ -2405,11 +2405,16 @@ html[data-mode=dark] .bento.net .bx .ggc b{color:#e5e5ea}html[data-mode=dark] .b
 .bwrap .bento>.bx.bal2{display:none}
 @container (max-width:559px){
   .bwrap .bento>.bx.nsp{display:none!important}
-  .bwrap .bento>.bx.bal2{display:flex;gap:8px;min-height:84px}
-  .bx.bal2>.bx{padding:12px 4px 8px 9px;border-radius:18px}
-  .bx.bal2 .bl{font-size:10px;letter-spacing:.04em}
-  .bx.bal2 b{font-size:13px;letter-spacing:-.2px;white-space:nowrap}
-  .bx.bal2 .bs{font-size:10.5px;letter-spacing:-.1px;line-height:13px;white-space:normal}
+  .bwrap .bento>.bx.bal2{display:block;position:relative}
+  .bx.bal2>.b2h{visibility:hidden;pointer-events:none}
+  .bx.bal2>.b2h .bs{line-height:inherit}
+  .bx.bal2>.bx:not(.b2h){position:absolute;top:0;bottom:0;width:calc(50% - 4px)}
+  .bx.bal2>.b-al{left:0}.bx.bal2>.b-net2{right:0}
+  .bx.bal2>.bx:not(.b2h){padding:11px 4px 4px 9px;border-radius:18px}
+  .bx.bal2>.bx:not(.b2h) .bl{font-size:10px;letter-spacing:.04em}
+  .bx.bal2>.bx:not(.b2h) b{font-size:13px;letter-spacing:-.2px;white-space:nowrap}
+  .bx.bal2>.bx:not(.b2h) .bs{font-size:10.5px;letter-spacing:-.1px;line-height:13px;white-space:normal}
+  .bx.bal2>.bx.b-net2:not(.b2h) .bs{white-space:nowrap}
   .bx.bal2 .bs .alk{white-space:normal;border:0;text-decoration:underline dashed 1px;text-underline-offset:2px}
 }
 .b-net2.ok b{color:#3f6f50}.b-net2.ko b{color:#b03a2e}.b-net2 .nko{font-style:normal;color:#b03a2e}
