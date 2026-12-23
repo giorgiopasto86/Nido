@@ -2461,10 +2461,3 @@ html[data-mode=dark] .orb.wa{background:#3a2c17}html[data-mode=dark] .orb.wa b,h
   .amh.gon .bl,.amh.gon b,.amh.gon .bs{color:#fff!important}
 }
 html[data-mode=dark] .amsp>.amh{background:#17171a;border-color:#232327;box-shadow:none}html[data-mode=dark] .amsp>.amh.gon{background:#2f5a3e;border-color:#3d6e4e}html[data-mode=dark] .amsp>.amh.amor b{color:#8fc19f!important}html[data-mode=dark] .amh .amp{color:#e6a75a}
-/*CAM HD v357: tasto video pieno nella telecamera a tutto schermo*/
-#sheet.camfs .cfhd{pointer-events:auto;flex:none;margin-left:auto;height:40px;min-width:52px;padding:0 14px;border-radius:20px;border:0;background:rgba(255,255,255,.18);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#fff;font:inherit;font-size:14px;font-weight:700;letter-spacing:.4px}
-#sheet.camfs .cfhd.on{background:#fff;color:#111}
-#sheet.camfs .cfhd.wait{animation:fade .7s infinite alternate}
-#sheet.camfs .cfr{font-size:12px;color:rgba(255,255,255,.7);white-space:nowrap}
-#sheet.camfs .livew .cfnew{opacity:0;pointer-events:none}
-#sheet.camfs .cfn{position:relative}#sheet.camfs .cfr{position:absolute;left:0;top:calc(100% + 2px)}
