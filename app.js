@@ -184,6 +184,7 @@ function build(){
     if(dom==='camera'){if(e.pl==='reolink'&&!e.hb&&!isCar(id,e)) M.cams.push(id); return}
     if(DOMAINS.indexOf(dom)<0||e.ec!=null||e.hb) return;
     if(isCar(id,e)) return;
+    if(e.pl==='letpot') return; /*l'orto ha la sua pagina: non tra le prese della stanza*/
     var a=areaOf(id);
     if(dom==='scene'){M.scenes.push(id);M.ids.push(id);return}
     if(dom==='lock'||dom==='alarm_control_panel'){M.security.push(id);M.ids.push(id); if(!a) return;}
@@ -1688,7 +1689,7 @@ function vHome(){
 /*NET rete: NAS UGREEN + Deco (v134)*/
 P.wifi='<path d="M2 8.8a15 15 0 0 1 20 0M5 12.6a10 10 0 0 1 14 0M8.5 16.3a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1"/>';
 P.nas='<rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M4 9h16M4 15h16"/><circle cx="16" cy="6" r=".6"/><circle cx="16" cy="12" r=".6"/><circle cx="16" cy="18" r=".6"/>';
-function netIds(){return Object.keys(S.reg||{}).filter(function(id){return /^sensor\.ups_/.test(id)||/^input_(text|datetime)\.mac_backup_/.test(id)||/^sensor\.speedtest_/.test(id)||/^binary_sensor\.(1_1_1_1|8_8_8_8|192_168_1_1|159_69_31_204)$/.test(id)||/^sensor\.(pgeimpianti_it_|sito_pge_online|(imap_)?info_pgeimpianti_it)/.test(id)||/^(sensor|binary_sensor|button|select|update)\.(ugreen_nas_|(family_room|study_room|garage)_deco_)|^device_tracker\.(family_room|study_room|garage)_deco/.test(id)}).concat(['sensor.nido_disco_usb'])} /*v326 scritto via REST, non è nel registro*/
+function netIds(){return Object.keys(S.reg||{}).filter(function(id){return (S.reg[id]||{}).pl==='letpot'||/^sensor\.ups_/.test(id)||/^input_(text|datetime)\.mac_backup_/.test(id)||/^sensor\.speedtest_/.test(id)||/^binary_sensor\.(1_1_1_1|8_8_8_8|192_168_1_1|159_69_31_204)$/.test(id)||/^sensor\.(pgeimpianti_it_|sito_pge_online|(imap_)?info_pgeimpianti_it)/.test(id)||/^(sensor|binary_sensor|button|select|update)\.(ugreen_nas_|(family_room|study_room|garage)_deco_)|^device_tracker\.(family_room|study_room|garage)_deco/.test(id)}).concat(['sensor.nido_disco_usb'])} /*v326 scritto via REST, non è nel registro*/
 var NAS='sensor.ugreen_nas_', DECOS=[['study_room','Studio','principale'],['family_room','Soggiorno',''],['garage','Garage','']];
 function sv(id){var x=S.states[id]; return x&&!/unavailable|unknown/.test(x.state)?x.state:null}
 function nv(id){var v=sv(id); v=v==null?null:parseFloat(v); return isNaN(v)?null:v}
@@ -2934,17 +2935,24 @@ P.scent='<path d="M8 10h8a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-7a2 2 0
     else{var v=+k.slice(1); if(CURL.indexOf(v)<0) return; msg='Intensità '+v+'%'; p=call('number','set_value',{entity_id:x.nu,value:v})}
     p.then(function(r){if(r!==undefined) toast(msg)})},true);
 })();
-/*ORTO v356 (Giorgio 22/12: scelta C "pagina tutta sua", poi "fammi una prova"): pagina Orto per la serra LetPot che arriva il 23/12.
-  PROVA: dati finti tenuti solo in localStorage nido_orto_prova; nessuna chiamata a Home Assistant, nessun promemoria. Quando il LetPot è in HA: sostituire ortoD() con le entità vere e i set() con call()*/
+/*ORTO v363 (Giorgio: grafica C scelta e approvata il 22/12, LetPot arrivato il 23/12): pagina Orto con i dati veri dell'integrazione LetPot.
+  Le entità si riconoscono da piattaforma + translation_key, non dal nome: funziona con ogni modello e mostra solo i dati che ci sono.
+  LetPot non ha un'entità "luce": accesa = Alimentazione accesa + dentro l'orario*/
 P.leaf='<path d="M12 21v-9M12 12c0-4 3-7 8-7 0 5-3 7-8 7zM12 14c0-3-2-6-7-6 0 4 2 6 7 6zM8 21h8"/>';
 NAV.splice(NAV.findIndex(function(x){return x[0]==='pet'})+1,0,['orto','Orto','leaf',1]);
 (function(){
-  var KEY='nido_orto_prova', D0={on:true,a:'06:00',b:'22:00',mode:'v',days:12,caso:'n',br:6};
-  function get(){var d={}; try{d=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){} return Object.assign({},D0,d)}
-  function set(k,v){var d=get(); d[k]=v; try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}}
-  function mins(s){var x=s.split(':'); return +x[0]*60+ +x[1]}
-  function ortoD(){var d=get(), a=mins(d.a), b=mins(d.b), n=new Date(), m=n.getHours()*60+n.getMinutes(), inn=a===b?false:a<b?(m>=a&&m<b):(m>=a||m<b), mx=d.caso==='x';
-    return {on:d.on,a:a,b:b,A:d.a,B:d.b,m:m,inn:inn,lit:d.on&&inn,len:(b-a+1440)%1440,left:((inn?b:a)-m+1440)%1440,days:d.days,mode:d.mode,caso:d.caso,low:d.caso==='l',mx:mx,br:d.br}}
+  var PEND={}; /*valori appena scelti, finché l'orto non li conferma*/
+  function E(){var o={}; Object.keys(S.reg||{}).forEach(function(id){var r=S.reg[id]; if(r.pl!=='letpot') return; var k=r.tk||(id.indexOf('sensor.')===0?'temp':''); if(k) o[k]=id}); return o}
+  function val(id){if(!id) return null; var p=PEND[id]; if(p){if(Date.now()-p.t<12000&&!(S.states[id]&&S.states[id].state===p.v)) return p.v; delete PEND[id]} return okS(S.states[id])?S.states[id].state:null}
+  function num(id){var v=parseFloat(val(id)); return isNaN(v)?null:v}
+  function put(id,v,dom,srv,data,msg){PEND[id]={v:v,t:Date.now()}; setTimeout(render,12500); var d={entity_id:id}; Object.keys(data||{}).forEach(function(k){d[k]=data[k]}); call(dom,srv,d).then(function(r){if(r===undefined) delete PEND[id]; else toast(msg); render()})}
+  function mins(s){var x=(s||'00:00').split(':'); return +x[0]*60+ +x[1]}
+  function ortoD(){var e=E(), pw=val(e.power), A=(val(e.light_schedule_start)||'').slice(0,5), B=(val(e.light_schedule_end)||'').slice(0,5), a=mins(A), b=mins(B), n=new Date(), m=n.getHours()*60+n.getMinutes(), inn=!A||!B||a===b?false:a<b?(m>=a&&m<b):(m>=a||m<b), on=pw==='on', br=null, bm=null;
+    if(e.light_brightness){var bs=S.states[e.light_brightness]; if(/^number\./.test(e.light_brightness)){bm=bs&&bs.attributes.max||8; br=num(e.light_brightness)} else br=val(e.light_brightness)}
+    var lw=val(e.low_water);
+    return {e:e,has:!!e.power,ok:pw!=null,on:on,a:a,b:b,A:A||'—',B:B||'—',m:m,lit:on&&inn,len:(b-a+1440)%1440,left:((inn?b:a)-m+1440)%1440,days:num(e.plant_days),mode:val(e.light_mode),low:lw==='on',lw:lw,wl:num(e.water_level),t:num(e.temp),nu:val(e.low_nutrients),pump:val(e.pump),pe:val(e.pump_error)==='on',re:val(e.refill_error)==='on',br:br,bm:bm}}
+  function gg(o){return o.days===1?'1 giorno':o.days+' giorni'}
+  function todo(o){var R=[]; if(o.low) R.push('manca acqua'); if(o.nu==='on') R.push('aggiungi il nutrimento'); if(o.pe) R.push('controlla la pompa'); if(o.re) R.push('controlla il riempimento'); return R}
   function dur(m){var h=Math.floor(m/60), r=m%60; return h?h+' h'+(r?' '+r+' min':''):r+' min'}
   function box(ic,l,val,sub,wa){return '<div class="orb'+(wa?' wa':'')+'"><i>'+svg(ic)+'</i><span>'+l+'</span><b>'+val+'</b><small>'+sub+'</small></div>'}
   function seg(L,cur,k){return '<div class="seg orseg">'+L.map(function(x){return '<button class="'+(cur===x[0]?'sel':'')+'" data-orto="'+k+'" data-v="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div>'}
@@ -2952,21 +2960,35 @@ NAV.splice(NAV.findIndex(function(x){return x[0]==='pet'})+1,0,['orto','Orto','l
     for(var i=0;i<N;i++){var y=f(155-H*(.38+.62*(i+1)/N)), l=9*g+3-i*1.2; [1,-1].forEach(function(k){s+='<path d="M'+x+' '+y+'c0-'+f(l*.7)+' '+f(k*l*.5)+' '+f(-l)+' '+f(k*l)+' '+f(-l)+'c0 '+f(l*.6)+' '+f(-k*l*.4)+' '+f(l)+' '+f(-k*l)+' '+f(l)+'z"/>'})} return s}).join('')}
   function ring(o){var pt=function(m){var r=(m/1440*360+90)*Math.PI/180; return (106+92*Math.cos(r)).toFixed(2)+' '+(106+92*Math.sin(r)).toFixed(2)}, N=pt(o.m).split(' ');
     return '<svg class="orring" viewBox="0 0 212 212" role="img" aria-label="Luce dalle '+o.A+' alle '+o.B+'"><circle class="r0" cx="106" cy="106" r="92"/>'+(o.len?'<path class="r1'+(o.on?'':' no')+'" d="M'+pt(o.a)+'A92 92 0 '+(o.len>720?1:0)+' 1 '+pt(o.b)+'"/>':'')+'<path class="lamp" d="M66 74h80M106 74V62"/>'+(o.lit?'<path class="ray" d="M76 82v7M91 82v7M106 82v7M121 82v7M136 82v7"/>':'')+'<g class="pl">'+plants(o.days)+'</g><path class="vs" d="M52 150h108l-5 17a5 5 0 0 1-5 4H62a5 5 0 0 1-5-4z"/><circle class="now" cx="'+N[0]+'" cy="'+N[1]+'" r="7"/></svg>'}
-  window.vOrto=function(){var o=ortoD(), da=[]; if(o.low) da.push('manca acqua'); if(o.mx) da.push('aggiungi il nutrimento');
-    var B=box('drop','Acqua',o.mx?'70%':o.low?'Da riempire':'Ok',o.mx?'serbatoio':o.low?'riempi il serbatoio':'non manca',o.low)+box('leaf','Piante',o.days+' giorni','da quando le hai messe');
-    if(o.mx) B+=box('refresh','Pompa',o.on?'In funzione':'Ferma',o.on?'l\u2019acqua gira':'orto spento')+box('climate','Temperatura','21°','misurata dall\u2019orto')+box('leaf','Nutrimento','Da aggiungere','avviso del modello Max',1);
-    return '<div class="top phead"><div><h1>Orto <span class="orpv">Prova</span></h1><div class="sub">'+(da.length?'Da fare: '+da.join(', '):'Tutto a posto')+' · '+o.days+' giorni</div></div></div>'+
+  window.vOrto=function(){var o=ortoD(), da=todo(o), B='';
+    var top=function(sub){return '<div class="top phead"><div><h1>Orto</h1><div class="sub">'+sub+'</div></div></div>'};
+    if(!o.has) return top('LetPot non è collegato a Home Assistant');
+    if(!o.ok) return top('Non risponde: controlla che sia acceso e collegato al Wi-Fi');
+    if(o.wl!=null||o.lw!=null) B+=box('drop','Acqua',o.wl!=null?Math.round(o.wl)+'%':o.low?'Da riempire':'Ok',o.low?'riempi il serbatoio':o.wl!=null?'serbatoio':'non manca',o.low);
+    if(o.days!=null) B+=box('leaf','Piante',gg(o),'da quando le hai messe');
+    if(o.pump!=null) B+=box('refresh','Pompa',o.pump==='on'?'In funzione':o.on?'In pausa':'Ferma',o.pump==='on'?'l\u2019acqua gira':o.on?'riparte da sola':'orto spento');
+    if(o.t!=null) B+=box('climate','Temperatura',fmt(o.t)+'°','misurata dall\u2019orto');
+    if(o.nu!=null) B+=box('leaf','Nutrimento',o.nu==='on'?'Da aggiungere':'Ok',o.nu==='on'?'sta finendo':'non manca',o.nu==='on');
+    var bl=o.br==null?null:o.bm?[[Math.max(1,Math.round(o.bm/3)),'Bassa'],[Math.round(o.bm*2/3),'Media'],[o.bm,'Alta']]:[['low','Bassa'],['high','Alta']], bc=o.br;
+    if(bl&&o.bm) bc=bl.slice().sort(function(x,y){return Math.abs(x[0]-o.br)-Math.abs(y[0]-o.br)})[0][0];
+    return top((da.length?'Da fare: '+da.join(', '):o.on?'Tutto a posto':'Spento')+(o.days!=null?' · '+gg(o):''))+
       '<div class="orpg"><div class="orhero">'+ring(o)+'<div class="ortx"><b>'+(!o.on?'Orto spento':o.lit?'Luce accesa':'Luce spenta')+'</b><span>'+(!o.on?'luce e pompa ferme':!o.len?'nessun orario impostato':o.lit?'ancora '+dur(o.left)+', si spegne alle '+o.B:'si accende alle '+o.A)+'</span><div class="orsw"><span>'+(o.on?'Orto acceso':'Orto spento')+'</span><button class="dysw big'+(o.on?' on':'')+'" data-orto="on" aria-label="Accendi o spegni l\u2019orto"><i></i></button></div></div></div>'+
-      '<div class="orside"><div class="orbs">'+B+'</div><div class="orwh"><div class="orr"><span>Orario della luce</span><b>'+dur(o.len)+'</b></div><div class="ort"><label><span>Accende</span><b>'+o.A+'</b><input type="time" data-ort="a" value="'+o.A+'"></label><label><span>Spegne</span><b>'+o.B+'</b><input type="time" data-ort="b" value="'+o.B+'"></label></div><div class="orr"><span>Tipo di luce</span></div>'+seg([['v','Erbe e verdure'],['f','Frutti e fiori']],o.mode,'mode')+(o.mx?'<div class="orr"><span>Intensità luce</span></div>'+seg([[2,'Bassa'],[4,'Media'],[6,'Alta']],o.br,'br'):'')+'</div>'+
-      '<div class="orwh orpr"><div class="orr"><span>Pagina di prova: i dati sono finti e i tasti non comandano niente. Tocca qui per vedere come cambia.</span></div>'+seg([['n','Normale'],['l','Manca acqua'],['x','Modello Max']],o.caso,'caso')+'</div></div></div>'};
-  document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-orto]'); if(!b) return; e.preventDefault(); e.stopPropagation(); var k=b.getAttribute('data-orto'), v=b.getAttribute('data-v'); if(k==='on') set('on',!get().on); else set(k,k==='br'?+v:v); render()},true);
-  document.addEventListener('change',function(e){var t=e.target, k=t&&t.getAttribute&&t.getAttribute('data-ort'); if(k&&/^\d\d:\d\d/.test(t.value)) {set(k,t.value.slice(0,5)); if(t.previousElementSibling) t.previousElementSibling.textContent=t.value.slice(0,5)}},true);
-  document.addEventListener('focusout',function(e){if(e.target&&e.target.getAttribute&&e.target.getAttribute('data-ort')) setTimeout(render,60)},true);
+      '<div class="orside">'+(B?'<div class="orbs">'+B+'</div>':'')+'<div class="orwh"><div class="orr"><span>Orario della luce</span><b>'+dur(o.len)+'</b></div><div class="ort"><label><span>Accende</span><b>'+o.A+'</b><input type="time" data-ort="light_schedule_start" value="'+o.A+'"></label><label><span>Spegne</span><b>'+o.B+'</b><input type="time" data-ort="light_schedule_end" value="'+o.B+'"></label></div>'+(o.mode!=null?'<div class="orr"><span>Tipo di luce</span></div>'+seg([['vegetable','Erbe e verdure'],['flower','Frutti e fiori']],o.mode,'mode'):'')+(bl?'<div class="orr"><span>Intensità luce</span></div>'+seg(bl,bc,'br'):'')+'</div></div></div>'};
+  document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-orto]'); if(!b) return; ev.preventDefault(); ev.stopPropagation(); var k=b.getAttribute('data-orto'), v=b.getAttribute('data-v'), o=ortoD(), id;
+    if(k==='on') put(o.e.power,o.on?'off':'on','switch',o.on?'turn_off':'turn_on',null,o.on?'Orto spento':'Orto acceso');
+    else if(k==='mode') put(o.e.light_mode,v,'select','select_option',{option:v},v==='flower'?'Luce per frutti e fiori':'Luce per erbe e verdure');
+    else if(k==='br'){id=o.e.light_brightness; if(o.bm) put(id,v,'number','set_value',{value:+v},'Intensità cambiata'); else put(id,v,'select','select_option',{option:v},'Intensità cambiata')}
+    render()},true);
+  document.addEventListener('change',function(ev){var t=ev.target; if(t&&t.getAttribute&&t.getAttribute('data-ort')&&/^\d\d:\d\d/.test(t.value)&&t.previousElementSibling) t.previousElementSibling.textContent=t.value.slice(0,5)},true);
+  /*l'ora si manda una volta sola, quando si chiude la scelta*/
+  document.addEventListener('focusout',function(ev){var t=ev.target, k=t&&t.getAttribute&&t.getAttribute('data-ort'); if(!k) return; var id=E()[k], v=(t.value||'').slice(0,5); if(id&&/^\d\d:\d\d$/.test(v)&&v!==(val(id)||'').slice(0,5)) put(id,v+':00','time','set_value',{time:v+':00'},(k==='light_schedule_start'?'Accende alle ':'Spegne alle ')+v); setTimeout(render,60)},true);
+  /*promemoria*/
+  var _dp=devProbs; devProbs=function(){var R=_dp(), o=ortoD(), SB={'manca acqua':'riempi il serbatoio','aggiungi il nutrimento':'sta finendo','controlla la pompa':'la pompa segnala un problema','controlla il riempimento':'il riempimento segnala un problema'}; if(o.ok) todo(o).forEach(function(t){R.push({t:'Orto: '+t,sub:SB[t],ic:'leaf'})}); return R};
   /*Home iPhone (Giorgio 22/12 "su iPhone possiamo smezzare la card di Ambrogio"): metà Ambrogio, metà Orto. La card di prima resta al suo posto, invisibile, e dà lei l'altezza; le due metà le stanno sopra. iPad e Mac: niente.*/
   var AS={docked:'In base',cleaning:'Pulisce',returning:'Rientra',idle:'Fermo',paused:'In pausa',error:'Errore'};
   function halves(){var st=S.states[AV].state, bt=numS(AP+'batteria'), run=/^(cleaning|returning)$/.test(st), act=run||st==='paused', pc=numS(AP+'avanzamento_della_pulizia')||0, m2=numS(AP+'area_di_pulizia'), sub=st==='error'?ambSub(st,1):act?(m2>0?Math.round(m2)+' m²':'')+(st==='cleaning'&&pc>0?(m2>0?' · ':'')+Math.round(pc)+'%':''):ambSub(st,1).replace(/^ultima pulizia /,'').replace('oggi alle ','oggi '), o=ortoD();
     return '<div class="amsp"><div class="amh'+(run?' gon':'')+'" data-act="view" data-v="vacuum"><small class="bl">AMBROGIO</small><b>'+(AS[st]||esc(st))+'</b><span class="bs">'+(bt!=null&&st!=='error'?'<u>'+svg('batt3')+Math.round(bt)+'%</u>':'')+'<em'+(st==='error'?' class="er"':'')+'>'+esc(sub)+'</em></span><div class="apb"><i style="width:'+(st==='cleaning'?Math.max(2,Math.min(100,pc)):0)+'%"></i></div></div>'+
-      '<div class="amh amor" data-act="view" data-v="orto"><small class="bl">ORTO</small><b>'+(o.on?'Acceso':'Spento')+'</b><span class="bs">'+(!o.on?'luce e pompa<br>ferme':!o.len?'nessun<br>orario luce':o.lit?'luce fino<br>alle '+o.B:'luce dalle<br>'+o.A)+'</span><i class="amp">prova</i></div></div>'}
+      '<div class="amh amor'+(o.ok&&o.low?' low':'')+'" data-act="view" data-v="orto"><small class="bl">ORTO</small><b>'+(!o.has?'—':!o.ok?'Offline':o.low?'Acqua':o.on?'Acceso':'Spento')+'</b><span class="bs">'+(!o.has?'da<br>collegare':!o.ok?'non<br>risponde':o.low?'riempi il<br>serbatoio':!o.on?'luce e pompa<br>ferme':!o.len?'nessun<br>orario luce':o.lit?'luce fino<br>alle '+o.B:'luce dalle<br>'+o.A)+'</span></div></div>'}
   var _vh=vHome; vHome=function(){var h=_vh(); if(isIpad()||isMacD()||!S.states[AV]) return h; return h.replace(/<div class="amb3 amb3m([^"]*"[^>]*>[\s\S]*?<div class="apb"><i[^>]*><\/i><\/div>)<\/div>/,function(_,x){return '<div class="amb3 amb3m amho'+x+halves()+'</div>'})};
   var _rd=render; render=function(){var x=document.activeElement; if(S.view==='orto'&&x&&x.getAttribute&&x.getAttribute('data-ort')) return; return _rd()}; /*non chiude la scelta dell'ora*/
 })();
