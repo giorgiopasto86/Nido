@@ -2464,3 +2464,11 @@ html[data-mode=dark] .amsp>.amh{background:#17171a;border-color:#232327;box-shad
 /*v359 server gio: 4 caselle (2+2 su iPhone)*/
 .nstats.nst4{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media(max-width:699px){.nstats.nst4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/*v360 iPhone: presenza e alba/tramonto su una riga sola, usa anche lo spazio sotto il tasto aggiorna*/
+@media(max-width:699px){
+  html:not(.ipad) main[data-v=home]>.hero{position:relative}
+  html:not(.ipad) main[data-v=home]>.hero>div:first-child{flex:1;min-width:0}
+  html:not(.ipad) main[data-v=home]>.hero>.rfm{position:absolute;right:0;top:0}
+  html:not(.ipad) main[data-v=home]>.hero .prow{gap:5px}
+  html:not(.ipad) main[data-v=home]>.hero .prs{white-space:nowrap;padding:4px 9px;font-size:min(12px,2.75vw);gap:5px}
+}
