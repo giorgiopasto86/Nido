@@ -2431,6 +2431,7 @@ html[data-mode=dark] .b-net2.ok b{color:#8fc19f}html[data-mode=dark] .b-net2.ko 
 .orside{display:grid;gap:12px;align-content:start;min-width:0}.orbs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .orb{position:relative;display:flex;flex-direction:column;padding:13px 14px;border-radius:18px;background:var(--card);box-shadow:var(--u-sh)}.orb:nth-child(odd):last-child{grid-column:1/-1}
 .orb i{position:absolute;right:12px;top:12px;color:var(--muted)}.orb svg{width:17px;height:17px;display:block}.orb span{font-size:12.5px;color:var(--muted)}.orb b{font-size:17px;font-weight:600;margin-top:2px}.orb small{font-size:11.5px;color:var(--muted);margin-top:1px}
+.ordt input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;margin:0;padding:0;font-size:16px;cursor:pointer}
 .orb.wa{background:#fbf0df}.orb.wa b,.orb.wa i{color:#b26a1d}
 html[data-mode=dark] .orb.wa{background:#3a2c17}html[data-mode=dark] .orb.wa b,html[data-mode=dark] .orb.wa i{color:#e6a75a}
 .orwh{display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:18px;background:var(--card);box-shadow:var(--u-sh);min-width:0}

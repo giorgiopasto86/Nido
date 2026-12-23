@@ -1689,7 +1689,7 @@ function vHome(){
 /*NET rete: NAS UGREEN + Deco (v134)*/
 P.wifi='<path d="M2 8.8a15 15 0 0 1 20 0M5 12.6a10 10 0 0 1 14 0M8.5 16.3a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1"/>';
 P.nas='<rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M4 9h16M4 15h16"/><circle cx="16" cy="6" r=".6"/><circle cx="16" cy="12" r=".6"/><circle cx="16" cy="18" r=".6"/>';
-function netIds(){return Object.keys(S.reg||{}).filter(function(id){return (S.reg[id]||{}).pl==='letpot'||/^sensor\.ups_/.test(id)||/^input_(text|datetime)\.mac_backup_/.test(id)||/^sensor\.speedtest_/.test(id)||/^binary_sensor\.(1_1_1_1|8_8_8_8|192_168_1_1|159_69_31_204)$/.test(id)||/^sensor\.(pgeimpianti_it_|sito_pge_online|(imap_)?info_pgeimpianti_it)/.test(id)||/^(sensor|binary_sensor|button|select|update)\.(ugreen_nas_|(family_room|study_room|garage)_deco_)|^device_tracker\.(family_room|study_room|garage)_deco/.test(id)}).concat(['sensor.nido_disco_usb'])} /*v326 scritto via REST, non è nel registro*/
+function netIds(){return Object.keys(S.reg||{}).filter(function(id){return (S.reg[id]||{}).pl==='letpot'||id==='sensor.nido_orto_semina'||/^sensor\.ups_/.test(id)||/^input_(text|datetime)\.mac_backup_/.test(id)||/^sensor\.speedtest_/.test(id)||/^binary_sensor\.(1_1_1_1|8_8_8_8|192_168_1_1|159_69_31_204)$/.test(id)||/^sensor\.(pgeimpianti_it_|sito_pge_online|(imap_)?info_pgeimpianti_it)/.test(id)||/^(sensor|binary_sensor|button|select|update)\.(ugreen_nas_|(family_room|study_room|garage)_deco_)|^device_tracker\.(family_room|study_room|garage)_deco/.test(id)}).concat(['sensor.nido_disco_usb'])} /*v326 scritto via REST, non è nel registro*/
 var NAS='sensor.ugreen_nas_', DECOS=[['study_room','Studio','principale'],['family_room','Soggiorno',''],['garage','Garage','']];
 function sv(id){var x=S.states[id]; return x&&!/unavailable|unknown/.test(x.state)?x.state:null}
 function nv(id){var v=sv(id); v=v==null?null:parseFloat(v); return isNaN(v)?null:v}
@@ -2935,7 +2935,7 @@ P.scent='<path d="M8 10h8a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-7a2 2 0
     else{var v=+k.slice(1); if(CURL.indexOf(v)<0) return; msg='Intensità '+v+'%'; p=call('number','set_value',{entity_id:x.nu,value:v})}
     p.then(function(r){if(r!==undefined) toast(msg)})},true);
 })();
-/*ORTO v364 (Giorgio: grafica C scelta e approvata il 22/12, LetPot arrivato il 23/12): pagina Orto con i dati veri dell'integrazione LetPot.
+/*ORTO v365 (Giorgio: grafica C scelta e approvata il 22/12, LetPot arrivato il 23/12): pagina Orto con i dati veri dell'integrazione LetPot.
   Le entità si riconoscono da piattaforma + translation_key, non dal nome: funziona con ogni modello e mostra solo i dati che ci sono.
   LetPot non ha un'entità "luce": accesa = Alimentazione accesa + dentro l'orario*/
 P.leaf='<path d="M12 21v-9M12 12c0-4 3-7 8-7 0 5-3 7-8 7zM12 14c0-3-2-6-7-6 0 4 2 6 7 6zM8 21h8"/>';
@@ -2950,7 +2950,16 @@ NAV.splice(NAV.findIndex(function(x){return x[0]==='pet'})+1,0,['orto','Orto','l
   function ortoD(){var e=E(), pw=val(e.power), A=(val(e.light_schedule_start)||'').slice(0,5), B=(val(e.light_schedule_end)||'').slice(0,5), a=mins(A), b=mins(B), n=new Date(), m=n.getHours()*60+n.getMinutes(), inn=!A||!B||a===b?false:a<b?(m>=a&&m<b):(m>=a||m<b), on=pw==='on', br=null, bm=null;
     if(e.light_brightness){var bs=S.states[e.light_brightness]; if(/^number\./.test(e.light_brightness)){bm=bs&&bs.attributes.max||8; br=num(e.light_brightness)} else br=val(e.light_brightness)}
     var lw=val(e.low_water);
-    return {e:e,has:!!e.power,ok:pw!=null,on:on,a:a,b:b,A:A||'—',B:B||'—',m:m,lit:on&&inn,len:(b-a+1440)%1440,left:((inn?b:a)-m+1440)%1440,days:num(e.plant_days),mode:val(e.light_mode),low:lw==='on',lw:lw,wl:num(e.water_level),t:num(e.temp),nu:val(e.low_nutrients),pump:val(e.pump),pe:val(e.pump_error)==='on',re:val(e.refill_error)==='on',br:br,bm:bm}}
+    return {e:e,has:!!e.power,ok:pw!=null,on:on,a:a,b:b,A:A||'—',B:B||'—',m:m,lit:on&&inn,len:(b-a+1440)%1440,left:((inn?b:a)-m+1440)%1440,sem:semina(),days:semina()?giorni(semina()):num(e.plant_days),mode:val(e.light_mode),low:lw==='on',lw:lw,wl:num(e.water_level),t:num(e.temp),nu:val(e.low_nutrients),pump:val(e.pump),pe:val(e.pump_error)==='on',re:val(e.refill_error)==='on',br:br,bm:bm}}
+  /*v365 (Giorgio 23/12 "aggiorna in automatico 0 giorni"): i giorni si contano dalla data di semina, salvata in HA (MQTT, topic nido/orto_semina) e quindi uguale su tutti i dispositivi. Cambiano a mezzanotte italiana, anche con l'orto spento. Il contatore del LetPot serve solo se la data manca*/
+  var SEM='sensor.nido_orto_semina', MESI=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
+  function oggi(){return new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Rome'})}
+  function semina(){var v=val(SEM); return /^\d{4}-\d\d-\d\d$/.test(v||'')?v:null}
+  function giorni(d){return Math.max(0,Math.round((Date.parse(oggi())-Date.parse(d))/864e5))}
+  function setSemina(v){var pd=E().plant_days; if(!/^20\d\d-\d\d-\d\d$/.test(v||'')||v<'2026-12-01'||v>oggi()||v===semina()) return;
+    PEND[SEM]={v:v,t:Date.now()}; setTimeout(render,12500);
+    call('mqtt','publish',{topic:'nido/orto_semina',payload:v,retain:true}).then(function(x){if(x===undefined) delete PEND[SEM]; else {toast('Semina del '+ +v.slice(8)+' '+MESI[+v.slice(5,7)-1]); if(okS(S.states[pd])) call('number','set_value',{entity_id:pd,value:giorni(v)})} render()})}
+  var OGGI=oggi(); setInterval(function(){var d=oggi(); if(d!==OGGI){OGGI=d; render()}},20000);
   function gg(o){return o.days===1?'1 giorno':o.days+' giorni'}
   function todo(o){var R=[]; if(o.low) R.push('manca acqua'); if(o.nu==='on') R.push('aggiungi il nutrimento'); if(o.pe) R.push('controlla la pompa'); if(o.re) R.push('controlla il riempimento'); return R}
   function dur(m){var h=Math.floor(m/60), r=m%60; return h?h+' h'+(r?' '+r+' min':''):r+' min'}
@@ -2965,7 +2974,7 @@ NAV.splice(NAV.findIndex(function(x){return x[0]==='pet'})+1,0,['orto','Orto','l
     if(!o.has) return top('LetPot non è collegato a Home Assistant');
     if(!o.ok) return top('Non risponde: controlla che sia acceso e collegato al Wi-Fi');
     if(o.wl!=null||o.lw!=null) B+=box('drop','Acqua',o.wl!=null?Math.round(o.wl)+'%':o.low?'Da riempire':'Ok',o.low?'riempi il serbatoio':o.wl!=null?'serbatoio':'non manca',o.low);
-    if(o.days!=null) B+=box('leaf','Piante',gg(o),'da quando le hai messe');
+    if(o.sem) B+='<label class="orb ordt"><i>'+svg('leaf')+'</i><span>Piante</span><b>'+gg(o)+'</b><small>semina del '+ +o.sem.slice(8)+' '+MESI[+o.sem.slice(5,7)-1]+'</small><input type="date" data-ort="semina" aria-label="Data di semina" value="'+o.sem+'" min="2026-12-01" max="'+oggi()+'"></label>'; else if(o.days!=null) B+=box('leaf','Piante',gg(o),'da quando le hai messe');
     if(o.pe) B+=box('refresh','Pompa','Da controllare','segnala un problema',1); else if(o.pump!=null) B+=box('refresh','Pompa',o.pump==='on'?'In funzione':o.on?'In pausa':'Ferma',o.pump==='on'?'l\u2019acqua gira':o.on?'riparte da sola':'orto spento');
     if(o.t!=null) B+=box('climate','Temperatura',fmt(o.t)+'°','misurata dall\u2019orto');
     if(o.nu!=null) B+=box('leaf','Nutrimento',o.nu==='on'?'Da aggiungere':'Ok',o.nu==='on'?'sta finendo':'non manca',o.nu==='on');
@@ -2980,8 +2989,10 @@ NAV.splice(NAV.findIndex(function(x){return x[0]==='pet'})+1,0,['orto','Orto','l
     else if(k==='br'){id=o.e.light_brightness; if(o.bm) put(id,v,'number','set_value',{value:+v},'Intensità cambiata'); else put(id,v,'select','select_option',{option:v},'Intensità cambiata')}
     render()},true);
   document.addEventListener('change',function(ev){var t=ev.target; if(t&&t.getAttribute&&t.getAttribute('data-ort')&&/^\d\d:\d\d/.test(t.value)&&t.previousElementSibling) t.previousElementSibling.textContent=t.value.slice(0,5)},true);
+  document.addEventListener('click',function(ev){var t=ev.target; if(t&&t.getAttribute&&t.getAttribute('data-ort')==='semina'&&t.showPicker&&matchMedia('(pointer:fine)').matches) try{t.showPicker()}catch(e){}});
+  document.addEventListener('change',function(ev){var t=ev.target; if(t&&t.getAttribute&&t.getAttribute('data-ort')==='semina'&&matchMedia('(pointer:fine)').matches) t.blur()});
   /*l'ora si manda una volta sola, quando si chiude la scelta*/
-  document.addEventListener('focusout',function(ev){var t=ev.target, k=t&&t.getAttribute&&t.getAttribute('data-ort'); if(!k) return; var id=E()[k], v=(t.value||'').slice(0,5); if(id&&/^\d\d:\d\d$/.test(v)&&v!==(val(id)||'').slice(0,5)) put(id,v+':00','time','set_value',{time:v+':00'},(k==='light_schedule_start'?'Accende alle ':'Spegne alle ')+v); setTimeout(render,60)},true);
+  document.addEventListener('focusout',function(ev){var t=ev.target, k=t&&t.getAttribute&&t.getAttribute('data-ort'); if(!k) return; if(k==='semina'){setSemina(t.value); setTimeout(render,60); return} var id=E()[k], v=(t.value||'').slice(0,5); if(id&&/^\d\d:\d\d$/.test(v)&&v!==(val(id)||'').slice(0,5)) put(id,v+':00','time','set_value',{time:v+':00'},(k==='light_schedule_start'?'Accende alle ':'Spegne alle ')+v); setTimeout(render,60)},true);
   /*promemoria*/
   var _dp=devProbs; devProbs=function(){var R=_dp(), o=ortoD(), SB={'manca acqua':'riempi il serbatoio','aggiungi il nutrimento':'sta finendo','controlla la pompa':'la pompa segnala un problema','controlla il riempimento':'il riempimento segnala un problema'}; if(o.ok) R=todo(o).map(function(t){return {t:'Orto: '+t,sub:SB[t],ic:'leaf'}}).concat(R); return R};
   /*Home iPhone (Giorgio 22/12 "su iPhone possiamo smezzare la card di Ambrogio"): metà Ambrogio, metà Orto. La card di prima resta al suo posto, invisibile, e dà lei l'altezza; le due metà le stanno sopra. iPad e Mac: niente.*/
