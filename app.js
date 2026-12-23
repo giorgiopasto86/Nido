@@ -428,6 +428,7 @@ function renderSheet(){
   else if(sh.type==='rem') h+=remSheet();
   else if(sh.type==='th') h+=thSheet();
   else if(sh.type==='dys') h+=dySheet();
+  else if(sh.type==='led') h+=window._nidoLed();
   else if(sh.type==='cury') h+='<h3>Profumo</h3>'+window._nidoCury();
   else if(sh.type==='apl') h+=aplSheet();
   else if(sh.type==='sc-add') h+=sheetScAdd();
@@ -2968,5 +2969,61 @@ NAV.splice(NAV.findIndex(function(x){return x[0]==='pet'})+1,0,['orto','Orto','l
       '<div class="amh amor" data-act="view" data-v="orto"><small class="bl">ORTO</small><b>'+(o.on?'Acceso':'Spento')+'</b><span class="bs">'+(!o.on?'luce e pompa<br>ferme':!o.len?'nessun<br>orario luce':o.lit?'luce fino<br>alle '+o.B:'luce dalle<br>'+o.A)+'</span><i class="amp">prova</i></div></div>'}
   var _vh=vHome; vHome=function(){var h=_vh(); if(isIpad()||isMacD()||!S.states[AV]) return h; return h.replace(/<div class="amb3 amb3m([^"]*"[^>]*>[\s\S]*?<div class="apb"><i[^>]*><\/i><\/div>)<\/div>/,function(_,x){return '<div class="amb3 amb3m amho'+x+halves()+'</div>'})};
   var _rd=render; render=function(){var x=document.activeElement; if(S.view==='orto'&&x&&x.getAttribute&&x.getAttribute('data-ort')) return; return _rd()}; /*non chiude la scelta dell'ora*/
+})();
+/*LED PENSILI v361 (Giorgio 23/12 "pop up alla pressione di led sopra pensili"): il tocco sulla luce apre il pop-up invece di accendere/spegnere.
+  Predefinito = bianco 3353 K al 100% (lo stesso del doppio tocco del pulsante Aqara): si usa anche quando si accende da qui.
+  I colori stanno in variabili hsl(): così gli stili Bianco e nero e Natale (mono.js) non li ricolorano*/
+(function(){
+  var LED='light.cucina_led_sopra_pensile_cucina', DEF={m:'w',k:3353,b:100}, KMIN=2700, KMAX=6500;
+  var WH=[[2700,'Caldo'],[4000,'Naturale'],[5000,'Luce giorno'],[6500,'Freddo']];
+  var CO=[[0,100,'Rosso'],[24,100,'Arancio'],[45,100,'Giallo'],[130,100,'Verde'],[185,100,'Acqua'],[225,100,'Blu'],[275,100,'Viola'],[325,85,'Rosa']];
+  var pend=null, tab=null;
+  function lin(a,b,t){return a+(b-a)*t}
+  function kcol(k){var t; if(k<4600){t=(k-KMIN)/(4600-KMIN); return 'hsl('+Math.round(lin(30,42,t))+' 100% '+Math.round(lin(70,93,t))+'%)'} t=(k-4600)/(KMAX-4600); return 'hsl(212 100% '+Math.round(lin(97,86,t))+'%)'}
+  function hcol(h,s){return 'hsl('+Math.round(h)+' 100% '+Math.round(100-s*.45)+'%)'}
+  function col(v){return v.m==='c'?hcol(v.h,v.s):kcol(v.k)}
+  function cur(){
+    var s=S.states[LED], a=s?s.attributes:{}, on=!!s&&s.state==='on', v={on:on,m:'w',k:DEF.k,b:DEF.b,known:false};
+    if(on&&a.brightness!=null){v.b=Math.max(1,Math.round(a.brightness/2.55)); v.known=true;
+      if(a.color_mode==='color_temp'&&a.color_temp_kelvin) v.k=a.color_temp_kelvin;
+      else if(a.hs_color){v.m='c'; v.h=a.hs_color[0]; v.s=a.hs_color[1]}}
+    if(pend&&Date.now()<pend.t) Object.assign(v,pend.v,{known:true});
+    return v}
+  function isDef(v){return v.on&&v.known&&v.m==='w'&&Math.abs(v.k-DEF.k)<60&&v.b>=99}
+  function wname(k){return k<3100?'Bianco caldo':k<3700?'Bianco morbido':k<4600?'Bianco naturale':k<5700?'Luce giorno':'Bianco freddo'}
+  function cname(v){var b=CO[0], d=999; if(v.s<12) return 'Bianco'; CO.forEach(function(c){var x=Math.abs(c[0]-v.h); x=Math.min(x,360-x); if(x<d){d=x;b=c}}); return b[2]}
+  function txt(v){return !v.on?'Spenti':!v.known?'Accesi':(isDef(v)?'Predefinito':v.m==='c'?cname(v):wname(v.k))+' · '+v.b+'%'}
+  function send1(v,data){pend={v:v,t:Date.now()+5000}; setTimeout(schedule,5100);
+    var p=v.on?call('light','turn_on',Object.assign({entity_id:LED},data)):call('light','turn_off',{entity_id:LED});
+    p.then(function(r){if(r===undefined) pend=null; schedule()}); schedule()}
+  function data(v,c,b){var d={}; if(c){if(v.m==='c') d.hs_color=[Math.round(v.h),Math.round(v.s)]; else d.color_temp_kelvin=Math.round(v.k)} if(b) d.brightness_pct=v.b; return d}
+  function set(ch){var v=cur(), was=v.on&&v.known; v=Object.assign({},v,ch,{on:true}); delete v.known; if(v.m==='w'){delete v.h; delete v.s} send1(v,data(v,!was||ch.m,!was||ch.b))}
+  function hero(v){return '<div class="ledh'+(v.on?'':' off')+'" style="--c:'+col(v)+';--o:'+(v.on?(.25+v.b*.0075).toFixed(2):0)+'"><i class="gl"></i><i class="ln"></i><div class="cab"><i></i><i></i><i></i><i></i></div></div>'}
+  function dots(L,v){return '<div class="ledd'+(tab==='c'?' c8':'')+'">'+L.map(function(x){return '<button data-led="'+x.d+'" aria-label="'+x.n+'"'+(x.on?' class="sel"':'')+'><i style="--c:'+x.c+'"></i>'+(tab==='c'?'':'<span>'+x.n+'</span>')+'</button>'}).join('')+'</div>'}
+  function ledSheet(){
+    if(!S.states[LED]||na(LED)) return '<h3>Led sopra pensili</h3><div class="sub">Cucina</div><div class="big" style="font-size:20px">Dispositivo non disponibile</div>';
+    var v=cur(), d=isDef(v), hs=v.m==='c'; if(!tab) tab=hs?'c':'w';
+    var h='<div class="ledt"><div><h3>Led sopra pensili</h3><div class="sub">Cucina · <span id="ledx">'+txt(v)+'</span></div></div><button class="dysw big'+(v.on?' on':'')+'" data-led="sw" aria-label="Accendi o spegni"><i></i></button></div>'+hero(v);
+    h+='<button class="ledp'+(d?' sel':'')+'" data-led="def"><i style="--c:'+kcol(DEF.k)+'"></i><span><b>Colore predefinito</b><small>Bianco morbido, 100%</small></span><em>'+(d?'In uso':'Usa')+'</em></button>';
+    h+='<div class="ledl"><span>Intensità</span><b id="ledb">'+v.b+'%</b></div><input type="range" class="ledr br" min="1" max="100" value="'+v.b+'" data-ledr="b" aria-label="Intensità" style="--c:'+col(v)+';--p:'+v.b+'%">';
+    h+='<div class="seg ledseg"><button class="'+(tab==='w'?'sel':'')+'" data-led="tw">Bianchi</button><button class="'+(tab==='c'?'sel':'')+'" data-led="tc">Colori</button></div>';
+    if(tab==='w') h+='<input type="range" class="ledr wh" min="'+KMIN+'" max="'+KMAX+'" step="50" value="'+v.k+'" data-ledr="k" aria-label="Da caldo a freddo">'+dots(WH.map(function(x){return {d:'k'+x[0],n:x[1],c:kcol(x[0]),on:v.on&&!hs&&Math.abs(v.k-x[0])<60}}));
+    else h+='<input type="range" class="ledr hu" min="0" max="359" value="'+(hs?Math.round(v.h)%360:30)+'" data-ledr="h" aria-label="Colore">'+dots(CO.map(function(x,i){return {d:'c'+i,n:x[2],c:hcol(x[0],x[1]),on:v.on&&hs&&Math.abs(v.h-x[0])<4&&Math.abs(v.s-x[1])<8}}));
+    return h+'<button class="ledo" data-led="more">Altre impostazioni</button>'}
+  window._nidoLed=ledSheet;
+  var _tap=tap; tap=function(id){if(id===LED&&!S.edit){if(na(id)) return toast('Dispositivo non disponibile'); tab=null; return openSheet('led',id,true)} return _tap(id)};
+  document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-led]'); if(!b) return; e.preventDefault(); e.stopPropagation(); var k=b.getAttribute('data-led'), v=cur();
+    if(k==='tw'||k==='tc'){tab=k[1]; renderSheet()}
+    else if(k==='more') openSheet('detail',LED,true);
+    else if(k==='sw'&&v.on) send1({on:false},null);
+    else if(k==='sw'||k==='def'){tab='w'; send1(Object.assign({on:true},DEF),data(DEF,1,1))}
+    else if(k[0]==='k') set({m:'w',k:+k.slice(1)});
+    else if(k[0]==='c'){var c=CO[+k.slice(1)]; set({m:'c',h:c[0],s:c[1]})}},true);
+  function chg(t){var k=t.getAttribute('data-ledr'), n=+t.value; return k==='b'?{b:n}:k==='k'?{m:'w',k:n}:{m:'c',h:n,s:100}}
+  document.addEventListener('input',function(e){var t=e.target; if(!t.getAttribute||!t.getAttribute('data-ledr')) return; /*anteprima mentre si trascina*/
+    var v=Object.assign(cur(),chg(t),{on:true,known:true}), H=document.querySelector('#sheet .ledh'), B=document.querySelector('#sheet .ledr.br'), x=document.getElementById('ledx'), p=document.getElementById('ledb');
+    if(H){H.classList.remove('off'); H.style.setProperty('--c',col(v)); H.style.setProperty('--o',(.25+v.b*.0075).toFixed(2))}
+    if(B){B.style.setProperty('--c',col(v)); B.style.setProperty('--p',v.b+'%')} if(x) x.textContent=txt(v); if(p) p.textContent=v.b+'%'});
+  document.addEventListener('change',function(e){var t=e.target; if(t.getAttribute&&t.getAttribute('data-ledr')) set(chg(t))});
 })();
 })();
