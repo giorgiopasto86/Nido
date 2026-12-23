@@ -1687,7 +1687,7 @@ function vHome(){
 /*NET rete: NAS UGREEN + Deco (v134)*/
 P.wifi='<path d="M2 8.8a15 15 0 0 1 20 0M5 12.6a10 10 0 0 1 14 0M8.5 16.3a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1"/>';
 P.nas='<rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M4 9h16M4 15h16"/><circle cx="16" cy="6" r=".6"/><circle cx="16" cy="12" r=".6"/><circle cx="16" cy="18" r=".6"/>';
-function netIds(){return Object.keys(S.reg||{}).filter(function(id){return /^sensor\.ups_/.test(id)||/^input_(text|datetime)\.mac_backup_/.test(id)||/^sensor\.speedtest_/.test(id)||/^binary_sensor\.(1_1_1_1|8_8_8_8|192_168_1_1)$/.test(id)||/^sensor\.(pgeimpianti_it_|sito_pge_online|(imap_)?info_pgeimpianti_it)/.test(id)||/^(sensor|binary_sensor|button|select|update)\.(ugreen_nas_|(family_room|study_room|garage)_deco_)|^device_tracker\.(family_room|study_room|garage)_deco/.test(id)}).concat(['sensor.nido_disco_usb'])} /*v326 scritto via REST, non è nel registro*/
+function netIds(){return Object.keys(S.reg||{}).filter(function(id){return /^sensor\.ups_/.test(id)||/^input_(text|datetime)\.mac_backup_/.test(id)||/^sensor\.speedtest_/.test(id)||/^binary_sensor\.(1_1_1_1|8_8_8_8|192_168_1_1|159_69_31_204)$/.test(id)||/^sensor\.(pgeimpianti_it_|sito_pge_online|(imap_)?info_pgeimpianti_it)/.test(id)||/^(sensor|binary_sensor|button|select|update)\.(ugreen_nas_|(family_room|study_room|garage)_deco_)|^device_tracker\.(family_room|study_room|garage)_deco/.test(id)}).concat(['sensor.nido_disco_usb'])} /*v326 scritto via REST, non è nel registro*/
 var NAS='sensor.ugreen_nas_', DECOS=[['study_room','Studio','principale'],['family_room','Soggiorno',''],['garage','Garage','']];
 function sv(id){var x=S.states[id]; return x&&!/unavailable|unknown/.test(x.state)?x.state:null}
 function nv(id){var v=sv(id); v=v==null?null:parseFloat(v); return isNaN(v)?null:v}
@@ -1763,6 +1763,7 @@ function vNet(){
     h+=B('b-nas b-out sp4 '+(nowDown||o7.length?'ko':'ok'),'<div class="nhd">'+L('INTERNET CADUTO · STORICO')+'<span class="npill '+(nowDown||o7.length?'ko':'ok')+'">'+opill+'</span></div>'+
       '<div class="nstats">'+[['Adesso',nowDown?'Offline':'Online'],['Cadute 7 giorni',od?o7.length:'—'],['Offline 7 giorni',od?(o7.length?dmin(m7):'0 min'):'—'],['Ultima caduta',last?(dd(last[0]).length<6?dd(last[0]):new Date(last[0]).toLocaleDateString('it-IT',{day:'numeric',month:'short'}))+' '+hm(last[0]):od?'nessuna':'—'],['Online da',nowDown?'—':since!=null?(since>=1?Math.floor(since)+' giorni':dmin(since*1440)):od?'oltre '+OUT.days+' giorni':'—']].map(function(x){return '<div><small>'+x[0]+'</small><b>'+x[1]+'</b></div>'}).join('')+'</div>'+
       '<div class="ostrip">'+strip+'</div><div class="bs">Ultimi 7 giorni · in rosso quando internet mancava</div>'+(lst?'<div class="olst">'+lst+'</div>':''))}
+  h+=srvCard(B,L); /*v359 spesa del server gio (Giorgio 23/12)*/
   // Nabu Casa v323
   loadCloud(); if(CLD.st){var cs=CLD.st, sb=CLD.sub||{}, sst=(sb.subscription&&sb.subscription.status)||(cs.active_subscription?'active':'unknown'), rd=sb.plan_renewal_date?new Date(sb.plan_renewal_date*1000):null, rg=rd?Math.ceil((rd-Date.now())/864e5):null;
     var cok=cs.cloud==='connected', rok=!!cs.remote_connected, aok=sst==='active'||sst==='trialing', nok=cok&&rok&&aok;
@@ -1808,6 +1809,17 @@ function loadCloud(){if(Date.now()-CLD.t<36e5) return; CLD.t=Date.now();
     return send({type:'cloud/subscription'}).then(function(sb){CLD.sub=sb||null; schedule();
       var sst=(sb&&sb.subscription&&sb.subscription.status)||(st.active_subscription?'active':'unknown'), rd=sb&&sb.plan_renewal_date?new Date(sb.plan_renewal_date*1000):null;
       api('POST','states/sensor.nido_nabu_casa',{state:rd?String(Math.ceil((rd-Date.now())/864e5)):'unknown',attributes:{friendly_name:'Nabu Casa giorni al rinnovo',unit_of_measurement:'d',stato:sst,rinnovo:rd?rd.toISOString():null,cloud:st.cloud,accesso_remoto:!!st.remote_connected,piano:sb&&sb.human_description||'',aggiornato:new Date().toISOString()}}).catch(function(){})})}).catch(function(){CLD.t=Date.now()-33e5})}
+/*SERVER GIO v359 (Giorgio 23/12: "mettere su card rete la spesa del server, visto che è a consumo"). Hetzner non dà la spesa via API: è una stima dal listino, a ore con un tetto al mese.
+  CX23 0,0088 €/h (tetto 5,49) + IPv4 0,0008 €/h (tetto 0,50), senza IVA. t0 = accensione, tarata sulla console Hetzner: 1,50 € IVA compresa il 17/12 alle 1:30. Cambia il server o il listino = aggiornare SRV.*/
+var SRV={t0:Date.parse('2026-12-11T16:30:00Z'),iva:1.22,voci:[[0.0088,5.49],[0.0008,0.5]],ping:'binary_sensor.159_69_31_204'};
+function srvCost(a,b){var h=Math.max(0,Math.ceil((b-Math.max(a,SRV.t0))/36e5)); return SRV.voci.reduce(function(s,v){return s+Math.min(h*v[0],v[1])},0)*SRV.iva} /*a e b nello stesso mese*/
+function srvSpesa(now){var m=function(i){return new Date(now.getFullYear(),now.getMonth()+i,1).getTime()}, tot=0, d=new Date(SRV.t0), c=new Date(d.getFullYear(),d.getMonth(),1);
+  while(c.getTime()<=now.getTime()){var n=new Date(c.getFullYear(),c.getMonth()+1,1); tot+=srvCost(c.getTime(),Math.min(n.getTime(),now.getTime())); c=n}
+  return {mese:srvCost(m(0),now.getTime()),fine:srvCost(m(0),m(1)),pieno:SRV.voci.reduce(function(s,v){return s+v[1]},0)*SRV.iva,tot:tot}}
+function srvCard(B,L){var now=new Date(), c=srvSpesa(now), on=sv(SRV.ping), e=function(v){return v.toFixed(2).replace('.',',')+' €'}, M=now.toLocaleDateString('it-IT',{month:'long'});
+  return B('b-nas b-srv sp4 '+(on==='on'?'ok':on==='off'?'ko':''),'<div class="nhd">'+L('SERVER GIO · HETZNER')+'<span class="npill '+(on==='on'?'ok':on==='off'?'ko':'wt')+'">'+(on==='on'?'Online':on==='off'?'Non risponde':'Stato non disponibile')+'</span></div>'+
+    '<div class="nstats nst4">'+[['Speso a '+M,e(c.mese)],['A fine '+M,e(c.fine)],['Massimo al mese',e(c.pieno)],['Dall\'11 dicembre',e(c.tot)]].map(function(x){return '<div><small>'+x[0]+'</small><b>'+x[1]+'</b></div>'}).join('')+'</div>'+
+    '<div class="bs" style="margin-top:8px">Stima dal listino, IVA compresa · l\'importo esatto è nella fattura Hetzner</div>')}
 var OUT={d:null,t:0,days:10}, OUT_IDS=['binary_sensor.1_1_1_1','binary_sensor.8_8_8_8','binary_sensor.192_168_1_1'];
 function loadOut(){if(Date.now()-OUT.t<3e5) return; OUT.t=Date.now(); send({type:'history/history_during_period',start_time:new Date(Date.now()-OUT.days*864e5).toISOString(),entity_ids:OUT_IDS,minimal_response:true,no_attributes:true}).then(function(r){var o={}; OUT_IDS.forEach(function(id){o[id]=((r&&r[id])||[]).map(function(x){var t=(x.lu!=null?x.lu*1000:Date.parse(x.last_changed||x.last_updated)); return isNaN(t)?null:[t,x.s!=null?x.s:x.state]}).filter(Boolean)}); OUT.d=o; schedule()}).catch(function(){})}
 /* cadute = intervalli in cui 1.1.1.1 E 8.8.8.8 sono entrambi 'off' (unavailable = HA riavviato, non conta); [inizio, fine, router spento?, in corso?] */

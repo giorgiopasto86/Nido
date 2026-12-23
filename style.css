@@ -2461,3 +2461,6 @@ html[data-mode=dark] .orb.wa{background:#3a2c17}html[data-mode=dark] .orb.wa b,h
   .amh.gon .bl,.amh.gon b,.amh.gon .bs{color:#fff!important}
 }
 html[data-mode=dark] .amsp>.amh{background:#17171a;border-color:#232327;box-shadow:none}html[data-mode=dark] .amsp>.amh.gon{background:#2f5a3e;border-color:#3d6e4e}html[data-mode=dark] .amsp>.amh.amor b{color:#8fc19f!important}html[data-mode=dark] .amh .amp{color:#e6a75a}
+/*v359 server gio: 4 caselle (2+2 su iPhone)*/
+.nstats.nst4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:699px){.nstats.nst4{grid-template-columns:repeat(2,minmax(0,1fr))}}
