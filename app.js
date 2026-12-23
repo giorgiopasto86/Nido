@@ -30,7 +30,18 @@ function tokenReq(body){
 function keepTok(t,old){var o={access_token:t.access_token,refresh_token:t.refresh_token||(old&&old.refresh_token),expires:Date.now()+t.expires_in*1000};store('casa_tokens',o);return o}
 function login(){location.href=ORIGIN+'/auth/authorize?response_type=code&client_id='+encodeURIComponent(CLIENT_ID)+'&redirect_uri='+encodeURIComponent(REDIRECT)+'&state=casa'}
 function never(){return new Promise(function(){})}
+/*NIDO A MURO v366: nella plancia "Nido a muro" (?muro=1 dentro Home Assistant) si usa l'accesso della pagina che lo contiene: l'app per iPad non permette il login dentro il riquadro*/
+var muroForce=false;
+function muroAuth(){
+  if(window.parent===window||!/[?&]muro=1/.test(location.search)) return null;
+  try{var ha=window.parent.document.querySelector('home-assistant'); return (ha&&ha.hass&&ha.hass.auth)||null}catch(e){return null}
+}
 function getToken(){
+  var ma=muroAuth();
+  if(ma){
+    var force=muroForce; muroForce=false;
+    return Promise.resolve(force||ma.expired?ma.refreshAccessToken(force):null).then(function(){return ma.accessToken});
+  }
   var p=new URLSearchParams(location.search);
   if(p.get('code')){
     var code=p.get('code'); history.replaceState(null,'',location.pathname);
@@ -55,7 +66,7 @@ function connect(){
     ws.onmessage=function(ev){
       var m=JSON.parse(ev.data);
       if(m.type==='auth_required') ws.send(JSON.stringify({type:'auth',access_token:tok}));
-      else if(m.type==='auth_invalid'){localStorage.removeItem('casa_tokens');ws.close()}
+      else if(m.type==='auth_invalid'){if(muroAuth()) muroForce=true; else localStorage.removeItem('casa_tokens'); ws.close()}
       else if(m.type==='auth_ok'){retry=0;S.connected=true;onReady()}
       else if(m.type==='result'){var p=pending[m.id]; if(p){delete pending[m.id]; if(m.success)p.res(m.result); else p.rej(m.error||{});}}
       else if(m.type==='event'){var f=subs[m.id]; if(f) f(m.event);}
