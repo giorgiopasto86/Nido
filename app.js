@@ -2935,7 +2935,7 @@ P.scent='<path d="M8 10h8a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-7a2 2 0
     else{var v=+k.slice(1); if(CURL.indexOf(v)<0) return; msg='Intensità '+v+'%'; p=call('number','set_value',{entity_id:x.nu,value:v})}
     p.then(function(r){if(r!==undefined) toast(msg)})},true);
 })();
-/*ORTO v363 (Giorgio: grafica C scelta e approvata il 22/12, LetPot arrivato il 23/12): pagina Orto con i dati veri dell'integrazione LetPot.
+/*ORTO v364 (Giorgio: grafica C scelta e approvata il 22/12, LetPot arrivato il 23/12): pagina Orto con i dati veri dell'integrazione LetPot.
   Le entità si riconoscono da piattaforma + translation_key, non dal nome: funziona con ogni modello e mostra solo i dati che ci sono.
   LetPot non ha un'entità "luce": accesa = Alimentazione accesa + dentro l'orario*/
 P.leaf='<path d="M12 21v-9M12 12c0-4 3-7 8-7 0 5-3 7-8 7zM12 14c0-3-2-6-7-6 0 4 2 6 7 6zM8 21h8"/>';
@@ -2966,7 +2966,7 @@ NAV.splice(NAV.findIndex(function(x){return x[0]==='pet'})+1,0,['orto','Orto','l
     if(!o.ok) return top('Non risponde: controlla che sia acceso e collegato al Wi-Fi');
     if(o.wl!=null||o.lw!=null) B+=box('drop','Acqua',o.wl!=null?Math.round(o.wl)+'%':o.low?'Da riempire':'Ok',o.low?'riempi il serbatoio':o.wl!=null?'serbatoio':'non manca',o.low);
     if(o.days!=null) B+=box('leaf','Piante',gg(o),'da quando le hai messe');
-    if(o.pump!=null) B+=box('refresh','Pompa',o.pump==='on'?'In funzione':o.on?'In pausa':'Ferma',o.pump==='on'?'l\u2019acqua gira':o.on?'riparte da sola':'orto spento');
+    if(o.pe) B+=box('refresh','Pompa','Da controllare','segnala un problema',1); else if(o.pump!=null) B+=box('refresh','Pompa',o.pump==='on'?'In funzione':o.on?'In pausa':'Ferma',o.pump==='on'?'l\u2019acqua gira':o.on?'riparte da sola':'orto spento');
     if(o.t!=null) B+=box('climate','Temperatura',fmt(o.t)+'°','misurata dall\u2019orto');
     if(o.nu!=null) B+=box('leaf','Nutrimento',o.nu==='on'?'Da aggiungere':'Ok',o.nu==='on'?'sta finendo':'non manca',o.nu==='on');
     var bl=o.br==null?null:o.bm?[[Math.max(1,Math.round(o.bm/3)),'Bassa'],[Math.round(o.bm*2/3),'Media'],[o.bm,'Alta']]:[['low','Bassa'],['high','Alta']], bc=o.br;
@@ -2983,12 +2983,12 @@ NAV.splice(NAV.findIndex(function(x){return x[0]==='pet'})+1,0,['orto','Orto','l
   /*l'ora si manda una volta sola, quando si chiude la scelta*/
   document.addEventListener('focusout',function(ev){var t=ev.target, k=t&&t.getAttribute&&t.getAttribute('data-ort'); if(!k) return; var id=E()[k], v=(t.value||'').slice(0,5); if(id&&/^\d\d:\d\d$/.test(v)&&v!==(val(id)||'').slice(0,5)) put(id,v+':00','time','set_value',{time:v+':00'},(k==='light_schedule_start'?'Accende alle ':'Spegne alle ')+v); setTimeout(render,60)},true);
   /*promemoria*/
-  var _dp=devProbs; devProbs=function(){var R=_dp(), o=ortoD(), SB={'manca acqua':'riempi il serbatoio','aggiungi il nutrimento':'sta finendo','controlla la pompa':'la pompa segnala un problema','controlla il riempimento':'il riempimento segnala un problema'}; if(o.ok) todo(o).forEach(function(t){R.push({t:'Orto: '+t,sub:SB[t],ic:'leaf'})}); return R};
+  var _dp=devProbs; devProbs=function(){var R=_dp(), o=ortoD(), SB={'manca acqua':'riempi il serbatoio','aggiungi il nutrimento':'sta finendo','controlla la pompa':'la pompa segnala un problema','controlla il riempimento':'il riempimento segnala un problema'}; if(o.ok) R=todo(o).map(function(t){return {t:'Orto: '+t,sub:SB[t],ic:'leaf'}}).concat(R); return R};
   /*Home iPhone (Giorgio 22/12 "su iPhone possiamo smezzare la card di Ambrogio"): metà Ambrogio, metà Orto. La card di prima resta al suo posto, invisibile, e dà lei l'altezza; le due metà le stanno sopra. iPad e Mac: niente.*/
   var AS={docked:'In base',cleaning:'Pulisce',returning:'Rientra',idle:'Fermo',paused:'In pausa',error:'Errore'};
   function halves(){var st=S.states[AV].state, bt=numS(AP+'batteria'), run=/^(cleaning|returning)$/.test(st), act=run||st==='paused', pc=numS(AP+'avanzamento_della_pulizia')||0, m2=numS(AP+'area_di_pulizia'), sub=st==='error'?ambSub(st,1):act?(m2>0?Math.round(m2)+' m²':'')+(st==='cleaning'&&pc>0?(m2>0?' · ':'')+Math.round(pc)+'%':''):ambSub(st,1).replace(/^ultima pulizia /,'').replace('oggi alle ','oggi '), o=ortoD();
     return '<div class="amsp"><div class="amh'+(run?' gon':'')+'" data-act="view" data-v="vacuum"><small class="bl">AMBROGIO</small><b>'+(AS[st]||esc(st))+'</b><span class="bs">'+(bt!=null&&st!=='error'?'<u>'+svg('batt3')+Math.round(bt)+'%</u>':'')+'<em'+(st==='error'?' class="er"':'')+'>'+esc(sub)+'</em></span><div class="apb"><i style="width:'+(st==='cleaning'?Math.max(2,Math.min(100,pc)):0)+'%"></i></div></div>'+
-      '<div class="amh amor'+(o.ok&&o.low?' low':'')+'" data-act="view" data-v="orto"><small class="bl">ORTO</small><b>'+(!o.has?'—':!o.ok?'Offline':o.low?'Acqua':o.on?'Acceso':'Spento')+'</b><span class="bs">'+(!o.has?'da<br>collegare':!o.ok?'non<br>risponde':o.low?'riempi il<br>serbatoio':!o.on?'luce e pompa<br>ferme':!o.len?'nessun<br>orario luce':o.lit?'luce fino<br>alle '+o.B:'luce dalle<br>'+o.A)+'</span></div></div>'}
+      '<div class="amh amor'+(o.ok&&(o.low||o.pe)?' low':'')+'" data-act="view" data-v="orto"><small class="bl">ORTO</small><b>'+(!o.has?'—':!o.ok?'Offline':o.low?'Acqua':o.pe?'Pompa':o.on?'Acceso':'Spento')+'</b><span class="bs">'+(!o.has?'da<br>collegare':!o.ok?'non<br>risponde':o.low?'riempi il<br>serbatoio':o.pe?'da<br>controllare':!o.on?'luce e pompa<br>ferme':!o.len?'nessun<br>orario luce':o.lit?'luce fino<br>alle '+o.B:'luce dalle<br>'+o.A)+'</span></div></div>'}
   var _vh=vHome; vHome=function(){var h=_vh(); if(isIpad()||isMacD()||!S.states[AV]) return h; return h.replace(/<div class="amb3 amb3m([^"]*"[^>]*>[\s\S]*?<div class="apb"><i[^>]*><\/i><\/div>)<\/div>/,function(_,x){return '<div class="amb3 amb3m amho'+x+halves()+'</div>'})};
   var _rd=render; render=function(){var x=document.activeElement; if(S.view==='orto'&&x&&x.getAttribute&&x.getAttribute('data-ort')) return; return _rd()}; /*non chiude la scelta dell'ora*/
 })();
