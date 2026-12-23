@@ -3026,4 +3026,19 @@ NAV.splice(NAV.findIndex(function(x){return x[0]==='pet'})+1,0,['orto','Orto','l
     if(B){B.style.setProperty('--c',col(v)); B.style.setProperty('--p',v.b+'%')} if(x) x.textContent=txt(v); if(p) p.textContent=v.b+'%'});
   document.addEventListener('change',function(e){var t=e.target; if(t.getAttribute&&t.getAttribute('data-ledr')) set(chg(t))});
 })();
+/*MOVIMENTO v362 (Giorgio 23/12 "aggiunto sensore cucina"): sensori di movimento Aqara nella pagina della stanza: stato in tempo reale, ultimo movimento (dallo storico, così un riavvio di HA non conta come movimento) e batteria. Nuovo sensore = una riga in MOVS*/
+(function(){
+  var MOVS=[{a:'cucina',id:'binary_sensor.aqara_motion_sensor_p1_occupazione_2',b:'sensor.aqara_motion_sensor_p1_batteria_2',n:'Sensore'}], LAST={}, T={};
+  MOVS.forEach(function(x){DYS_IDS.push(x.id,x.b)});
+  function st(id){return S.states[id]||(ALLST&&ALLST[id])||null}
+  function load(x,v){if(T[x.id]&&T[x.id].v===v&&Date.now()-T[x.id].t<6e4) return; T[x.id]={v:v,t:Date.now()};
+    send({type:'history/history_during_period',start_time:new Date(Date.now()-864e5).toISOString(),entity_ids:[x.id],minimal_response:true,no_attributes:true}).then(function(r){
+      var on=false, l=null; ((r&&r[x.id])||[]).forEach(function(y){var t=y.lc||y.lu; if(on&&t) l=t*1000; on=y.s==='on'}); LAST[x.id]=l;
+      if(S.view==='rooms'&&S.room===x.a&&!S.sheet) render()}).catch(function(){})}
+  function when(t){var d=new Date(t); return (d.toDateString()===new Date().toDateString()?'alle ':'ieri alle ')+hm(t)}
+  function row(x){var s=st(x.id), ok=okS(s), on=ok&&s.state==='on', b=parseFloat((st(x.b)||{}).state), l=LAST[x.id], c=!ok?'na':on?'wa':'ok'; load(x,s&&s.state);
+    return '<div class="arow"><span class="eic '+c+'">'+svg('motion')+'</span><span class="enm">'+x.n+'<small>'+(on?'c\'è qualcuno adesso':l?'ultimo '+when(l):l===null?'nessuno nelle ultime 24 ore':'…')+'</small></span><span class="ast '+c+'">'+(!ok?'Non risponde':on?'Movimento':'Nessuno')+'</span><span class="abat '+(isNaN(b)?'':b<25?'lo':b<50?'mid':'ok')+'">'+(isNaN(b)?'—':'<i style="width:'+Math.max(4,Math.min(100,b))+'%"></i><em>'+Math.round(b)+'%</em>')+'</span></div>'}
+  var _vr=vRoom; vRoom=function(a){var h=_vr(a), L=MOVS.filter(function(x){return x.a===a&&st(x.id)}); if(S.edit||!L.length) return h;
+    var b='<h2>Movimento</h2><div class="ecard mvs">'+L.map(row).join('')+'</div>', i=h.indexOf('<h2>Impostazioni e non disponibili</h2>'); return i<0?h+b:h.slice(0,i)+b+h.slice(i)};
+})();
 })();
