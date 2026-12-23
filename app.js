@@ -628,7 +628,7 @@ function camList(){
   var out=[];
   Object.keys(by).forEach(function(k){
     var l=by[k].filter(function(i){return !/istantane|snapshot/i.test(i)}); if(!l.length) return;
-    var rank=function(i){return (okS(S.states[i])?0:10)+(/scorrevol|fluent/i.test(i)?0:(/trasparent|clear/i.test(i)?1:2))};
+    var rank=function(i){return (okS(S.states[i])?0:10)+(/scorrevol|fluent/i.test(i)?0:(/trasparent|clear/i.test(i)?2:1))}; /*v357: griglia sempre col video leggero, il pieno solo come ultima scelta*/
     l.sort(function(a,b){return rank(a)-rank(b)});
     var d=S.devs[k], nm=ecfg(l[0]).name||CAMN[l[0]]||(d?(d.name_by_user||d.name):rawName(l[0]));
     out.push({id:l[0],name:prettyRoom(nm),ok:okS(S.states[l[0]])});
@@ -2777,6 +2777,49 @@ addEventListener('resize',function(){try{lvFit()}catch(e){}}); /*v315*/
     else _cl(id);
     try{lvMount()}catch(e){}};
   document.addEventListener('click',function(e){var w=e.target.closest&&e.target.closest('#sheet.camfs .livew'); if(!w) return; w.classList.toggle('fill'); var h=document.querySelector('#sheet .cfh'); if(h) h.remove()});
+})();
+/*CAM HD v357 (Giorgio 23/12): nella telecamera a tutto schermo tasto HD = video pieno ("Trasparente" di Reolink). Parte sempre il video leggero e il pieno lo sostituisce appena pronto; se non arriva resta quello leggero. Scelta ricordata sul dispositivo. Il tasto c'è solo se in HA l'entità del video pieno è attiva.*/
+(function(){
+  var LS='nido_cam_hd', cur=null; /*cur = collegamento in corso*/
+  function pref(){try{return localStorage.getItem(LS)==='1'}catch(e){return false}}
+  function setPref(on){try{localStorage.setItem(LS,on?'1':'0')}catch(e){}}
+  function hdOf(id){if(/trasparent|clear/i.test(id)) return null; var d=(S.reg[id]||{}).di; if(!d) return null;
+    return M.cams.filter(function(i){return i!==id&&(S.reg[i]||{}).di===d&&/trasparent|clear/i.test(i)&&!/istantane|snapshot/i.test(i)&&okS(S.states[i])})[0]||null}
+  function drop(r){if(!r) return; clearTimeout(r.to); try{r.pc&&r.pc.close()}catch(e){} if(r.sub!=null) send({type:'unsubscribe_events',subscription:r.sub}).catch(function(){})}
+  function abort(){var r=cur; cur=null; drop(r)}
+  function btn(st){var b=document.querySelector('#sheet .cfhd'); if(!b) return; b.classList.toggle('on',st==='on'); b.classList.toggle('wait',st==='wait'); b.setAttribute('aria-pressed',st==='on')}
+  function size(){var v=document.querySelector('#sheet video.strm'), t=document.querySelector('#sheet .cfr'); if(t) t.textContent=v&&v.videoWidth?v.videoWidth+'×'+v.videoHeight:''}
+  /*apre la diretta di eid in un video nascosto e, quando c'è l'immagine, la mette al posto di quella attuale*/
+  function open(id,eid,hd){abort(); var v=document.createElement('video'); v.autoplay=true; v.muted=true; v.playsInline=true; v.setAttribute('playsinline',''); v.setAttribute('autoplay',''); v.setAttribute('muted',''); v.className='live strm cfnew';
+    var box=document.querySelector('#sheet .livew'); if(!box) return; box.appendChild(v);
+    var r={id:id,sid:null,pend:[],sub:null,ok:false,hd:hd}; cur=r;
+    var fail=function(){if(cur!==r) return; cur=null; drop(r); v.remove(); btn(hd?'':'on'); toast(hd?'Video pieno non disponibile ora: resta quello normale':'Video normale non disponibile ora')};
+    r.to=setTimeout(fail,15000);
+    v.addEventListener('loadeddata',function(){if(cur!==r) return; clearTimeout(r.to); cur=null; r.ok=true;
+      camStop(); S.rtc=r; Array.prototype.forEach.call(box.querySelectorAll('.strm'),function(o){if(o!==v){if(o.tagName==='IMG') o.src='data:,'; o.remove()}});
+      v.classList.remove('cfnew'); v.classList.add('on'); btn(hd?'on':''); size()},{once:true});
+    send({type:'camera/webrtc/get_client_config',entity_id:eid}).catch(function(){return {}}).then(function(cfg){ if(cur!==r) return;
+      var pc=new RTCPeerConnection((cfg&&cfg.configuration)||{}); r.pc=pc; pc.addTransceiver('video',{direction:'recvonly'});
+      pc.ontrack=function(e){if(!v.srcObject) v.srcObject=new MediaStream(); v.srcObject.addTrack(e.track); var p=v.play(); if(p&&p.catch) p.catch(function(){})};
+      pc.onconnectionstatechange=function(){if(pc.connectionState!=='failed') return; if(cur===r) fail(); else if(hd&&S.rtc===r){toast('Linea troppo lenta: torno al video normale'); btn('wait'); open(id,id,false)}};
+      pc.onicecandidate=function(e){if(!e.candidate) return; var c=e.candidate.toJSON(); if(r.sid) send({type:'camera/webrtc/candidate',entity_id:eid,session_id:r.sid,candidate:c}).catch(function(){}); else r.pend.push(c)};
+      return pc.createOffer().then(function(o){return pc.setLocalDescription(o).then(function(){return o})}).then(function(o){ if(cur!==r) return;
+        return subscribe({type:'camera/webrtc/offer',entity_id:eid,offer:o.sdp},function(m){ if(cur!==r&&S.rtc!==r) return;
+          if(m.type==='session'){r.sid=m.session_id; r.pend.forEach(function(c){send({type:'camera/webrtc/candidate',entity_id:eid,session_id:r.sid,candidate:c}).catch(function(){})}); r.pend=[]}
+          else if(m.type==='answer') pc.setRemoteDescription({type:'answer',sdp:m.answer}).catch(fail);
+          else if(m.type==='candidate'&&m.candidate) pc.addIceCandidate(m.candidate).catch(function(){});
+          else if(m.type==='error') fail();
+        }).then(function(sid){r.sub=sid; if(cur!==r&&S.rtc!==r) send({type:'unsubscribe_events',subscription:sid}).catch(function(){})});
+      });
+    }).catch(fail)}
+  var _sc=sheetCam; sheetCam=function(id){var h=_sc(id).replace('</i>Diretta</span>','</i>Diretta</span><span class="cfr"></span>');
+    return hdOf(id)&&window.RTCPeerConnection?h.replace('<button class="cfx"','<button class="cfhd'+(pref()?' wait':'')+'" data-hd="'+id+'" aria-label="Video pieno">HD</button><button class="cfx"'):h};
+  var _cl=camLive; camLive=function(id){abort(); _cl(id); var v=document.querySelector('#sheet video.strm'); if(v){v.addEventListener('loadeddata',size); size()}
+    var e=hdOf(id); if(e&&pref()&&window.RTCPeerConnection) open(id,e,true)};
+  var _cs=closeSheet; closeSheet=function(){abort(); _cs()};
+  document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('.cfhd'); if(!b) return; ev.stopPropagation(); var id=b.dataset.hd, e=hdOf(id);
+    if(b.classList.contains('wait')){ /*ripensato: annulla e resta dov'è*/ var was=!!(S.rtc&&S.rtc.hd); abort(); Array.prototype.forEach.call(document.querySelectorAll('#sheet .cfnew'),function(x){x.remove()}); setPref(was); btn(was?'on':''); return}
+    if(b.classList.contains('on')){setPref(false); btn('wait'); open(id,id,false)} else if(e){setPref(true); btn('wait'); open(id,e,true)}},true);
 })();
 /*STAMPANTE v317 (Giorgio 18/12 "la stampante portala"): blocco nella pagina della stanza della stampante (Studio) con stato e inchiostro nero/colore; promemoria quando l'inchiostro sta finendo. Se è spenta mostra gli ultimi livelli visti (salvati nel telefono).*/
 var PRN_ST='sensor.studio_stampante_studio', PRN_K='sensor.studio_stampante_studio_black_cartridge', PRN_C='sensor.studio_stampante_studio_tri_color_cartridge', PRN_IDS=[PRN_ST,PRN_K,PRN_C], PRN_LS='nido_prn_last';
