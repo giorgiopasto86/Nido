@@ -1819,6 +1819,9 @@ s.xba span::before{content:"";position:absolute;left:10px;top:-5px;width:8px;hei
 .xsn .wv{transform-origin:90px 92px;animation:xsw .5s ease-in-out infinite alternate}
 @keyframes xsn{0%{transform:translateX(calc(100vw + 20px))}30%{transform:translateX(-140px)}100%{transform:translateX(-140px)}}
 @keyframes xsb{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-6px) rotate(3deg)}}
+/*v368 lucine leggere su iPad: alone fisso, cambia solo la trasparenza (prima si ridisegnava l'ombra a ogni fotogramma)*/
+@keyframes xmtL{from{opacity:1}to{opacity:.35}}
+html.ipad:not(.panel) #xml b,html.ipad:not(.panel) .hero h1 .xmc svg{animation-name:xmtL}
 /*STILE UNICO v261: tutte le pagine come la Home (blocchi bianchi, etichetta dentro, riquadri grigi, salvia)*/
 main.uni .wdgs{gap:12px;margin-top:14px}
 main.uni .wdg{background:#fff;border:1px solid rgba(0,0,0,.04);border-radius:22px;box-shadow:0 1px 3px rgba(0,0,0,.06);padding:15px 16px 14px}

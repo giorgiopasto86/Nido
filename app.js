@@ -2531,6 +2531,25 @@ var _vHomeX=vHome; vHome=function(){var h=_vHomeX(); setTimeout(xmLayer,0); if(!
 var _rndX=render; render=function(){_rndX.apply(this,arguments); if(S.view!=='home'&&S.view!=='panel'){var L=document.getElementById('xml'); if(L&&L.innerHTML) xmLayer()}};
 window.xmDeco=function(o){Object.assign(XD,o); var L=document.getElementById('xml'); if(L) L.innerHTML=''; xmLayer()};
 window.xmTest=function(k){PNX=k; var L=document.getElementById('xml'); if(L) L.innerHTML=''; render()};
+/*ANIMAZIONI LEGGERE v368 (iPad, Home): stesse animazioni di prima, ma non girano da sole a 60 fotogrammi al secondo (scaricavano l'iPad a muro).
+  Restano in pausa e un solo timer le porta avanti: LENTO per lucine, stelline, palline ed elettrodomestici, SVELTO solo mentre passa un personaggio. Tra uno scatto e l'altro lo schermo non si ridisegna.*/
+(function(){
+  var LENTO=200, SVELTO=50, FIN={xmsl:.41,xco:.17,xsa:.19,xsn:.31} /*parte del giro in cui il personaggio si vede*/, XL=null, XK=null, last=0;
+  if(!Element.prototype.getAnimations) return;
+  function inf(a){try{return a.effect.getTiming().iterations===Infinity}catch(e){return false}}
+  function put(a,t){if(a.playState!=='paused') a.pause(); a.currentTime=t}
+  function layer(){var L=document.getElementById('xml'), k=L&&L.firstChild; if(!k){XL=XK=null; return} if(k===XK) return;
+    XK=k; XL=L.getAnimations({subtree:true}).filter(inf).map(function(a){var g=a.effect.target.closest('.xmsl,.xco,.xsa,.xsn'), o={a:a,g:g?g.getAttribute('class'):null,on:true}; if(g&&g===a.effect.target){var t=a.effect.getTiming(); o.d=t.delay; o.u=t.duration} return o})}
+  function app(t){var A=document.getElementById('app'); if(A) A.getAnimations({subtree:true}).forEach(function(a){if(inf(a)) put(a,t)})}
+  function step(){var t=performance.now(), slow=t-last>=LENTO-10, vis={}, move=false; layer();
+    (XL||[]).forEach(function(o){if(o.u){var p=t-o.d; vis[o.g]=p>=0&&(p%o.u)/o.u<FIN[o.g]; if(vis[o.g]) move=true}});
+    (XL||[]).forEach(function(o){if(!o.g){if(slow) put(o.a,t); return} if(vis[o.g]||o.on) put(o.a,t); o.on=vis[o.g]});
+    if(slow){last=t; app(t)}
+    return move?SVELTO:LENTO}
+  function go(){var w=LENTO*5; try{if(!document.hidden&&xmIpadOn()) w=step()}catch(e){} setTimeout(go,w)}
+  var _r=render; render=function(){_r.apply(this,arguments); try{if(!document.hidden&&xmIpadOn()) app(last||performance.now())}catch(e){}};
+  go();
+})();
 
 /*SUONI PANNELLO v259: il pannello Sonoff (#panel) suona quando HA lancia l'evento nido_suono {tipo:'sirena'}. Audio sintetizzato (WebAudio), sbloccato dal primo tocco*/
 var SND={ctx:null,ws:null};
