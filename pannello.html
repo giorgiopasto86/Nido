@@ -10,19 +10,30 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 /* colori: Salvia di giorno e di notte, poi Natale "Rosso e oro" come l'iPad (html.xm, 1 dic - 6 gen) */
-html{--bg:#f5f5f7;--tx:#1d1d1f;--mu:#86868b;--card:#fff;--cb:#e3e3e6;--ic:#f0f0f2;--sc:#eef4f0;--scb:#d3e3d8;--sci:#dbe9df;--acc:#3f7a52;--dn:#3f7a52;--on:#5f8f6f;--onb:#8fc09e;--ok:#3f7a52;--li:#fbe7a6;--lic:#9a7412;--lit:#9a7412;--wb:#fbf3df;--wc:#7a5a12;--al:#fff;--alc:#b4534b;--dot:#7a9a5c;--xb:rgba(190,60,50,.12);--xc:#b8453c;--xi:#4f8a5b}
+html{--bg:#f5f5f7;--tx:#1d1d1f;--mu:#86868b;--ct:var(--tx);--tm:var(--mu);--card:#fff;--cb:#e3e3e6;--ic:#f0f0f2;--sc:#eef4f0;--scb:#d3e3d8;--sci:#dbe9df;--acc:#3f7a52;--dn:#3f7a52;--on:#5f8f6f;--onb:#8fc09e;--ok:#3f7a52;--li:#fbe7a6;--lic:#9a7412;--lit:#9a7412;--wb:#fbf3df;--wc:#7a5a12;--al:#fff;--alc:#b4534b;--dot:#7a9a5c;--xb:rgba(190,60,50,.12);--xc:#b8453c;--xi:#4f8a5b}
 html.dk{--bg:#000;--tx:#f5f5f7;--mu:#98989d;--card:#121212;--cb:#2e2e2e;--ic:#1e1e1e;--sc:#121a15;--scb:#2a3a2f;--sci:#1f3326;--acc:#8fc09e;--dn:#8fc09e;--ok:#a9c98a;--li:#4a3d14;--lic:#f2d27a;--lit:#f2d27a;--wb:#2a2216;--wc:#ecd08a;--al:#121212;--alc:#e58c84}
 html.xm{--bg:#fff;--tx:#111;--mu:#707070;--cb:#e6e6e6;--ic:#efefef;--sc:#fff;--scb:#f0cdd2;--sci:#ffe6e9;--acc:#c8102e;--dn:#c98f10;--on:#c8102e;--onb:#c8102e;--ok:#707070;--li:#d9a21b;--lic:#fff;--lit:#8a6208;--wb:#fdf4dc;--wc:#7a5a08;--al:#c8102e;--alc:#fff;--dot:#c8102e;--xb:#c8102e;--xc:#fff;--xi:#ffd873}
 html.xm.dk{--bg:#000;--tx:#fff;--mu:#9a9a9a;--card:#0e0e0e;--cb:#2a2a2a;--ic:#1e1e1e;--sc:#0e0e0e;--scb:#4a121c;--sci:#3a0a12;--acc:#ff5f70;--dn:#e0ab2c;--on:#a80d26;--onb:#d8283f;--ok:#9a9a9a;--li:#d9a21b;--lic:#fff;--lit:#e8bd55;--wb:#2e240c;--wc:#eec565;--al:#a80d26;--alc:#fff;--dot:#ff5f70;--xb:#a80d26}
+/* Natale "Verde bosco" come l'iPhone, fino al 26/12/2026 alle 23:59 (html.vb): solo colori e disegni fermi, le misure non cambiano */
+html.vb{--bg:#133f29;--tx:#fbf3df;--tm:#cfdccf;--ct:#111;--mu:#6b6b66;--card:#fefaf0;--cb:#e0b448;--ic:#f1dfe1;--sc:#fefaf0;--scb:#e0b448;--acc:#2c634a;--dn:#c48f1c;--on:#c6102b;--onb:#e2b636;--ok:#2c634a;--lit:#8a6208;--wb:#fbeac0;--wc:#6b4d05;--al:#c6102b;--dot:#f5c044;--xb:#1a553a;--xc:#fbf3df;--xi:#f5c96a}
+html.vb.dk{--dot:#f5c044;--bg:#06180f;--ct:#fbf3df;--tm:#a9bdb0;--mu:#a5b3a9;--card:#13291e;--cb:#8c7236;--ic:#5c2a31;--sc:#13291e;--scb:#8c7236;--acc:#8ecaa8;--dn:#e6b84e;--on:#8f1022;--onb:#b99443;--ok:#8ecaa8;--lit:#f0c860;--wb:#33290d;--wc:#f0cd78;--al:#8f1022;--xb:#113925}
+#nx{display:none;position:absolute;top:0;left:0;right:0;pointer-events:none}.vb #nx{display:block}
+#nx svg{position:absolute;overflow:visible}#nx .ramo{top:0;left:0;width:100%;height:auto}#nx .sl{top:80px;right:14px;width:104px;height:29px;color:#e0b040;fill:currentColor;stroke:none}
+.vb .pnl{position:relative}.vb .clk b,.vb .en b{color:#f6cd6d}.vb .xmc{box-shadow:inset 0 0 0 1px #cda23f}
+.vb .sa .i,.vb .li i{position:relative;color:#fff}
+.vb .sa .i::before,.vb .li i::before{content:"";position:absolute;left:50%;top:-4px;width:12px;height:5px;margin-left:-6px;border-radius:2px 2px 0 0;background:#d9a432}
+.vb .sa .i{background:radial-gradient(circle at 34% 28%,#f0566a,#cb1530 48%,#840a1a)}.vb .sa:nth-child(2) .i,.vb .sa:nth-child(3) .i{background:radial-gradient(circle at 34% 28%,#4fb07c,#226d48 48%,#114530)}
+.vb .li i{background:radial-gradient(circle at 34% 28%,#fbf4f5,#f1dade 60%,#dfbfc5);color:#a02236}.vb.dk .li i{background:radial-gradient(circle at 34% 28%,#855058,#5c2a31 60%,#401b21);color:#f2bcc4}
+.vb .li.on i,.vb.dk .li.on i{background:radial-gradient(circle at 34% 28%,#fdeaa6,#e6b233 48%,#b07a1c);color:#4c2e10}.vb .sa.on small,.vb .sa.on .dn{color:#ffe3a0}
 html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--tx)}
 body{font-family:-apple-system,BlinkMacSystemFont,Inter,Roboto,"Helvetica Neue",Arial,sans-serif}
-button{font-family:inherit;color:inherit;border:0;text-align:left;cursor:pointer}
+button{font-family:inherit;color:var(--ct);border:0;text-align:left;cursor:pointer}
 button:active{transform:scale(.97)}
 svg{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .pnl{height:100vh;padding:14px;display:flex;flex-direction:column;gap:10px}
 #top{display:flex;justify-content:space-between;align-items:flex-start}
 .clk b{font-size:clamp(34px,11vw,52px);font-weight:700;letter-spacing:-1.5px;line-height:1;display:block}
-.clk small,.en small{display:block;font-size:13px;color:var(--mu);margin-top:4px}
+.clk small,.en small{display:block;font-size:13px;color:var(--tm);margin-top:4px}
 .en{text-align:right}.en b{font-size:20px;font-weight:650;display:flex;align-items:center;gap:6px;justify-content:flex-end}
 .en i{width:8px;height:8px;border-radius:50%;background:var(--dot)}
 .xmc{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:4px 11px 4px 8px;border-radius:20px;font-size:13px;font-weight:600;background:var(--xb);color:var(--xc)}
@@ -45,7 +56,7 @@ svg{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-wi
 .kb.al{background:var(--al)}.kb.al i,.kb.al small{color:var(--alc)}.xm .kb.al b{color:#fff}
 #wa{background:var(--wb);color:var(--wc);border-radius:16px;padding:10px 12px;font-size:13px;font-weight:550;display:none;gap:8px;align-items:center;width:100%}#wa svg{width:18px;height:18px}
 #sh{position:fixed;top:0;right:0;bottom:0;left:0;background:var(--bg);z-index:5;display:none;flex-direction:column;justify-content:center;gap:16px;padding:28px 22px;overflow:auto}
-#sh h3{font-size:34px;line-height:1.1;text-align:center}#sh p{font-size:20px;line-height:1.3;color:var(--mu);text-align:center;margin-bottom:4px}
+#sh h3{font-size:34px;line-height:1.1;text-align:center}#sh p{font-size:20px;line-height:1.3;color:var(--tm);text-align:center;margin-bottom:4px}
 #sh button{flex:none;width:100%;min-height:92px;padding:14px 24px;border-radius:24px;background:var(--card);border:1px solid var(--cb);font-size:28px;font-weight:600;text-align:center}
 #sh button small{display:block;font-size:17px;font-weight:500;color:var(--mu)}
 #sh .si,#sh .cur{background:var(--on);border-color:var(--onb);color:#fff}#sh .cur small{color:#fff}
@@ -54,11 +65,11 @@ svg{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-wi
 </style>
 </head>
 <body>
-<div class="pnl"><div id="top"></div><div id="sc"></div><div id="li"></div><div id="kb"></div><button id="wa" data-a="warn"></button></div><div id="sh"></div><div id="msg"></div>
+<div class="pnl"><div id="nx"></div><div id="top"></div><div id="sc"></div><div id="li"></div><div id="kb"></div><button id="wa" data-a="warn"></button></div><div id="sh"></div><div id="msg"></div>
 <script>
 (function(){
 'use strict';
-var PV=3, O=location.origin, TZ='Europe/Rome';
+var PV=4, O=location.origin, TZ='Europe/Rome';
 /* id, nome, copia locale da usare quando Netatmo non risponde (come eff() in app.js) */
 var LI=[['light.piantana_flos','Piantana Flos','light.dimmer_switch_28_lightbulb'],['switch.flos_mobile_sala','Flos mobile','light.switch_25_lightbulb'],['switch.led_ingresso','Led ingresso','light.switch_22_lightbulb'],['switch.led_piano','Led piano','light.switch_17_lightbulb']];
 var SC=[['scene.esco_giorno','1797053449765','Esco','di giorno','out','sun'],['scene.entro_giorno','1797054188395','Entro','di giorno','inn','sun'],['scene.esco_sera','1797111324631','Esco','di sera','out','moon'],['scene.entro_sera','1797111504130','Entro','di sera','inn','moon']];
@@ -80,6 +91,19 @@ function msg(t){var m=$('msg'); m.textContent=t; m.style.display='block'; clearT
 function rome(o){o.timeZone=TZ; return new Date().toLocaleString('it-IT',o)}
 function ymd(){var p=new Date().toLocaleDateString('en-CA',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit'}).split(/\D/); return p[0].length===4?p:[p[2],p[0],p[1]]}
 function xmas(){var p=ymd(), m=+p[1], g=+p[2]; if(m===1&&g<7) return 'Buon anno!'; if(m!==12) return ''; return g===25?'Buon Natale!':g>25?'Buone feste':g===24?'Domani è Natale':'Mancano '+(25-g)+' giorni a Natale'}
+
+/* Verde bosco: ramo d'abete, palline e slitta, disegnati una volta sola e senza animazioni (il pannello si affatica). Dopo la data torna il rosso e oro, senza ricaricare */
+var BOSCO=Date.UTC(2026,11,26,23); /* 26/12 ore 24 italiane */
+function bosco(){return Date.now()<BOSCO}
+function ramo(){var sd=7, p=['','',''], G=['#154230','#246040','#3c8059'], C={r:['#f04d63','#ba1226','#76091a'],o:['#fde5a5','#deab2b','#945f1a'],w:['#fff','#f7f0de','#d6c099']}, x, k;
+  function rnd(){return (sd=(sd*16807)%2147483647)/2147483647}
+  function y(x){var d=(x-208)/42; return 1+15*Math.exp(-d*d)} /* scende solo nello spazio libero tra ora e consumi */
+  for(x=-4;x<366;x+=1.8) for(k=0;k<3;k++){var a=(rnd()-.5)*2.6+(k?1.57:-1.57), l=8*(.55+rnd()*.6); p[Math.floor(rnd()*3)]+='M'+x.toFixed(1)+' '+y(x).toFixed(1)+'l'+(Math.cos(a)*l).toFixed(1)+' '+(Math.sin(a)*l).toFixed(1)}
+  return '<svg class="ramo" viewBox="0 0 360 60"><defs>'+Object.keys(C).map(function(k){return '<radialGradient id="g'+k+'" cx=".34" cy=".28" r=".85"><stop offset="0" stop-color="'+C[k][0]+'"/><stop offset=".45" stop-color="'+C[k][1]+'"/><stop offset="1" stop-color="'+C[k][2]+'"/></radialGradient>'}).join('')+'</defs>'+
+    p.map(function(d,i){return '<path d="'+d+'" stroke="'+G[i]+'" stroke-width="1.3"/>'}).join('')+
+    [[16,5,4.5,'o'],[52,5,3.5,'r'],[92,5,3.5,'w'],[128,6,4,'o'],[160,24,5,'r'],[184,38,6,'o'],[208,24,4.5,'w'],[230,40,6.5,'r'],[250,22,4.5,'o'],[286,6,3.5,'w'],[318,5,4,'r'],[348,5,4,'o']].map(function(b){var x=b[0], Y=b[1], r=b[2];
+      return (Y>10?'<path d="M'+x+' '+y(x).toFixed(1)+'V'+(Y-r)+'" stroke="#d9a432" stroke-width="1"/>':'')+'<rect x="'+(x-r*.25)+'" y="'+(Y-r*1.25)+'" width="'+r*.5+'" height="'+r*.4+'" fill="#d9a432" stroke="none"/><circle cx="'+x+'" cy="'+Y+'" r="'+r+'" fill="url(#g'+b[3]+')" stroke="none"/>'}).join('')+'</svg>'}
+var SLITTA='<svg class="sl" viewBox="0 0 250 70" fill="currentColor"><path d="M66 30C90 32 110 36 128 38M128 38C150 36 170 36 196 34" fill="none" stroke="currentColor" stroke-width="1" opacity=".7"/><g transform="translate(0 12)"><path d="M10 38h42c8 0 12-6 13-14l1-6h-5l-2 6c-1 4-3 6-7 6h-6l3-12H19l-6 14z"/><path d="M3 46h58c6 0 9-3 10-8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M16 38v8M44 38v8" stroke="currentColor" stroke-width="2"/><path d="M14 18c-2-8 2-14 9-14 5 0 7 5 6 14z" fill="#8a5a35"/><circle cx="38" cy="14" r="7" fill="#c0392b"/><circle cx="38" cy="4" r="4.2" fill="#f1d3b5"/><path d="M34 6c1 5 7 5 8 0" fill="#fff"/><path d="M33.5 2.5c1-5 7-6 10-2l3 3" fill="#c0392b"/><circle cx="47" cy="4" r="1.8" fill="#fff"/></g><g transform="translate(95 10)"><ellipse cx="25" cy="30" rx="17" ry="8"/><path d="M34 25L41 9l6 2-3 17z"/><ellipse cx="49" cy="11" rx="7" ry="4.2" transform="rotate(12 49 11)"/><path d="M42 8l-4-3 2 5z"/><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M45 7L42-1M43.6 3L38.5 1.5M42-1l-3-4M42-1l2.5-4"/><path d="M48 7l2-8M49 3l4.5-1.5M50-1l-1-4.5M50-1l3.5-3"/></g><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M37 33l8 5 4-2"/><path d="M34 35l5 9"/><path d="M13 34l-8 5-3-2"/><path d="M16 36l-6 9"/><path d="M9 26l-5-3"/></g><circle cx="56" cy="13" r="1.6"/></g><g transform="translate(165 6)"><ellipse cx="25" cy="30" rx="17" ry="8"/><path d="M34 25L41 9l6 2-3 17z"/><ellipse cx="49" cy="11" rx="7" ry="4.2" transform="rotate(12 49 11)"/><path d="M42 8l-4-3 2 5z"/><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M45 7L42-1M43.6 3L38.5 1.5M42-1l-3-4M42-1l2.5-4"/><path d="M48 7l2-8M49 3l4.5-1.5M50-1l-1-4.5M50-1l3.5-3"/></g><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M37 33l8 5 4-2"/><path d="M34 35l5 9"/><path d="M13 34l-8 5-3-2"/><path d="M16 36l-6 9"/><path d="M9 26l-5-3"/></g><circle cx="56" cy="13" r="2.6" fill="#e0453a" style="filter:drop-shadow(0 0 3px #ff5a4a)"/></g></svg>';
 
 /* diario locale: distingue pagina ripartita (riavvio o pagina riaperta) da semplice caduta di rete */
 function diary(k){var d=load('nido_pn_log')||{}, g=ymd().join('-'); if(d.g!==g) d={g:g,avvii:0,rete:0,prima:d.g?{g:d.g,avvii:d.avvii,rete:d.rete}:null}; if(k) d[k]++; store('nido_pn_log',d); return d}
@@ -157,8 +181,8 @@ function warns(){var W=[], n=lit().length;
 /* ogni pezzo si ridisegna solo se cambia davvero: niente sfarfallio e poco lavoro per il pannello */
 function put(i,h){if(last[i]===h) return; last[i]=h; $(i).innerHTML=h}
 function draw(){
-  var x=xmas(), cl=(x?'xm':'')+(s(SUN)==='below_horizon'?' dk':''), R=document.documentElement; if(!ST[SUN]&&last.cl===undefined){var hh=+rome({hour:'2-digit',hour12:false})%24; cl=(x?'xm':'')+(hh<7||hh>=17?' dk':'')} else if(!ST[SUN]) cl=last.cl;
-  if(last.cl!==cl){last.cl=cl; R.className=cl}
+  var x=xmas(), X=x?(bosco()?'xm vb':'xm'):'', cl=X+(s(SUN)==='below_horizon'?' dk':''), R=document.documentElement; if(!ST[SUN]&&last.cl===undefined){var hh=+rome({hour:'2-digit',hour12:false})%24; cl=X+(hh<7||hh>=17?' dk':'')} else if(!ST[SUN]) cl=last.cl;
+  if(last.cl!==cl){last.cl=cl; R.className=cl; put('nx',bosco()?ramo()+SLITTA:'')}
   put('top','<div class="clk"><b>'+rome({hour:'2-digit',minute:'2-digit',hour12:false})+'</b><small>'+rome({weekday:'long',day:'numeric',month:'long'})+'</small>'+(x?'<span class="xmc">'+ic('tree')+'<span>'+x+'</span></span>':'')+'</div><div class="en"><b><i></i>'+watts()+'</b><small>'+(!up&&ST[SUN]?'mi ricollego…':kwh!=null?'oggi '+(kwh*PRICE).toFixed(2).replace('.',',')+' €':'')+'</small></div>');
   put('sc',SC.map(function(c){var a=active(c[0]); return '<button class="sa'+(a?' on':'')+'" data-a="scene" data-id="'+c[0]+'"><span class="i">'+ic(c[4])+'</span><span class="dn">'+ic(c[5])+'</span><span><b>'+c[2]+'</b><small>'+c[3]+(a?' · attiva':'')+'</small></span></button>'}).join(''));
   put('li',LI.map(function(l){var e=bad(l[0])&&!bad(l[2])?l[2]:l[0], b=bad(e), on=s(e)==='on', br=on&&ST[e].a.brightness; return '<button class="li'+(on?' on':'')+(b?' na':'')+'" data-a="luce" data-id="'+e+'"><i>'+ic('bulb')+'</i><b>'+l[1]+'</b><small>'+(b?'non disp.':on?(br?Math.round(br/2.55)+'%':'Accesa'):'Spenta')+'</small></button>'}).join(''));
