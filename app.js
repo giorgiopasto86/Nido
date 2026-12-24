@@ -997,6 +997,11 @@ function asv(x){var s=S.states[x]; return okS(s)?s.state:null}
 /*v377 mappa nuova di Ambrogio (24/12): il nome dell'immagine in HA cambia quando si rifà la mappa, quindi si prende quella attiva; le stanze che non sono nella mappa non si mostrano*/
 var AMIMG=/^image\..*ambrogio/, AMRX={soggiorno:/soggiorno|^sala$/i,cucina:/cucina|pranzo/i,corridoio:/corridoio/i,bagno_giorno:/bagno giorno|^bagno$/i,studio:/studio/i,camera_vittoria:/vittoria/i,camera_grande:/camera (matrimoniale|scelby|grande)/i,bagno:/bagno (scelby|matrimoniale)/i,terrazza:/terrazza/i,stanza:/veranda/i};
 function ambMapS(){var b=null; [S.states,ALLST||{}].forEach(function(o){if(b) return; Object.keys(o).forEach(function(id){var x=o[id]; if(AMIMG.test(id)&&okS(x)&&x.attributes&&x.attributes.entity_picture&&(!b||x.state>b.state)) b=x})}); return b}
+/*v378 l'indirizzo della mappa in HA resta uguale anche quando l'immagine cambia, quindi il browser teneva la vecchia: si aggiunge l'ora della mappa, e la nuova si mostra solo quando è già scaricata (niente lampeggi)*/
+var AMG={src:null,want:null,img:null,t:0};
+function ambMapSrc(){var m=ambMapS(); if(!m) return null; var u=ORIGIN+m.attributes.entity_picture; u+=(u.indexOf('?')<0?'?':'&')+'t='+encodeURIComponent(m.state);
+  if(u!==AMG.src&&(u!==AMG.want||Date.now()-AMG.t>20000)){AMG.want=u; AMG.t=Date.now(); var i=new Image(); i.onload=function(){if(AMG.want!==u) return; AMG.src=u; AMG.img=i; schedule()}; i.onerror=function(){if(AMG.want===u) AMG.t=0}; i.src=u}
+  return AMG.src||u}
 function ambRooms(){var c=S.states[AP+'current_room'], op=c&&c.attributes&&c.attributes.options; return AROOMS.filter(function(r){return S.states['input_boolean.ambrogio_'+r[0]]&&(!op||!op.length||op.some(function(n){return AMRX[r[0]].test(n)}))})}
 function vAmb(){
   var v=S.states[AV]; if(!v) return pageHead('Ambrogio','Robot non trovato');
@@ -1017,7 +1022,7 @@ function vAmb(){
   h+=selRow('Acqua mocio','select.ambrogio_intensita_del_mocio',{low:'Poca',medium:'Media',high:'Tanta'})+selRow('Lavaggio','select.ambrogio_modalita_mocio',{fast:'Veloce',standard:'Standard',deep_plus:'Profondo'});
   var dnd=S.states['switch.ambrogio_non_disturbare']; if(dnd) h+='<div class="field">Non disturbare (22–8)<input type="checkbox" class="sw" data-in="amb-dnd"'+(dnd.state==='on'?' checked':'')+'></div>';
   h+='</div>';
-  var mp=ambMapS(); if(mp&&mp.attributes.entity_picture) h+='<h2>Mappa</h2><div class="card ambmap"><img src="'+ORIGIN+mp.attributes.entity_picture+'" alt="Mappa"></div>';
+  var mp=ambMapSrc(); if(mp) h+='<h2>Mappa</h2><div class="card ambmap"><img src="'+esc(mp)+'" alt="Mappa"></div>';
   function hrs(id,l,max){var x=asv(id); if(x==null) return ''; var n=Math.round(Number(x)); var p=Math.max(3,Math.min(100,Math.round(n/max*100))); return '<div class="erow"><span class="eic">'+svg('settings')+'</span><span class="enm">'+l+'</span><b>'+n+' h</b><span class="eb '+(p<15?'o':'g')+'"><i style="width:'+p+'%"></i></span></div>'}
   h+='<h2>Manutenzione</h2><div class="ecard">'+hrs(AP+'tempo_residuo_della_spazzola_principale','Spazzola principale',300)+hrs(AP+'tempo_residuo_della_spazzola_laterale','Spazzola laterale',200)+hrs(AP+'tempo_di_filtraggio_rimanente','Filtro',150)+hrs(AP+'tempo_residuo_del_sensore','Pulizia sensori',30)+'</div>';
   h+='<div class="sub" style="margin-top:8px">'+(asv(AP+'total_cleaning_count')||'—')+' pulizie in totale · '+(asv(AP+'area_di_pulizia_totale')?Math.round(asv(AP+'area_di_pulizia_totale'))+' m² puliti':'')+'</div>';
@@ -2916,7 +2921,7 @@ function vDay(){if(!ALLST){try{ALLT=0; loadAll()}catch(e){}} gdLoad(); var n=new
   var md={vac_and_mop:'aspira e lava',vacuum:'solo aspira',mop:'solo lava'}[gdV('select.ambrogio_cleaning_mode')]||'', mq=gdN(AP+'area_di_pulizia'), mi=gdN(AP+'tempo_di_pulizie'), err=((GD.hist&&GD.hist['vacuum.ambrogio'])||[]).filter(function(x,i,a){return x.s==='error'&&(i===0||a[i-1].s!=='error')}).map(function(x){return gdHm(x.t)});
   var dur=mi!=null?(mi>=60?Math.floor(mi/60)+' h '+Math.round(mi%60)+' min':Math.round(mi)+' min'):'';
   var amb='<div class="gdc gd-amb"><div class="gdh">'+svg('vacuum')+'Ambrogio</div>';
-  var mp=ambMapS(); if(mp&&mp.attributes.entity_picture) amb+='<div class="gdmap"><img src="'+ORIGIN+mp.attributes.entity_picture+'" alt="Mappa"></div>';
+  var mp=ambMapSrc(); if(mp) amb+='<div class="gdmap"><img src="'+esc(mp)+'" alt="Mappa"></div>';
   amb+=(vs==='cleaning'?'<b class="gdt">Sta pulendo adesso</b><small class="gds">'+(mq!=null?fmt(mq)+' m² finora':'')+'</small>':oggi?'<b class="gdt">Ha pulito '+(mq!=null?fmt(mq)+' m²':'')+(md?' · '+md:'')+'</b><small class="gds">'+(isNaN(ini)?'':gdHm(ini)+' – ')+gdHm(fin)+(dur?' · '+dur:'')+(err.length?' · si è bloccato '+(err.length===1?'1 volta ('+err[0]+')':err.length+' volte ('+err.join(', ')+')'):'')+'</small>':'<b class="gdt">Oggi non ha pulito</b><small class="gds">'+(isNaN(fin)?'':'Ultima pulizia '+gdDay(fin).replace(/^dal /,'il '))+'</small>');
   var bt=gdN(AP+'batteria'), tc=gdN(AP+'total_cleaning_count');
   amb+='<div class="gdkv"><div><b>'+(bt!=null?Math.round(bt)+'%':'—')+'</b><span>batteria'+(vs==='docked'?', in base':'')+'</span></div><div><b>'+(tc!=null?Math.round(tc):'—')+'</b><span>pulizie in tutto</span></div></div><div class="gdh sm">Manutenzione</div>';
