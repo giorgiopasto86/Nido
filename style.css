@@ -2598,3 +2598,12 @@ html.nx26.nx26.nx26.nx26.nx26{
 }
 @keyframes nxb{to{opacity:.25}}
 @media(prefers-reduced-motion:reduce){.nxb{animation:none!important}}
+
+/*BATTERIA IPAD A MURO v375: accanto all'ora, fuori dal flusso così la card non cambia misura (colori in hsl: i temi non li ricolorano)*/
+.bx .ctime{position:relative;align-self:flex-start}
+.ctime .mbat{position:absolute;left:100%;top:50%;transform:translateY(-50%);margin-left:9px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;font-weight:600;letter-spacing:0;line-height:1;white-space:nowrap}
+.ctime .mbat svg{width:27px;height:14px;display:block;stroke:none}
+.ctime .mbf{fill:currentColor}
+.ctime .mbat.chg .mbf{fill:hsl(135 58% 45%)}
+.ctime .mbat.low .mbf{fill:hsl(4 85% 55%)}
+.ctime .mbz{fill:currentColor;stroke:none}

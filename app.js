@@ -45,6 +45,16 @@ function muroSchermo(){
   }catch(e){}
 }
 muroSchermo();
+/*v375: batteria dell'iPad a muro accanto all'ora. L'iPad a muro è quello con la Modalità Chiosco accesa nell'app di Home Assistant:
+  se si scambiano gli iPad segue da sola. Solo con ?muro=1, sugli altri dispositivi non compare*/
+var MURO=/[?&]muro=1/.test(location.search);
+function muroIds(){return MURO?Object.keys(S.reg||{}).filter(function(id){return /^(binary_sensor\.ipad\w*_kiosk_mode|sensor\.ipad\w*_battery_(level|state))$/.test(id)}):[]}
+function muroBat(){
+  if(!MURO) return '';
+  var k=Object.keys(S.states).filter(function(id){return /^binary_sensor\.ipad\w*_kiosk_mode$/.test(id)&&S.states[id].state==='on'})[0]; if(!k) return '';
+  var n=k.slice(14,-11), l=S.states['sensor.'+n+'_battery_level'], c=S.states['sensor.'+n+'_battery_state'], v=l?parseFloat(l.state):NaN; if(isNaN(v)) return '';
+  var on=!!c&&c.state==='Charging'; v=Math.max(0,Math.min(100,Math.round(v)));
+  return '<span class="mbat'+(on?' chg':v<=20?' low':'')+'" role="img" aria-label="Batteria iPad '+v+'%'+(on?', in carica':'')+'"><svg viewBox="0 0 27 14"><rect x=".6" y="1.1" width="22.8" height="11.8" rx="3.4" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".5"/><path d="M25 5v4c.9-.3 1.5-1.1 1.5-2S25.9 5.3 25 5z" fill="currentColor" opacity=".5"/><rect class="mbf" x="2.3" y="2.8" width="'+(19.4*v/100).toFixed(1)+'" height="8.4" rx="2"/>'+(on?'<path class="mbz" d="M13.2.8 7.6 7.9h3.900l-.9 5.300 5.800-7.300h-3.900z"/>':'')+'</svg>'+v+'%</span>'}
 function muroAuth(){
   if(window.parent===window||!/[?&]muro=1/.test(location.search)) return null;
   try{var ha=window.parent.document.querySelector('home-assistant'); return (ha&&ha.hass&&ha.hass.auth)||null}catch(e){return null}
@@ -126,7 +136,7 @@ function onReady(){
 function subscribeEntities(){
   var go=function(){
     S.states={};
-    subscribe({type:'subscribe_entities',entity_ids:M.ids.concat(DYS_IDS,[POWER_ID,BST_S,BST_T],PRES.map(function(p){return p[0]}),[BELL_CAM,BELL_EV,BELL_MOT,BELL_IMG,'sun.sun'],netIds(),[NETGB_ID],Object.keys(S.reg||{}).filter(function(id){return /^update\./.test(id)||/^climate\.tze200/.test(id)}),AMB_M.map(function(x){return x[0]}),['clima_sala_clima_sala','clima_cucina_clima_cucina','clima_camera_clima_camera'].reduce(function(r,b){return r.concat(['switch.'+b+'_temporizzatore','sensor.'+b+'_ora_di_fine_del_temporizzatore'])},['number.cdz_studio_sleep_timer','sensor.cdz_studio_sleep_timer','number.cdz_vittoria_sleep_timer','sensor.cdz_vittoria_sleep_timer']) /*v316 timer clima*/,['climate.cdz_studio','climate.cdz_vittoria','climate.clima_sala_clima_sala','climate.clima_cucina_clima_cucina','climate.clima_camera_clima_camera'] /*v305 clima LG senza stanza: stato in tempo reale*/,Object.keys(KTD).map(function(k){return KTD[k]}),KIDPW,APIDS,WSIDS,PRN_IDS /*v317 stampante*/,AIDS,PIDS,M.ringIds,M.autos,M.persons,M.pwAll,Object.keys(DOORC).map(function(k){return DOORC[k]}),M.weather,M.local,M.cams,[].concat.apply([],Object.keys(M.temps).map(function(k){return M.temps[k]})))},applyCompressed).then(function(id){entSub=id});
+    subscribe({type:'subscribe_entities',entity_ids:M.ids.concat(muroIds(),DYS_IDS,[POWER_ID,BST_S,BST_T],PRES.map(function(p){return p[0]}),[BELL_CAM,BELL_EV,BELL_MOT,BELL_IMG,'sun.sun'],netIds(),[NETGB_ID],Object.keys(S.reg||{}).filter(function(id){return /^update\./.test(id)||/^climate\.tze200/.test(id)}),AMB_M.map(function(x){return x[0]}),['clima_sala_clima_sala','clima_cucina_clima_cucina','clima_camera_clima_camera'].reduce(function(r,b){return r.concat(['switch.'+b+'_temporizzatore','sensor.'+b+'_ora_di_fine_del_temporizzatore'])},['number.cdz_studio_sleep_timer','sensor.cdz_studio_sleep_timer','number.cdz_vittoria_sleep_timer','sensor.cdz_vittoria_sleep_timer']) /*v316 timer clima*/,['climate.cdz_studio','climate.cdz_vittoria','climate.clima_sala_clima_sala','climate.clima_cucina_clima_cucina','climate.clima_camera_clima_camera'] /*v305 clima LG senza stanza: stato in tempo reale*/,Object.keys(KTD).map(function(k){return KTD[k]}),KIDPW,APIDS,WSIDS,PRN_IDS /*v317 stampante*/,AIDS,PIDS,M.ringIds,M.autos,M.persons,M.pwAll,Object.keys(DOORC).map(function(k){return DOORC[k]}),M.weather,M.local,M.cams,[].concat.apply([],Object.keys(M.temps).map(function(k){return M.temps[k]})))},applyCompressed).then(function(id){entSub=id});
   };
   if(entSub){var old=entSub; entSub=null; delete subs[old]; send({type:'unsubscribe_events',subscription:old}).catch(function(){}).then(go)} else go();
 }
@@ -1900,7 +1910,7 @@ function loadFcD(){var w='weather.forecast_casa'; send({type:'call_service',doma
 function clockBlock(tin,tout){var n=new Date(), w=null; for(var k=0;k<M.weather.length;k++){var x=S.states[M.weather[k]]; if(okS(x)&&x.attributes.temperature!=null){w=x;break}}
   var tm=FCD&&FCD.filter(function(f){var d=new Date(f.datetime); return d.getDate()!==n.getDate()})[0], td=FCD&&FCD.filter(function(f){return new Date(f.datetime).getDate()===n.getDate()})[0];
   var wx=function(c){return esc((WX[c]||[c])[0])};
-  return '<div class="clk"><div><b class="ctime">'+n.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})+'</b><span class="bs">'+n.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'})+'</span></div><div class="cwx">'+'<div><i class="cti">'+svg('home')+'</i><span><small>Dentro</small>'+(tin!=null?fmt(tin)+'°':'—')+'</span></div><div><i class="cti">'+svg('climate')+'</i><span><small>Fuori</small>'+(tout!=null?fmt(tout)+'°':'—')+'</span></div>'+
+  return '<div class="clk"><div><b class="ctime">'+n.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})+muroBat()+'</b><span class="bs">'+n.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'})+'</span></div><div class="cwx">'+'<div><i class="cti">'+svg('home')+'</i><span><small>Dentro</small>'+(tin!=null?fmt(tin)+'°':'—')+'</span></div><div><i class="cti">'+svg('climate')+'</i><span><small>Fuori</small>'+(tout!=null?fmt(tout)+'°':'—')+'</span></div>'+
     (w?'<div><i>'+svg(wxIcon(w.state))+'</i><span><small>Oggi</small>'+(td?Math.round(td.templow)+'° / '+Math.round(td.temperature)+'°':fmt(w.attributes.temperature)+'°')+'<em>'+wx(w.state)+'</em></span></div>':'')+
     (tm?'<div><i>'+svg(wxIcon(tm.condition))+'</i><span><small>Domani</small>'+Math.round(tm.templow)+'° / '+Math.round(tm.temperature)+'°<em>'+wx(tm.condition)+(tm.precipitation_probability>30?' · '+tm.precipitation_probability+'% pioggia':'')+'</em></span></div>':'')+'</div></div>'}
 function doorsBlock(){var op=[]; try{ringList().forEach(function(x){if(x.type==='c'&&x.main&&S.states[x.main]&&S.states[x.main].state==='on') op.push(x.name)})}catch(e){}
