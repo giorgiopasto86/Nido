@@ -2520,3 +2520,8 @@ html[data-mode=dark] .b-ort .ortp .bmid{color:#8fc19f}html[data-mode=dark] .b-or
 .bx.bsplit.b2{container-type:inline-size;container-name:due}
 @container due (max-width:300px){.bx.bsplit.b2>.b-dwh,.bx.bsplit.b2>.b-remh{flex:1 1 0;padding-left:9px;padding-right:8px}.bx.b2 .bl{font-size:9px;letter-spacing:0}.bx.b2 .bmid{font-size:14px!important}}
 @media(orientation:portrait){.bx.b2 .rem{contain:size;flex:1 1 auto;margin-top:6px;font-size:12.5px;min-height:calc(var(--n)*1lh + (var(--n) - 1)*4px)}} /*verticale: stessa altezza di prima, chi non entra non si vede*/
+/*v371: barra in basso iPhone più bassa, meno vuoto sotto le scritte (la barretta di iOS resta libera)*/
+@media(max-width:699px){
+  .nav{padding-bottom:max(4px,calc(env(safe-area-inset-bottom) - 14px))}
+  #app{padding-bottom:calc(max(4px,env(safe-area-inset-bottom) - 14px) + 74px)}
+}
