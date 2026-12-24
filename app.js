@@ -1846,7 +1846,14 @@ document.addEventListener('click',function(e){var el=e.target.closest('[data-act
 var NETGB_ID='sensor.study_room_deco_mobile_data_usage', NETGB={};
 /*v337 SALTI FINTI del contatore Deco (KiB), da togliere ovunque: 20/12 22:38 ricollegamento 5G = +36 GB in 5 min (MyTIM confermava 33,8 GB usati). Nuovo salto = aggiungere qui [epoch ms, KiB] (l'automazione HA nido_salto_contatore_sim avvisa e corregge il Giga del mese).*/
 var NETFIX=[[Date.parse('2026-12-20T21:38:30Z'),35104586],[Date.parse('2026-12-23T14:03:42Z'),12506000] /*v366: 23/12 15:03 internet giù 34 s → contatore +12,8 GB in 5 min con traffico di pochi kB/s (salto finto)*/];
-function netFix(a,b){return NETFIX.reduce(function(s,f){return s+(f[0]>=a&&f[0]<(b==null?Infinity:b)?f[1]:0)},0)}
+/*v379 SALTI FINTI AUTOMATICI (24/12: +65 GB in 5 min alle 15:05 dopo una caduta di internet): Nido legge le statistiche a 5 minuti del contatore e scarta da solo ogni scatto oltre NETJ_MIN in 5 minuti (il massimo vero visto è ~2,4 GB/5 min, uno speed test ~1-1,5 GB). I salti trovati restano salvati (localStorage nido_netjumps) perché HA tiene i dati a 5 minuti solo ~10 giorni. NETFIX resta per quelli scritti a mano.*/
+var NETJ_MIN=10e9/1024, NETJ={l:null,t:0}; try{NETJ.l=JSON.parse(localStorage.getItem('nido_netjumps')||'null')}catch(_){} if(!Array.isArray(NETJ.l)) NETJ.l=[];
+function netJumps(){return NETFIX.concat(NETJ.l.filter(function(j){return !NETFIX.some(function(f){return Math.abs(f[0]-j[0])<9e5})}))}
+function loadNetJ(){if(Date.now()-NETJ.t<18e5) return; NETJ.t=Date.now(); var st=Math.max(ALP.day,Date.now()-9*864e5);
+  send({type:'recorder/statistics_during_period',start_time:new Date(st).toISOString(),period:'5minute',statistic_ids:[NETGB_ID],types:['change']}).then(function(r){var a=(r&&r[NETGB_ID])||[], add=0;
+    a.forEach(function(p){var c=p.change||0; if(c<NETJ_MIN) return; var t=typeof p.start==='number'?p.start:Date.parse(p.start); if(NETJ.l.some(function(j){return Math.abs(j[0]-t)<3e5})) return; NETJ.l.push([t,Math.round(c-60000)]); add++}); /*60000 KiB ≈ traffico normale di 5 minuti*/
+    if(add){try{localStorage.setItem('nido_netjumps',JSON.stringify(NETJ.l.slice(-60)))}catch(_){} GBD.t=0; loadNetGB()}}).catch(function(){NETJ.t=Date.now()-15e5})}
+function netFix(a,b){return netJumps().reduce(function(s,f){return s+(f[0]>=a&&f[0]<(b==null?Infinity:b)?f[1]:0)},0)}
 function gbTxt(kib){var g=kib*1024/1e9; /*v334 GB decimali*/ return g>=1000?fmt(Math.round(g/1000*100)/100)+' TB':(g>=100?fmt(Math.round(g)):fmt(Math.round(g*10)/10))+' GB'}
 var CLD={st:null,sub:null,t:0};
 /* v323: stato Nabu Casa via WS (cloud/status, cloud/subscription); Nido lo copia in sensor.nido_nabu_casa (REST) per l'automazione HA "Nido · Nabu Casa" */
@@ -1910,7 +1917,7 @@ function gbdCard(B,L){var A=alpGB(), hd='<div class="nhd">'+L('GIGA AL GIORNO ·
   return B('b-gbd sp4',hd+'<div class="ggA">'+cols+'</div><div class="bs">GB al giorno · in tutto '+gbTxt(A.tot)+' dalle 14:30 del 22/12 · conteggio del Deco, indicativo</div>')}
 /*v366: 'oggi' della Home = stesso numero del grafico e solo del giorno italiano in corso; se il dato è di ieri (iPhone ripreso dopo mezzanotte) lo ricarica subito*/
 function netDay(){var td=new Date(); td.setHours(0,0,0,0); if(NETGB.dayK!==td.getTime()){if(Date.now()-(NETGB.rt||0)>2e4){NETGB.rt=Date.now(); loadNetGB()} return null} var A=alpGB(); return A.d?A.day:NETGB.day}
-function loadNetGB(){loadGbd(); var td=new Date(); td.setHours(0,0,0,0); var k=td.getTime(); send({type:'recorder/statistic_during_period',statistic_id:NETGB_ID,calendar:{period:'day'},types:['change']}).then(function(r){NETGB.dayK=k; NETGB.day=r&&r.change!=null?Math.max(0,r.change-netFix(k)-(k===ALP.day?ALP.pre:0)):null; schedule()}).catch(function(){})}
+function loadNetGB(){loadGbd(); loadNetJ(); var td=new Date(); td.setHours(0,0,0,0); var k=td.getTime(); send({type:'recorder/statistic_during_period',statistic_id:NETGB_ID,calendar:{period:'day'},types:['change']}).then(function(r){NETGB.dayK=k; NETGB.day=r&&r.change!=null?Math.max(0,r.change-netFix(k)-(k===ALP.day?ALP.pre:0)):null; schedule()}).catch(function(){})}
 function isMacD(){var u=navigator.userAgent||''; return /Macintosh/.test(u)&&!(navigator.maxTouchPoints>1)}
 if(isIpad()||isMacD()) document.documentElement.classList.add('ipad'); if(isMacD()) document.documentElement.classList.add('mac');
 /*CLOCK+DOORS+REM v144*/
