@@ -2525,3 +2525,15 @@ html[data-mode=dark] .b-ort .ortp .bmid{color:#8fc19f}html[data-mode=dark] .b-or
   .nav{padding-bottom:max(4px,calc(env(safe-area-inset-bottom) - 14px))}
   #app{padding-bottom:calc(max(4px,env(safe-area-inset-bottom) - 14px) + 74px)}
 }
+/*v372 Home iPhone (scelta A di Giorgio): riga Purificatore/Cury/Bonny intera sopra la barra. Data accanto al titolo, spazi stretti; le card NON cambiano misura.
+  Il titolo non può salire oltre: iOS sfoca i primi ~88 px dello schermo*/
+@media(max-width:699px){
+  html:not(.ipad) main[data-v=home]>.hero>div:first-child{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:baseline;column-gap:10px;margin-top:9px}
+  html:not(.ipad) main[data-v=home]>.hero h1{grid-area:1/1;white-space:nowrap}
+  html:not(.ipad) main[data-v=home]>.hero .sub{grid-area:1/2;margin:0 44px 0 0;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  html:not(.ipad) main[data-v=home]>.hero .prow{grid-area:2/1/3/3;margin-top:0}
+  html:not(.ipad) main[data-v=home]>.hero>.rfm{top:4px}
+  html:not(.ipad) main[data-v=home] .bento{margin-top:6px}
+  /*margine negativo e non gap: la card Consumo copre due righe e col gap si accorcerebbe*/
+  html:not(.ipad) main[data-v=home] .bento>.bx:not(.b-en):not(.b-tt):not(.b-al):not(.bal2):not(.b-remm){margin-top:-4px}
+}
