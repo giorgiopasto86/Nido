@@ -2545,26 +2545,6 @@ var _vHomeX=vHome; vHome=function(){var h=_vHomeX(); setTimeout(xmLayer,0); if(!
 var _rndX=render; render=function(){_rndX.apply(this,arguments); if(S.view!=='home'&&S.view!=='panel'){var L=document.getElementById('xml'); if(L&&L.innerHTML) xmLayer()}};
 window.xmDeco=function(o){Object.assign(XD,o); var L=document.getElementById('xml'); if(L) L.innerHTML=''; xmLayer()};
 window.xmTest=function(k){PNX=k; var L=document.getElementById('xml'); if(L) L.innerHTML=''; render()};
-/*ANIMAZIONI LEGGERE v368 (iPad, Home): stesse animazioni di prima, ma non girano da sole a 60 fotogrammi al secondo (scaricavano l'iPad a muro).
-  Restano in pausa e un solo timer le porta avanti: LENTO per lucine, stelline, palline ed elettrodomestici, SVELTO solo mentre passa un personaggio. Tra uno scatto e l'altro lo schermo non si ridisegna.*/
-(function(){
-  var LENTO=200, SVELTO=50, FIN={xmsl:.41,xco:.17,xsa:.19,xsn:.31} /*parte del giro in cui il personaggio si vede*/, XL=null, XK=null, last=0;
-  if(!Element.prototype.getAnimations) return;
-  function inf(a){try{return a.effect.getTiming().iterations===Infinity}catch(e){return false}}
-  function put(a,t){if(a.playState!=='paused') a.pause(); a.currentTime=t}
-  function layer(){var L=document.getElementById('xml'), k=L&&L.firstChild; if(!k){XL=XK=null; return} if(k===XK) return;
-    XK=k; XL=L.getAnimations({subtree:true}).filter(inf).map(function(a){var g=a.effect.target.closest('.xmsl,.xco,.xsa,.xsn'), o={a:a,g:g?g.getAttribute('class'):null,on:true}; if(g&&g===a.effect.target){var t=a.effect.getTiming(); o.d=t.delay; o.u=t.duration} return o})}
-  function app(t){var A=document.getElementById('app'); if(A) A.getAnimations({subtree:true}).forEach(function(a){if(inf(a)) put(a,t)})}
-  function step(){var t=performance.now(), slow=t-last>=LENTO-10, vis={}, move=false; layer();
-    (XL||[]).forEach(function(o){if(o.u){var p=t-o.d; vis[o.g]=p>=0&&(p%o.u)/o.u<FIN[o.g]; if(vis[o.g]) move=true}});
-    (XL||[]).forEach(function(o){if(!o.g){if(slow) put(o.a,t); return} if(vis[o.g]||o.on) put(o.a,t); o.on=vis[o.g]});
-    if(slow){last=t; app(t)}
-    return move?SVELTO:LENTO}
-  function go(){var w=LENTO*5; try{if(!document.hidden&&xmIpadOn()) w=step()}catch(e){} setTimeout(go,w)}
-  var _r=render; render=function(){_r.apply(this,arguments); try{if(!document.hidden&&xmIpadOn()) app(last||performance.now())}catch(e){}};
-  go();
-})();
-
 /*SUONI PANNELLO v259: il pannello Sonoff (#panel) suona quando HA lancia l'evento nido_suono {tipo:'sirena'}. Audio sintetizzato (WebAudio), sbloccato dal primo tocco*/
 var SND={ctx:null,ws:null};
 function sndCtx(){if(!SND.ctx){var A=window.AudioContext||window.webkitAudioContext; if(!A) return null; SND.ctx=new A()} if(SND.ctx.state==='suspended') SND.ctx.resume(); return SND.ctx}
@@ -3125,11 +3105,11 @@ NAV.splice(NAV.findIndex(function(x){return x[0]==='pet'})+1,0,['orto','Orto','l
   var _vr=vRoom; vRoom=function(a){var h=_vr(a), L=MOVS.filter(function(x){return x.a===a&&st(x.id)}); if(S.edit||!L.length) return h;
     var b='<h2>Movimento</h2><div class="ecard mvs">'+L.map(row).join('')+'</div>', i=h.indexOf('<h2>Impostazioni e non disponibili</h2>'); return i<0?h+b:h.slice(0,i)+b+h.slice(i)};
 })();
-/*NATALE IPHONE v373 (Giorgio 24/12, scelta B "Verde bosco"): solo Home, solo iPhone, fino al 26/12/2026 alle 23:59; NIDO_NX lo decide mono.js, poi la pagina si ricarica da sola e torna com'era.
+/*VERDE BOSCO v373 iPhone, v374 iPad (Giorgio 24/12, scelta B): solo Home, fino al 26/12/2026 alle 23:59; NIDO_NX lo decide mono.js, poi la pagina si ricarica da sola e torna com'era.
   Le decorazioni non occupano spazio e non prendono tocchi: le card restano della stessa misura. Colori in hsl() perché mono.js ricolora i verdi.*/
 (function(){
   if(!window.NIDO_NX) return;
-  var R=document.documentElement, LAY=null, sd=7, G=['hsl(146 52% 17%)','hsl(144 45% 26%)','hsl(140 36% 37%)'];
+  var R=document.documentElement, LAY=null, PAD=isIpad(), sd=7, G=['hsl(146 52% 17%)','hsl(144 45% 26%)','hsl(140 36% 37%)'];
   function rnd(){return (sd=(sd*16807)%2147483647)/2147483647}
   function n1(x){return x.toFixed(1)}
   function sw(x){var u=(x/440*3)%1; return 56+44*u*(1-u)}
@@ -3137,18 +3117,19 @@ NAV.splice(NAV.findIndex(function(x){return x[0]==='pet'})+1,0,['orto','Orto','l
     return p.map(function(q,i){return '<path d="'+q+'" stroke="'+G[i]+'" stroke-width="1.35" stroke-linecap="round" fill="none"/>'}).join('')}
   function ball(b){var x=b[0], y=b[1], r=b[2]; return (b[4]?'<path d="M'+x+' '+b[4]+'V'+(y-r)+'" stroke="hsl(41 60% 50%)" stroke-width="1"/>':'')+'<rect x="'+n1(x-r*.24)+'" y="'+n1(y-r*1.24)+'" width="'+n1(r*.48)+'" height="'+n1(r*.36)+'" rx="1" fill="hsl(41 70% 50%)"/><circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="url(#nb'+b[3]+')"/><path d="M'+n1(x-r*.9)+' '+n1(y+r*.12)+'Q'+x+' '+n1(y+r*.5)+' '+n1(x+r*.9)+' '+n1(y+r*.12)+'" stroke="hsl(45 90% 78% / .75)" stroke-width="'+n1(r*.13)+'" fill="none"/>'}
   function grad(k,a,b,c){return '<radialGradient id="nb'+k+'" cx=".34" cy=".28" r=".85"><stop offset="0" stop-color="'+a+'"/><stop offset=".45" stop-color="'+b+'"/><stop offset="1" stop-color="'+c+'"/></radialGradient>'}
-  function layer(){var A='viewBox="0 0 440 145" preserveAspectRatio="xMidYMin slice"';
-    return '<svg '+A+'><defs>'+grad('r','hsl(352 85% 62%)','hsl(354 82% 40%)','hsl(354 85% 25%)')+grad('o','hsl(46 95% 82%)','hsl(41 72% 52%)','hsl(35 70% 34%)')+grad('w','#fff','hsl(42 60% 92%)','hsl(38 35% 72%)')+
-      '<linearGradient id="nxr" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="7" y2="7" spreadMethod="repeat"><stop offset=".62" stop-color="hsl(354 80% 44%)"/><stop offset=".62" stop-color="#fff"/></linearGradient></defs>'+fir()+
+  var GR='<linearGradient id="nxr" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="7" y2="7" spreadMethod="repeat"><stop offset=".62" stop-color="hsl(354 80% 44%)"/><stop offset=".62" stop-color="#fff"/></linearGradient>';
+  function layer(){if(PAD){var f=fir(); return '<svg viewBox="0 0 440 145"><defs>'+GR+'</defs><g id="nxf">'+f+'</g></svg>'+['','','',''].map(function(){return '<svg viewBox="0 0 440 145"><use href="#nxf"/></svg>'}).join('')} /*iPad: ramo ripetuto lungo il bordo; lucine e palline sono quelle animate di sempre*/
+    var A='viewBox="0 0 440 145" preserveAspectRatio="xMidYMin slice"';
+    return '<svg '+A+'><defs>'+grad('r','hsl(352 85% 62%)','hsl(354 82% 40%)','hsl(354 85% 25%)')+grad('o','hsl(46 95% 82%)','hsl(41 72% 52%)','hsl(35 70% 34%)')+grad('w','#fff','hsl(42 60% 92%)','hsl(38 35% 72%)')+GR+'</defs>'+fir()+
       [[110,78,5,'o',60],[220,79,6.5,'o',66],[147,69,5.5,'r'],[293,70,5.5,'r'],[372,83,6,'r',64],[330,78,5,'o',60],[14,70,6,'o'],[428,70,6,'r'],[40,71,4.5,'w'],[258,71,4.5,'w'],[185,72,4.5,'w'],[400,70,4.5,'w']].map(ball).join('')+'</svg>'+
       /*lucine a parte: si accendono a scatti, così il ramo non si ridisegna di continuo*/
       [0,1].map(function(k){return '<svg class="nxb nxb'+k+'" '+A+'>'+[60,98,165,205,240,278,312,350,384].filter(function(x,i){return i%2===k}).map(function(x){var y=sw(x)+1, c=k?'hsl(43 95% 60%)':'hsl(43 95% 74%)'; return '<circle cx="'+x+'" cy="'+n1(y+2)+'" r="5" fill="'+c+'" opacity=".25"/><ellipse cx="'+x+'" cy="'+n1(y+2)+'" rx="1.9" ry="2.6" fill="'+c+'"/>'}).join('')+'</svg>'}).join('')}
-  function on(){return S.view==='home'&&!R.classList.contains('panel')}
+  function on(){return S.view==='home'&&!R.classList.contains('panel')&&(PAD||innerWidth<700)}
   function sync(){if(Date.now()>=window.NIDO_NXF) return location.reload(); var o=on();
     if(R.classList.contains('nx26')!==o){R.classList.toggle('nx26',o); applyTheme()}
     if(o&&!LAY){LAY=document.createElement('div'); LAY.id='nxl'; LAY.setAttribute('aria-hidden','true'); LAY.innerHTML=layer(); document.body.appendChild(LAY)}}
   /*la barra di stato di iOS segue il colore della fascia in alto*/
-  var _at=applyTheme; applyTheme=function(){_at(); if(!R.classList.contains('nx26')) return; var m=document.querySelector('meta[name=theme-color]'); if(m) m.content=R.dataset.mode==='dark'?'#06160d':'#faf6eb'};
+  var _at=applyTheme; applyTheme=function(){_at(); if(!R.classList.contains('nx26')) return; var m=document.querySelector('meta[name=theme-color]'); if(m) m.content=R.dataset.mode==='dark'?(PAD?'#092015':'#06160d'):(PAD?'#133f29':'#faf6eb')};
   var D={SCENE:['s','<svg viewBox="0 0 250 70" fill="currentColor"><path d="M66 30C90 32 110 36 128 38M128 38C150 36 170 36 196 34" fill="none" stroke="currentColor" stroke-width="1" opacity=".7"/><g transform="translate(0 12)"><path d="M10 38h42c8 0 12-6 13-14l1-6h-5l-2 6c-1 4-3 6-7 6h-6l3-12H19l-6 14z"/><path d="M3 46h58c6 0 9-3 10-8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M16 38v8M44 38v8" stroke="currentColor" stroke-width="2"/><path d="M14 18c-2-8 2-14 9-14 5 0 7 5 6 14z" fill="#8a5a35"/><circle cx="38" cy="14" r="7" fill="#c0392b"/><circle cx="38" cy="4" r="4.2" fill="#f1d3b5"/><path d="M34 6c1 5 7 5 8 0" fill="#fff"/><path d="M33.5 2.5c1-5 7-6 10-2l3 3" fill="#c0392b"/><circle cx="47" cy="4" r="1.8" fill="#fff"/></g><g transform="translate(95 10)"><ellipse cx="25" cy="30" rx="17" ry="8"/><path d="M34 25L41 9l6 2-3 17z"/><ellipse cx="49" cy="11" rx="7" ry="4.2" transform="rotate(12 49 11)"/><path d="M42 8l-4-3 2 5z"/><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M45 7L42-1M43.6 3L38.5 1.5M42-1l-3-4M42-1l2.5-4"/><path d="M48 7l2-8M49 3l4.5-1.5M50-1l-1-4.5M50-1l3.5-3"/></g><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M37 33l8 5 4-2"/><path d="M34 35l5 9"/><path d="M13 34l-8 5-3-2"/><path d="M16 36l-6 9"/><path d="M9 26l-5-3"/></g><circle cx="56" cy="13" r="1.6"/></g><g transform="translate(165 6)"><ellipse cx="25" cy="30" rx="17" ry="8"/><path d="M34 25L41 9l6 2-3 17z"/><ellipse cx="49" cy="11" rx="7" ry="4.2" transform="rotate(12 49 11)"/><path d="M42 8l-4-3 2 5z"/><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M45 7L42-1M43.6 3L38.5 1.5M42-1l-3-4M42-1l2.5-4"/><path d="M48 7l2-8M49 3l4.5-1.5M50-1l-1-4.5M50-1l3.5-3"/></g><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M37 33l8 5 4-2"/><path d="M34 35l5 9"/><path d="M13 34l-8 5-3-2"/><path d="M16 36l-6 9"/><path d="M9 26l-5-3"/></g><circle cx="56" cy="13" r="2.6" fill="#e0453a" style="filter:drop-shadow(0 0 3px #ff5a4a)"/></g></svg>'],SERRATURE:['h','<svg viewBox="0 0 34 20"><g fill="hsl(148 52% 28%)"><path id="lf" d="M17 12C14 12 13 9 11 10 10 7 8 8 7 6 5 7 3 5 1 5c1 2 1 4 3 5-1 2 2 2 2 4 2-1 3 1 5 0 2 1 4 0 6-2z"/><path d="M17 12C20 12 21 9 23 10 24 7 26 8 27 6 29 7 31 5 33 5c-1 2-1 4-3 5 1 2-2 2-2 4-2-1-3 1-5 0-2 1-4 0-6-2z"/></g><circle cx="15" cy="12" r="3" fill="hsl(354 82% 44%)"/><circle cx="20" cy="12.5" r="3" fill="hsl(354 82% 38%)"/><circle cx="17.5" cy="8.8" r="3" fill="hsl(354 85% 52%)"/><circle cx="16.6" cy="8" r=".8" fill="#fff"/></svg>'],PREFERITI:['p','<svg viewBox="0 0 24 24"><path d="M12 1l2.4 8.600 8.600 2.400-8.600 2.400-2.400 8.600-2.400-8.600L1 12l8.600-2.400z" fill="hsl(43 88% 60%)"/></svg>'],BONNY:['b','<svg viewBox="0 0 30 24"><path d="M4 18C5 8 12 2 19 4c5 1 7 6 7 10-3-3-5-3-6-2 1 2 2 4 2 6z" fill="hsl(354 82% 44%)"/><rect x="1.500" y="16" width="23" height="6" rx="3" fill="#fff" stroke="hsl(30 20% 82%)" stroke-width=".6"/><circle cx="26.500" cy="15.500" r="3" fill="#fff" stroke="hsl(30 20% 82%)" stroke-width=".6"/></svg>']};
   var _vh=vHome; vHome=function(){var h=_vh(); Object.keys(D).forEach(function(k){h=h.split('<small class="bl">'+k+'</small>').join('<small class="bl">'+k+'</small><span class="nx nx-'+D[k][0]+'" aria-hidden="true">'+D[k][1]+'</span>')}); return h};
   var _r=render; render=function(){var x=_r.apply(this,arguments); try{sync()}catch(e){} return x};

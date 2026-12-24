@@ -1819,9 +1819,12 @@ s.xba span::before{content:"";position:absolute;left:10px;top:-5px;width:8px;hei
 .xsn .wv{transform-origin:90px 92px;animation:xsw .5s ease-in-out infinite alternate}
 @keyframes xsn{0%{transform:translateX(calc(100vw + 20px))}30%{transform:translateX(-140px)}100%{transform:translateX(-140px)}}
 @keyframes xsb{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-6px) rotate(3deg)}}
-/*v368 lucine leggere su iPad: alone fisso, cambia solo la trasparenza (prima si ridisegnava l'ombra a ogni fotogramma)*/
+/*v374 (Giorgio 24/12: animazioni fluide come prima della v368). Stesso effetto, ma l'alone delle lucine sfuma in trasparenza invece di ridisegnare l'ombra a ogni fotogramma*/
 @keyframes xmtL{from{opacity:1}to{opacity:.35}}
+@keyframes xmtH{from{opacity:1}to{opacity:.06}}
 html.ipad:not(.panel) #xml b,html.ipad:not(.panel) .hero h1 .xmc svg{animation-name:xmtL}
+html.ipad:not(.panel) #xml b{box-shadow:none}
+html.ipad:not(.panel) #xml b::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 12px 3px currentColor;animation:xmtH 1.6s ease-in-out infinite alternate;animation-delay:inherit}
 /*STILE UNICO v261: tutte le pagine come la Home (blocchi bianchi, etichetta dentro, riquadri grigi, salvia)*/
 main.uni .wdgs{gap:12px;margin-top:14px}
 main.uni .wdg{background:#fff;border:1px solid rgba(0,0,0,.04);border-radius:22px;box-shadow:0 1px 3px rgba(0,0,0,.06);padding:15px 16px 14px}
@@ -2540,7 +2543,7 @@ html[data-mode=dark] .b-ort .ortp .bmid{color:#8fc19f}html[data-mode=dark] .b-or
 
 /*v373 NATALE IPHONE "Verde bosco" (Home, fino al 26/12/2026 23:59; codice NATALE IPHONE in app.js). Solo colori e disegni sovrapposti: NESSUNA misura cambia*/
 #nxl,.nx{display:none}
-@media(max-width:699px){html.nx26.nx26.nx26.nx26.nx26{
+html.nx26.nx26.nx26.nx26.nx26{
   --nt:hsl(42 65% 95%);--nb:hsl(150 54% 16%);--nc:hsl(42 75% 97%);--no:hsl(43 70% 58%);--nl:hsl(148 38% 28%);--np:hsl(150 50% 22%);--nn:hsl(150 58% 12%);
   background:var(--nt)!important;
   &[data-mode=dark]{--nt:hsl(150 58% 5%);--nb:hsl(150 56% 8%);--nc:hsl(150 38% 13%);--no:hsl(43 45% 38%);--nl:hsl(43 62% 66%);--np:hsl(150 45% 14%);--nn:hsl(150 60% 6%)}
@@ -2554,7 +2557,7 @@ html[data-mode=dark] .b-ort .ortp .bmid{color:#8fc19f}html[data-mode=dark] .b-or
   .prs{background:var(--np)!important;border-color:hsl(43 60% 50%)!important;color:hsl(42 55% 90%)!important}.prs.in>i{background:hsl(43 90% 60%)!important}
   .rfm{background:var(--np)!important;color:hsl(43 85% 66%)!important;box-shadow:inset 0 0 0 1px hsl(43 60% 50%)!important}
   &[data-mode=dark] .bmod{color:hsl(43 85% 66%)!important}
-  .bento .bx:not(.gon,.bsplit,.b-vc,.alrt,.arm),.b-vc>div:not(.gon,.amho),.amsp>.amh:not(.gon){background:var(--nc)!important;border-color:var(--no)!important}
+  .bento .bx:not(.gon,.bsplit,.bmid2,.b-vc,.alrt,.arm),.b-vc>div:not(.gon,.amho),.amsp>.amh:not(.gon){background:var(--nc)!important;border-color:var(--no)!important}
   .bento .bx.gon,.b-vc>div.gon:not(.amho),.amsp>.amh.gon{background:hsl(351 85% 42%)!important;border-color:hsl(43 75% 55%)!important}
   &[data-mode=dark] :is(.bento .bx.gon,.b-vc>div.gon:not(.amho),.amsp>.amh.gon){background:hsl(352 72% 23%)!important;border-color:hsl(43 50% 42%)!important}
   .bento .b-al.arm{background:hsl(148 54% 26%)!important;border-color:hsl(43 75% 55%)!important}
@@ -2581,6 +2584,17 @@ html[data-mode=dark] .b-ort .ortp .bmid{color:#8fc19f}html[data-mode=dark] .b-or
   .nx-s{left:128px;top:5px;width:104px;height:29px;color:hsl(38 70% 42%)}
   .nx-h{right:12px;top:7px;width:32px;height:19px}.nx-p{right:14px;top:6px;width:20px;height:20px}
   .nx-b{right:9px;top:6px;width:29px;height:23px}.b-bnh .bnic{visibility:hidden}
-}}
+  /*v374 iPad: ramo sottile sul bordo alto, sopra la barra; slitta, Babbo Natale, stelline e palline restano quelle animate*/
+  &.ipad{
+    background:var(--nb)!important;
+    body{background:var(--nb)!important}
+    #nxl{position:fixed;top:-59px;z-index:59;display:flex;justify-content:center}
+    #nxl svg{position:static;flex:none;width:440px;height:145px}
+    .nav{background:var(--nb)!important;border:0!important}
+    .nx-s{display:none}
+    .hero h1 .xmc{background:hsl(352 78% 38%)!important;color:#fff!important;box-shadow:inset 0 0 0 1px hsl(43 60% 50%)}
+    #xml{.xmsl{color:hsl(40 72% 46%)}b:nth-of-type(4n){background:hsl(42 90% 88%)!important;color:hsl(42 90% 80%)!important}.xmw path{stroke:hsl(150 45% 24%)}}
+  }
+}
 @keyframes nxb{to{opacity:.25}}
 @media(prefers-reduced-motion:reduce){.nxb{animation:none!important}}
