@@ -2549,7 +2549,8 @@ html.nx26.nx26.nx26.nx26.nx26{
   &[data-mode=dark]{--nt:hsl(150 58% 5%);--nb:hsl(150 56% 8%);--nc:hsl(150 38% 13%);--no:hsl(43 45% 38%);--nl:hsl(43 62% 66%);--np:hsl(150 45% 14%);--nn:hsl(150 60% 6%)}
   body{background:linear-gradient(var(--nt) 0 max(0px,calc(env(safe-area-inset-top) - 4px)),var(--nb) 0)!important}
   #bg{display:none}
-  #nxl{display:block;position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) - 62px);height:145px;overflow:hidden;pointer-events:none;z-index:0}
+  #sbar{background-color:var(--nt)!important;height:max(12px,calc(env(safe-area-inset-top) - 4px))}
+  #nxl{display:block;position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) - 22px);height:105px;overflow:hidden;pointer-events:none;z-index:19}
   #nxl svg{position:absolute;inset:0;width:100%;height:100%}
   .nxb{animation:nxb 1.8s steps(3) infinite alternate}.nxb1{animation-delay:-1.8s}
   main{position:relative;z-index:1}
@@ -2588,7 +2589,7 @@ html.nx26.nx26.nx26.nx26.nx26{
   &.ipad{
     background:var(--nb)!important;
     body{background:var(--nb)!important}
-    #nxl{position:fixed;top:-59px;z-index:59;display:flex;justify-content:center}
+    #nxl{top:-59px;height:145px;z-index:59;display:flex;justify-content:center}
     #nxl svg{position:static;flex:none;width:440px;height:145px}
     .nav{background:var(--nb)!important;border:0!important}
     .nx-s{display:none}
@@ -2607,3 +2608,7 @@ html.nx26.nx26.nx26.nx26.nx26{
 .ctime .mbat.chg .mbf{fill:hsl(135 58% 45%)}
 .ctime .mbat.low .mbf{fill:hsl(4 85% 55%)}
 .ctime .mbz{fill:currentColor;stroke:none}
+/*v376 fascia piena dietro l'ora su iPhone: toglie la sfocatura di iOS (vedi FASCIA ORA in app.js)*/
+#sbar{display:none}
+@media(max-width:699px){html:not(.ipad):not(.panel) #sbar{display:block;position:fixed;top:0;left:0;right:0;height:max(12px,env(safe-area-inset-top));background-color:var(--bg);z-index:19;pointer-events:none}}
+html[data-mode=dark] #sbar{background-color:#0f0f11!important}

@@ -3129,7 +3129,7 @@ NAV.splice(NAV.findIndex(function(x){return x[0]==='pet'})+1,0,['orto','Orto','l
   function grad(k,a,b,c){return '<radialGradient id="nb'+k+'" cx=".34" cy=".28" r=".85"><stop offset="0" stop-color="'+a+'"/><stop offset=".45" stop-color="'+b+'"/><stop offset="1" stop-color="'+c+'"/></radialGradient>'}
   var GR='<linearGradient id="nxr" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="7" y2="7" spreadMethod="repeat"><stop offset=".62" stop-color="hsl(354 80% 44%)"/><stop offset=".62" stop-color="#fff"/></linearGradient>';
   function layer(){if(PAD){var f=fir(); return '<svg viewBox="0 0 440 145"><defs>'+GR+'</defs><g id="nxf">'+f+'</g></svg>'+['','','',''].map(function(){return '<svg viewBox="0 0 440 145"><use href="#nxf"/></svg>'}).join('')} /*iPad: ramo ripetuto lungo il bordo; lucine e palline sono quelle animate di sempre*/
-    var A='viewBox="0 0 440 145" preserveAspectRatio="xMidYMin slice"';
+    var A='viewBox="0 40 440 105" preserveAspectRatio="xMidYMin slice"'; /*parte da 40: più su sta solo la fascia #sbar, che iOS deve trovare libera*/
     return '<svg '+A+'><defs>'+grad('r','hsl(352 85% 62%)','hsl(354 82% 40%)','hsl(354 85% 25%)')+grad('o','hsl(46 95% 82%)','hsl(41 72% 52%)','hsl(35 70% 34%)')+grad('w','#fff','hsl(42 60% 92%)','hsl(38 35% 72%)')+GR+'</defs>'+fir()+
       [[110,78,5,'o',60],[220,79,6.5,'o',66],[147,69,5.5,'r'],[293,70,5.5,'r'],[372,83,6,'r',64],[330,78,5,'o',60],[14,70,6,'o'],[428,70,6,'r'],[40,71,4.5,'w'],[258,71,4.5,'w'],[185,72,4.5,'w'],[400,70,4.5,'w']].map(ball).join('')+'</svg>'+
       /*lucine a parte: si accendono a scatti, così il ramo non si ridisegna di continuo*/
@@ -3146,4 +3146,6 @@ NAV.splice(NAV.findIndex(function(x){return x[0]==='pet'})+1,0,['orto','Orto','l
   setInterval(function(){if(Date.now()>=window.NIDO_NXF&&!document.hidden) location.reload()},20000);
   document.addEventListener('visibilitychange',function(){if(!document.hidden&&Date.now()>=window.NIDO_NXF) location.reload()});
 })();
+/*FASCIA ORA v376 (Giorgio 24/12 "togliamo la sfumatura in alto"): iOS 26 sfoca la cima delle app web, a meno che lì ci sia un elemento fisso, largo quanto lo schermo e di colore pieno (deve coprire il centro a 4 px dal bordo). Solo iPhone; non occupa spazio.*/
+if(/iPhone/.test(navigator.userAgent||'')&&!document.getElementById('sbar')){var _sb=document.createElement('div'); _sb.id='sbar'; _sb.setAttribute('aria-hidden','true'); document.body.insertBefore(_sb,document.body.firstChild)}
 })();
