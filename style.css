@@ -2537,3 +2537,50 @@ html[data-mode=dark] .b-ort .ortp .bmid{color:#8fc19f}html[data-mode=dark] .b-or
   /*margine negativo e non gap: la card Consumo copre due righe e col gap si accorcerebbe*/
   html:not(.ipad) main[data-v=home] .bento>.bx:not(.b-en):not(.b-tt):not(.b-al):not(.bal2):not(.b-remm){margin-top:-4px}
 }
+
+/*v373 NATALE IPHONE "Verde bosco" (Home, fino al 26/12/2026 23:59; codice NATALE IPHONE in app.js). Solo colori e disegni sovrapposti: NESSUNA misura cambia*/
+#nxl,.nx{display:none}
+@media(max-width:699px){html.nx26.nx26.nx26.nx26.nx26{
+  --nt:hsl(42 65% 95%);--nb:hsl(150 54% 16%);--nc:hsl(42 75% 97%);--no:hsl(43 70% 58%);--nl:hsl(148 38% 28%);--np:hsl(150 50% 22%);--nn:hsl(150 58% 12%);
+  background:var(--nt)!important;
+  &[data-mode=dark]{--nt:hsl(150 58% 5%);--nb:hsl(150 56% 8%);--nc:hsl(150 38% 13%);--no:hsl(43 45% 38%);--nl:hsl(43 62% 66%);--np:hsl(150 45% 14%);--nn:hsl(150 60% 6%)}
+  body{background:linear-gradient(var(--nt) 0 max(0px,calc(env(safe-area-inset-top) - 4px)),var(--nb) 0)!important}
+  #bg{display:none}
+  #nxl{display:block;position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) - 62px);height:145px;overflow:hidden;pointer-events:none;z-index:0}
+  #nxl svg{position:absolute;inset:0;width:100%;height:100%}
+  .nxb{animation:nxb 1.8s steps(3) infinite alternate}.nxb1{animation-delay:-1.8s}
+  main{position:relative;z-index:1}
+  .hero h1{color:hsl(43 88% 68%)!important}.hero .sub{color:hsl(42 45% 86%)!important}
+  .prs{background:var(--np)!important;border-color:hsl(43 60% 50%)!important;color:hsl(42 55% 90%)!important}.prs.in>i{background:hsl(43 90% 60%)!important}
+  .rfm{background:var(--np)!important;color:hsl(43 85% 66%)!important;box-shadow:inset 0 0 0 1px hsl(43 60% 50%)!important}
+  &[data-mode=dark] .bmod{color:hsl(43 85% 66%)!important}
+  .bento .bx:not(.gon,.bsplit,.b-vc,.alrt,.arm),.b-vc>div:not(.gon,.amho),.amsp>.amh:not(.gon){background:var(--nc)!important;border-color:var(--no)!important}
+  .bento .bx.gon,.b-vc>div.gon:not(.amho),.amsp>.amh.gon{background:hsl(351 85% 42%)!important;border-color:hsl(43 75% 55%)!important}
+  &[data-mode=dark] :is(.bento .bx.gon,.b-vc>div.gon:not(.amho),.amsp>.amh.gon){background:hsl(352 72% 23%)!important;border-color:hsl(43 50% 42%)!important}
+  .bento .b-al.arm{background:hsl(148 54% 26%)!important;border-color:hsl(43 75% 55%)!important}
+  .bento .bl{color:var(--nl)!important}.bento :is(.gon,.arm)>.bl,.bento .b-th.gon .bl{color:hsl(43 90% 82%)!important}
+  .b-vc>div.gon .bl{color:hsl(43 90% 82%)!important}.b-vc .amsp>.amh:not(.gon) .bl{color:var(--nl)!important}
+  .dysw.on{background:hsl(43 80% 56%)!important}
+  .b-th:not(.gon){.tht{stroke:hsl(146 22% 84%)!important}.thf{stroke:url(#nxr)!important}.thm{fill:#fff!important;stroke:hsl(43 85% 48%)!important}}
+  &[data-mode=dark] .b-th:not(.gon) .tht{stroke:hsl(150 25% 24%)!important}
+  .bbars i:not(.fut){opacity:1!important}
+  .bbars i:nth-child(3n+1):not(.fut){background:hsl(354 78% 46%)!important}.bbars i:nth-child(3n+2):not(.fut){background:hsl(148 46% 36%)!important}.bbars i:nth-child(3n):not(.fut){background:hsl(43 80% 52%)!important}
+  .bchip:not(.on):nth-of-type(3n+1){background:hsl(354 65% 93%)!important}.bchip:not(.on):nth-of-type(3n+2){background:hsl(146 30% 88%)!important}.bchip:not(.on):nth-of-type(3n){background:hsl(44 78% 87%)!important}
+  &[data-mode=dark]{.bchip:not(.on):nth-of-type(3n+1){background:hsl(354 45% 24%)!important}.bchip:not(.on):nth-of-type(3n+2){background:hsl(148 35% 22%)!important}.bchip:not(.on):nth-of-type(3n){background:hsl(43 45% 22%)!important}}
+  .bic:is(.lk,.bfv)>i{position:relative;overflow:visible!important;&::before{content:"";position:absolute;left:50%;top:-4px;width:10px;height:5px;margin-left:-5px;border-radius:2px 2px 0 0;background:hsl(41 70% 52%)}}
+  .bic.lk.ok>i{background:radial-gradient(circle at 34% 28%,hsl(145 38% 50%),hsl(148 52% 28%) 48%,hsl(150 60% 17%))!important;svg{stroke:#fff!important}}
+  .bic.lk.wa>i,.bic.bfv.on>i{background:radial-gradient(circle at 34% 28%,hsl(46 95% 82%),hsl(41 78% 55%) 48%,hsl(35 72% 40%))!important;svg{stroke:hsl(28 65% 18%)!important}}
+  .bic.bfv.on>i{box-shadow:0 0 14px hsl(43 95% 60% / .7)!important}
+  .bic.lk.al>i{background:radial-gradient(circle at 34% 28%,hsl(352 85% 66%),hsl(354 82% 44%) 48%,hsl(354 85% 28%))!important;svg{stroke:#fff!important}}
+  .bic.bfv:not(.on,.na)>i{background:radial-gradient(circle at 34% 28%,hsl(354 50% 97%),hsl(354 45% 90%) 60%,hsl(354 35% 82%))!important;svg{stroke:hsl(354 65% 38%)!important}}
+  &[data-mode=dark] .bic.bfv:not(.on,.na)>i{background:radial-gradient(circle at 34% 28%,hsl(354 30% 40%),hsl(354 38% 26%) 60%,hsl(354 40% 18%))!important;svg{stroke:hsl(354 60% 84%)!important}}
+  .nav{background:var(--nn)!important;border-top-color:hsl(43 75% 52%)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+  .nav button{color:hsl(44 30% 72%)!important}.nav button.act{color:hsl(43 90% 64%)!important}
+  .bento>.bx,.bento .bh{position:relative}
+  .nx{display:block;position:absolute;pointer-events:none;line-height:0;svg{width:100%;height:100%;display:block;overflow:visible}}
+  .nx-s{left:128px;top:5px;width:104px;height:29px;color:hsl(38 70% 42%)}
+  .nx-h{right:12px;top:7px;width:32px;height:19px}.nx-p{right:14px;top:6px;width:20px;height:20px}
+  .nx-b{right:9px;top:6px;width:29px;height:23px}.b-bnh .bnic{visibility:hidden}
+}}
+@keyframes nxb{to{opacity:.25}}
+@media(prefers-reduced-motion:reduce){.nxb{animation:none!important}}

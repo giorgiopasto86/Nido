@@ -12,6 +12,10 @@
   var u=navigator.userAgent||'', ipad=/iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1), dt=new Date(), mo=dt.getMonth(), dd=dt.getDate();
   var xmas=mo===11||(mo===0&&dd<7);
   if(!tm&&ipad&&xmas) tm=window.NIDO_XMAS_DEF||'natale';
+  /*v373 Home "Verde bosco" solo iPhone, fino al 26/12/2026 alle 23:59 (ora italiana). Chi ha scelto Salvia o Bianco e nero resta con la sua scelta*/
+  window.NIDO_NXF=Date.UTC(2026,11,26,23);
+  window.NIDO_NX=/iPhone/.test(u)&&Date.now()<window.NIDO_NXF&&(!tm||/^natale/.test(tm));
+  if(window.NIDO_NX) tm='natale-oro';
   if(/^natale/.test(tm||'')&&!xmas) tm=null;  /* dal 7 gennaio torna Salvia da solo */
   var cf=T[tm]; window.NIDO_TEMA=cf?tm:'salvia';
   window.NIDO_MONO=!!cf;
