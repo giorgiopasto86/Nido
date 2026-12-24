@@ -369,7 +369,7 @@ function vHome(){
   ids.forEach(function(id){var k=kind(id); if(!isOn(id)||ecfg(id).hidden) return; if(k==='light')lights++; else if(k==='cover')covers++; else if(k==='climate')clim++;});
   covers=shutters().filter(isOn).length; M.security.forEach(function(id){if(kind(id)==='lock'&&isOn(id))open++});
   var h='<div class="top"><div><div class="sub">'+(S.connected?'':'<span class="conn off"></span>')+esc(d)+'</div><h1>Casa Pastorelli</h1></div>'+weatherHtml()+'</div>';
-  h+='<div class="stats"><div class="stat"><b>'+lights+'</b>luci accese</div><div class="stat"><b>'+covers+'</b>tapparelle aperte</div><div class="stat"><b>'+clim+'</b>clima attivi</div><div class="stat"><b>'+open+'</b>serrature sbloccate</div></div>'; h+=homeCards();
+  h+='<div class="stats"><div class="stat"><b>'+luxMine().length+'</b>luci accese</div><div class="stat"><b>'+covers+'</b>tapparelle aperte</div><div class="stat"><b>'+clim+'</b>clima attivi</div><div class="stat"><b>'+open+'</b>serrature sbloccate</div></div>'; h+=homeCards();
   var sc=M.scenes.filter(function(id){var n=rawName(id); return S.states[id]&&!ecfg(id).hidden&&!(n.indexOf(' ')<0&&n.indexOf('_')>=0)});
   if(sc.length) h+='<h2>Scenari</h2><div class="chips">'+sc.map(function(id){return '<button class="chip" data-act="scene" data-id="'+id+'">'+esc(name(id))+'</button>'}).join('')+'</div>';
   var fav=CFG.favorites.filter(function(id){return S.states[id]});
@@ -572,7 +572,7 @@ document.addEventListener('click',function(e){
     case 'volt': VOLT=null; openSheet('volt',null,true); loadVolt(); break;
     case 'sheet-full': if(S.sheet){S.sheet.quick=0; renderSheet()} break;
     case 'lk': var ls=el.dataset.s; call(id.split('.')[0]==='lock'?'lock':'cover',ls,{entity_id:id}); closeSheet(); toast(name(id,'_lk')+': '+el.textContent); break;
-    case 'lights-off': var lo=litLights(); if(!lo.length) break; S.confirm=function(){call('homeassistant','turn_off',{entity_id:lo.map(eff)})}; openSheet('confirm',{title:'Spegnere '+lo.length+(lo.length===1?' luce':' luci')+'?',text:'Si spengono tutte le luci accese in casa.',ok:'Spegni'}); break;
+    case 'lights-off': var lo=luxSplit().all; if(!lo.length) break; S.confirm=function(){call('homeassistant','turn_off',{entity_id:lo.map(eff)})}; openSheet('confirm',{title:'Spegnere '+lo.length+(lo.length===1?' luce':' luci')+'?',text:'Si spengono tutte le luci accese in casa.',ok:'Spegni'}); break;
     case 'door': if(isOn(id)) call('cover','close_cover',{entity_id:id}); else { S.confirm=function(){call('cover','open_cover',{entity_id:id})}; openSheet('confirm',{title:'Aprire '+name(id,'_lk')+'?',text:'La porta verrà aperta.',ok:'Apri'}); } break;
     case 'go-climate': S.view='climate'; S.room=null; render(); scrollTo(0,0); break;
     case 'all-covers': var ac=shutters().filter(function(x){return !na(x)}).map(eff); if(ac.length){call('cover',el.dataset.s,{entity_id:ac}); toast(el.dataset.s==='open_cover'?'Apro tutte le tapparelle':'Chiudo tutte le tapparelle')} break;
@@ -839,8 +839,8 @@ function vEnergy(){
 /* ---- RIEPILOGO UNIFORME IN CIMA A OGNI PAGINA ---- */
 function sumW(){var v=S.view; if(S.room&&v==='rooms') return ''; var w=[];
   try{
-  if(v==='rooms'||v==='covers'){var L=M.ids.filter(function(id){return kind(id)==='light'&&!ecfg(id).hidden&&S.states[id]}), lon=L.filter(isOn).length, sh=shutters(), op=sh.filter(isOn).length, cl=sh.filter(function(id){var s=S.states[id]; return s&&s.state==='closed'}).length;
-    if(v==='rooms'){w.push(widget('','light','Luci accese',lon,'','su '+L.length+' luci')); w.push(widget('','cover','Tapparelle aperte',op,'','su '+sh.length)); var ti=wsv(WSI+'temperatura'); w.push(widget('','climate','Temperatura casa',ti!=null?fmt(ti):'—','°','stazione meteo'))}
+  if(v==='rooms'||v==='covers'){var L=M.ids.filter(function(id){return kind(id)==='light'&&!ecfg(id).hidden&&S.states[id]}), sh=shutters(), op=sh.filter(isOn).length, cl=sh.filter(function(id){var s=S.states[id]; return s&&s.state==='closed'}).length;
+    if(v==='rooms'){w.push(widget('','light','Luci accese',luxMine().length,'','su '+L.length+' luci')); w.push(widget('','cover','Tapparelle aperte',op,'','su '+sh.length)); var ti=wsv(WSI+'temperatura'); w.push(widget('','climate','Temperatura casa',ti!=null?fmt(ti):'—','°','stazione meteo'))}
     else {w.push(widget('','cover','Aperte',op,'','su '+sh.length)); w.push(widget('','cover','Chiuse',cl,'','')); w.push(widget('','cover','A metà',Math.max(0,sh.length-op-cl),'',''))}}
   if(v==='temps'){return tHero(); var a=wsv(WSI+'temperatura'), b=outT(), u=wsv(WSI+'umidita'); w.push(widget('','climate','Interna',a!=null?fmt(a):'—','°','stazione meteo')); w.push(widget('','climate','Esterna',b!=null?fmt(b):'—','°','')); w.push(widget('','climate','Umidità',u!=null?Math.round(u):'—','%','interna'))}
   if(v==='climate'){var th=S.states[BST_TH], n=M.ids.filter(function(id){return kind(id)==='climate'&&isOn(id)&&!/^climate\.(clima_|cdz_)/.test(id)}).length; if(th) w.push(widget('','climate','Termostato',th.attributes.current_temperature!=null?fmt(th.attributes.current_temperature):'—','°',(th.attributes.temperature!=null?'impostato '+fmt(th.attributes.temperature)+'°':''))); w.push(widget('','fan','Attivi',n,'','termostato e valvole'));}
@@ -855,10 +855,25 @@ function lkCol(id){if(na(id)) return 'na'; var st=S.states[id].state; if(st==='o
 function lkCard(id){return '<div class="lkc '+lkCol(id)+'" data-act="lkopen" data-id="'+id+'"><span class="ic">'+icon(id)+'</span><span><b>'+esc(name(id,'_lk'))+'</b><small>'+esc(label(id))+'</small></span></div>'}
 function sheetLk(id){return '<h3>'+esc(name(id,'_lk'))+'</h3><p class="sub" style="margin:4px 0 16px">'+esc(label(id))+'</p><div class="lkbig">'+lkBtns(id).map(function(b){return '<button class="lkx '+(b[0]==='open'||b[0]==='open_cover'?'al':b[0]==='unlock'?'wa':'ok')+'" data-act="lk" data-s="'+b[0]+'" data-id="'+id+'">'+b[1]+'</button>'}).join('')+'</div><div class="row" style="margin-top:10px"><button class="btn" data-act="close">Annulla</button></div>'}
 function litLights(){var seen={}; return allRoomIds().filter(function(id){if(seen[id]) return false; seen[id]=1; return kind(id)==='light'&&isOn(id)&&!na(id)&&!ecfg(id).hidden})}
-function sheetLights(){var ids=litLights(), g={}, order=[]; ids.forEach(function(id){var r=areaOf(id)||'_none'; if(!g[r]){g[r]=[];order.push(r)} g[r].push(id)}); order.sort(function(a,b){var ia=M.rooms.indexOf(a),ib=M.rooms.indexOf(b); return (ia<0?999:ia)-(ib<0?999:ib)});
-  var h='<h3>Luci accese</h3><div class="sub" style="margin:2px 0 12px">'+(ids.length?ids.length+(ids.length===1?' luce accesa':' luci accese')+' in '+order.length+(order.length===1?' stanza':' stanze')+' · tocca per spegnere':'Tutte le luci sono spente')+'</div>';
-  h+=order.map(function(r){return '<div class="pgrp">'+esc(roomName(r))+' <small>'+g[r].length+'</small></div><div class="grid lgrid">'+g[r].map(function(id){return tile(id,r)}).join('')+'</div>'}).join('');
-  if(ids.length) h+='<div class="row" style="margin-top:16px"><button class="btn dan wide" data-act="lights-off">Spegni tutte</button></div>';
+/*v380 LUCI ACCESE DA VOI: stesso identico conto del widget "Nido casa" (automazione HA nido_widget_dati, campo luci): luci light.* accese, senza quelle di LUXNO e senza quelle accese da un'automazione, elencate in sensor.nido_luci_automatiche. Se cambia la regola là, cambiarla anche qui.*/
+var LUXNO=/_dnd$|led_di_stato|_segment_|luce_ambientale|sonoff_dongle|salone_salone$|light\.piantana_flos$|2201132844093790866248e1e9859a7c|26020644304237560f01c4e7ae27e545/;
+/*voci che HA chiama luci ma non lo sono: segmenti del Led TV, Dnd delle prese Meross, led di stato. Né contate, né mostrate, né toccate da «Spegni tutte»*/
+var LUXFAKE=/^light\..*(_dnd$|led_di_stato|_segment_|luce_ambientale|sonoff_dongle)/;
+function luxMine(){var a=S.states['sensor.nido_luci_automatiche'], l=(a&&a.attributes.l)||[]; return Object.keys(S.states).filter(function(id){return id.indexOf('light.')===0&&!LUXNO.test(id)&&S.states[id].state==='on'&&l.indexOf(id)<0})}
+/*divide le luci accese: mine = accese da voi (tante quante luxMine), auto = tutte le altre accese*/
+function luxSplit(){var key=function(id){return norm(rawName(id))}, by={}, mine=[], auto=[], got={};
+  Object.keys(S.states).forEach(function(id){if(id.indexOf('light.')===0&&!LUXNO.test(id)) by[key(id)]=id});
+  var my=luxMine();
+  litLights().forEach(function(id){if(LUXFAKE.test(id)) return; var l=S.states[id]&&id.indexOf('light.')===0&&!LUXNO.test(id)?id:id.indexOf('switch.')===0?by[key(id)]:null; if(!l){auto.push(id); return} if(got[l]) return; if(my.indexOf(l)>=0){got[l]=1; mine.push(id)} else if(S.states[l].state==='on'){got[l]=1; auto.push(id)}});
+  my.forEach(function(l){if(!got[l]) mine.push(l)});
+  return {mine:mine,auto:auto,all:mine.concat(auto)}}
+function sheetLights(){var X=luxSplit(), n=X.mine.length, m=X.auto.length;
+  var grp=function(ids){var g={}, order=[]; ids.forEach(function(id){var r=areaOf(id)||'_none'; if(!g[r]){g[r]=[];order.push(r)} g[r].push(id)}); order.sort(function(a,b){var ia=M.rooms.indexOf(a),ib=M.rooms.indexOf(b); return (ia<0?999:ia)-(ib<0?999:ib)});
+    return order.map(function(r){return '<div class="pgrp">'+esc(r==='_none'?'Altre':roomName(r))+' <small>'+g[r].length+'</small></div><div class="grid lgrid">'+g[r].map(function(id){return tile(id,r)}).join('')+'</div>'}).join('')};
+  var h='<h3>Luci accese</h3><div class="sub" style="margin:2px 0 12px">'+(n?n+(n===1?' accesa da voi':' accese da voi'):m?'Nessuna accesa da voi':'Tutte le luci sono spente')+(m?' · '+m+(m===1?' automatica':' automatiche'):'')+(n+m?' · tocca per spegnere':'')+'</div>';
+  h+=grp(X.mine);
+  if(m) h+='<h3 style="margin-top:22px">Automatiche</h3><div class="sub" style="margin:2px 0 12px">Non contate nel numero</div>'+grp(X.auto);
+  if(n+m) h+='<div class="row" style="margin-top:16px"><button class="btn dan wide" data-act="lights-off">Spegni tutte</button></div>';
   return h}
 function sheetMore(){return '<h3>Altro</h3><div class="mlist">'+NAV.filter(function(x){return x[3]}).map(function(x){return '<button data-act="view" data-v="'+x[0]+'">'+svg(x[2])+'<span>'+x[1]+'</span></button>'}).join('')+'</div>'}
 function alarmBtns(id){var st=S.states[id].state; return '<div class="row">'+(st==='disarmed'?'<button class="btn" data-act="alarm" data-s="alarm_arm_home" data-id="'+id+'">Inserisci casa</button><button class="btn pri" data-act="alarm" data-s="alarm_arm_away" data-id="'+id+'">Inserisci fuori</button>':'<button class="btn dan" data-act="alarm" data-s="alarm_disarm" data-id="'+id+'">Disinserisci</button>')+'</div>'}
@@ -1419,7 +1434,11 @@ function scControl(id,o){
 /* ---- SCENA ATTIVA (stato attuale = stato della scena) ---- */
 function scLoad(){if(S.scLd) return; S.scCfg=S.scCfg||{}; var need=Object.keys(S.states).filter(function(id){var s=S.states[id]; return id.indexOf('scene.')===0&&s.attributes.id&&!S.scCfg[s.attributes.id]}); if(!need.length) return; S.scLd=true;
   (function nx(){var id=need.shift(); if(!id){S.scLd=false; schedule(); return} var c=String(S.states[id].attributes.id); api('GET','config/scene/config/'+c).then(function(r){S.scCfg[c]=r||{entities:{}}}).catch(function(){S.scCfg[c]={entities:{}}}).then(nx)})()}
-function scActive(id){var s=S.states[id]; if(!s||!s.attributes.id) return false; if(!S.scCfg||!S.scCfg[s.attributes.id]){scLoad(); return false}
+/*v380 (Giorgio 24/12): Entro Sera ora contiene solo Tavolo spento + allarme disattivato, quindi il confronto con lo stato della casa è quasi sempre vero. Per le scene in SCLAST serve anche che sia l'ultimo scenario premuto (lo stato di una scena in HA è l'ora in cui è stata attivata; per gli script vale last_triggered).*/
+var SCLAST=['scene.entro_sera'], SCSCR=['script.light_off','script.buonanotte','script.esco_parziale','script.casa_pastorelli_buongiorno'];
+function scWhen(id){var s=S.states[id]; return s&&Date.parse(id.indexOf('script.')===0?s.attributes.last_triggered:s.state)||0}
+function scIsLast(id){var t=scWhen(id); return t>0&&!M.scenes.concat(SCSCR).some(function(o){return o!==id&&scWhen(o)>t})}
+function scActive(id){var s=S.states[id]; if(!s||!s.attributes.id) return false; if(SCLAST.indexOf(id)>=0&&!scIsLast(id)) return false; if(!S.scCfg||!S.scCfg[s.attributes.id]){scLoad(); return false}
   var E=S.scCfg[s.attributes.id].entities||{}, n=0, ok=true;
   Object.keys(E).forEach(function(e){if(!ok) return; var cur=S.states[e]; if(!cur||cur.state==='unavailable'||cur.state==='unknown') return; var t=E[e]; var want=typeof t==='string'?t:(t&&t.state); if(want==null) return;
     var c=cur.state; if(e.indexOf('cover.')===0){c=(c==='opening'?'open':c==='closing'?'closed':c)} n++; if(String(c)!==String(want)) ok=false});
@@ -1694,7 +1713,7 @@ function vHome(){
       h+=B('sp2 bsplit bal2','<div class="bx b2h" aria-hidden="true">'+L('ALLARME')+'<b>A</b><span class="bs">A</span></div>'/*v355 card invisibile uguale alla vecchia Allarme: dà lei l'altezza alla riga*/+B('b-al '+(as==='triggered'?'alrt':as==='disarmed'?'off':'arm'),L('ALLARME')+'<b>'+(AS[as]||esc(as))+'</b><span class="bs">'+asub+'</span>','data-act="view" data-v="alarm"')+
         B('b-net2 '+(ni.inet?'ok':'ko'),L('RETE')+'<b>'+(ni.inet?'Online':'Assente')+'</b><span class="bs">'+ni.cl+' dispositivi<br>'+(nas?'<em class="nko">NAS '+esc(ni.ns)+'</em>':netDay()!=null?'oggi '+gbTxt(netDay()):ni.ns?'NAS ok':'')+'</span>','data-act="view" data-v="net"'))}}
   // termostato
-  var ll=litLights(); h+=B('b-lt'+(ll.length?' on gon':''),L('LUCI')+'<b>'+(ll.length?ll.length:'Spente')+(ll.length?'<em> accese</em>':'')+'</b><span class="bs">'+(ll.length?esc(ll.slice(0,2).map(function(id){return name(id)}).join(', '))+(ll.length>2?'…':''):'tutto spento')+'</span>','data-act="lights"');
+  var lx=luxSplit(), ll=lx.mine, la=lx.auto.length; h+=B('b-lt'+(ll.length?' on gon':''),L('LUCI')+'<b>'+(ll.length||(la?0:'Spente'))+(ll.length||la?'<em> '+(ll.length===1?'accesa':'accese')+'</em>':'')+'</b><span class="bs">'+(ll.length?esc(ll.slice(0,2).map(function(id){return name(id)}).join(', '))+(ll.length>2?'…':''):la?la+(la===1?' automatica':' automatiche'):'tutto spento')+'</span>','data-act="lights"');
   // ambrogio + elettrodomestici
   var av=S.states[AV], inner='';
   if(av){var VS={docked:'In base',cleaning:'Sta pulendo',returning:'Torna alla base',idle:'Fermo',paused:'In pausa',error:'Errore'}, bt=numS(AP+'batteria'); inner+='<div class="amb3 amb3m'+(/^(cleaning|returning)$/.test(av.state)?' gon':'')+'" data-act="view" data-v="vacuum">'+L('AMBROGIO')+(bt!=null?'<span class="abt">'+svg('batt3')+Math.round(bt)+'%</span>':'')+'<b>'+(VS[av.state]||esc(av.state))+'</b><span class="bs">'+esc(ambSub(av.state,1))+'</span><div class="apb"><i style="width:'+(av.state==='cleaning'?Math.max(2,Math.min(100,numS(AP+'avanzamento_della_pulizia')||0)):0)+'%"></i></div></div>'} /*v228 stile B anche su iPhone*/
@@ -2258,7 +2277,7 @@ function vPanel(){var n=new Date(), p=S.states[POWER_ID], pw=p&&!isNaN(parseFloa
     (al?'<button class="pn-kb '+(as==='triggered'?'al':as==='disarmed'?'off':'ok')+'" data-act="pnl-al" data-id="'+al+'"><i>'+psv('shield')+'</i><b>Allarme</b><small>'+esc(ALN[as]||as)+'</small></button>':'')+'</div>';
   var W=[]; LOCKS.forEach(function(l){var s=S.states[l[0]]; if(!s) return; if(s.state==='open'||s.state==='opening') W.push(l[1]+' aperto'); else if(s.state==='unlocked') W.push(l[1]+' sbloccata')});
   try{ringList().forEach(function(x){if(x.type==='c'&&x.main&&S.states[x.main]&&S.states[x.main].state==='on') W.push(x.name.replace(/^Contatto /,'')+' aperta')})}catch(e){}
-  var lo=0; try{lo=litLights().length}catch(e){} if(lo) W.push(lo+(lo===1?' luce accesa':' luci accese'));
+  var lo=0; try{lo=luxMine().length}catch(e){} if(lo) W.push(lo+(lo===1?' luce accesa':' luci accese'));
   if(W.length) h+='<button class="pn-w" data-act="lights">'+psv('warn')+'<span>'+esc(W.slice(0,3).join(' · '))+(W.length>3?' …':'')+'</span></button>';
   return h}
 document.addEventListener('click',function(e){var el=e.target.closest('[data-act="pnl-al"]'); if(!el) return; openSheet('pnal',el.dataset.id,true)});
