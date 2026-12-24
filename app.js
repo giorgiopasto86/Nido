@@ -32,6 +32,19 @@ function login(){location.href=ORIGIN+'/auth/authorize?response_type=code&client
 function never(){return new Promise(function(){})}
 /*NIDO A MURO v366: nella plancia "Nido a muro" (?muro=1 dentro Home Assistant) si usa l'accesso della pagina che lo contiene: l'app per iPad non permette il login dentro il riquadro*/
 var muroForce=false;
+/*v370: nella plancia "Nido a muro" Home Assistant lascia vuota in basso la zona della barretta home dell'iPad:
+  il riquadro di Nido viene ancorato allo schermo, da sotto la barra di stato fino al bordo in basso*/
+function muroSchermo(){
+  if(!/[?&]muro=1/.test(location.search)) return;
+  try{
+    var f=window.frameElement; if(!f) return;
+    var su='var(--safe-area-inset-top,env(safe-area-inset-top,0px))',
+        st={position:'fixed',left:'0',right:'auto',bottom:'auto',top:su,width:'100vw',height:'calc(100vh - '+su+')',border:'0',margin:'0'};
+    for(var k in st) f.style.setProperty(k,st[k],'important');
+    if(Math.abs(f.getBoundingClientRect().bottom-window.parent.innerHeight)>1) for(k in st) f.style.removeProperty(k);
+  }catch(e){}
+}
+muroSchermo();
 function muroAuth(){
   if(window.parent===window||!/[?&]muro=1/.test(location.search)) return null;
   try{var ha=window.parent.document.querySelector('home-assistant'); return (ha&&ha.hass&&ha.hass.auth)||null}catch(e){return null}
