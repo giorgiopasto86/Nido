@@ -3292,3 +3292,13 @@ var TVIDS=[TVSKY].concat(TVS.map(function(t){return t.id}));
     render()},true);
 })();
 })();
+/*PROVA WATT ROSSI v382: numero di "Consumo adesso" in rosso per 5 minuti dalla prima volta che si vede su ogni dispositivo, solo il 25/12; poi torna da solo*/
+(function(){
+  var K='nido_watt_rossi', DUR=3e5, END=Date.parse('2026-12-26T00:00:00+01:00'), t0=0, el=document.documentElement, st, iv;
+  try{t0=+localStorage.getItem(K)||0}catch(e){}
+  function tick(){var n=Date.now();
+    if(n>=END||(t0&&n-t0>=DUR)){el.classList.remove('wattr'); if(st) st.remove(); clearInterval(iv); return}
+    if(!t0){if(document.hidden||!document.querySelector('.b-en .bbig')) return; t0=n; try{localStorage.setItem(K,t0)}catch(e){}}
+    if(!st){st=document.createElement('style'); st.textContent='html.wattr .b-en .bbig,html.wattr .b-en .bbig em{color:#ff3b30!important}'; document.head.appendChild(st); el.classList.add('wattr')}}
+  iv=setInterval(tick,1000); tick();
+})();
