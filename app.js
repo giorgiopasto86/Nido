@@ -136,7 +136,7 @@ function onReady(){
 function subscribeEntities(){
   var go=function(){
     S.states={};
-    subscribe({type:'subscribe_entities',entity_ids:M.ids.concat(muroIds(),DYS_IDS,[POWER_ID,BST_S,BST_T],PRES.map(function(p){return p[0]}),[BELL_CAM,BELL_EV,BELL_MOT,BELL_IMG,'sun.sun'],netIds(),[NETGB_ID],Object.keys(S.reg||{}).filter(function(id){return /^update\./.test(id)||AMIMG.test(id)||/^climate\.tze200/.test(id)}),AMB_M.map(function(x){return x[0]}),['clima_sala_clima_sala','clima_cucina_clima_cucina','clima_camera_clima_camera'].reduce(function(r,b){return r.concat(['switch.'+b+'_temporizzatore','sensor.'+b+'_ora_di_fine_del_temporizzatore'])},['number.cdz_studio_sleep_timer','sensor.cdz_studio_sleep_timer','number.cdz_vittoria_sleep_timer','sensor.cdz_vittoria_sleep_timer']) /*v316 timer clima*/,['climate.cdz_studio','climate.cdz_vittoria','climate.clima_sala_clima_sala','climate.clima_cucina_clima_cucina','climate.clima_camera_clima_camera'] /*v305 clima LG senza stanza: stato in tempo reale*/,Object.keys(KTD).map(function(k){return KTD[k]}),KIDPW,APIDS,WSIDS,PRN_IDS /*v317 stampante*/,AIDS,PIDS,M.ringIds,M.autos,M.persons,M.pwAll,Object.keys(DOORC).map(function(k){return DOORC[k]}),M.weather,M.local,M.cams,[].concat.apply([],Object.keys(M.temps).map(function(k){return M.temps[k]})))},applyCompressed).then(function(id){entSub=id});
+    subscribe({type:'subscribe_entities',entity_ids:M.ids.concat(muroIds(),DYS_IDS,[POWER_ID,BST_S,BST_T],PRES.map(function(p){return p[0]}),[BELL_CAM,BELL_EV,BELL_MOT,BELL_IMG,'sun.sun'],netIds(),[NETGB_ID],Object.keys(S.reg||{}).filter(function(id){return /^update\./.test(id)||AMIMG.test(id)||/^climate\.tze200/.test(id)}),AMB_M.map(function(x){return x[0]}),['clima_sala_clima_sala','clima_cucina_clima_cucina','clima_camera_clima_camera'].reduce(function(r,b){return r.concat(['switch.'+b+'_temporizzatore','sensor.'+b+'_ora_di_fine_del_temporizzatore'])},['number.cdz_studio_sleep_timer','sensor.cdz_studio_sleep_timer','number.cdz_vittoria_sleep_timer','sensor.cdz_vittoria_sleep_timer']) /*v316 timer clima*/,['climate.cdz_studio','climate.cdz_vittoria','climate.clima_sala_clima_sala','climate.clima_cucina_clima_cucina','climate.clima_camera_clima_camera'] /*v305 clima LG senza stanza: stato in tempo reale*/,Object.keys(KTD).map(function(k){return KTD[k]}),KIDPW,APIDS,WSIDS,PRN_IDS /*v317 stampante*/,TVIDS /*v381 TV e Sky*/,AIDS,PIDS,M.ringIds,M.autos,M.persons,M.pwAll,Object.keys(DOORC).map(function(k){return DOORC[k]}),M.weather,M.local,M.cams,[].concat.apply([],Object.keys(M.temps).map(function(k){return M.temps[k]})))},applyCompressed).then(function(id){entSub=id});
   };
   if(entSub){var old=entSub; entSub=null; delete subs[old]; send({type:'unsubscribe_events',subscription:old}).catch(function(){}).then(go)} else go();
 }
@@ -331,7 +331,7 @@ function render(){if(CFG.mode==='sun'||(CFG.mode==='auto'&&isIpad())){var _s=sun
   if(!S.ready){ $('#app').innerHTML='<div class="splash"><div class="logo">'+svg('home')+'</div>'+(S.connected?'Carico i dispositivi…':'Connessione a casa…')+'</div>'; return; }
   if(S.view==='cams'&&!S.room&&!S.edit&&typeof lvKeep==='function'&&lvKeep()) return; /*v279 niente ridisegno della griglia live: evita lo sfarfallio*/
   var v=S.view, body='';
-  try{if(v==='home') body=vHome(); else if(v==='rooms') body=S.room?vRoom(S.room):vRooms(); else if(v==='climate') body=vClimate(); else if(v==='ac') body=window.vAC(); else if(v==='orto') body=window.vOrto(); else if(v==='cams') body=vCams(); else if(v==='temps') body=vTemps(); else if(v==='energy') body=vEnergy(); else if(v==='covers') body=vCovers(); else if(v==='scenes') body=vScenes(); else if(v==='sceneEdit') body=vSceneEdit(); else if(v==='autoEdit') body=vAutoEdit(); else if(v==='vacuum') body=vAmb(); else if(v==='pet') body=vPet(); else if(v==='day') body=vDay(); else if(v==='check') body=vCheck(); else if(v==='autos') body=vAutos(); else if(v==='locks') body=vLocks(); else if(v==='alarm') body=vAlarm(); else if(v==='net') body=vNet(); else if(v==='appl') body=vAppl(); else if(v==='hist') body=vHist(); else if(v==='rep') body=vReport(); else body=vSettings();}catch(_err){body='<div class="card" style="margin:16px;padding:14px"><b>Errore in questa pagina</b><p class="sub">'+esc(String(_err&&_err.message||_err))+' · versione '+window.CASA_V+'</p></div>'; console.error(_err)} /*v227*/
+  try{if(v==='home') body=vHome(); else if(v==='rooms') body=S.room?vRoom(S.room):vRooms(); else if(v==='climate') body=vClimate(); else if(v==='ac') body=window.vAC(); else if(v==='orto') body=window.vOrto(); else if(v==='tv') body=window.vTv(); else if(v==='cams') body=vCams(); else if(v==='temps') body=vTemps(); else if(v==='energy') body=vEnergy(); else if(v==='covers') body=vCovers(); else if(v==='scenes') body=vScenes(); else if(v==='sceneEdit') body=vSceneEdit(); else if(v==='autoEdit') body=vAutoEdit(); else if(v==='vacuum') body=vAmb(); else if(v==='pet') body=vPet(); else if(v==='day') body=vDay(); else if(v==='check') body=vCheck(); else if(v==='autos') body=vAutos(); else if(v==='locks') body=vLocks(); else if(v==='alarm') body=vAlarm(); else if(v==='net') body=vNet(); else if(v==='appl') body=vAppl(); else if(v==='hist') body=vHist(); else if(v==='rep') body=vReport(); else body=vSettings();}catch(_err){body='<div class="card" style="margin:16px;padding:14px"><b>Errore in questa pagina</b><p class="sub">'+esc(String(_err&&_err.message||_err))+' · versione '+window.CASA_V+'</p></div>'; console.error(_err)} /*v227*/
   if(v==='panel'){var _r=document.documentElement, _md=sunSt()==='below_horizon'?'dark':'light'; _r.classList.add('panel'); if(_r.dataset.mode!==_md) _r.dataset.mode=_md; $('#app').innerHTML='<main class="pnl">'+vPanel()+'</main>'; return}
   document.documentElement.classList.remove('panel');
   var _y=scrollY; $('#app').innerHTML=nav()+'<main class="'+(S.edit?'edit':'')+(v!=='home'?' uni':'')+'" data-v="'+v+'">'+body+'</main>'; if(v!=='home') uniWrap(); mountCams(); if(_y&&Math.abs(scrollY-_y)>2) scrollTo(0,_y);
@@ -3183,4 +3183,132 @@ NAV.splice(NAV.findIndex(function(x){return x[0]==='pet'})+1,0,['orto','Orto','l
 })();
 /*FASCIA ORA v376 (Giorgio 24/12 "togliamo la sfumatura in alto"): iOS 26 sfoca la cima delle app web, a meno che lì ci sia un elemento fisso, largo quanto lo schermo e di colore pieno (deve coprire il centro a 4 px dal bordo). Solo iPhone; non occupa spazio.*/
 if(/iPhone/.test(navigator.userAgent||'')&&!document.getElementById('sbar')){var _sb=document.createElement('div'); _sb.id='sbar'; _sb.setAttribute('aria-hidden','true'); document.body.insertBefore(_sb,document.body.firstChild)}
+/*TV v381 (Giorgio 25/12: "accendere le tv anche da spente, vedere i canali in visione e i comandi totali"): pagina TV con Sala (LG + Sky Q), Cucina (LG) e Camera (Philips).
+  Accensione: le LG spente non accettano comandi da Home Assistant, quindi Nido manda il risveglio di rete (Wake-on-LAN) direttamente; Sky ha il suo comando.
+  TV Sala accesa/spenta porta con sé Sky grazie alle automazioni di HA; se HA vede la TV "non disponibile" (dopo 4 ore da spenta) quell'automazione non parte e Sky lo accende Nido.*/
+var TVSKY='media_player.sky_q_sala', TVS=[
+  {k:'sala',n:'Sala',m:'LG OLED',id:'media_player.lg_webos_tv_oled65c55la_dpiqljp',lg:1,sky:1,mac:['60:75:6C:F4:FB:34','F4:14:BF:8A:20:E8']},
+  {k:'cucina',n:'Cucina',m:'LG',id:'media_player.lg_webos_tv_28mt49s_pzs',lg:1,mac:['64:CC:22:97:4E:6E','20:17:42:45:4A:DB']},
+  {k:'camera',n:'Camera',m:'Philips',id:'media_player.43pus7304_12',rem:'remote.43pus7304_12_telecomando',mac:['10:3D:0A:FB:88:73'],ip:'192.168.1.158'}];
+var TVIDS=[TVSKY].concat(TVS.map(function(t){return t.id}));
+(function(){
+  P.tv='<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 20.5h8"/>';
+  P.pwr='<path d="M12 3.5v8M7 6.6a7.5 7.5 0 1 0 10 0"/>';
+  P.vup='<path d="M4 10v4h3l4 3.5v-11L7 10zM15 9.2a4 4 0 0 1 0 5.6M17.6 6.6a7.6 7.6 0 0 1 0 10.8"/>';
+  P.vno='<path d="M4 10v4h3l4 3.5v-11L7 10zM15.5 9.8l4.4 4.4M19.9 9.8l-4.4 4.4"/>';
+  P.tplay='<path d="M8 5.5v13l10.5-6.5z"/>'; P.tpause='<path d="M8.5 6v12M15.5 6v12"/>'; P.tstop='<rect x="7" y="7" width="10" height="10" rx="1.5"/>';
+  P.trew='<path d="M11.5 6.5v11L4 12zM20 6.5v11L12.5 12z"/>'; P.tff='<path d="M12.5 6.5v11L20 12zM4 6.5v11l7.5-5.5z"/>';
+  P.cl='<path d="M14.5 6l-6 6 6 6"/>'; P.cr='<path d="M9.5 6l6 6-6 6"/>'; P.cu='<path d="M6 14.5l6-6 6 6"/>'; P.cd='<path d="M6 9.5l6 6 6-6"/>';
+  NAV.splice(NAV.findIndex(function(x){return x[0]==='vacuum'}),0,['tv','TV','tv',1]);
+
+  /*numeri Sky presi dallo storico del decoder; numeri della Cucina letti dalla lista canali della TV*/
+  var SKYCH=[[101,'Rai 1'],[102,'Rai 2'],[103,'Rai 3'],[104,'Rete 4'],[105,'Canale 5'],[106,'Italia 1'],[107,'LA7'],[148,'TV8'],[149,'NOVE'],/*i primi 9 sono i principali*/[108,'Sky Uno'],[111,'Sky Atlantic'],[112,'Sky Serie'],[116,'History'],[122,'Sky Adventure'],[133,'Gambero Rosso'],[151,'20 Mediaset'],[201,'Sky Sport Uno'],[202,'Sky Sport Calcio'],[210,'Sky Sport Legend'],[251,'Sky Sport'],[301,'Sky Cinema Uno']];
+  var DTT=[[1,'Rai 1'],[2,'Rai 2'],[3,'Rai 3'],[4,'Rete 4'],[5,'Canale 5'],[6,'Italia 1'],[7,'LA7'],[8,'TV8'],[9,'NOVE'],[20,'20 Mediaset'],[21,'Rai 4'],[26,'Cielo'],[29,'LA7 Cinema'],[31,'Real Time'],[33,'Food Network'],[35,'Focus'],[37,'Discovery'],[40,'Boing'],[41,'K2'],[42,'Rai Gulp'],[43,'Rai YoYo'],[48,'Rai News 24'],[50,'Sky TG24'],[51,'TGCOM24'],[52,'DMAX'],[56,'HGTV'],[58,'Rai Sport']];
+  var APPS=[['Canali TV','Canali TV'],['Netflix','Netflix'],['Prime Video','Prime Video'],['Amazon Prime Video','Prime Video'],['Disney+','Disney+'],['YouTube','YouTube'],['DAZN','DAZN'],['NOW','NOW'],['RaiPlay','RaiPlay'],['Apple TV','Apple TV']];
+  /*tasto della pagina -> [LG, Philips, Sky]*/
+  var K={up:['UP','CursorUp','up'],down:['DOWN','CursorDown','down'],left:['LEFT','CursorLeft','left'],right:['RIGHT','CursorRight','right'],ok:['ENTER','Confirm','select'],back:['BACK','Back','backup'],home:['HOME','Home','home'],guide:['GUIDE','TvGuide','tvguide'],info:['INFO','Info','i'],exit:['EXIT','WatchTV','dismiss'],menu:['MENU','Adjust','sidebar'],search:[null,null,'search'],chup:['CHANNELUP','ChannelStepUp','channelup'],chdn:['CHANNELDOWN','ChannelStepDown','channeldown'],
+    rew:['REWIND','Rewind','rewind'],play:['PLAY','Play','play'],pause:['PAUSE','Pause','pause'],stop:['STOP','Stop','stop'],ff:['FASTFORWARD','FastForward','fastforward'],rec:[null,null,'record'],
+    red:['RED','RedColour','red'],green:['GREEN','GreenColour','green'],yellow:['YELLOW','YellowColour','yellow'],blue:['BLUE','BlueColour','blue']};
+  var LAB={back:'Indietro',home:'Home',guide:'Guida',info:'Info',exit:'Esci',menu:'Menu',search:'Cerca',rec:'Registra'};
+
+  var SEL=null, TGT=null, PAD=false, NUM='', ALLCH=false, PW={}; /*PW: accensione/spegnimento in corso*/
+  function st(id){var s=S.states[id]; return s?s.state:'unavailable'}
+  function on(id){return !/^(off|standby|unavailable|unknown)$/.test(st(id))}
+  function att(id){var s=S.states[id]; return (s&&s.attributes)||{}}
+  function pend(id){var p=PW[id]; if(p&&(p.on===on(id)||Date.now()>p.t)) p=PW[id]=null; return p}
+  function hdmi(t){return /^hdmi/i.test(att(t.id).source||'')}
+  /*la TV Sala sta mostrando Sky? (ingresso HDMI1 con decoder acceso)*/
+  function viaSky(t){return !!t.sky&&on(TVSKY)&&on(t.id)&&/^hdmi ?1$/i.test(att(t.id).source||'')}
+  function chn(s){return String(s||'').replace(/\s+HD$/,'')}
+  function now(t){ /*che cosa si sta vedendo*/
+    var p=pend(t.id); if(p) return {off:!p.on,big:p.on?'Si accende…':'Si spegne…',sub:p.on?'ci vuole qualche secondo':''};
+    if(!on(t.id)) return {off:1,big:'Spenta',sub:''};
+    var a=att(t.id), r={big:'',sub:'',num:null,img:null};
+    if(viaSky(t)){var k=att(TVSKY), live=k.skyq_media_type==='live'; r.src='Sky'; r.pause=st(TVSKY)==='paused';
+      r.ch=chn(k.media_channel||(live?k.media_title:'')); r.num=k.skyq_channelno||null;
+      var prog=k.media_series_title&&chn(k.media_series_title)!==r.ch?k.media_series_title:null;
+      if(!r.ch&&k.media_title){prog=k.media_series_title&&k.media_series_title!==k.media_title?k.media_series_title+' · '+k.media_title:k.media_title}
+      r.big=r.ch||prog||'Sky acceso'; r.sub=r.ch?(prog||''):''; r.app=k.skyq_media_type==='app'; r.img=k.entity_picture||null; return r}
+    r.src=a.source||'';
+    if(a.media_title){r.big=chn(a.media_title); DTT.forEach(function(c){if(chn(c[1]).toLowerCase()===r.big.toLowerCase()) r.num=c[0]}); r.sub=r.src==='Canali TV'?'Digitale terrestre':r.src}
+    else r.big=r.src||'Accesa';
+    if(a.media_title&&!/channel/.test(a.media_content_type||'')) r.img=a.entity_picture||null;
+    return r}
+  function cur(){if(!SEL){var o=TVS.filter(function(t){return on(t.id)})[0]; SEL=(o||TVS[0]).k} return TVS.filter(function(t){return t.k===SEL})[0]}
+  function tgt(t){return t.sky?(TGT||(on(t.id)&&!hdmi(t)&&att(t.id).source?'tv':'sky')):'tv'}
+
+  /*---- comandi ----*/
+  function skySend(seq){return call('media_player','play_media',{entity_id:TVSKY,media_content_type:'skyq',media_content_id:seq})}
+  function press(t,k){var m=K[k], sky=tgt(t)==='sky', c=/^\d$/.test(k)?(sky?k:t.lg?k:'Digit'+k):m&&(sky?m[2]:t.lg?m[0]:m[1]); if(!c) return;
+    if(sky) return skySend(c); if(t.lg) return call('webostv','button',{entity_id:t.id,button:c}); return call('remote','send_command',{entity_id:t.rem,command:[c]})}
+  function wait(id,v,ms,msg){PW[id]={on:v,t:Date.now()+ms}; setTimeout(function(){var p=PW[id]; if(p&&p.on===v&&on(id)!==v&&Date.now()>=p.t-50){PW[id]=null; if(msg) toast(msg)} schedule()},ms+60)}
+  function power(t){var p=pend(t.id); if(p) return; var act=on(t.id);
+    if(act){wait(t.id,false,20000,'La TV non risponde'); call('media_player','turn_off',{entity_id:t.id}); return}
+    if(t.rem){ /*v385 Philips: in stand-by va e viene dalla rete. Se HA la raggiunge offre l'accensione (128); se no la sveglio con il pacchetto di rete, poi mando l'accensione appena risponde*/
+      wait(t.id,true,60000,'TV '+t.n+' non raggiungibile: accendila dal suo telecomando');
+      [0,3000,8000,16000,28000,42000].forEach(function(ms){setTimeout(function(){var q=PW[t.id]; if(on(t.id)||!q||!q.on) return;
+        if(att(t.id).supported_features&128){call('media_player','turn_on',{entity_id:t.id}); return}
+        t.mac.forEach(function(m){['192.168.1.255',t.ip].forEach(function(b){call('wake_on_lan','send_magic_packet',{mac:m,broadcast_address:b,broadcast_port:9})})})},ms)}); return}
+    var was=st(t.id); wait(t.id,true,40000,'TV '+t.n+' non risponde: controlla la corrente e l\u2019accensione da rete');
+    var go=function(){t.mac.forEach(function(m){call('wake_on_lan','send_magic_packet',{mac:m,broadcast_address:'192.168.1.255',broadcast_port:9})})};
+    go(); setTimeout(function(){if(!on(t.id)) go()},4000); /*secondo tentativo*/
+    if(t.sky&&was!=='off'&&!on(TVSKY)) call('media_player','turn_on',{entity_id:TVSKY})}
+  function skyPower(){if(pend(TVSKY)) return; var a=on(TVSKY); wait(TVSKY,!a,25000,'Sky non risponde'); call('media_player',a?'turn_off':'turn_on',{entity_id:TVSKY})}
+  /*v384 (Giorgio 26/12): numero del canale da scrivere e canali principali su ogni TV*/
+  function goNum(t){var n=String(+NUM||''); NUM=''; if(n){chan(t,n); toast('Canale '+n)}}
+  function chan(t,n){if(tgt(t)==='sky'){skySend('backup,'+String(n).split('').join(',')); return}
+    if(t.rem){var dig=function(){call('remote','send_command',{entity_id:t.rem,command:String(n).split('').map(function(c){return 'Digit'+c}).concat('Confirm'),delay_secs:.3})}, app=att(t.id).app_id;
+      if(app&&!/playtv/i.test(app)){call('remote','send_command',{entity_id:t.rem,command:['WatchTV']}); setTimeout(dig,3500)} else dig(); return}
+    var go=function(){call('media_player','play_media',{entity_id:t.id,media_content_type:'channel',media_content_id:String(n)})};
+    if(att(t.id).source!=='Canali TV'){call('media_player','select_source',{entity_id:t.id,source:'Canali TV'}); setTimeout(go,3500)} else go()}
+
+  /*---- pagina ----*/
+  function b(k,h,c,al){return '<button class="'+(c||'')+'" data-tv="key" data-v="'+k+'" aria-label="'+(al||LAB[k]||k)+'">'+h+'</button>'}
+  function tabs(t){return '<div class="tvtabs">'+TVS.map(function(x){var n=now(x), l=n.off?n.big:(n.src==='Sky'?'Sky · ':'')+n.big; return '<button class="tvtab'+(x===t?' sel':'')+(n.off?'':' on')+'" data-tv="sel" data-v="'+x.k+'"><i>'+svg('tv')+'</i><span><b>'+x.n+'</b><small>'+esc(l)+'</small></span></button>'}).join('')+'</div>'}
+  function hero(t){var n=now(t), p=pend(t.id), a=att(t.id), v=a.volume_level, mu=a.is_volume_muted, live=!n.off&&!p, sk=t.sky&&(pend(TVSKY)||0), so=on(TVSKY);
+    return '<div class="tvc tvhero"><div class="tvnow'+(n.off?' off':'')+'">'+(n.img?'<img src="'+esc(ORIGIN+n.img)+'" alt="" onerror="this.remove()">':'')+'<em>'+svg('tv')+'</em><div class="tvtx"><small>'+(n.off?'TV '+t.n+' · '+t.m:(n.pause?'In pausa':'In visione')+(n.src==='Sky'?' su Sky':''))+'</small><b>'+esc(n.big)+(n.num?'<u>'+esc(n.num)+'</u>':'')+'</b>'+(n.sub?'<span>'+esc(n.sub)+'</span>':'')+'</div></div>'+
+      '<div class="tvpw"><button class="tvon'+(live?' on':'')+(p?' wt':'')+'" data-tv="pow">'+svg('pwr')+'<span>'+(p?n.big:live?'Spegni TV':'Accendi TV')+'</span></button>'+
+      (t.sky?'<button class="tvon sk'+(so?' on':'')+(sk?' wt':'')+'" data-tv="skypow">'+svg('pwr')+'<span>'+(sk?(sk.on?'Si accende…':'Si spegne…'):so?'Spegni Sky':'Accendi Sky')+'</span></button>':'')+'</div>'+
+      '<div class="tvvol'+(live?'':' dis')+'"><button data-tv="vol" data-v="down" aria-label="Abbassa il volume">−</button><div class="tvvb"><i style="width:'+(mu||v==null?0:Math.round(v*100))+'%"></i><span>'+(mu?'Muto':v==null?'Volume':'Volume '+Math.round(v*100))+'</span></div><button data-tv="vol" data-v="up" aria-label="Alza il volume">+</button><button class="'+(mu?'sel':'')+'" data-tv="mute" aria-label="Muto">'+svg(mu?'vno':'vup')+'</button></div>'+
+      (t.k==='camera'&&n.off&&!p&&!(att(t.id).supported_features&128)?'<p class="tvnote">Adesso è scollegata dalla rete: per accenderla può volerci fino a un minuto. Se non parte, usa il suo telecomando.</p>':'')+'</div>'}
+  function remote(t){var g=tgt(t), sky=g==='sky', ena=sky?on(TVSKY):on(t.id), h='';
+    h+='<div class="tvc tvrem"><div class="tvh"><b>Telecomando</b>'+(t.sky?'<div class="seg"><button class="'+(sky?'sel':'')+'" data-tv="tgt" data-v="sky">Sky</button><button class="'+(sky?'':'sel')+'" data-tv="tgt" data-v="tv">TV LG</button></div>':'')+'</div><div class="tvkeys'+(ena?'':' dis')+'">';
+    h+='<div class="tvrow">'+['back','home','guide'].map(function(k){return b(k,LAB[k],'tk')}).join('')+'</div>';
+    h+='<div class="tvmid"><div class="tvside">'+b('chup',svg('cu'),'','Canale su')+'<span>Canale</span>'+b('chdn',svg('cd'),'','Canale giù')+'</div><div class="tvpad">'+b('up',svg('cu'),'u','Su')+b('left',svg('cl'),'l','Sinistra')+b('ok','OK','o','OK')+b('right',svg('cr'),'r','Destra')+b('down',svg('cd'),'d','Giù')+'</div><div class="tvside"><button data-tv="vol" data-v="up" aria-label="Alza il volume">+</button><span>Volume</span><button data-tv="vol" data-v="down" aria-label="Abbassa il volume">−</button></div></div>';
+    h+='<div class="tvrow">'+['info','menu',sky?'search':null,'exit'].filter(Boolean).map(function(k){return b(k,LAB[k],'tk')}).join('')+'<button class="tk'+(PAD?' sel':'')+'" data-tv="pad">123</button></div>';
+    if(PAD) h+='<div class="tvnum">'+[1,2,3,4,5,6,7,8,9,0].map(function(n){return b(n,n,'tk'+(n===0?' z':''),String(n))}).join('')+'</div>';
+    h+='<div class="tvrow">'+[['rew','trew','Indietro veloce'],['play','tplay','Play'],['pause','tpause','Pausa'],['stop','tstop','Stop'],['ff','tff','Avanti veloce']].map(function(x){return b(x[0],svg(x[1]),'tk',x[2])}).join('')+(sky?b('rec','<i class="rdot"></i>','tk','Registra'):'')+'</div>';
+    h+='<div class="tvrow tvcol">'+[['red','Rosso'],['green','Verde'],['yellow','Giallo'],['blue','Blu']].map(function(x){return b(x[0],'','c-'+x[0],x[1])}).join('')+'</div>';
+    return h+'</div></div>'}
+  function lists(t){var sky=tgt(t)==='sky', ena=sky?on(TVSKY):on(t.id), n=now(t), h='', L=sky?SKYCH:DTT, a=att(t.id);
+    h+='<div class="tvc tvcan"><div class="tvh"><b>Canali'+(sky?' Sky':'')+'</b></div><div class="'+(ena?'':'dis')+'"><div class="tvgo"><div class="tvdisp'+(NUM?'':' vu')+'">'+(NUM||'Numero del canale')+'</div><button data-tv="ndel" aria-label="Cancella">'+svg('cl')+'</button><button class="vai'+(NUM?'':' no')+'" data-tv="ngo">Vai</button></div>'+
+      '<div class="tvnk">'+[1,2,3,4,5,6,7,8,9,0].map(function(d){return '<button data-tv="num" data-v="'+d+'">'+d+'</button>'}).join('')+'</div>'+
+      '<div class="tvchs">'+(ALLCH?L:L.slice(0,9)).map(function(c){return '<button class="'+(ena&&n.num!=null&&String(n.num)===String(c[0])?'sel':'')+'" data-tv="ch" data-v="'+c[0]+'"><small>'+c[0]+'</small>'+c[1]+'</button>'}).join('')+'</div></div><button class="tvall" data-tv="allch">'+(ALLCH?'Mostra solo i principali':'Altri canali')+'</button></div>';
+    var src=a.source_list||[], X=APPS.filter(function(x){return src.indexOf(x[0])>=0}); if(t.sky) X=X.filter(function(x){return x[0]!=='Canali TV'}); if(t.sky&&src.indexOf('HDMI1')>=0) X.unshift(['HDMI1','Sky']);
+    if(X.length&&on(t.id)) h+='<div class="tvc"><div class="tvh"><b>Sulla TV</b></div><div class="tvchs ap">'+X.map(function(x){return '<button class="'+(a.source===x[0]?'sel':'')+'" data-tv="src" data-v="'+esc(x[0])+'">'+x[1]+'</button>'}).join('')+'</div></div>';
+    return h}
+  window.vTv=function(){var t=cur(), c=TVS.filter(function(x){return on(x.id)}).length;
+    return '<div class="top phead"><div><h1>TV</h1><div class="sub">'+(c?c===1?'1 TV accesa':c+' TV accese':'Tutte spente')+(on(TVSKY)?' · Sky acceso':'')+'</div></div></div>'+tabs(t)+'<div class="tvp"><div class="tvl">'+hero(t)+lists(t)+'</div>'+remote(t)+'</div>'};
+  document.addEventListener('click',function(ev){var x=ev.target.closest&&ev.target.closest('[data-tv]'); if(!x) return; ev.preventDefault(); ev.stopPropagation();
+    var k=x.getAttribute('data-tv'), v=x.getAttribute('data-v'), t=cur();
+    if(x.closest('.dis')){toast(tgt(t)==='sky'&&on(t.id)?'Prima accendi Sky':'Prima accendi la TV'); return}
+    if(k==='sel'){SEL=v; TGT=null; NUM=''} else if(k==='tgt'){TGT=v; NUM=''} else if(k==='num'){if(NUM.length<4) NUM+=v} else if(k==='ndel') NUM=NUM.slice(0,-1); else if(k==='ngo') goNum(t); else if(k==='allch') ALLCH=!ALLCH; else if(k==='pad') PAD=!PAD;
+    else if(k==='pow') power(t); else if(k==='skypow') skyPower();
+    else if(k==='key'){press(t,v); return}
+    else if(k==='vol'){if(!on(t.id)){toast('Prima accendi la TV'); return} call('media_player',v==='up'?'volume_up':'volume_down',{entity_id:t.id}); return}
+    else if(k==='mute'){call('media_player','volume_mute',{entity_id:t.id,is_volume_muted:!att(t.id).is_volume_muted}); return}
+    else if(k==='ch'){chan(t,v); toast('Canale '+v); return}
+    else if(k==='src'){call('media_player','select_source',{entity_id:t.id,source:v}); TGT=null; toast('Apro '+x.textContent); return}
+    render()},true);
+})();
+})();
+/*PROVA WATT ROSSI v382: numero di "Consumo adesso" in rosso per 5 minuti dalla prima volta che si vede su ogni dispositivo, solo il 25/12; poi torna da solo*/
+(function(){
+  var K='nido_watt_rossi', DUR=3e5, END=Date.parse('2026-12-26T00:00:00+01:00'), t0=0, el=document.documentElement, st, iv;
+  try{t0=+localStorage.getItem(K)||0}catch(e){}
+  function tick(){var n=Date.now();
+    if(n>=END||(t0&&n-t0>=DUR)){el.classList.remove('wattr'); if(st) st.remove(); clearInterval(iv); return}
+    if(!t0){if(document.hidden||!document.querySelector('.b-en .bbig')) return; t0=n; try{localStorage.setItem(K,t0)}catch(e){}}
+    if(!st){st=document.createElement('style'); st.textContent='html.wattr .b-en .bbig,html.wattr .b-en .bbig em{color:#ff3b30!important}'; document.head.appendChild(st); el.classList.add('wattr')}}
+  iv=setInterval(tick,1000); tick();
 })();
