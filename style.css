@@ -2652,3 +2652,10 @@ html[data-mode=dark] #sbar{background-color:#0f0f11!important}
 .tvchs{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}.tvc .tvchs button{min-height:50px;padding:7px 6px;border-radius:14px;background:rgba(127,127,127,.12);font-size:13px;font-weight:500;line-height:1.2;display:flex;flex-direction:column;align-items:center;justify-content:center}.tvchs small{font-size:11px;color:var(--muted);font-weight:400}.tvc .tvchs button.sel{background:#5f8f6f;color:#fff}.tvchs .sel small{color:inherit;opacity:.8}.tvc .ap button{min-height:44px}
 @media(min-width:900px){.tvp{grid-template-columns:minmax(0,1fr) minmax(0,440px);align-items:start}}
 @media(max-width:560px){.tvtabs{gap:8px}.tvtab{flex-direction:column;align-items:flex-start;gap:8px;padding:11px}.tvtab span{width:100%}.tvl{display:contents}.tvhero{order:1}.tvrem{order:2}.tvl .tvc:not(.tvhero){order:3}}
+
+/*v384 numero del canale e canali principali*/
+.tvgo{display:flex;gap:8px}.tvdisp{flex:1;min-width:0;height:48px;border-radius:14px;display:grid;place-items:center;background:rgba(127,127,127,.12);font-size:22px;font-weight:600;letter-spacing:.08em}.tvdisp.vu{font-size:14px;font-weight:400;letter-spacing:0;color:var(--muted)}
+.tvc .tvgo button{flex:none;width:52px;height:48px;border-radius:14px;display:grid;place-items:center;background:rgba(127,127,127,.12);font-size:15px;font-weight:600}.tvgo svg{width:21px;height:21px}.tvc .tvgo .vai{width:76px;background:#5f8f6f;color:#fff}.tvc .tvgo .vai.no{opacity:.45}
+.tvnk{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:8px 0 14px}.tvc .tvnk button{height:46px;border-radius:14px;display:grid;place-items:center;background:rgba(127,127,127,.12);font-size:18px;font-weight:500}
+.tvc .tvall{display:block;width:100%;height:44px;line-height:44px;margin-top:8px;border-radius:14px;font-size:14px;font-weight:500;color:#5f8f6f}
+@media(max-width:560px){.tvl .tvcan.tvc:not(.tvhero){order:2}.tvrem{order:3}.tvl .tvc:not(.tvhero):not(.tvcan){order:4}}
