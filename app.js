@@ -3244,7 +3244,7 @@ var TVIDS=[TVSKY].concat(TVS.map(function(t){return t.id}));
   function wait(id,v,ms,msg){PW[id]={on:v,t:Date.now()+ms}; setTimeout(function(){var p=PW[id]; if(p&&p.on===v&&on(id)!==v&&Date.now()>=p.t-50){PW[id]=null; if(msg) toast(msg)} schedule()},ms+60)}
   function power(t){var p=pend(t.id); if(p) return; var act=on(t.id);
     if(act){wait(t.id,false,20000,'La TV non risponde'); call('media_player','turn_off',{entity_id:t.id}); return}
-    if(!t.mac.length){wait(t.id,true,15000,'TV '+t.n+' non raggiungibile: accendila dal suo telecomando'); call('remote','turn_on',{entity_id:t.rem}); return}
+    if(!t.mac.length){wait(t.id,true,15000,'TV '+t.n+' non raggiungibile: accendila dal suo telecomando'); if(att(t.id).supported_features&128) call('media_player','turn_on',{entity_id:t.id}); else call('remote','turn_on',{entity_id:t.rem}); return} /*Philips: in stand-by con la rete attiva HA offre l'accensione (128)*/
     var was=st(t.id); wait(t.id,true,40000,'TV '+t.n+' non risponde: controlla la corrente e l\u2019accensione da rete');
     var go=function(){t.mac.forEach(function(m){call('wake_on_lan','send_magic_packet',{mac:m,broadcast_address:'192.168.1.255',broadcast_port:9})})};
     go(); setTimeout(function(){if(!on(t.id)) go()},4000); /*secondo tentativo*/
@@ -3262,7 +3262,7 @@ var TVIDS=[TVSKY].concat(TVS.map(function(t){return t.id}));
       '<div class="tvpw"><button class="tvon'+(live?' on':'')+(p?' wt':'')+'" data-tv="pow">'+svg('pwr')+'<span>'+(p?n.big:live?'Spegni TV':'Accendi TV')+'</span></button>'+
       (t.sky?'<button class="tvon sk'+(so?' on':'')+(sk?' wt':'')+'" data-tv="skypow">'+svg('pwr')+'<span>'+(sk?(sk.on?'Si accende…':'Si spegne…'):so?'Spegni Sky':'Accendi Sky')+'</span></button>':'')+'</div>'+
       '<div class="tvvol'+(live?'':' dis')+'"><button data-tv="vol" data-v="down" aria-label="Abbassa il volume">−</button><div class="tvvb"><i style="width:'+(mu||v==null?0:Math.round(v*100))+'%"></i><span>'+(mu?'Muto':v==null?'Volume':'Volume '+Math.round(v*100))+'</span></div><button data-tv="vol" data-v="up" aria-label="Alza il volume">+</button><button class="'+(mu?'sel':'')+'" data-tv="mute" aria-label="Muto">'+svg(mu?'vno':'vup')+'</button></div>'+
-      (t.k==='camera'&&n.off&&!p?'<p class="tvnote">Questa TV non risponde alla rete: accendila dal suo telecomando, poi qui funzionano tutti i comandi.</p>':'')+'</div>'}
+      (t.k==='camera'&&n.off&&!p&&!(att(t.id).supported_features&128)?'<p class="tvnote">Questa TV non risponde alla rete: accendila dal suo telecomando, poi qui funzionano tutti i comandi.</p>':'')+'</div>'}
   function remote(t){var g=tgt(t), sky=g==='sky', ena=sky?on(TVSKY):on(t.id), h='';
     h+='<div class="tvc tvrem"><div class="tvh"><b>Telecomando</b>'+(t.sky?'<div class="seg"><button class="'+(sky?'sel':'')+'" data-tv="tgt" data-v="sky">Sky</button><button class="'+(sky?'':'sel')+'" data-tv="tgt" data-v="tv">TV LG</button></div>':'')+'</div><div class="tvkeys'+(ena?'':' dis')+'">';
     h+='<div class="tvrow">'+['back','home','guide'].map(function(k){return b(k,LAB[k],'tk')}).join('')+'</div>';
