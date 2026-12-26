@@ -2025,12 +2025,14 @@ function ambSet(k,v){AMBPD[k]={v:v,u:Date.now()+8000}; render(); setTimeout(rend
 
 /*DEVPROB v154: dispositivi scollegati e batterie in Promemoria*/
 var ALLST=null, ALLT=0, DPBAN=/purificatore|dadda|kuga|tucson|tesla|fordpass|sky ?q/i;
+/*v387 (Giorgio): la TV della Sala da spenta diventa "non disponibile" in HA dopo qualche ora: è normale, non va segnalata*/
+var OFFOK=['media_player.lg_webos_tv_oled65c55la_dpiqljp']; function offOk(L){return L.some(function(ei){return OFFOK.indexOf(ei)>=0})}
 function loadAll(){if(document.hidden||!S.connected||Date.now()-ALLT<600000) return; ALLT=Date.now(); send({type:'get_states'}).then(function(r){var m={}; (r||[]).forEach(function(x){m[x.entity_id]=x}); ALLST=m; render(); try{renderSheet()}catch(_){}}).catch(function(){ALLT=0})}
 setInterval(loadAll,60000); setTimeout(loadAll,8000);
 function agoTxt(ms){var h=ms/3600000; return h<1?Math.round(h*60)+' min':h<48?Math.round(h)+' ore':Math.round(h/24)+' giorni'}
 function devProbs(){var R=[]; if(!ALLST||!S.reg||!S.devs) return R; var ign=CFG.remIgn||[], by={};
   Object.keys(S.reg).forEach(function(ei){var e=S.reg[ei]; if(e.di) (by[e.di]=by[e.di]||[]).push(ei)});
-  Object.keys(by).forEach(function(di){var d=S.devs[di]; if(!d||d.disabled_by||d.entry_type==='service'||ign.indexOf(di)>=0) return; var nm=d.name_by_user||d.name||''; if(DPBAN.test(nm)) return;
+  Object.keys(by).forEach(function(di){var d=S.devs[di]; if(!d||d.disabled_by||d.entry_type==='service'||ign.indexOf(di)>=0||offOk(by[di])) return; var nm=d.name_by_user||d.name||''; if(DPBAN.test(nm)) return;
     var st=by[di].map(function(ei){return ALLST[ei]}).filter(Boolean); if(!st.length) return;
     var un=st.filter(function(x){return x.state==='unavailable'}), bad=st.every(function(x){return x.state==='unavailable'||x.state==='unknown'});
     if(bad&&un.length){var lc=Math.max.apply(null,st.map(function(x){return +new Date(x.last_changed)})), age=Date.now()-lc; if(age>1800000) R.push({t:'Scollegato: '+nm,sub:'non risponde da '+agoTxt(age)+(/hub|bridge|deco|router|nas/i.test(nm)?'':' · controlla corrente o batterie'),ic:'wifi',btn:'Ignora',a:'ign',v:di}); return}
@@ -2660,7 +2662,7 @@ function chkData(){var U=[], B=[], H=[], Z=[]; if(!ALLST||!S.reg||!S.devs) retur
     var clm=st.filter(function(x){return x.entity_id.indexOf('climate.')===0}); if(!bad&&clm.length&&clm.every(function(x){return x.state==='unavailable'})){bad=true; un=clm; st=clm} /*v280: clima LG, i consumi arrivano dal cloud anche se il condizionatore e' scollegato*/
     if(bad&&/deco/i.test(nm)&&Object.keys(ALLST).some(function(k){var x=ALLST[k]; return k.indexOf('device_tracker.')===0&&x.state==='home'&&(x.attributes.friendly_name||'').toLowerCase()===nm.toLowerCase()})) return; /*Deco: se il router risulta collegato, va bene*/
     var o={di:di,d:d,nm:nm,room:d.area_id?roomName(d.area_id):''};
-    if(bad&&un.length){var lc=Math.max.apply(null,st.map(function(x){return +new Date(x.last_changed)})), age=Date.now()-lc; if(age<1800000) return; o.age=age; (ign.indexOf(di)>=0?H:chkOff(d)?Z:U).push(o); return}
+    if(bad&&un.length){var lc=Math.max.apply(null,st.map(function(x){return +new Date(x.last_changed)})), age=Date.now()-lc; if(age<1800000) return; o.age=age; o.ok=offOk(by[di]); (o.ok?Z:ign.indexOf(di)>=0?H:chkOff(d)?Z:U).push(o); return}
     var bs=st.filter(function(x){var a=x.attributes||{}; return a.device_class==='battery'&&x.state!=='unavailable'&&x.state!=='unknown'}), bb=bs.filter(function(x){return x.entity_id.indexOf('binary_sensor.')===0}), bn=bs.filter(function(x){return x.entity_id.indexOf('binary_sensor.')<0&&!isNaN(parseFloat(x.state))});
     var pc=bn.length?Math.min.apply(null,bn.map(function(x){return parseFloat(x.state)})):null, crit=bb.some(function(x){return x.state==='on'});
     if(crit||(pc!==null&&pc<20)){o.pc=pc; o.crit=crit; (ign.indexOf(di)>=0?H:B).push(o)}});
@@ -2672,7 +2674,7 @@ function vCheck(){var c=chkData(); if(!c){try{ALLT=0; loadAll()}catch(e){} retur
   if(c.U.length) h+='<h2>Non rispondono<small>'+c.U.length+'</small></h2><div class="ecard">'+c.U.map(function(o){return row(o,'al',chkIc(o.d),'da '+agoTxt(o.age)+'+',chkTip(o.d))}).join('')+'</div>';
   if(c.B.length) h+='<h2>Batterie basse<small>'+c.B.length+'</small></h2><div class="ecard">'+c.B.map(function(o){return row(o,'wa','alarm',o.pc!=null?Math.round(o.pc)+'%':'scarica','da cambiare presto')}).join('')+'</div>';
   if(!n) h+='<div class="card" style="padding:18px;text-align:center"><b>Tutti i dispositivi rispondono</b><p class="sub">Nessuna batteria da cambiare</p></div>';
-  if(c.Z.length) h+='<h2>Spenti, è normale<small>'+c.Z.length+'</small></h2><div class="ecard">'+c.Z.map(function(o){return '<div class="arow chkr"><span class="eic na">'+svg(chkIc(o.d))+'</span><span class="enm">'+esc(o.nm)+'<small>'+esc([o.room,chkTip(o.d)].filter(Boolean).join(' · '))+'</small></span><span class="chkrt"><span class="ast na">spento</span></span></div>'}).join('')+'</div>';
+  if(c.Z.length) h+='<h2>Spenti, è normale<small>'+c.Z.length+'</small></h2><div class="ecard">'+c.Z.map(function(o){return '<div class="arow chkr"><span class="eic na">'+svg(chkIc(o.d))+'</span><span class="enm">'+esc(o.nm)+'<small>'+esc([o.room,o.ok?'normale se è spenta':chkTip(o.d)].filter(Boolean).join(' · '))+'</small></span><span class="chkrt"><span class="ast na">spento</span></span></div>'}).join('')+'</div>';
   if(c.H.length) h+='<h2>Nascosti<small>'+c.H.length+'</small></h2><div class="ecard">'+c.H.map(function(o){return '<div class="arow chkr"><span class="eic na">'+svg('wifi')+'</span><span class="enm">'+esc(o.nm)+'<small>'+esc(o.age?'non risponde':'batteria bassa')+'</small></span><span class="chkrt"><button class="lnk chkh" data-act="chkshow" data-id="'+o.di+'">Mostra</button></span></div>'}).join('')+'</div>';
   h+='<p class="sub" style="margin:10px 4px">"da 38 ore+" vuol dire almeno da quel tempo: Home Assistant conta da quando si è riavviato.</p>';
   return h}
