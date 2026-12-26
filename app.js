@@ -3246,8 +3246,8 @@ var TVIDS=[TVSKY].concat(TVS.map(function(t){return t.id}));
     if(act){wait(t.id,false,20000,'La TV non risponde'); call('media_player','turn_off',{entity_id:t.id}); return}
     if(t.rem){ /*v385 Philips: in stand-by va e viene dalla rete. Se HA la raggiunge offre l'accensione (128); se no la sveglio con il pacchetto di rete, poi mando l'accensione appena risponde*/
       wait(t.id,true,60000,'TV '+t.n+' non raggiungibile: accendila dal suo telecomando');
-      [0,3000,8000,16000,28000,42000].forEach(function(ms){setTimeout(function(){var q=PW[t.id]; if(on(t.id)||!q||!q.on) return;
-        if(att(t.id).supported_features&128){call('media_player','turn_on',{entity_id:t.id}); return}
+      [0,4000,8000,12000,17000,23000,30000,40000].forEach(function(ms){setTimeout(function(){var q=PW[t.id]; if(on(t.id)||!q||!q.on) return;
+        if(att(t.id).supported_features&128) call('media_player','turn_on',{entity_id:t.id}); /*il risveglio parte comunque: HA può crederla ancora in rete quando si è appena staccata*/
         t.mac.forEach(function(m){['192.168.1.255',t.ip].forEach(function(b){call('wake_on_lan','send_magic_packet',{mac:m,broadcast_address:b,broadcast_port:9})})})},ms)}); return}
     var was=st(t.id); wait(t.id,true,40000,'TV '+t.n+' non risponde: controlla la corrente e l\u2019accensione da rete');
     var go=function(){t.mac.forEach(function(m){call('wake_on_lan','send_magic_packet',{mac:m,broadcast_address:'192.168.1.255',broadcast_port:9})})};
