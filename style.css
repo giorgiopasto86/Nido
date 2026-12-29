@@ -2515,3 +2515,17 @@ html[data-mode=dark] #sbar{background-color:#0f0f11!important}
 .tvnk{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:8px 0 14px}.tvc .tvnk button{height:46px;border-radius:14px;display:grid;place-items:center;background:rgba(127,127,127,.12);font-size:18px;font-weight:500}
 .tvc .tvall{display:block;width:100%;height:44px;line-height:44px;margin-top:8px;border-radius:14px;font-size:14px;font-weight:500;color:#5f8f6f}
 @media(max-width:560px){.tvl .tvcan.tvc:not(.tvhero){order:2}.tvrem{order:3}.tvl .tvc:not(.tvhero):not(.tvcan){order:4}}
+
+/*AUTO v390: pagina Auto*/
+.aup{display:grid;gap:12px;margin-top:12px;color:var(--text)}
+.auc{position:relative;background:var(--card);border-radius:22px;box-shadow:var(--u-sh);padding:16px 18px;min-width:0}
+.auh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.auh b{display:block;font-size:17px;font-weight:600;line-height:1.2}.auh span{font-size:13px;color:var(--muted)}
+.auh em{flex:none;display:flex;align-items:center;gap:4px;font-style:normal;font-size:12.5px;font-weight:600;padding:4px 10px;border-radius:12px;background:rgba(127,127,127,.12);color:var(--muted)}.auh em svg{width:13px;height:13px}
+.auc.ch .auh em{background:#5f8f6f;color:#fff}
+.aud{position:absolute;right:18px;top:50px;width:138px;fill:none;stroke:var(--muted);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;opacity:.75}
+.aun{display:flex;align-items:baseline;gap:10px;margin-top:12px}.aun b{font-size:46px;font-weight:600;line-height:1.05;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.aun i{font-style:normal;font-size:24px;font-weight:500;margin-left:2px;color:var(--muted)}.aun span{font-size:16px;color:var(--muted)}
+.aub{height:12px;border-radius:6px;background:rgba(127,127,127,.16);overflow:hidden;margin-top:12px}.aub i{display:block;height:100%;border-radius:6px;background:#5f8f6f;transition:width .4s}
+.auc.low .aub i{background:#d98a2b}.auc.ch .aub i{animation:auch 1.4s ease-in-out infinite alternate}@keyframes auch{to{opacity:.55}}
+.auf{display:flex;justify-content:space-between;gap:10px;margin-top:10px;font-size:13px;color:var(--muted)}.auf span:last-child{text-align:right}
+@media(min-width:760px){.aup{grid-template-columns:repeat(3,minmax(0,1fr))}.auc{padding:20px}.aud{position:static;display:block;width:min(100%,230px);margin:22px auto 10px}.aun b{font-size:52px}}
+@media(prefers-reduced-motion:reduce){.auc.ch .aub i{animation:none}}

@@ -136,7 +136,7 @@ function onReady(){
 function subscribeEntities(){
   var go=function(){
     S.states={};
-    subscribe({type:'subscribe_entities',entity_ids:M.ids.concat(muroIds(),DYS_IDS,[POWER_ID,BST_S,BST_T],PRES.map(function(p){return p[0]}),[BELL_CAM,BELL_EV,BELL_MOT,BELL_IMG,'sun.sun'],netIds(),[NETGB_ID],Object.keys(S.reg||{}).filter(function(id){return /^update\./.test(id)||AMIMG.test(id)||/^climate\.tze200/.test(id)}),AMB_M.map(function(x){return x[0]}),['clima_sala_clima_sala','clima_cucina_clima_cucina','clima_camera_clima_camera'].reduce(function(r,b){return r.concat(['switch.'+b+'_temporizzatore','sensor.'+b+'_ora_di_fine_del_temporizzatore'])},['number.cdz_studio_sleep_timer','sensor.cdz_studio_sleep_timer','number.cdz_vittoria_sleep_timer','sensor.cdz_vittoria_sleep_timer']) /*v316 timer clima*/,['climate.cdz_studio','climate.cdz_vittoria','climate.clima_sala_clima_sala','climate.clima_cucina_clima_cucina','climate.clima_camera_clima_camera'] /*v305 clima LG senza stanza: stato in tempo reale*/,Object.keys(KTD).map(function(k){return KTD[k]}),KIDPW,APIDS,WSIDS,PRN_IDS /*v317 stampante*/,TVIDS /*v381 TV e Sky*/,AIDS,PIDS,M.ringIds,M.autos,M.persons,M.pwAll,Object.keys(DOORC).map(function(k){return DOORC[k]}),M.weather,M.local,M.cams,[].concat.apply([],Object.keys(M.temps).map(function(k){return M.temps[k]})))},applyCompressed).then(function(id){entSub=id});
+    subscribe({type:'subscribe_entities',entity_ids:M.ids.concat(muroIds(),DYS_IDS,[POWER_ID,BST_S,BST_T],PRES.map(function(p){return p[0]}),[BELL_CAM,BELL_EV,BELL_MOT,BELL_IMG,'sun.sun'],netIds(),[NETGB_ID],Object.keys(S.reg||{}).filter(function(id){return /^update\./.test(id)||AMIMG.test(id)||/^climate\.tze200/.test(id)}),AMB_M.map(function(x){return x[0]}),['clima_sala_clima_sala','clima_cucina_clima_cucina','clima_camera_clima_camera'].reduce(function(r,b){return r.concat(['switch.'+b+'_temporizzatore','sensor.'+b+'_ora_di_fine_del_temporizzatore'])},['number.cdz_studio_sleep_timer','sensor.cdz_studio_sleep_timer','number.cdz_vittoria_sleep_timer','sensor.cdz_vittoria_sleep_timer']) /*v316 timer clima*/,['climate.cdz_studio','climate.cdz_vittoria','climate.clima_sala_clima_sala','climate.clima_cucina_clima_cucina','climate.clima_camera_clima_camera'] /*v305 clima LG senza stanza: stato in tempo reale*/,Object.keys(KTD).map(function(k){return KTD[k]}),KIDPW,APIDS,WSIDS,PRN_IDS /*v317 stampante*/,TVIDS /*v381 TV e Sky*/,AUIDS /*v390 auto*/,AIDS,PIDS,M.ringIds,M.autos,M.persons,M.pwAll,Object.keys(DOORC).map(function(k){return DOORC[k]}),M.weather,M.local,M.cams,[].concat.apply([],Object.keys(M.temps).map(function(k){return M.temps[k]})))},applyCompressed).then(function(id){entSub=id});
   };
   if(entSub){var old=entSub; entSub=null; delete subs[old]; send({type:'unsubscribe_events',subscription:old}).catch(function(){}).then(go)} else go();
 }
@@ -331,7 +331,7 @@ function render(){if(CFG.mode==='sun'||(CFG.mode==='auto'&&isIpad())){var _s=sun
   if(!S.ready){ $('#app').innerHTML='<div class="splash"><div class="logo">'+svg('home')+'</div>'+(S.connected?'Carico i dispositivi…':'Connessione a casa…')+'</div>'; return; }
   if(S.view==='cams'&&!S.room&&!S.edit&&typeof lvKeep==='function'&&lvKeep()) return; /*v279 niente ridisegno della griglia live: evita lo sfarfallio*/
   var v=S.view, body='';
-  try{if(v==='home') body=vHome(); else if(v==='rooms') body=S.room?vRoom(S.room):vRooms(); else if(v==='climate') body=vClimate(); else if(v==='ac') body=window.vAC(); else if(v==='orto') body=window.vOrto(); else if(v==='tv') body=window.vTv(); else if(v==='cams') body=vCams(); else if(v==='temps') body=vTemps(); else if(v==='energy') body=vEnergy(); else if(v==='covers') body=vCovers(); else if(v==='scenes') body=vScenes(); else if(v==='sceneEdit') body=vSceneEdit(); else if(v==='autoEdit') body=vAutoEdit(); else if(v==='vacuum') body=vAmb(); else if(v==='pet') body=vPet(); else if(v==='day') body=vDay(); else if(v==='check') body=vCheck(); else if(v==='autos') body=vAutos(); else if(v==='locks') body=vLocks(); else if(v==='alarm') body=vAlarm(); else if(v==='net') body=vNet(); else if(v==='appl') body=vAppl(); else if(v==='hist') body=vHist(); else if(v==='rep') body=vReport(); else body=vSettings();}catch(_err){body='<div class="card" style="margin:16px;padding:14px"><b>Errore in questa pagina</b><p class="sub">'+esc(String(_err&&_err.message||_err))+' · versione '+window.CASA_V+'</p></div>'; console.error(_err)} /*v227*/
+  try{if(v==='home') body=vHome(); else if(v==='rooms') body=S.room?vRoom(S.room):vRooms(); else if(v==='climate') body=vClimate(); else if(v==='ac') body=window.vAC(); else if(v==='orto') body=window.vOrto(); else if(v==='tv') body=window.vTv(); else if(v==='auto') body=window.vAuto(); else if(v==='cams') body=vCams(); else if(v==='temps') body=vTemps(); else if(v==='energy') body=vEnergy(); else if(v==='covers') body=vCovers(); else if(v==='scenes') body=vScenes(); else if(v==='sceneEdit') body=vSceneEdit(); else if(v==='autoEdit') body=vAutoEdit(); else if(v==='vacuum') body=vAmb(); else if(v==='pet') body=vPet(); else if(v==='day') body=vDay(); else if(v==='check') body=vCheck(); else if(v==='autos') body=vAutos(); else if(v==='locks') body=vLocks(); else if(v==='alarm') body=vAlarm(); else if(v==='net') body=vNet(); else if(v==='appl') body=vAppl(); else if(v==='hist') body=vHist(); else if(v==='rep') body=vReport(); else body=vSettings();}catch(_err){body='<div class="card" style="margin:16px;padding:14px"><b>Errore in questa pagina</b><p class="sub">'+esc(String(_err&&_err.message||_err))+' · versione '+window.CASA_V+'</p></div>'; console.error(_err)} /*v227*/
   if(v==='panel'){var _r=document.documentElement, _md=sunSt()==='below_horizon'?'dark':'light'; _r.classList.add('panel'); if(_r.dataset.mode!==_md) _r.dataset.mode=_md; $('#app').innerHTML='<main class="pnl">'+vPanel()+'</main>'; return}
   document.documentElement.classList.remove('panel');
   var _y=scrollY; $('#app').innerHTML=nav()+'<main class="'+(S.edit?'edit':'')+(v!=='home'?' uni':'')+'" data-v="'+v+'">'+body+'</main>'; if(v!=='home') uniWrap(); mountCams(); if(_y&&Math.abs(scrollY-_y)>2) scrollTo(0,_y);
@@ -3251,6 +3251,53 @@ var TVIDS=[TVSKY].concat(TVS.map(function(t){return t.id}));
     else if(k==='ch'){chan(t,v); toast('Canale '+v); return}
     else if(k==='src'){call('media_player','select_source',{entity_id:t.id,source:v}); TGT=null; toast('Apro '+x.textContent); return}
     render()},true);
+})();
+/*AUTO v390 (Giorgio 29/12): pagina Auto con Tesla sua, Kuga di Michela e Tucson di mamma. Solo lettura: nessun comando, nessun risveglio delle auto.
+  Per aggiungere altri dati: AUTO qui sotto (AUIDS, le entità da ascoltare, si riempie da solo)*/
+P.auto='<path d="M3 16.5v-3.8l2-5a2.4 2.4 0 0 1 2.2-1.5h9.6A2.4 2.4 0 0 1 19 7.7l2 5v3.8a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zM3.4 12h17.2M6.5 14.8h1.5M16 14.8h1.5M5.5 17.5v1.8M18.5 17.5v1.8"/>';
+var AUF='sensor.fordpass_wf0fxxwpmhrd44227_', AUTO=[
+  {k:'tesla',n:'Tesla',di:'di Giorgio',bat:'sensor.dadda_livello_della_batteria',km:'sensor.dadda_autonomia_della_batteria',st:'sensor.dadda_charging',kw:'sensor.dadda_potenza_del_caricatore',end:'sensor.dadda_tempo_per_la_carica_completa',pos:'device_tracker.dadda_posizione',
+    p:'M27 54H13c-4 0-6-3-6-9 0-8 4-12 14-14l24-4C60 13 76 6 98 6c34 0 58 8 78 20 6 2 8 6 8 12 1 10 0 16-5 16h-6M57 54h86M54 28h106M104 6v22M146 15l8 13'},
+  {k:'kuga',n:'Ford Kuga',di:'di Michela',bat:AUF+'soc',km:AUF+'elveh',st:AUF+'elvehcharging',plug:AUF+'elvehplug',kw:AUF+'elvehchargingpower',fuel:AUF+'fuel',fkm:AUF+'fuelrange',upd:AUF+'lastrefresh',pos:'device_tracker.fordpass_wf0fxxwpmhrd44227_tracker',
+    p:'M27 54H13c-4 0-6-3-6-10 0-8 4-12 14-14l26-4C58 13 66 6 88 6h54c13 0 20 5 28 19l11 4c5 5 7 25-1 25h-7M57 54h86M56 27h106M100 6v21M137 6l5 21'},
+  {k:'tucson',n:'Hyundai Tucson',di:'di mamma',bat:'sensor.tucson_lory_ev_battery_level',km:'sensor.tucson_lory_ev_range',kmax:85,st:'binary_sensor.tucson_lory_ev_battery_charge',plug:'binary_sensor.tucson_lory_ev_battery_plug',min:'sensor.tucson_lory_estimated_charge_duration',fuel:'sensor.tucson_lory_fuel_level',upd:'sensor.tucson_lory_last_updated_at',pos:'device_tracker.tucson_lory_location',
+    p:'M27 54H13c-4 0-6-3-6-11 0-8 3-11 14-13l28-4C62 12 70 6 92 6h46c16 0 25 5 36 18l8 5c4 6 5 25-2 25h-7M57 54h86M58 27l108-3M103 6v20M140 7l14 17'}];
+var AUIDS=[].concat.apply([],AUTO.map(function(a){return ['bat','km','st','plug','kw','end','min','fuel','fkm','upd','pos'].map(function(k){return a[k]}).filter(Boolean)}));
+NAV.splice(NAV.findIndex(function(x){return x[0]==='tv'}),0,['auto','Auto','auto',1]);
+(function(){
+  var KM={}, KMT={}; try{KM=JSON.parse(localStorage.getItem('nido_auto_km'))||{}}catch(e){}
+  function v(id){var s=id&&S.states[id]; return okS(s)?s.state:null}
+  function n(id){var x=parseFloat(v(id)); return isNaN(x)?null:x}
+  /*la Tucson da ferma manda 0 km di autonomia (e ogni tanto numeri sbagliati, tipo 511): si tiene l'ultima buona, solo se la batteria è ancora la stessa*/
+  function kmOk(a,x){return x>0&&x<=a.kmax}
+  function keep(a,km,b){KM[a.k]={km:km,b:b}; try{localStorage.setItem('nido_auto_km',JSON.stringify(KM))}catch(e){}}
+  function range(a,b){var x=n(a.km); if(!a.kmax) return x; if(b==null) return null;
+    if(kmOk(a,x)){if(!KM[a.k]||KM[a.k].km!==x||KM[a.k].b!==b) keep(a,x,b); return x}
+    if(KM[a.k]&&KM[a.k].b===b) return KM[a.k].km;
+    past(a,b); return null}
+  function past(a,b){if(KMT[a.k]&&Date.now()-KMT[a.k]<6e5) return; KMT[a.k]=Date.now();
+    api('GET','history/period/'+new Date(Date.now()-4*864e5).toISOString()+'?filter_entity_id='+a.km+','+a.bat+'&end_time='+encodeURIComponent(new Date().toISOString())+'&minimal_response&no_attributes').then(function(R){
+      var g=function(id){return ((R||[]).filter(function(l){return l[0]&&l[0].entity_id===id})[0]||[]).map(function(x){return [Date.parse(x.last_changed),parseFloat(x.state)]})}, B=g(a.bat).filter(function(x){return !isNaN(x[1])}), t=null;
+      for(var i=B.length-1;i>=0&&B[i][1]===b;i--) t=B[i][0]; if(t==null) return;
+      var K=g(a.km).filter(function(x){return kmOk(a,x[1])&&x[0]>=t-6e4}).pop(); if(K){keep(a,K[1],b); if(S.view==='auto') render()}}).catch(function(){})}
+  function hm(d){return d.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Rome'})}
+  function when(s){var d=new Date(s); if(!s||isNaN(d)) return ''; var g=function(x){return x.toLocaleDateString('sv-SE',{timeZone:'Europe/Rome'})}, y=new Date(Date.now()-864e5);
+    return 'Dati '+(g(d)===g(new Date())?'delle '+hm(d):g(d)===g(y)?'di ieri alle '+hm(d):'del '+d.toLocaleDateString('it-IT',{day:'numeric',month:'long',timeZone:'Europe/Rome'}))}
+  function dur(m){var h=Math.floor(m/60), r=Math.round(m%60); return h?h+' h'+(r?' '+r+' min':''):r+' min'}
+  function info(a){var b=n(a.bat), st=v(a.st), p=v(a.plug), L=(st||'').toLowerCase(),
+      ch=a.k==='tucson'?st==='on':/^(charging|starting|in_progress|charge_in_progress|ac_charging|dc_charging|charging_ac|charging_dc)$/.test(L),
+      pl=a.k==='tesla'?/^(stopped|complete|no_power)$/.test(L):p==='on'||p==='CONNECTED', pos=v(a.pos), o={b:b,ch:ch,pl:pl,km:range(a,b),fuel:n(a.fuel),fkm:n(a.fkm)}, T=[], e;
+    if(ch){e=n(a.kw); if(e>0) T.push(fmt(e)+' kW'); if(a.end&&v(a.end)&&!isNaN(e=new Date(v(a.end)))&&e>Date.now()) T.push('pronta alle '+hm(e)); else if(a.min&&n(a.min)>0) T.push('ancora '+dur(n(a.min)))}
+    o.sub=ch?T.join(' · ')||'sta caricando':when(v(a.upd));
+    o.tag=ch?'In carica':pl?(L==='complete'?'Carica completa':'Collegata'):pos==='home'?'A casa':pos?'Fuori':''; return o}
+  function card(a){var o=info(a), b=o.b, low=b!=null&&!a.fuel&&b<20&&!o.ch;
+    return '<div class="auc'+(o.ch?' ch':'')+(low?' low':'')+'"><div class="auh"><div><b>'+a.n+'</b><span>'+a.di+'</span></div>'+(o.tag?'<em>'+(o.ch||o.pl?svg('bolt'):'')+o.tag+'</em>':'')+'</div>'+
+      '<svg class="aud" viewBox="0 0 196 72" aria-hidden="true"><path d="'+a.p+'"/><circle cx="42" cy="54" r="13"/><circle cx="42" cy="54" r="5"/><circle cx="158" cy="54" r="13"/><circle cx="158" cy="54" r="5"/></svg>'+
+      '<div class="aun"><b>'+(b==null?'—':Math.round(b)+'<i>%</i>')+'</b><span>'+(b==null?'nessun dato':o.km>=1?Math.round(o.km)+' km':b<2&&a.fuel?'scarica':'')+'</span></div>'+
+      '<div class="aub" role="img" aria-label="Batteria '+(b==null?'non disponibile':Math.round(b)+'%')+'"><i style="width:'+(b==null?0:Math.max(0,Math.min(100,b)))+'%"></i></div>'+
+      '<div class="auf"><span>'+(o.fuel!=null?'Benzina '+Math.round(o.fuel)+'%'+(o.fkm>0?' · '+Math.round(o.fkm)+' km':''):a.fuel?'':'Elettrica')+'</span><span>'+o.sub+'</span></div></div>'}
+  window.vAuto=function(){var c=AUTO.filter(function(a){return info(a).ch});
+    return '<div class="top phead"><div><h1>Auto</h1><div class="sub">'+(c.length?c.map(function(a){return a.n}).join(' e ')+' in carica':'Nessuna in carica')+'</div></div></div><div class="aup">'+AUTO.map(card).join('')+'</div>'};
 })();
 })();
 /*PROVA WATT ROSSI v382: numero di "Consumo adesso" in rosso per 5 minuti dalla prima volta che si vede su ogni dispositivo, solo il 25/12; poi torna da solo*/
