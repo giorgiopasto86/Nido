@@ -1135,8 +1135,33 @@ function bonnyHalf(){var b=bonnyInfo(); if(!b) return '';
 var LV={}, LVQ=[], LVT=null, LVF={};
 function lvKeep(){if(!phoneCams()) return false; var g=document.querySelector('main[data-v=cams] .lvgrid'); if(!g) return false; var ids=lvList().map(function(c){return c.id}).join(','); if(g.getAttribute('data-ids')!==ids) return false; var nb=document.querySelector('.nav button.act'); if(nb&&nb.dataset.v!=='cams') return false; lvBadge(); lvFit(); lvMount(); return true}
 function phoneCams(){return true} /*v281: anche iPad; v315: anche Mac (dirette in griglia come su iPhone)*/
-function lvCols(n){var w=innerWidth,h=innerHeight; if(!isIpad()&&w<720) return 2; return Math.max(1,Math.ceil(Math.sqrt(n*(w>h?1.33:.75))))}
-function lvFit(){var g=document.querySelector('main[data-v=cams] .lvgrid'); if(!g||(!isIpad()&&innerWidth<720)) return; var n=g.children.length, c=lvCols(n); g.style.gridTemplateColumns='repeat('+c+',1fr)'; g.style.gridTemplateRows='repeat('+Math.ceil(n/c)+',1fr)'}
+/*MOSAICO v423 (Giorgio 29/12, scelta B): ogni riquadro ha la forma della sua telecamera, lo schermo e' sempre pieno. Se una manca, la disposizione si ricalcola*/
+var LVA={portone:1,cucina:4/3,terrazza:4/3,veranda:4/3,soggiornoingresso:4/3,ciotolabonny:1.6}, LVM={};
+/*righe: ['a','b'] = affiancate; {g:'a',r:[[..],[..]]} = una grande con accanto due righe*/
+var LVPAD=[{g:'portone',r:[['terrazza','veranda'],['garagebasculante','garage']]},{g:'soggiornoingresso',r:[['soggiorno','cucina','cucina2'],['vittoria','studio','bonny','ciotolabonny']]}],
+    LVPHO=[['portone','garagebasculante'],['soggiornoingresso','garage'],['terrazza','veranda','cucina'],['soggiorno','cucina2'],['vittoria','studio'],['bonny','ciotolabonny']];
+/*si riconosce dall'entità e non dal nome: la cam "bonny" oggi in HA si chiama Esterno*/
+function lvKey(id){var k=String(id||'').replace(/^camera\./,'').replace(/_(scorrevole|trasparente|fluent|clear)$/i,''); return {rlc_810wa:'garagebasculante',crocchine_piero:'ciotolabonny'}[k]||k.toLowerCase().replace(/[^a-z0-9]/g,'')}
+function lvFlat(M){return [].concat.apply([],M.map(function(b){return b.g?[b.g].concat(b.r[0],b.r[1]):b}))}
+function lvRowH(r,W,G){return (W-G*(r.length-1))/r.reduce(function(s,k){return s+(LVA[k]||16/9)},0)}
+function lvBlkH(b,W,G){if(!b.g) return lvRowH(b,W,G); var a=LVA[b.g]||16/9, lo=0, hi=W, H=0; for(var i=0;i<30;i++){var w=(lo+hi)/2; H=lvRowH(b.r[0],w,G)+lvRowH(b.r[1],w,G)+G; if(a*H+G+w>W) hi=w; else lo=w} return H}
+function lvStretch(M,W,H,G){return (H-G*(M.length-1))/M.reduce(function(s,b){return s+lvBlkH(b,W,G)},0)}
+function lvFind(L,W,H,G,max){var best=null, bs=1e9, n=L.length, cut=function(i,k){return L.slice(i,i+k)};
+  (function go(i,M,h,big){if(i===n){var c=Math.abs(Math.log((H-G*(M.length-1))/h)), R=[]; if(c>=bs) return; M.forEach(function(b){var t=lvBlkH(b,W,G); R.push(t); if(b.g) R.push(t/2)}); c+=.12*Math.max(0,Math.log(Math.max.apply(0,R)/Math.min.apply(0,R)/2)); /*niente giganti*/ for(var j=1;j<M.length;j++) c+=.12*Math.max(0,Math.log(lvBlkH(M[j],W,G)/lvBlkH(M[j-1],W,G))); /*le prime (ingressi, esterni) piu' grandi*/ if(c<bs){bs=c; best=M.slice()} return}
+    if(h>H*1.5) return;
+    for(var k=1;k<=max&&i+k<=n;k++){var b=cut(i,k); M.push(b); go(i+k,M,h+lvBlkH(b,W,G),big); M.pop()}
+    if(W>=700) for(var p=1;p<=3;p++) for(var q=p;q<=4&&i+1+p+q<=n;q++){var g={g:L[i],r:[cut(i+1,p),cut(i+1+p,q)]}; M.push(g); go(i+1+p+q,M,h+lvBlkH(g,W,G),big+1); M.pop()}
+  })(0,[],0,0); return best}
+function lvPlan(ks,W,H,G){var key=ks.join()+'|'+Math.round(W)+'|'+Math.round(H); if(LVM[key]) return LVM[key];
+  var F=W<700?LVPHO:LVPAD, L=lvFlat(F).filter(function(k){return ks.indexOf(k)>=0}); ks.forEach(function(k){if(L.indexOf(k)<0) L.push(k)});
+  var M=ks.length===lvFlat(F).length&&lvFlat(F).every(function(k){return ks.indexOf(k)>=0})&&Math.abs(Math.log(lvStretch(F,W,H,G)))<.12?F:lvFind(L,W,H,G,W<700?3:6);
+  var O={}, y=0, f=lvStretch(M,W,H,G), row=function(r,x,y,w,h){var u=lvRowH(r,w,G); r.forEach(function(k){var a=u*(LVA[k]||16/9); O[k]=[x,y,a,h]; x+=a+G})};
+  M.forEach(function(b){var h=lvBlkH(b,W,G), t=h*f; if(!b.g) row(b,0,y,W,t); else {var a=h*(LVA[b.g]||16/9), w=W-a-G, u=lvRowH(b.r[0],w,G), v=lvRowH(b.r[1],w,G), hu=(t-G)*u/(u+v); O[b.g]=[0,y,a,t]; row(b.r[0],a+G,y,w,hu); row(b.r[1],a+G,y+hu+G,w,t-G-hu)} y+=t+G});
+  return LVM[key]=O}
+function lvFit(){var g=document.querySelector('main[data-v=cams] .lvgrid'); if(!g) return; var pho=!isIpad()&&innerWidth<720, nv=pho&&document.querySelector('.nav');
+  g.style.display='block'; g.style.position='relative'; if(nv){var tp=g.getBoundingClientRect().top+scrollY, h=nv.getBoundingClientRect().top-tp-10; if(h>300&&tp>0){g.style.height=h+'px'; g.style.marginBottom='-12px'}}
+  var T={}, ks=[].map.call(g.children,function(e){var k=lvKey(e.getAttribute('data-id')); while(T[k]) k+='x'; T[k]=e; return k}), W=g.clientWidth, H=g.clientHeight; if(!W||!H||!ks.length) return;
+  var P=lvPlan(ks,W,H,pho?6:8); ks.forEach(function(k){var p=P[k], s=T[k].style; if(!p) return; s.position='absolute'; s.left=p[0]+'px'; s.top=p[1]+'px'; s.width=p[2]+'px'; s.height=p[3]+'px'})}
 addEventListener('resize',function(){try{lvFit()}catch(e){}});
 function lvList(){var l=camList().filter(function(c){return c.ok}); if(S.states[PCAM]&&okS(S.states[PCAM])) l.push({id:PCAM,name:'Ciotola Bonny',ok:true}); return l}
 function vCamsLive(){var l=lvList(), on=Object.keys(LV).filter(function(k){return LV[k].ok}).length;
