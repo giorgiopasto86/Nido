@@ -1696,7 +1696,8 @@ function presSun(){var pr=presRow(), su=S.states['sun.sun'], c='', ug=isIpad()?u
 var IPAD_FAV=['switch.faretti_cucina','switch.led_piano'];
 /*stato rete per la Home; v332: se il Deco non risponde, decide il ping*/
 function netInfo(){var cl=0; DECOS.forEach(function(d){cl+=nv('sensor.'+d[0]+'_deco_connected_clients')||0}); return {inet:DECOS.some(function(d){return sv('binary_sensor.'+d[0]+'_deco_internet_online')==='on'})||sv('binary_sensor.1_1_1_1')==='on'||sv('binary_sensor.8_8_8_8')==='on', cl:cl, ns:sv(NAS+'server_status')}}
-function isIpad(){var u=navigator.userAgent||''; return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)}
+var ASPH=0; /*v422: mentre si costruisce la Home dell'iPad con le card dell'iPhone*/
+function isIpad(){if(ASPH) return false; var u=navigator.userAgent||''; return /iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)}
 function vHome(){
   var d=new Date().toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'});
   var h='<div class="hero"><div><div class="sub">'+(S.connected?esc(d.charAt(0).toUpperCase()+d.slice(1)):'<span class="noconn"><span class="conn off"></span>Non connesso, riprovo…</span>')+'</div><h1>Casa Pastorelli</h1>'+presSun()+'</div><button class="rfb rfm" data-act="reload">'+svg('refresh')+'</button></div>';
@@ -1751,7 +1752,7 @@ function vHome(){
   // serrature
   var lk=LOCKS.map(function(l){return l[0]}).filter(function(id){return S.states[id]});
   if(lk.length) h+=B('b-lk sp2',L('SERRATURE')+'<div class="bico">'+lk.map(function(id){return '<button class="bic lk '+lkCol(id)+'" data-act="lkopen" data-id="'+id+'"><i>'+svg('lock')+'</i><b>'+esc(LOCKN[id]||name(id))+'</b><small>'+esc(label(id))+'</small></button>'}).join('')+'</div>');
-  var fav=CFG.favorites.concat((isIpad()||isMacD())?IPAD_FAV.filter(function(x){return CFG.favorites.indexOf(x)<0}):[]).filter(function(id){return S.states[id]});
+  var fav=CFG.favorites.concat((ASPH||isIpad()||isMacD())?IPAD_FAV.filter(function(x){return CFG.favorites.indexOf(x)<0}):[]).filter(function(id){return S.states[id]});
   if(fav.length) h+=B('b-fv sp2',L('PREFERITI')+'<div class="bico">'+fav.map(function(id){var k=kind(id), on=isOn(id)&&!na(id); return '<button class="bic bfv '+k+(on?' on':'')+(na(id)?' na':'')+'" data-act="tile" data-id="'+id+'"><i>'+icon(id)+'</i><b>'+esc(name(id))+'</b><small>'+esc(label(id))+'</small></button>'}).join('')+'</div>');
   if(S.states[DYS]){var _dg=S.states[DYS].state==='on'; h+=bonnySplit()?B('b-dyi sp4 bsplit',B('bh'+(_dg?' gon':''),dysBlock(),'data-act="dys"')+B('bh b-bnh',bonnyHalf(),'data-act="view" data-v="pet"')):B('b-dyi sp4'+(_dg?' gon':''),dysBlock(),'data-act="dys"')} /*v238 iPhone: purificatore sotto Serrature; v275 metà Bonny*/
   var anyD=DECOS.some(function(d){return S.states['binary_sensor.'+d[0]+'_deco_internet_online']});
@@ -1956,7 +1957,7 @@ function gbdCard(B,L){var A=alpGB(), hd='<div class="nhd">'+L('GIGA AL GIORNO ·
 /*v366: 'oggi' della Home = stesso numero del grafico e solo del giorno italiano in corso; se il dato è di ieri (iPhone ripreso dopo mezzanotte) lo ricarica subito*/
 function netDay(){var td=new Date(); td.setHours(0,0,0,0); if(NETGB.dayK!==td.getTime()){if(Date.now()-(NETGB.rt||0)>2e4){NETGB.rt=Date.now(); loadNetGB()} return null} var A=alpGB(); return A.d?A.day:NETGB.day}
 function loadNetGB(){loadGbd(); loadNetJ(); var td=new Date(); td.setHours(0,0,0,0); var k=td.getTime(); send({type:'recorder/statistic_during_period',statistic_id:NETGB_ID,calendar:{period:'day'},types:['change']}).then(function(r){NETGB.dayK=k; NETGB.day=r&&r.change!=null?Math.max(0,r.change-netFix(k)-(k===ALP.day?ALP.pre:0)):null; schedule()}).catch(function(){})}
-function isMacD(){var u=navigator.userAgent||''; return /Macintosh/.test(u)&&!(navigator.maxTouchPoints>1)}
+function isMacD(){if(ASPH) return false; var u=navigator.userAgent||''; return /Macintosh/.test(u)&&!(navigator.maxTouchPoints>1)}
 if(isIpad()||isMacD()) document.documentElement.classList.add('ipad'); if(isMacD()) document.documentElement.classList.add('mac');
 /*CLOCK+DOORS+REM v144*/
 var FCD=null, AMB_M=[['sensor.ambrogio_tempo_residuo_della_spazzola_principale','spazzola principale'],['sensor.ambrogio_tempo_residuo_della_spazzola_laterale','spazzola laterale'],['sensor.ambrogio_tempo_di_filtraggio_rimanente','filtro'],['sensor.ambrogio_tempo_residuo_del_sensore','sensori'],['sensor.ambrogio_dock_strainer_time_left','filtro della base']];
@@ -2074,7 +2075,7 @@ document.addEventListener('click',function(e){if(!e.target.closest('[data-act="r
 
 /*DYSON v156*/
 var DYP='dyson_16v_eu_vga2858a', DYS='fan.'+DYP, DYS_IDS=[DYS,'sensor.'+DYP+'_pm2_5','sensor.'+DYP+'_pm10','sensor.'+DYP+'_air_quality_category','sensor.'+DYP+'_hepa_filter_life','sensor.'+DYP+'_carbon_filter_life','switch.'+DYP+'_night_mode','sensor.'+DYP+'_outdoor_aqi'];
-DYS_IDS.push('sensor.nido_luci_automatiche'); /*v421: mancava dagli stati chiesti ad HA, quindi le automatiche risultavano accese da voi*/
+DYS_IDS.push('sensor.nido_luci_automatiche'); SCSCR.forEach(function(x){DYS_IDS.push(x)}); /*v421: mancava dagli stati chiesti ad HA, quindi le automatiche risultavano accese da voi*/
 var DYQ={good:['Aria buona','g'],fair:['Aria discreta','g'],poor:['Aria scarsa','w'],very_poor:['Aria molto scarsa','a'],extremely_poor:['Aria pessima','a'],severe:['Aria pessima','a']};
 function dyv(k){var x=S.states['sensor.'+DYP+'_'+k]; return x&&x.state!=='unavailable'&&x.state!=='unknown'?x.state:null}
 function dyMode(){var f=S.states[DYS]; if(!f) return ''; var a=f.attributes; if(f.state!=='on') return 'Spento'; return (a.preset_mode==='auto'?'Auto':'Velocità '+Math.round((a.percentage||0)/10))+(a.night_mode?' · notte':'')}
@@ -3443,7 +3444,15 @@ NAV.splice(NAV.findIndex(function(x){return x[0]==='tv'}),0,['auto','Auto','auto
     [].forEach.call(R.querySelectorAll('.b-lk .bic.wa>i'),function(i){i.innerHTML=svg('unlock')});
     var B=q('.bento'); if(B) B.classList.add('mia');
     return T.innerHTML}
-  var _vh=vHome; vHome=function(){var h=_vh(); if(!can()) return h; h=noAttn(h); try{requestAnimationFrame(ehFit); return mia(h)}catch(e){console.error('Home iPhone',e); return h}}; /*se qualcosa va storto si vede la Home classica*/
+  /*v422 Home iPad (orizzontale) e Mac = Home iPhone (Giorgio 29/12, scelta "A su iPad e Mac"): stesse card in tre colonne, ingrandite quanto serve per riempire lo schermo, telecamere in basso. ASPH=1 fa costruire la Home come sull'iPhone*/
+  function padH(){return (isIpad()||isMacD())&&innerWidth>=900&&innerWidth>innerHeight}
+  function padFit(){var b=document.querySelector('.padh>.bwrap'); if(!b||!b.clientWidth) return; var z=Math.max(.9,Math.min(b.clientWidth/880,b.clientHeight/465)).toFixed(3); if(z!==padFit.z){padFit.z=z; document.documentElement.style.setProperty('--pz',z)}}
+  var padW=null; window.addEventListener('resize',function(){var p=padH(); if(padW!==null&&p!==padW&&S.view==='home') schedule(); padW=p; padFit()});
+  function padHome(){ASPH=1; try{var D=document.createElement('template'), N=new Date(), p2=function(x){return ('0'+x).slice(-2)}; D.innerHTML=mia(noAttn(_vh())); var R=D.content, c=R.querySelector('.b-camr'); if(!R.querySelector('.bento.mia')) return null;
+      if(c) c.remove(); D.innerHTML='<div class="padh"><div class="padck" data-act="wxs"><span>'+N.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'})+'</span>'+muroBat()+'<b>'+p2(N.getHours())+':'+p2(N.getMinutes())+'</b></div>'+D.innerHTML+(c?'<div class="padcam">'+c.outerHTML+'</div>':'')+'</div>'; return D.innerHTML}
+    catch(e){console.error('Home iPad',e); return null}finally{ASPH=0}}
+  var _vh=vHome; vHome=function(){if(padH()){var x=padHome(); if(x){padW=true; requestAnimationFrame(padFit); return x}}
+    var h=_vh(); if(!can()) return h; h=noAttn(h); try{requestAnimationFrame(ehFit); return mia(h)}catch(e){console.error('Home iPhone',e); return h}}; /*se qualcosa va storto si vede la Home classica*/
 })();
 })();
 /*PROVA WATT ROSSI v382: numero di "Consumo adesso" in rosso per 5 minuti dalla prima volta che si vede su ogni dispositivo, solo il 25/12; poi torna da solo*/
