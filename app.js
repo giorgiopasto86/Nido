@@ -3394,13 +3394,13 @@ NAV.splice(NAV.findIndex(function(x){return x[0]==='tv'}),0,['auto','Auto','auto
   function apRun(){return APPL.map(function(a){var k=a[1]==='washer'?'lavatrice':a[1]==='dish'?'lavastoviglie':null, w=numS(a[2]), cy=!!k&&(sv('binary_sensor.ciclo_'+k)==='on'||sv('input_boolean.'+k+'_sessione_attiva')==='on'), fb=!!k&&!cy&&aplFb(k), run=cy||fb||(w!=null&&w>30&&w>=a[5]), o={a:a,k:k,w:w,cy:cy||fb,run:run};
       if(o.cy){var st=S.states['input_datetime.'+k+'_inizio_sessione'], t0=st&&st.attributes.timestamp?st.attributes.timestamp*1000:null, es=S.states['sensor.'+k+'_energia_'+k], e1=nv('sensor.'+k+'_energia_'+k), e0=fb?null:nv('input_number.'+k+'_energia_iniziale'); if(t0) o.min=Math.max(0,Math.round((Date.now()-t0)/60000)); if(e1!=null&&e0!=null&&es) o.kwh=Math.max(0,e1-e0)/(/^wh$/i.test(es.attributes.unit_of_measurement||'')?1000:1)}
       return o})}
-  /*v407 (Giorgio 29/12: "eliminiamo i 5 consumi fissi e rimettiamo il grafico a ore come era prima"): W adesso, kWh, euro e volt sopra, grafico a ore sotto. In mezzo icona e W degli elettrodomestici mentre vanno; a riposo un'icona tenue che apre la stessa pagina*/
-  function enCard(ae,aa,big,dy,vo,bars){
+  /*v408 (Giorgio 29/12: "La prima versione e rimetti la card elettrodomestici dove era"): card verde col grafico a ore come nella v393; gli elettrodomestici sono la terza riga dello stato casa, chi è in casa sta accanto alla data*/
+  function enCard(ae,big,dy,vo,bars){
+    return '<div class="soc soe" '+ae+'><div class="gt"><div><small>Consumo adesso</small><b class="gw">'+big+'</b></div><div class="gd"><span>'+(dy[0]||'').replace(/^oggi (.*)$/,'<b>$1</b> oggi').replace('<b>…</b> oggi','oggi …')+'</span>'+(dy[1]?'<span><b>'+dy[1]+'</b> spesi</span>':'')+(vo?'<span>'+vo+'</span>':'')+'</div></div><div class="gb"><div>'+bars+'</div></div></div>'}
+  function apRow(){
     if(Date.now()-APLT>600000) aplLoad();
-    var on=apRun().filter(function(x){return x.run}).sort(function(x,y){return (y.w||0)-(x.w||0)}).slice(0,3), n=on.length, mt=function(m){return m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+m%60+"'":'')}, sn=function(t){return esc(t.replace(/^Piano a induzione$/,'Induzione').replace(/^Frigorifero$/,'Frigo').replace(/^Friggitrice ad aria$/,'Friggitrice').replace(/^Macchina del caffè$/,'Caffè'))};
-    return '<div class="soc soe" '+ae+'><div class="gt"><div class="gl"><small>Adesso</small><b class="gw">'+big+'</b></div>'+
-      '<div class="gm n'+n+'" '+aa+' role="button" aria-label="Elettrodomestici">'+(n?on.map(function(x){return '<div><i>'+apSvg(x.a[1])+'</i><b>'+(x.w!=null?fW(Math.round(x.w)):'')+'</b>'+(n<3?'<small>'+(x.min!=null?mt(x.min):sn(x.a[0]))+'</small>':'')+'</div>'}).join(''):'<div><i>'+apSvg('washer')+'</i></div>')+'</div>'+
-      '<div class="gd"><span>'+(dy[0]||'').replace(/^oggi (.*)$/,'<b>$1</b> oggi').replace('<b>…</b> oggi','oggi …')+'</span>'+(dy[1]?'<span><b>'+dy[1]+'</b> spesi</span>':'')+(vo?'<span>'+vo+'</span>':'')+'</div></div><div class="gb"><div>'+bars+'</div></div></div>'}
+    var on=apRun().filter(function(x){return x.run}).sort(function(x,y){return (y.w||0)-(x.w||0)}), a=on[0], b=on[1], mt=function(m){return m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+m%60+"'":'')}, sn=function(x){return esc(x.a[0].replace(/^Piano a induzione$/,'Induzione').replace(/^Frigorifero$/,'Frigo').replace(/^Friggitrice ad aria$/,'Friggitrice').replace(/^Macchina del caffè$/,'Caffè'))}, w=function(x){return x.w!=null?fW(Math.round(x.w)):''};
+    return a?{i:apSvg(a.a[1]),t:sn(a),l:[w(a),on.length>2?'altri '+(on.length-1):b?sn(b):a.min!=null?mt(a.min):''].filter(Boolean).join(' · '),on:1}:{i:apSvg('washer'),t:'A riposo',l:'nessuno in funzione'}}
   /*v400 Dentro e Fuori con il grafico delle ultime 24 ore, minima e massima (stessi dati della pagina Temperature)*/
   function ttCard(a,ti,to,hi,wx){
     var I=WSI+'temperatura', O=outId(), f1=function(x){return x!=null?fmt(Math.round(x*10)/10)+'°':'…'}, D=function(id){var t=wsv(id), s=t!=null?tSeries(id,t):null; return {t:t,s:s,mn:s?Math.min.apply(0,s):null,mx:s?Math.max.apply(0,s):null}}; loadTHist([{id:I,k:'s'},{id:O,k:'s'}]);
@@ -3415,11 +3415,12 @@ NAV.splice(NAV.findIndex(function(x){return x[0]==='tv'}),0,['auto','Auto','auto
     /*testata*/
     var sun=q('.sunc',hero), ppl=[].filter.call(hero.querySelectorAll('.prs'),function(e){return !has(e,'sunc')}).map(function(e){var x=e.textContent.split(' · '); return [x[0],x[1]||'',has(e,'in')]});
     var pin=ppl.filter(function(x){return x[2]}), pout=ppl.filter(function(x){return !x[2]}), nms=function(A){return A.map(function(x){return esc(x[0])}).join(' e ')};
-    var who=!ppl.length?'':'<div class="sos sop1'+(pin.length?'':' of')+'"><i>'+svg('home')+'</i><div><b>'+(pin.length?nms(pin):'Nessuno')+'</b><span>in casa</span>'+(pout.length?'<span class="l3">'+pout.map(function(x){return esc(x[0])+' '+esc(x[1])}).join(' · ')+'</span>':'')+'</div></div>';
-    var o='<div class="hero soh"><div><h1>'+tx('h1',hero)+'</h1><div class="sub">'+tx('.sub',hero)+(sun&&!q('.noconn',hero)?' · '+esc(sun.textContent):'')+'</div></div>'+out(q('.rfm',hero))+'</div>'; /*v398 (Giorgio): niente avvisi sopra la card consumi; restano nelle loro card, in Promemoria e nelle notifiche*/
-    /*consumo + elettrodomestici: una card sola. Sopra (tocco = Consumi) il consumo di casa, sotto (tocco = pagina Elettrodomestici) chi è acceso e i cicli*/
+    var who=!ppl.length?'':(pin.length?nms(pin)+' in casa':ppl.length>1?'nessuno in casa':'')+(pout.length&&(pin.length||ppl.length<2)?(pin.length?' · ':'')+pout.map(function(x){return esc(x[0])+' '+esc(x[1])}).join(' · '):''), nc=q('.noconn',hero), sub=tx('.sub',hero);
+    if(who&&!nc) sub=sub.replace(/^(\S{3})\S* (\d+) (\S{3})\S*/,'$1 $2 $3')+' · '+who; /*tutto su una riga*/
+    var o='<div class="hero soh"><div><h1>'+tx('h1',hero)+'</h1><div class="sub">'+sub+(sun&&!q('.noconn',hero)?' · '+esc(sun.textContent):'')+'</div></div>'+out(q('.rfm',hero))+'</div>'; /*v398 (Giorgio): niente avvisi sopra la card consumi; restano nelle loro card, in Promemoria e nelle notifiche*/
+    /*consumo: tocco = pagina Consumi, tocco sui volt = grafico della tensione*/
     var up=q('.upsv',en), dy=tx('.bs',en).split(' · ');
-    o+='<div class="so">'+enCard(at(en),ap?at(ap):'',tx('.bbig',en),dy,up?'<span class="'+(has(up,'ok')?'':'wa')+'" '+at(up)+'><b>'+esc(up.textContent)+'</b>'+(/ V$/.test(up.textContent)?' rete':'')+'</span>':'',tx('.bbars',en));
+    o+='<div class="so">'+enCard(at(en),tx('.bbig',en),dy,up?'<span class="'+(has(up,'ok')?'':'wa')+'" '+at(up)+'><b>'+esc(up.textContent)+'</b>'+(/ V$/.test(up.textContent)?' rete':'')+'</span>':'',tx('.bbars',en));
     /*temperature e termostato*/
     var tc=tt.querySelectorAll('.ttc>div');
     o+='<div class="sor2">'+ttCard(at(tt),tx('b',tc[0]),tx('b',tc[1]),tx('.bs',tc[0]),tx('.bs',tc[1]));
@@ -3432,10 +3433,10 @@ NAV.splice(NAV.findIndex(function(x){return x[0]==='tv'}),0,['auto','Auto','auto
     var S6='';
     if(al) S6+=row(al,svg('alarm'),has(al,'arm')&&/^(In casa|Fuori|Notte)$/.test(tx('b',al))?'Inserito '+tx('b',al).toLowerCase():tx('b',al),'Allarme',br(tx('.bs',al)).join(', '),has(al,'alrt')?'al':q('.alk',al)?'wl':has(al,'arm')?'on':'');
     if(nt){var nb=br(tx('.bs',nt)); S6+=row(nt,svg('wifi'),tx('b',nt),'Rete · '+nb[0],nb[1]||'',has(nt,'ko')?'al':'')}
+    if(ap){var AR=apRow(); S6+=row(ap,AR.i,AR.t,'Elettrodomestici',AR.l,AR.on?'on':'')}
     if(am){var bt=q('.bs u',am), pb=q('.apb i',am), run=has(am,'gon'); S6+=row(am,svg('vacuum'),tx('b',am),'Ambrogio'+(bt?' · '+esc(bt.textContent):''),(q('.bs em',am)?tx('.bs em',am):tx('.bs',am))+(run&&pb?'<u class="sopb"><i style="'+esc(pb.getAttribute('style')||'')+'"></i></u>':''),run?'on':q('.er',am)?'al':'')}
     if(or) S6+=row(or,svg('leaf'),tx('b',or),'Orto',br(tx('.bs',or)).join(' '),has(or,'low')?'wa':'');
     if(bo){var bm=q('.bmid',bo); S6+=row(bo,svg('paw'),bm?esc(bm.textContent):'','Bonny',tx('.bs',bo),has(bm,'bnr')?'al':has(bm,'bno')?'wa':'')}
-    S6+=who;
     if(S6) o+='<div class="soc sogrid">'+S6+'</div>';
     /*scene*/
     if(sc) o+='<div class="soc sosc"><div class="sohd"><small>Scene</small>'+out(q('.bmod',sc)).replace('lnk bmod','somod')+'</div><div class="sosg">'+[].map.call(sc.querySelectorAll('.bchip'),function(b){var ic=b.firstElementChild; return '<button class="'+(has(b,'on')?'on':'')+'" '+at(b)+'><i>'+(ic&&ic.tagName!=='SPAN'?ic.outerHTML:svg('scene'))+'</i><span>'+tx('span:last-child',b).replace(/^(\S+) (\S+)$/,'$1<br>$2')+'</span></button>'}).join('')+'</div></div>';
