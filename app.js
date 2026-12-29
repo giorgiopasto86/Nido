@@ -1957,9 +1957,20 @@ function srvCost(a,b){var h=Math.max(0,Math.ceil((b-Math.max(a,SRV.t0))/36e5)); 
 function srvSpesa(now){var m=function(i){return new Date(now.getFullYear(),now.getMonth()+i,1).getTime()}, tot=0, d=new Date(SRV.t0), c=new Date(d.getFullYear(),d.getMonth(),1);
   while(c.getTime()<=now.getTime()){var n=new Date(c.getFullYear(),c.getMonth()+1,1); tot+=srvCost(c.getTime(),Math.min(n.getTime(),now.getTime())); c=n}
   return {mese:srvCost(m(0),now.getTime()),fine:srvCost(m(0),m(1)),pieno:SRV.voci.reduce(function(s,v){return s+v[1]},0)*SRV.iva,tot:tot}}
-function srvCard(B,L){var now=new Date(), c=srvSpesa(now), on=sv(SRV.ping), e=function(v){return v.toFixed(2).replace('.',',')+' €'}, M=now.toLocaleDateString('it-IT',{month:'long'});
-  return B('b-nas b-srv sp4 '+(on==='on'?'ok':on==='off'?'ko':''),'<div class="nhd">'+L('SERVER GIO · HETZNER')+'<span class="npill '+(on==='on'?'ok':on==='off'?'ko':'wt')+'">'+(on==='on'?'Online':on==='off'?'Non risponde':'Stato non disponibile')+'</span></div>'+
-    '<div class="nstats nst4">'+[['Speso a '+M,e(c.mese)],['A fine '+M,e(c.fine)],['Massimo al mese',e(c.pieno)],['Dall\'11 dicembre',e(c.tot)]].map(function(x){return '<div><small>'+x[0]+'</small><b>'+x[1]+'</b></div>'}).join('')+'</div>'+
+/*v429 (Giorgio 29/12): disco, aggiornamenti, sicurezza e le 4 app nella stessa card, al posto della pagina "Stato del server" di Tasca. Il server li manda a HA ogni 10 minuti (automazione nido_server_gio, sensor.nido_server_gio).*/
+var GIO='sensor.nido_server_gio', GIOAPP=[['quadro','Quadro'],['volta','Volta'],['rotta','Rotta'],['tasca','Tasca']];
+function srvStato(){var x=S.states[GIO], a=x&&sv(GIO)!=null?x.attributes||{}:null; if(!a||!a.at) return null; var s=a.sec||{}, now=Date.now(), min=(now/1000-a.at)/60, off=GIOAPP.filter(function(p){var c=(a.apps||{})[p[0]]; return !(c>=200&&c<400)});
+  var gs=[]; if(!s.ssh_key_only) gs.push('accesso con password aperto'); if(!s.ufw) gs.push('firewall spento'); if(!s.unattended) gs.push('aggiornamenti automatici spenti');
+  var bold=!a.backup_at||now/1000-a.backup_at>30*3600, bko=bold||!a.backup_ok;
+  return {a:a,s:s,min:min,off:off,gs:gs,bko:bko,al:min>30?'Dati fermi':off.length===1?off[0][1]+' non risponde':off.length?off.length+' app non rispondono':a.disk_pct>=85?'Disco quasi pieno':gs.length?'Sicurezza da controllare':bko?'Copia di Tasca da controllare':''}}
+function srvCard(B,L){var now=new Date(), c=srvSpesa(now), on=sv(SRV.ping), e=function(v){return v.toFixed(2).replace('.',',')+' €'}, M=now.toLocaleDateString('it-IT',{month:'long'}), g=srvStato(), al=on==='off'?'Non risponde':g&&g.al||'', k=al?'ko':on==='on'?'ok':'';
+  var bx=function(r){return '<div class="nstats nst4">'+r.map(function(x){return '<div><small>'+x[0]+'</small><b'+(x[2]?' class="'+x[2]+'"':'')+'>'+x[1]+'</b></div>'}).join('')+'</div>'}, st='';
+  if(g){var a=g.a, d=function(t){var q=new Date(t*1000), y=new Date(now); y.setDate(y.getDate()-1); return (q.toDateString()===now.toDateString()?'oggi':q.toDateString()===y.toDateString()?'ieri':q.toLocaleDateString('it-IT',{day:'numeric',month:'short'}))+' alle '+('0'+q.getHours()).slice(-2)+':'+('0'+q.getMinutes()).slice(-2)};
+    st=bx([['Disco usato',a.disk_pct+'% di '+Math.round(a.disk_total)+' GB',a.disk_pct>=85?'gko':''],['Aggiornamenti',g.s.apt_pending?g.s.apt_pending+' in attesa':'Tutti fatti',g.s.apt_pending?'gwa':''],['Riavvio',g.s.reboot_required?'Da fare':'Non serve',g.s.reboot_required?'gwa':''],['Sicurezza',g.gs.length?'Da controllare':'A posto',g.gs.length?'gko':'']])+
+      '<div class="gapp">'+GIOAPP.map(function(p){var ko=g.off.indexOf(p)>=0; return '<span class="'+(ko?'ko':'')+'"><i></i>'+p[1]+'</span>'}).join('')+'</div>'+
+      '<div class="bs gnote">Controllato '+d(a.at)+' · copia di Tasca su Dropbox '+(g.bko?'<em>da controllare</em>':d(a.backup_at))+(g.gs.length?' · <em>'+g.gs.join(', ')+'</em>':'')+'</div>'}
+  return B('b-nas b-srv sp4 '+k,'<div class="nhd">'+L('SERVER GIO · HETZNER')+'<span class="npill '+(k||'wt')+'">'+(al||(on==='on'?'Online':'Stato non disponibile'))+'</span></div>'+st+
+    bx([['Speso a '+M,e(c.mese)],['A fine '+M,e(c.fine)],['Massimo al mese',e(c.pieno)],['Dall\'11 dicembre',e(c.tot)]])+
     '<div class="bs" style="margin-top:8px">Stima dal listino, IVA compresa · l\'importo esatto è nella fattura Hetzner</div>')}
 var OUT={d:null,t:0,days:10}, OUT_IDS=['binary_sensor.1_1_1_1','binary_sensor.8_8_8_8','binary_sensor.192_168_1_1'];
 function loadOut(){if(Date.now()-OUT.t<3e5) return; OUT.t=Date.now(); send({type:'history/history_during_period',start_time:new Date(Date.now()-OUT.days*864e5).toISOString(),entity_ids:OUT_IDS,minimal_response:true,no_attributes:true}).then(function(r){var o={}; OUT_IDS.forEach(function(id){o[id]=((r&&r[id])||[]).map(function(x){var t=(x.lu!=null?x.lu*1000:Date.parse(x.last_changed||x.last_updated)); return isNaN(t)?null:[t,x.s!=null?x.s:x.state]}).filter(Boolean)}); OUT.d=o; schedule()}).catch(function(){})}
@@ -2124,7 +2135,7 @@ document.addEventListener('click',function(e){if(!e.target.closest('[data-act="r
 
 /*DYSON v156*/
 var DYP='dyson_16v_eu_vga2858a', DYS='fan.'+DYP, DYS_IDS=[DYS,'sensor.'+DYP+'_pm2_5','sensor.'+DYP+'_pm10','sensor.'+DYP+'_air_quality_category','sensor.'+DYP+'_hepa_filter_life','sensor.'+DYP+'_carbon_filter_life','switch.'+DYP+'_night_mode','sensor.'+DYP+'_outdoor_aqi'];
-DYS_IDS.push('sensor.nido_luci_automatiche'); SCSCR.forEach(function(x){DYS_IDS.push(x)}); /*v421: mancava dagli stati chiesti ad HA, quindi le automatiche risultavano accese da voi*/
+DYS_IDS.push('sensor.nido_luci_automatiche','sensor.nido_server_gio'); SCSCR.forEach(function(x){DYS_IDS.push(x)}); /*v421: mancava dagli stati chiesti ad HA, quindi le automatiche risultavano accese da voi*/
 var DYQ={good:['Aria buona','g'],fair:['Aria discreta','g'],poor:['Aria scarsa','w'],very_poor:['Aria molto scarsa','a'],extremely_poor:['Aria pessima','a'],severe:['Aria pessima','a']};
 function dyv(k){var x=S.states['sensor.'+DYP+'_'+k]; return x&&x.state!=='unavailable'&&x.state!=='unknown'?x.state:null}
 function dyMode(){var f=S.states[DYS]; if(!f) return ''; var a=f.attributes; if(f.state!=='on') return 'Spento'; return (a.preset_mode==='auto'?'Auto':'Velocità '+Math.round((a.percentage||0)/10))+(a.night_mode?' · notte':'')}

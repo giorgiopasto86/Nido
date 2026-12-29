@@ -2847,3 +2847,12 @@ html[data-mode=dark] .padrem{background:#4a3a14;color:#f5c35a}
 html:not(.ipad) main[data-v=home]>.hero>.padrem{position:absolute;right:46px;top:10px;min-width:24px;height:24px;padding:0 6px;border-radius:12px;font-size:14px;line-height:24px}
 html:not(.ipad) main[data-v=home]>.hero>.padrem::after{inset:-12px -7px -10px -14px}
 html:not(.ipad) main[data-v=home]>.hero.hrem .sub{margin-right:74px}
+
+/*v429 card Server gio: stato del server e app*/
+.b-srv .nstats b.gwa{color:#b26a00}.b-srv .nstats b.gko,.b-srv .gnote em{color:#b03a2e;font-style:normal}
+html[data-mode=dark] .b-srv .nstats b.gwa{color:#f0b35a}html[data-mode=dark] .b-srv .nstats b.gko,html[data-mode=dark] .b-srv .gnote em{color:#ff8a7a}
+.gapp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:6px}
+.gapp span{display:flex;align-items:center;justify-content:center;gap:6px;background:#f4f4f6;border-radius:12px;padding:8px 4px;font-size:13px;font-weight:600;min-width:0}
+.gapp i{width:8px;height:8px;border-radius:50%;background:#34c759;flex:none}.gapp .ko{color:#b03a2e}.gapp .ko i{background:#ff3b30}
+html[data-mode=dark] .gapp span{background:#232327}html[data-mode=dark] .gapp .ko{color:#ff8a7a}
+.b-srv .bs.gnote.gnote{margin-top:8px}
