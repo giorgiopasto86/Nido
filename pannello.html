@@ -57,7 +57,7 @@ svg{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-wi
 <script>
 (function(){
 'use strict';
-var PV=6, O=location.origin, TZ='Europe/Rome';
+var PV=7, O=location.origin, TZ='Europe/Rome';
 /* id, nome, copia locale da usare quando Netatmo non risponde (come eff() in app.js) */
 var LI=[['light.piantana_flos','Piantana Flos','light.dimmer_switch_28_lightbulb'],['switch.flos_mobile_sala','Flos mobile','light.switch_25_lightbulb'],['switch.led_ingresso','Led ingresso','light.switch_22_lightbulb'],['switch.led_piano','Led piano','light.switch_17_lightbulb']];
 var SC=[['scene.esco_giorno','1797053449765','Esco','di giorno','out','sun'],['scene.entro_giorno','1797054188395','Entro','di giorno','inn','sun'],['scene.esco_sera','1797111324631','Esco','di sera','out','moon'],['scene.entro_sera','1797111504130','Entro','di sera','inn','moon']];
@@ -117,7 +117,7 @@ function follow(w){
   send({type:'subscribe_entities',entity_ids:[LOFF]},function(ev){
     if(got||ws!==w) return; got=true; var a=ev.a&&ev.a[LOFF]; luci=((a&&a.a&&a.a.entity_id)||[]).filter(function(x){return /^(light|switch)\./.test(x)});
     scenes().then(function(){if(ws!==w) return; var U={};
-      LI.map(function(x){return x[0]}).concat(LI.map(function(x){return x[2]}),[GAR,COND,AL,VER,POR,SUN,W1,W2,W3],Object.keys(CONT),luci).forEach(function(x){U[x]=1});
+      LI.map(function(x){return x[0]}).concat(LI.map(function(x){return x[2]}),[GAR,COND,AL,VER,POR,SUN,W1,W2,W3],Object.keys(CONT),luci,SC.map(function(x){return x[0]})).forEach(function(x){U[x]=1});
       Object.keys(CFG).forEach(function(k){Object.keys(CFG[k]).forEach(function(x){U[x]=1})});
       send({type:'subscribe_entities',entity_ids:Object.keys(U)},apply).catch(function(){})})}).catch(function(){});
   send({type:'subscribe_events',event_type:'nido_suono'},function(ev){var d=(ev&&ev.data)||{}; if(!d.tipo||d.tipo==='sirena'||d.tipo==='carabinieri') sirena(+d.secondi||8)}).catch(function(){});
@@ -145,7 +145,10 @@ function ic(k){return '<svg viewBox="0 0 24 24">'+P[k]+'</svg>'}
 var CVN={open:'Aperto',closed:'Chiuso',opening:'Apertura…',closing:'Chiusura…'}, ALN={disarmed:'Disinserito',armed_home:'In casa',armed_away:'Fuori casa',armed_night:'Notte',arming:'Inserimento…',pending:'In attesa…',triggered:'ALLARME!'};
 function opened(x){return x==='open'||x==='opening'}
 function lit(){return luci.filter(function(x){return s(x)==='on'})}
-function active(sc){var E=CFG[sc], n=0, k; if(!E) return false; for(k in E){if(bad(k)) continue; var t=E[k], w=typeof t==='string'?t:(t&&t.state), c=s(k); if(w==null) continue; if(k.indexOf('cover.')===0) c=c==='opening'?'open':c==='closing'?'closed':c; n++; if(String(c)!==String(w)) return false} return n>0}
+/* se la casa corrisponde a più scene resta accesa solo l'ultima usata, come in app.js */
+function when(sc){return Date.parse(s(sc))||0}
+function active(sc){return match(sc)&&!SC.some(function(x){return x[0]!==sc&&when(x[0])>when(sc)&&match(x[0])})}
+function match(sc){var E=CFG[sc], n=0, k; if(!E) return false; for(k in E){if(bad(k)) continue; var t=E[k], w=typeof t==='string'?t:(t&&t.state), c=s(k); if(w==null) continue; if(k.indexOf('cover.')===0) c=c==='opening'?'open':c==='closing'?'closed':c; n++; if(String(c)!==String(w)) return false} return n>0}
 function watts(){var a=num(W1), g=num(W2); if(a==null) return '—'; if(!(g>0)) g=Math.max(0,num(W3)||0); a=Math.round(a*SHK+g); return a>=1000?(Math.round(a/100)/10).toLocaleString('it-IT')+' kW':a+' W'}
 function warns(){var W=[], n=lit().length;
   [[POR,'Portone'],[VER,'Veranda'],[COND,'Condominio'],[GAR,'Garage']].forEach(function(l){var x=s(l[0]); if(opened(x)) W.push(l[1]+' aperto'); else if(x==='unlocked') W.push(l[1]+' sbloccat'+(l[0]===VER?'a':'o'))});
