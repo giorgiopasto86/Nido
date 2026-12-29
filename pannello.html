@@ -8,12 +8,13 @@
      e non si ricarica a ogni versione di Nido. A ogni modifica alzare PV: il pannello la ricontrolla ogni 30 minuti.
      La schermata dentro l'app si vede ancora con index.html?vecchio=1#panel -->
 <style>
+@font-face{font-family:"Nido Nunito";src:url(nunito.woff2) format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 /* colori: Salvia di giorno e di notte */
 html{--bg:#f5f5f7;--tx:#1d1d1f;--mu:#86868b;--ct:var(--tx);--tm:var(--mu);--card:#fff;--cb:#e3e3e6;--ic:#f0f0f2;--sc:#eef4f0;--scb:#d3e3d8;--sci:#dbe9df;--acc:#3f7a52;--dn:#3f7a52;--on:#5f8f6f;--onb:#8fc09e;--ok:#3f7a52;--li:#fbe7a6;--lic:#9a7412;--lit:#9a7412;--wb:#fbf3df;--wc:#7a5a12;--al:#fff;--alc:#b4534b;--dot:#7a9a5c}
 html.dk{--bg:#000;--tx:#f5f5f7;--mu:#98989d;--card:#121212;--cb:#2e2e2e;--ic:#1e1e1e;--sc:#121a15;--scb:#2a3a2f;--sci:#1f3326;--acc:#8fc09e;--dn:#8fc09e;--ok:#a9c98a;--li:#4a3d14;--lic:#f2d27a;--lit:#f2d27a;--wb:#2a2216;--wc:#ecd08a;--al:#121212;--alc:#e58c84}
 html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--tx)}
-body{font-family:-apple-system,BlinkMacSystemFont,Inter,Roboto,"Helvetica Neue",Arial,sans-serif}
+body{font-family:"Nido Nunito",-apple-system,BlinkMacSystemFont,Roboto,"Helvetica Neue",Arial,sans-serif}
 button{font-family:inherit;color:var(--ct);border:0;text-align:left;cursor:pointer}
 button:active{transform:scale(.97)}
 svg{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
@@ -56,7 +57,7 @@ svg{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-wi
 <script>
 (function(){
 'use strict';
-var PV=5, O=location.origin, TZ='Europe/Rome';
+var PV=6, O=location.origin, TZ='Europe/Rome';
 /* id, nome, copia locale da usare quando Netatmo non risponde (come eff() in app.js) */
 var LI=[['light.piantana_flos','Piantana Flos','light.dimmer_switch_28_lightbulb'],['switch.flos_mobile_sala','Flos mobile','light.switch_25_lightbulb'],['switch.led_ingresso','Led ingresso','light.switch_22_lightbulb'],['switch.led_piano','Led piano','light.switch_17_lightbulb']];
 var SC=[['scene.esco_giorno','1797053449765','Esco','di giorno','out','sun'],['scene.entro_giorno','1797054188395','Entro','di giorno','inn','sun'],['scene.esco_sera','1797111324631','Esco','di sera','out','moon'],['scene.entro_sera','1797111504130','Entro','di sera','inn','moon']];
