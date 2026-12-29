@@ -348,7 +348,7 @@ function tile(id,room){
   if(c.hidden) cls+=' hid';
   if(na(id)) cls+=' na'; else if(on&&k!=='lock') cls+=' on';
   if(k==='lock'&&on) cls+=' open';
-  if(k==='climate'){ if(s.state==='cool') cls+=' cool'; if(s.attributes.current_temperature!=null) tv='<div class="tv">'+fmt(s.attributes.current_temperature)+'°</div>'; }
+  if(k==='climate'){ if(s.state==='cool') cls+=' cool'; if(on&&s.attributes.hvac_action==='heating') cls+=' hot'; if(s.attributes.current_temperature!=null) tv='<div class="tv">'+fmt(s.attributes.current_temperature)+'°</div>'; }
   if(k==='cover'&&!na(id)){
     var p=s.attributes.current_position;
     extra=(p!=null?'<div class="bar"><i style="width:'+p+'%"></i></div>':'')+'<div class="cv"><button data-act="cover" data-s="open_cover" data-id="'+id+'" aria-label="Apri">'+svg('up')+'</button><button data-act="cover" data-s="stop_cover" data-id="'+id+'" aria-label="Stop">'+svg('stop')+'</button><button data-act="cover" data-s="close_cover" data-id="'+id+'" aria-label="Chiudi">'+svg('down')+'</button></div>';
@@ -926,7 +926,7 @@ P.rain='<path d="M7 15h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6 8a3.5 3.5 0 0 0 1 7zM8 1
 function wxIcon(st){return /night/.test(st)?'moon':/sunny/.test(st)?'sun':/rain|pour|lightning|hail|snow/.test(st)?'rain':'cloud'}
 function median(a){if(!a.length)return null; a=a.slice().sort(function(x,y){return x-y}); var m=Math.floor(a.length/2); return a.length%2?a[m]:(a[m-1]+a[m])/2}
 function indoorTemps(){var v=[]; visibleRooms().forEach(function(a){if(/terrazza|veranda|garage|auto|condominio/i.test(roomName(a)))return; (M.byRoom[a]||[]).forEach(function(id){var s=S.states[id]; if(kind(id)==='climate'&&s&&s.attributes.current_temperature!=null) v.push(Number(s.attributes.current_temperature))}); (M.temps[a]||[]).forEach(function(id){var s=S.states[id]; if(okS(s)&&!isNaN(parseFloat(s.state))) v.push(parseFloat(s.state))})}); return v}
-function widget(cls,icon,label,value,unit,sub,act,extra){return '<div class="wdg '+cls+'"'+(act?' data-act="view" data-v="'+act+'"':'')+'><div class="wl"><span>'+label+'</span><i>'+svg(icon)+'</i></div><div class="wv">'+value+'<small>'+unit+'</small></div><div class="ws">'+sub+'</div>'+(extra||'')+'</div>'}
+function widget(cls,icon,label,value,unit,sub,act,extra){return '<div class="wdg '+cls+'"'+(act?' data-act="view" data-v="'+act+'"':'')+'><div class="wl"><span>'+label+'</span><i>'+svg(icon)+'</i></div><div class="wv'+(function(n){return n>9?' wvl':n>6?' wvm':''})(String(value).replace(/<[^>]*>/g,'').length)+'">'+value+'<small>'+unit+'</small></div><div class="ws">'+sub+'</div>'+(extra||'')+'</div>'}
 function vHome(){
   var first=S.user&&S.user.name?S.user.name.split(' ')[0]:'';
   var d=new Date().toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'});
@@ -1046,10 +1046,10 @@ function vAmb(){
 var PF='eversweet_max_cordless_', PD='crocchine_piero_', PCAM='camera.crocchine_piero';
 var PIDS=['sensor.'+PF+'errore','sensor.'+PF+'filtro_rimanente','sensor.'+PF+'volte_bevuto','sensor.'+PF+'battery','sensor.'+PF+'ultimo_aggiornamento','binary_sensor.'+PF+'avviso_mancanza_acqua','binary_sensor.'+PF+'batteria_scarica','binary_sensor.'+PF+'sostituire_filtro','binary_sensor.'+PF+'alimentazione_ac','binary_sensor.'+PF+'pump','binary_sensor.'+PF+'pet_drinking','switch.'+PF+'alimentazione','button.'+PF+'reset_filter','button.'+PF+'pause','button.'+PF+'resume',
  'sensor.'+PD+'stato_dispositivo','sensor.'+PD+'errore','sensor.'+PD+'giorni_rimanenti_essicante','sensor.'+PD+'riempimento_ciotola','sensor.'+PD+'totale_erogato_tramoggia_1','sensor.'+PD+'totale_erogato_tramoggia_2','sensor.'+PD+'totale_programmato_tramoggia_1','sensor.'+PD+'totale_programmato_tramoggia_2','sensor.'+PD+'volte_mangiato','sensor.'+PD+'tempo_medio_pasto','binary_sensor.'+PD+'mangiando','binary_sensor.'+PD+'livello_cibo_tramoggia_1','binary_sensor.'+PD+'livello_cibo_tramoggia_2','switch.'+PD+'feeding_schedule','text.'+PD+'alimentazione_manuale_tramoggia_1','text.'+PD+'alimentazione_manuale_tramoggia_2','button.'+PD+'cibo_rifornito','button.'+PD+'reset_essicante','image.'+PD+'ultimo_pasto','image.'+PD+'ultima_visita','image.'+PD+'ultima_alimentazione',PCAM,'number.bonny_peso'];
-var PERR={'food has piled up at the dispenser chute. please clean it.':'Crocchine accumulate nello scivolo: puliscilo'};
+var PERR={}, POK=/piled up at the dispenser chute/i; /*v414 (Giorgio 29/12): scivolo pieno = è giusto che non dia il pasto, non è un problema*/
 function pv(id){return asv(id)}
 function pn(id){var x=pv(id); return x==null||isNaN(Number(x))?null:Number(x)}
-function pErr(x){if(!x||/^no error$|^none$|^normal$/i.test(x)) return null; return PERR[String(x).toLowerCase()]||x}
+function pErr(x){if(!x||POK.test(x)||/^no error$|^none$|^normal$/i.test(x)) return null; return PERR[String(x).toLowerCase()]||x}
 function petAlerts(){var A=[];
   if(!S.states['sensor.'+PF+'filtro_rimanente']&&!S.states['sensor.'+PD+'stato_dispositivo']) return A;
   var fe=pErr(pv('sensor.'+PF+'errore')); if(fe) A.push(['r','Fontanella: '+fe]);
@@ -2612,7 +2612,10 @@ function pvSection(){
 }
 
 /*STILE UNICO v261: ogni titoletto (h2) diventa un blocco bianco come nella Home*/
+/*scritte tutte maiuscole -> normali, le sigle restano*/
+function uniCap(t){if(t!==t.toUpperCase()) return t; return t.toLowerCase().replace(/(^|· )([a-zà-ù])/g,function(x,a,b){return a+b.toUpperCase()}).replace(/\b(nas|usb|ups|sim|dh\d+|wi.fi|gb)\b/gi,function(x){return x.toUpperCase()}).replace(/WI(.)FI/,'Wi$1Fi').replace(/\b(mac|time machine|studio|soggiorno|garage|gio)\b/g,function(x){return x.replace(/\b[a-z]/g,function(c){return c.toUpperCase()})}).replace(/5e 700/,'5E 700').replace(/Pgeimpianti/,'pgeimpianti')}
 function uniWrap(){var m=document.querySelector('#app main.uni'); if(!m) return; var cur=null;
+  if(!isIpad()&&!isMacD()) [].forEach.call(m.querySelectorAll('.wdg .wl span'),function(e){e.setAttribute('data-l',e.textContent)}), [].forEach.call(m.querySelectorAll('.net .bl,.heroB small'),function(e){[].forEach.call(e.childNodes,function(n){if(n.nodeType===3) n.data=uniCap(n.data)})}); /*v414 etichette come nella Home (CSS PAGINE COME LA HOME)*/
   [].slice.call(m.children).forEach(function(el){
     if(el.tagName==='H2'){cur=document.createElement('section'); cur.className='usec'; m.insertBefore(cur,el); cur.appendChild(el); return}
     if(!cur) return;

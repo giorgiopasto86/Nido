@@ -2700,3 +2700,68 @@ html[data-mode=dark] .mia .mi button.mof{background:#5a1b14;color:#ff9d94}
   html:not(.ipad) main[data-v=home]>.hero:not(.soh)+.bwrap .bento{margin-top:4px}
   html:not(.ipad) main[data-v=home]>.hero:not(.soh)+.bwrap .bento>.b-remm{margin-top:12px} /*Promemoria resta sotto la barra, senza far spuntare il bordo*/
 }
+
+/*PAGINE COME LA HOME v414 (Giorgio 29/12 "rendiamo tutte le pagine simili alla home"): solo iPhone, solo colori e scritte. Card tutte neutre; il colore sta nell'icona o nello stato: verde acceso/chiuso, giallo luci e cose da guardare, rosso riscaldamento che scalda e porte aperte. Le misure delle card restano quelle di prima*/
+@media(max-width:699px){
+html:not(.ipad):not(.panel) main.uni.uni{
+--p-mu:#7b8079;--p-tx:#1d1d1f;--p-t:#e3efe7;--p-i:#3f7355;--p-g:#5f8f6f;--p-c:#fff;--p-b:rgba(0,0,0,.04);--p-n:#f4f4f6;--p-k:#fff;--p-ki:#8b918c;--p-red:#e3170a;--p-rt:#ffe0dc;--p-ye:#9a6400;--p-yt:#fbe6bb;--p-yi:#8a5a00;--p-tr:#ececef;--p-sh:0 1px 3px rgba(0,0,0,.06);
+& .phead .sub,& .rhero .sub{color:var(--p-mu)}
+/*card bianche tutte uguali*/
+& .wdg,& .usec,&>.card,&>.ecard,& .tcard,& .rhero,& .apx,& .gdc,& .tvc,& .tvtab,& .orb,& .orhero,& .orwh,& .aur,& .auc,& .lsB,& .hsk2b,& .net .bx,& .aucd{border-radius:18px}
+& .wdg.wdg,& .net .bx.bx{background:var(--p-c)!important;border-color:var(--p-b)!important}
+/*riquadri in alto*/
+/*l'etichetta vecchia resta trasparente e dà l'altezza, quella nuova (data-l) sta sopra*/
+& .wdg .wl span[data-l]{position:relative;color:transparent!important}& .wdg .wl span[data-l]::after{content:attr(data-l);position:absolute;left:0;top:-1px;width:max-content;max-width:100cqw;white-space:nowrap;font-size:11.6px;line-height:13px;font-weight:700;letter-spacing:-.01em;text-transform:none;color:var(--p-mu)}
+& .wdg .wv.wv{font-weight:700;font-size:25px;line-height:25.4px;letter-spacing:-.02em;color:var(--p-tx)!important;white-space:nowrap}& .wdg .wv.wvm{font-size:20px}& .wdg .wv.wvl{font-size:16.5px}
+& .wdg .wv small{font-size:14px;font-weight:500;color:var(--p-mu)!important;letter-spacing:0}
+& .wdg .ws{color:var(--p-mu)}& .wdg.gdwa .wv.wv,& .wdg.w-al .wv.wv{color:var(--p-ye)!important}
+& .wbar{background:var(--p-tr)}& .wbar i{background:var(--p-g)}& .w-pw.mid .wbar i{background:#e0a030}& .w-pw.hi .wbar i{background:var(--p-red)}
+& .whic .el,& .whic .gas{background:var(--p-t);color:var(--p-i)}
+/*titoli dei blocchi*/
+& .usec>h2,& h2,& .net .bl.bl,& .gdc h3,& .rpt h3,& .heroB small,& .apxs small{text-transform:none;letter-spacing:0;font-weight:700;color:var(--p-mu)!important}
+& .usec>h2,& h2{font-size:12.5px;line-height:13px}& .usec>h2>*,& h2>*{line-height:normal}& .net .bl.bl{font-size:12.5px;line-height:13px}& .heroB small{font-size:12.5px;line-height:13px}
+/*riquadri dentro i blocchi: sfondo uguale per tutti, colore solo nell'icona*/
+& .usec .tile.tile,& .usec .rmc.rmc{background:var(--p-n)!important;box-shadow:none}
+& .usec .tile.tile .ic,& .usec .rmc.rmc .rmi{background:var(--p-k)!important;color:var(--p-ki)!important;box-shadow:none}
+& .usec .tile.tile .nm,& .usec .rmc.rmc b{color:var(--p-tx)}& .usec .rmc.rmc b{font-weight:700}& .usec .tile.tile .st{color:var(--p-mu)!important}
+& .usec .tile.tile .tv,& .rmc.rmc .rmt{font-weight:700;color:var(--p-tx)}
+& .usec .tile.tile.on .ic{background:var(--p-g)!important;color:#fff!important}
+& .usec .tile.light.on .ic,& .usec .rmc.rmc.lit .rmi{background:#f5b82e!important;color:#fff!important;box-shadow:0 0 14px rgba(245,184,46,.35)}
+& .usec .tile.lock:not(.open):not(.na) .ic,& .usec .tile.door:not(.on):not(.na) .ic,& .usec .tile.climate.on .ic{background:var(--p-t)!important;color:var(--p-i)!important}
+& .usec .tile.climate.hot .ic{background:#ff2d1f!important;color:#fff!important}& .usec .tile.climate.hot .st{color:var(--p-red)!important;font-weight:600}
+& .usec .tile.lock.open .ic{background:var(--p-yt)!important;color:var(--p-yi)!important}& .usec .tile.lock.open .st{color:var(--p-ye)!important;font-weight:600}
+& .usec .tile.door.on .ic{background:var(--p-rt)!important;color:var(--p-red)!important}& .usec .tile.door.on .st{color:var(--p-red)!important;font-weight:600}
+& .usec .tile .bar{background:var(--p-tr)}& .usec .tile .cv button{background:var(--p-k);color:var(--p-i)}
+& .rmc.rmc .rmch span{background:var(--p-k)!important;color:var(--p-mu)}& .rmc.rmc .rmch .on,& .rmc.rmc .rmch .wa{color:var(--p-ye)!important;font-weight:600}
+/*righe con barra*/
+& .eic.eic,& .gdi.gdi,& .rhi.rhi,& .aptn i,& .apxi.apxi,& .prni.prni{border-radius:50%;background:var(--p-n)!important;color:var(--p-ki)!important}
+& .rkl>.eic.eic,& .eic.ok.ok,& .rhi.rhi,& .gdi.gdi,& .run .apxi.apxi{background:var(--p-t)!important;color:var(--p-i)!important}
+& .eic.wa.wa,& .gdi.a.a{background:var(--p-yt)!important;color:var(--p-yi)!important}& .eic.al.al,& .gdi.r.r{background:var(--p-rt)!important;color:var(--p-red)!important}
+& .ekid.ekid .eic.eic{background:none!important}& .eb.eb{background:var(--p-tr)}& .eb.eb i{background:var(--p-g)}& .ekid .eb.eb i{background:#a9c9b3}
+& .erow .enm{font-weight:600}& .ast.ok.ok,& .npill.ok{background:var(--p-t);color:var(--p-i)}& .ast.wa.wa{background:var(--p-yt);color:var(--p-yi)}& .ast.al.al{background:var(--p-rt);color:var(--p-red)}
+& .abat.ok i{background:var(--p-g);opacity:.4}
+& input.sw:checked{background:var(--p-g)}
+/*bottoni*/
+& .tbtn:not(.sel):not(.thoff):not(.dan),& .btn:not(.pri):not(.sel):not(.dan){color:var(--p-i)!important;background:var(--p-t)!important}
+& .btn.dan,& .nbt.dan,& .thoff.thoff{background:var(--p-rt)!important;color:#d8160a!important;font-weight:700}
+& .bst .bi{background:var(--p-n)!important;color:var(--p-ki)!important}& .bst.on .bi{background:#ff2d1f!important;color:#fff!important}& .bst.on span,& .bst.on small{color:var(--p-red)}
+/*clima*/
+& .heroB{background:var(--p-c);color:var(--p-tx);border:1px solid var(--p-b);border-radius:18px;box-shadow:var(--p-sh);padding:17px}& .heroB b{font-weight:700}& .heroB span,& .heroB small{opacity:1}& .heroB>div>span,& .avB small{color:var(--p-mu);opacity:1}& .avB span{font-weight:700}& .avB i{background:var(--c);color:#fff}
+& .gdh,& .aph span{text-transform:none!important;letter-spacing:0!important;font-weight:700!important;color:var(--p-mu)}& .gdh{font-size:12.5px;line-height:15px}& .gdh{font-size:12.5px;line-height:15px}& .gdh.sm{line-height:14px}& .gdh.wa{color:var(--p-ye)}
+/*temperature*/
+& .tcard .tval,& .rhv b{font-weight:700;letter-spacing:-.02em}& .net .bx b{font-weight:700}
+& .tcard .ttop b,& .tcard .tnm{font-weight:700}& .rht{background:var(--p-n)!important}
+/*storico, report, elettrodomestici, giornata, rete*/
+& .rpcta,& .rph{background:var(--p-c);color:var(--p-tx);box-shadow:var(--p-sh);border-radius:18px;outline:1px solid var(--p-b);outline-offset:-1px}& .rpcta i{background:var(--p-g);color:#fff}& .rpcta small,& .rpcta em,& .rpht small{color:var(--p-mu);opacity:1}
+& .rph .rpk{background:var(--p-n);color:var(--p-tx)}& .rph .rpk i{background:var(--p-t);color:var(--p-i)}& .rph .rpk small,& .rph .rpk em{color:var(--p-mu)}& .rph .rpst{background:var(--p-t);color:var(--p-i)}
+& .hsk2b.sel.sel{background:var(--p-c);border-color:var(--p-g)}& .hsk2b.sel.sel i{background:var(--p-g);color:#fff}
+& .apx::before{display:none}& .apx.apx{--c:#5f8f6f;--t:var(--p-n)}& .apx:not(.run) .apxn b{color:var(--p-tx)}
+& .gdb i.hi{background:#2f6046}& .ggb i{background-color:var(--p-g)}& .ggb i.hi{background-color:#2f6046}
+/*auto, tv, orto*/
+& .aun b,& .auh b,& .aurg b,& .aut b,& .aukh b,& .aur strong,& .orb b,& .tvtab b{font-weight:700}
+}
+@media(max-width:400px){html:not(.ipad):not(.panel) main.uni.uni .wdg .wl span[data-l]::after{font-size:10.4px}html:not(.ipad):not(.panel) main.uni.uni .wdg .wv.wvl{font-size:14.5px}}
+html[data-mode=dark]:not(.ipad):not(.panel) main.uni.uni{--p-mu:#98989d;--p-tx:#f5f5f7;--p-t:#1d3326;--p-i:#8fc19f;--p-c:#17171a;--p-b:#232327;--p-n:#222226;--p-k:#2f2f33;--p-ki:#9a9aa0;--p-red:#ff5146;--p-rt:#46150f;--p-ye:#f0c060;--p-yt:#4a3c18;--p-yi:#f5c35a;--p-tr:#2f2f33;--p-sh:none;
+& .btn.dan,& .nbt.dan,& .thoff.thoff{color:#ff9d94!important}& .gdb i.hi,& .ggb i.hi{background-color:#b5e6c4}& .ekid .eb.eb i{background:#4d7a5e}
+}
+}
