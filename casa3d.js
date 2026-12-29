@@ -1,4 +1,4 @@
-/* CASA 3D v434 (Giorgio 29/12): la casa in miniatura con luci, clima, tapparelle, porte, telecamere e Ambrogio veri.
+/* CASA 3D v436 (Giorgio 29/12): la casa in miniatura con luci, clima, tapparelle, porte, telecamere e Ambrogio veri.
    Coordinate: 80 punti = 1 metro.
    Caricato da app.js solo quando si apre la pagina, insieme a three.min.js (r160, licenza MIT).
    A = ponte verso app.js (stati, nomi, comandi). Si ridisegna solo quando cambia qualcosa. */
@@ -96,7 +96,7 @@ const wallRects=[];{const u=new Uint8Array(wall);for(let y=0;y<gh;y++)for(let x=
  for(let j=0;j<h;j++)u.fill(0,(y+j)*gw+x,(y+j)*gw+x+w);wallRects.push([gx+x*G,gy+y*G,gx+(x+w)*G,gy+(y+h)*G])}}
 let mesh,glass=[];
 function build(){pos.length=nor.length=col.length=idx.length=0;vn=0;const d=dark(),w=d?[.30,.30,.32]:[.97,.965,.955],top=d?[.40,.40,.43]:[1,1,1];
- const K=d?[[.36,.30,.25],[.34,.38,.36],[.46,.46,.48],[.30,.26,.23]]:[[.80,.70,.57],[.74,.79,.75],[.95,.95,.94],[.68,.58,.47]];
+ const K=d?[[.36,.30,.25],[.34,.38,.36],[.46,.46,.48],[.30,.26,.23],[.27,.27,.29],[.13,.13,.14],[.40,.38,.35],[.17,.27,.17]]:[[.80,.70,.57],[.74,.79,.75],[.95,.95,.94],[.68,.58,.47],[.60,.60,.60],[.27,.27,.28],[.88,.85,.80],[.42,.58,.42]];
  /* solaio */
  const fl=[-1,-1,-1],sl=d?[.17,.17,.19]:[.86,.855,.845];
  {const u=new Uint8Array(ins.length);for(let i=0;i<u.length;i++)u[i]=ins[i]||!shr[i]?1:0;for(let y=0;y<gh;y++)for(let x=0;x<gw;x++)if(u[y*gw+x]){let q=1;while(x+q<gw&&u[y*gw+x+q])q++;let h=1;for(;y+h<gh;h++){let ok=1;for(let k=0;k<q;k++)if(!u[(y+h)*gw+x+k]){ok=0;break}if(!ok)break}for(let j=0;j<h;j++)u.fill(0,(y+j)*gw+x,(y+j)*gw+x+q);
@@ -107,7 +107,7 @@ function build(){pos.length=nor.length=col.length=idx.length=0;vn=0;const d=dark
  for(const q of wallRects){box(...q,0,H,w)}
  for(const q of WIN)if(q[6])box(...q.slice(2,6),0,q[6],w);
  for(const f of F)box(f[0],f[1],f[2],f[3],f[5],f[4],K[f[6]]);
- for(const f of F)if(f[5]>.2&&f[6]===0)for(const[x,y]of[[f[0]+3,f[1]+3],[f[2]-6,f[1]+3],[f[0]+3,f[3]-6],[f[2]-6,f[3]-6]])box(x,y,x+3,y+3,0,f[5],K[3]);
+ for(const f of F)if(f[5]>.2&&(f[6]===0||f[7]))for(const[x,y]of[[f[0]+3,f[1]+3],[f[2]-6,f[1]+3],[f[0]+3,f[3]-6],[f[2]-6,f[3]-6]])box(x,y,x+3,y+3,0,f[5],K[f[7]||3]);
  if(mesh){scene.remove(mesh);mesh.geometry.dispose()}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setIndex(idx);
  mesh=new THREE.Mesh(g,mat);mesh.renderOrder=0;scene.add(mesh);
@@ -174,11 +174,11 @@ function roomAt(x,y){return R.find(r=>{let c=false;const p=r.p,n=p.length;for(le
 /* ---------- etichette ---------- */
 const pv=new THREE.Vector3();
 const at=(el,x,h,y)=>{pv.set(X(x),h,Z(y)).project(cam);el.style.transform=`translate(${((pv.x+1)/2*view.clientWidth).toFixed(1)}px,${((1-pv.y)/2*view.clientHeight).toFixed(1)}px) translate(-50%,-50%)`};
-function pins(){for(const e of pinEl.children){const r=e.dataset.r;if(r){const q=room(r);at(e,q.l[0],.3,q.l[1])}else if(e.dataset.q){const q=e.dataset.q.split(',');at(e,+q[0],+q[1],+q[2])}else{const l=ml()[+e.dataset.l];if(l)at(e,l.x,l.h,l.y)}}}
+function pins(){for(const e of pinEl.children){const r=!e.dataset.q&&e.dataset.r;if(r){const q=room(r);at(e,q.l[0],.3,q.l[1])}else if(e.dataset.q){const q=e.dataset.q.split(',');at(e,+q[0],+q[1],+q[2])}else{const l=ml()[+e.dataset.l];if(l)at(e,l.x,l.h,l.y)}}}
 const ml=()=>mode==='porte'?C:mode==='cose'?Q:L,free=()=>mode==='porte'||mode==='cose',okT={ok:'chiusa',wa:'sbloccata',al:'aperta',na:'non risponde'};
 const cc=l=>l.c===W?'':` style="--c:${l.c}"`,covT=w=>w.na?'n.d.':w.st==='opening'?'Sale…':w.st==='closing'?'Scende…':w.pos===0?'Giù':w.pos===100?'Su':Math.round(w.pos)+'%';
 function drawPins(){let h=R.filter(r=>sel?r.id===sel&&mode!=='luci':true).map(r=>{const n=lit(r.id).length,w=wins.filter(w=>w.r===r.id);let s='',on='';
-  if(mode==='luci'){s=n?`<b>${I}${n}</b>`:'';on=n?' on':''}else if(mode==='temp'){s=r.t!=null?`<b>${deg(r.t)}</b>`:'';on=A.clima(r.a).some(c=>c.on)?' on':''}else if(free()){if(!wide()||sel)return''}else if(mode==='robot'){if(!RM[r.id]||r.id==='ing')return'';s=`<b>${esc(r.s)}</b>`;on=' rb'+(rob.busy&&rob.rooms.includes(r.id)?' on':'')}else{if(!w.length)return'';s=`<b>${w.map(covT).join(' · ')}</b>`}
+  if(mode==='luci'){s=n?`<b>${I}${n}</b>`:'';on=n?' on':''}else if(mode==='temp'){s=r.t!=null?`<b>${deg(r.t)}</b>`:'';on=A.clima(r.a).some(c=>c.on)?' on':''}else if(free()){if(!wide()||sel)return''}else if(mode==='robot'){if(!RM[r.id]||r.id==='ing')return'';s=`<b>${esc(r.s)}</b>`;on=' rb'+(rob.busy&&rob.rooms.includes(r.id)?' on':'')}else return w.map(x=>`<button class="c3n tp" data-c3="room" data-r="${r.id}" data-q="${(x.b[0]+x.b[2])/2},.9,${(x.b[1]+x.b[3])/2}" aria-label="${esc(A.name(x.id,'_cov')+', '+covT(x))}"><b>${covT(x)}</b><small>${esc(w.length>1?A.name(x.id,r.a).replace(/^Tapparella (.)/,(_,c)=>c.toUpperCase()):r.s)}</small></button>`).join('')
   return`<button class="c3n${on}${s?'':' nil'}" data-c3="room" data-r="${r.id}" aria-label="${esc(r.n)}">${s}<small>${esc(r.s)}</small></button>`}).join('');
  if(sel&&mode==='luci')h+=L.map((l,i)=>l.r!==sel?'':`<button class="c3l c3t${l.on&&!l.na?' on':''}${l.na?' na':''}${edit?' mv':''}"${cc(l)} ${edit?'':`data-act="tile" data-id="${esc(l.id)}"`} data-l="${i}" aria-label="${esc(l.n)}" aria-pressed="${l.on}"><i>${I}</i>${edit?`<u>${esc(l.n)}</u>`:''}</button>`).join('');
  if(mode==='porte'){const vis=q=>!sel||q.includes(sel);

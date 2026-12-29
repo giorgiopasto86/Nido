@@ -2941,3 +2941,4 @@ html[data-mode=dark] .c3{--c3k:#17171a;--c3f:#232327;--c3b:#26262b}
 .c3hc.hot b{color:#d9622b}.c3hc.al{background:#d9483b;color:#fff}.c3hc.al small,.c3hc.al span{color:#fff}.c3hc.arm b{color:var(--accent)}.c3hc .alk{text-decoration:none;color:#9a6200;white-space:normal}html[data-mode=dark] .c3hc .alk{color:#f0b84a}
 .c3tb{position:absolute;right:10px;top:10px;bottom:10px;width:46px;display:flex;flex-direction:column;align-items:center;justify-content:space-between}.c3tb u{text-decoration:none;font-size:14px;font-weight:700}.c3 .c3tb button{width:44px;height:38px;border-radius:13px;background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent);font-size:21px;font-weight:600;line-height:1}
 .padh.c3hd{flex:none;display:block;min-height:44px}
+.c3 .c3n.tp{display:flex;align-items:center;gap:5px;padding:3px 8px}
