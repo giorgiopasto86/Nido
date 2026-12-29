@@ -2292,15 +2292,7 @@ html[data-mode=dark] .bento.net .bx .ggc b{color:#e5e5ea}html[data-mode=dark] .b
 /*v345 Giga al giorno: barra grigia = GB d'inizio mese senza dettaglio giornaliero*/
 .ggb i.gap{background:#c7c7cc}html[data-mode=dark] .ggb i.gap{background:#48484a}
 
-/*v346 profumo Shelly Cury*/
-.cury{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;color:var(--text)}
-.cur{display:flex;flex-direction:column;gap:12px;padding:14px;border-radius:16px;background:color-mix(in srgb,var(--text) 4%,transparent)}
-.cur.on{background:color-mix(in srgb,#5f8f6f 13%,transparent)}
-.curh{display:flex;align-items:center;justify-content:space-between;gap:10px}.curh b{display:block;font-size:15px;font-weight:600}.curh small{font-size:12.5px;color:var(--muted)}
-.curc{display:flex;align-items:center;justify-content:space-between;gap:12px}.curc .thr{gap:12px;margin:0!important}.curc .thb{width:36px;height:36px;font-size:20px}.curc .thr span small{display:block!important}
-.curb.on{background:#5f8f6f!important;color:#fff!important}
-.curp{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13.5px;color:var(--muted)}.curp .tbtn{flex:none}
-/*v348 riga Home Purificatore + Cury + Bonny*/
+/*v348 riga Home Purificatore + Luci/Questo mese + Bonny*/
 .bx.bsplit.b3>.bx{padding-left:11px;padding-right:11px}
 .bx.b3 .bl{font-size:10px;letter-spacing:.3px}
 .bx.b3 .b3v{display:flex;align-items:center;justify-content:space-between;gap:4px;min-width:0;margin-top:3px}
@@ -2701,9 +2693,9 @@ html[data-mode=dark] .mia .mi button.mof{background:#5a1b14;color:#ff9d94}
   html:not(.ipad) main[data-v=home]>.hero:not(.soh)+.bwrap .bento>.b-remm{margin-top:12px} /*Promemoria resta sotto la barra, senza far spuntare il bordo*/
 }
 
-/*PAGINE COME LA HOME v414 (Giorgio 29/12 "rendiamo tutte le pagine simili alla home"): solo iPhone, solo colori e scritte. Card tutte neutre; il colore sta nell'icona o nello stato: verde acceso/chiuso, giallo luci e cose da guardare, rosso riscaldamento che scalda e porte aperte. Le misure delle card restano quelle di prima*/
-@media(max-width:699px){
-html:not(.ipad):not(.panel) main.uni.uni{
+/*PAGINE COME LA HOME v414 (Giorgio 29/12 "rendiamo tutte le pagine simili alla home"): iPhone, dalla v420 anche iPad e Mac, solo colori e scritte. Card tutte neutre; il colore sta nell'icona o nello stato: verde acceso/chiuso, giallo luci e cose da guardare, rosso riscaldamento che scalda e porte aperte. Le misure delle card restano quelle di prima*/
+@media all{
+html:not(.nop):not(.panel) main.uni.uni{
 --p-mu:#7b8079;--p-tx:#1d1d1f;--p-t:#e3efe7;--p-i:#3f7355;--p-g:#5f8f6f;--p-c:#fff;--p-b:rgba(0,0,0,.04);--p-n:#f4f4f6;--p-k:#fff;--p-ki:#8b918c;--p-red:#e3170a;--p-rt:#ffe0dc;--p-ye:#9a6400;--p-yt:#fbe6bb;--p-yi:#8a5a00;--p-tr:#ececef;--p-sh:0 1px 3px rgba(0,0,0,.06);
 & .phead .sub,& .rhero .sub{color:var(--p-mu)}
 /*card bianche tutte uguali*/
@@ -2761,12 +2753,14 @@ html:not(.ipad):not(.panel) main.uni.uni{
 /*auto, tv, orto*/
 & .aun b,& .auh b,& .aurg b,& .aut b,& .aukh b,& .aur strong,& .orb b,& .tvtab b{font-weight:700}
 }
-@media(max-width:400px){html:not(.ipad):not(.panel) main.uni.uni .wdg .wl span[data-l]::after{font-size:10.4px}html:not(.ipad):not(.panel) main.uni.uni .wdg .wv.wvl{font-size:14.5px}}
-html[data-mode=dark]:not(.ipad):not(.panel) main.uni.uni{--p-mu:#98989d;--p-tx:#f5f5f7;--p-t:#1d3326;--p-i:#8fc19f;--p-c:#17171a;--p-b:#232327;--p-n:#222226;--p-k:#2f2f33;--p-ki:#9a9aa0;--p-red:#ff5146;--p-rt:#46150f;--p-ye:#f0c060;--p-yt:#4a3c18;--p-yi:#f5c35a;--p-tr:#2f2f33;--p-sh:none;
+@media(max-width:400px){html:not(.nop):not(.panel) main.uni.uni .wdg .wl span[data-l]::after{font-size:10.4px}html:not(.nop):not(.panel) main.uni.uni .wdg .wv.wvl{font-size:14.5px}}
+html[data-mode=dark]:not(.nop):not(.panel) main.uni.uni{--p-mu:#98989d;--p-tx:#f5f5f7;--p-t:#1d3326;--p-i:#8fc19f;--p-c:#17171a;--p-b:#232327;--p-n:#222226;--p-k:#2f2f33;--p-ki:#9a9aa0;--p-red:#ff5146;--p-rt:#46150f;--p-ye:#f0c060;--p-yt:#4a3c18;--p-yi:#f5c35a;--p-tr:#2f2f33;--p-sh:none;
 & .btn.dan,& .nbt.dan,& .thoff.thoff{color:#ff9d94!important}& .gdb i.hi,& .ggb i.hi{background-color:#b5e6c4}& .ekid .eb.eb i{background:#4d7a5e}
 }
 }
 
+/*v420 iPad e Mac: i numeri dei riquadri restano piu' grandi, altezza di prima*/
+@media(min-width:700px){html:not(.nop):not(.panel) main.uni.uni .wdg .wv.wv{font-size:30px;line-height:36px}}
 /*v416 card Luci Home iPhone: lampadina gialla solo se ne avete accesa una voi*/
 .mia .mch.lum{background:#f7b52c;color:#fff}
 
