@@ -2848,3 +2848,7 @@ html[data-mode=dark] .padh .bento.mia .amsp>.amh{background:#17171a;border-color
 .padrem{position:relative;align-self:center;flex:none;min-width:28px;height:28px;padding:0 8px;box-sizing:border-box;border:0;border-radius:14px;background:#fbe7b5;color:#8a5a00;font:inherit;font-size:16px;font-weight:700;line-height:28px;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .padrem::after{content:"";position:absolute;inset:-9px -7px}
 html[data-mode=dark] .padrem{background:#4a3a14;color:#f5c35a}
+/*v426 lampeggio lento a due colori (Giorgio 29/12): due soli scatti ogni 2 secondi, niente sfumature, per non consumare la batteria dell'iPad a muro*/
+@keyframes padrem{0%,49.9%{background:#f0a21a;color:#1c1c1e}50%,100%{background:#fbe7b5;color:#8a5a00}}
+@keyframes padremd{0%,49.9%{background:#f5b63a;color:#1c1c1e}50%,100%{background:#4a3a14;color:#f5c35a}}
+.padrem{animation:padrem 2s step-end infinite}html[data-mode=dark] .padrem{animation-name:padremd}

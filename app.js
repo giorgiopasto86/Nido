@@ -135,7 +135,7 @@ function onReady(){
 }
 function subscribeEntities(){
   var go=function(){
-    S.states={};
+    S.states={}; S.wait=true; /*v426: finché non arrivano i dati resta la schermata di prima, non una vuota*/
     subscribe({type:'subscribe_entities',entity_ids:M.ids.concat(muroIds(),DYS_IDS,[POWER_ID,BST_S,BST_T],PRES.map(function(p){return p[0]}),[BELL_CAM,BELL_EV,BELL_MOT,BELL_IMG,'sun.sun'],netIds(),[NETGB_ID],Object.keys(S.reg||{}).filter(function(id){return /^update\./.test(id)||AMIMG.test(id)||/^climate\.tze200/.test(id)}),AMB_M.map(function(x){return x[0]}),['clima_sala_clima_sala','clima_cucina_clima_cucina','clima_camera_clima_camera'].reduce(function(r,b){return r.concat(['switch.'+b+'_temporizzatore','sensor.'+b+'_ora_di_fine_del_temporizzatore'])},['number.cdz_studio_sleep_timer','sensor.cdz_studio_sleep_timer','number.cdz_vittoria_sleep_timer','sensor.cdz_vittoria_sleep_timer']) /*v316 timer clima*/,['climate.cdz_studio','climate.cdz_vittoria','climate.clima_sala_clima_sala','climate.clima_cucina_clima_cucina','climate.clima_camera_clima_camera'] /*v305 clima LG senza stanza: stato in tempo reale*/,Object.keys(KTD).map(function(k){return KTD[k]}),KIDPW,APIDS,WSIDS,PRN_IDS /*v317 stampante*/,TVIDS /*v381 TV e Sky*/,AUIDS /*v390 auto*/,AIDS,PIDS,M.ringIds,M.autos,M.persons,M.pwAll,Object.keys(DOORC).map(function(k){return DOORC[k]}),M.weather,M.local,M.cams,[].concat.apply([],Object.keys(M.temps).map(function(k){return M.temps[k]})))},applyCompressed).then(function(id){entSub=id});
   };
   if(entSub){var old=entSub; entSub=null; delete subs[old]; send({type:'unsubscribe_events',subscription:old}).catch(function(){}).then(go)} else go();
@@ -148,7 +148,7 @@ function applyCompressed(ev){
     var mm=ev.c[id]['-']; if(mm&&mm.a) mm.a.forEach(function(k){delete cur.attributes[k]});
     S.states[id]=cur;}
   if(ev.r) ev.r.forEach(function(i){delete S.states[i]});
-  S.ready=true; if(!energyT){loadEnergy(); energyT=setInterval(loadEnergy,300000)} schedule();
+  if(ev.a) S.wait=false; S.ready=true; if(!energyT){loadEnergy(); energyT=setInterval(loadEnergy,300000)} schedule();
 }
 function call(domain,service,data){
   return send({type:'call_service',domain:domain,service:service,service_data:data||{}}).catch(function(e){toast('Errore: '+(e.message||'comando non riuscito'))});
@@ -328,17 +328,34 @@ function label(id){
 /* ---------------- RENDER ---------------- */
 var rq=false;
 function schedule(){ if(rq) return; rq=true; requestAnimationFrame(function(){rq=false; render(); if(S.sheet&&S.sheet.live) renderSheet();}); }
+/*v426 (Giorgio 29/12: "a volte refresha il grafico dell'energia"): la Home non viene più rifatta da capo a ogni dato nuovo. Si confronta quella nuova con quella sullo schermo e si tocca solo ciò che è cambiato: barre, linee e termostato restano fermi*/
+function homePatch(h){try{var T=document.createElement('template'); T.innerHTML=h; domPatch($('#app'),T.content); return true}catch(e){console.error('homePatch',e); return false}}
+function domPatch(o,n){
+  var slot=o.hasAttribute&&o.hasAttribute('data-camslot'), a=[].slice.call(o.childNodes), b=[].slice.call(n.childNodes), i;
+  if(slot) a=a.filter(function(x){return x.nodeName!=='IMG'}); /*le immagini delle telecamere le mette mountCams*/
+  for(i=0;i<b.length;i++){var x=a[i], y=b[i];
+    if(!x){o.appendChild(y); continue}
+    if(x.nodeType!==y.nodeType||x.nodeName!==y.nodeName||(x.nodeType===1&&['data-act','data-id','data-v','data-camslot'].some(function(k){return x.getAttribute(k)!==y.getAttribute(k)}))){o.replaceChild(y,x); continue} /*comando diverso = elemento nuovo: un tocco a metà non finisce mai su un altro comando*/
+    if(x.nodeType!==1){if(x.nodeValue!==y.nodeValue) x.nodeValue=y.nodeValue; continue}
+    var A=x.attributes, B=y.attributes, j;
+    for(j=A.length-1;j>=0;j--) if(!y.hasAttribute(A[j].name)) x.removeAttribute(A[j].name);
+    for(j=0;j<B.length;j++) if(x.getAttribute(B[j].name)!==B[j].value) x.setAttribute(B[j].name,B[j].value);
+    domPatch(x,y)}
+  for(;i<a.length;i++) o.removeChild(a[i])}
 function render(){if(CFG.mode==='sun'||(CFG.mode==='auto'&&isIpad())){var _s=sunSt(); if(_s&&document.documentElement.dataset.mode!==(_s==='below_horizon'?'dark':'light')) applyTheme()}
   var a=document.activeElement; if(a&&a.closest&&a.closest('#app')&&(a.type==='text'||a.type==='range'||a.type==='color')) return;
   if(S.drag) return;
   if(S.view!=='panel'&&Date.now()-(SCRT||0)<350){clearTimeout(render._t); render._t=setTimeout(schedule,400); return} /*v202 non ridisegnare mentre scorri*/
   if(!S.ready){ $('#app').innerHTML='<div class="splash"><div class="logo">'+svg('home')+'</div>'+(S.connected?'Carico i dispositivi…':'Connessione a casa…')+'</div>'; return; }
+  if(S.wait) return;
   if(S.view==='cams'&&!S.room&&!S.edit&&typeof lvKeep==='function'&&lvKeep()) return; /*v279 niente ridisegno della griglia live: evita lo sfarfallio*/
   var v=S.view, body='';
   try{if(v==='home') body=vHome(); else if(v==='rooms') body=S.room?vRoom(S.room):vRooms(); else if(v==='climate') body=vClimate(); else if(v==='ac') body=window.vAC(); else if(v==='orto') body=window.vOrto(); else if(v==='tv') body=window.vTv(); else if(v==='auto') body=window.vAuto(); else if(v==='cams') body=vCams(); else if(v==='temps') body=vTemps(); else if(v==='energy') body=vEnergy(); else if(v==='covers') body=vCovers(); else if(v==='scenes') body=vScenes(); else if(v==='sceneEdit') body=vSceneEdit(); else if(v==='autoEdit') body=vAutoEdit(); else if(v==='vacuum') body=vAmb(); else if(v==='pet') body=vPet(); else if(v==='day') body=vDay(); else if(v==='check') body=vCheck(); else if(v==='autos') body=vAutos(); else if(v==='locks') body=vLocks(); else if(v==='alarm') body=vAlarm(); else if(v==='net') body=vNet(); else if(v==='appl') body=vAppl(); else if(v==='hist') body=vHist(); else if(v==='rep') body=vReport(); else body=vSettings();}catch(_err){body='<div class="card" style="margin:16px;padding:14px"><b>Errore in questa pagina</b><p class="sub">'+esc(String(_err&&_err.message||_err))+' · versione '+window.CASA_V+'</p></div>'; console.error(_err)} /*v227*/
   if(v==='panel'){var _r=document.documentElement, _md=sunSt()==='below_horizon'?'dark':'light'; _r.classList.add('panel'); if(_r.dataset.mode!==_md) _r.dataset.mode=_md; $('#app').innerHTML='<main class="pnl">'+vPanel()+'</main>'; return}
   document.documentElement.classList.remove('panel');
-  var _y=scrollY; $('#app').innerHTML=nav()+'<main class="'+(S.edit?'edit':'')+(v!=='home'?' uni':'')+'" data-v="'+v+'">'+body+'</main>'; if(v!=='home') uniWrap(); mountCams(); if(_y&&Math.abs(scrollY-_y)>2) scrollTo(0,_y);
+  var _y=scrollY, _h=nav()+'<main class="'+(S.edit?'edit':'')+(v!=='home'?' uni':'')+'" data-v="'+v+'">'+body+'</main>';
+  if(v==='home'&&!S.edit&&document.querySelector('#app>main[data-v=home]:not(.edit)')&&homePatch(_h)){mountCams(); return}
+  $('#app').innerHTML=_h; if(v!=='home') uniWrap(); mountCams(); if(_y&&Math.abs(scrollY-_y)>2) scrollTo(0,_y);
 }
 var NAV=[['home','Casa','home',0],['rooms','Stanze','rooms',0],['covers','Tapparelle','cover',1],['temps','Temperature','climate',1],['energy','Consumi','load',1],['climate','Riscaldamento','flame',0],['ac','Clima','fan',1],['vacuum','Ambrogio','vacuum',1],['pet','Bonny','paw',1],['autos','Automazioni','scene',1],['cams','Telecamere','cam',0],['alarm','Allarme','alarm',1],['net','Rete','wifi',1],['day','La giornata','cal',1],['check','Da controllare','alarm',1],['hist','Storico luce e gas','load',1],['settings','Impostazioni','settings',1]];
 function nav(){
@@ -677,7 +694,7 @@ function camList(){
 }
 var camImgs={}, camT=Date.now();
 function camUrl(id,stream){var s=S.states[id], t=s&&s.attributes.access_token; return '/api/camera_proxy'+(stream?'_stream':'')+'/'+id+'?token='+encodeURIComponent(t||'')+(stream?'':'&t='+camT)}
-function mountCams(){document.querySelectorAll('[data-camslot]').forEach(function(el){var id=el.getAttribute('data-camslot'), img=camImgs[id]; if(!img){img=new Image(); img.alt=''; camImgs[id]=img; camQ(img,id)} el.insertBefore(img,el.firstChild)})}
+function mountCams(){document.querySelectorAll('[data-camslot]').forEach(function(el){var id=el.getAttribute('data-camslot'), img=camImgs[id]; if(!img){img=new Image(); img.alt=''; camImgs[id]=img; camQ(img,id)} if(el.firstChild!==img) el.insertBefore(img,el.firstChild)})}
 var camQL=[], camQN=0;
 function camQ(img,id){camQL.push([img,id]); camQRun()}
 function camQRun(){while(camQN<4&&camQL.length&&!(S.sheet&&S.sheet.type==='cam')){var x=camQL.shift(), im=x[0]; camQN++; var fin=function(){camQN=Math.max(0,camQN-1); this.onload=this.onerror=null; setTimeout(camQRun,0)}; im.onload=fin; im.onerror=fin; im.src=camUrl(x[1])}}
