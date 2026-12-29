@@ -2703,3 +2703,10 @@ html[data-mode=dark] .mia .mb i{background:#4d7a5e}html[data-mode=dark] .mia .mb
 .mia .mx{display:block;position:relative;height:11px}.mia .mx span{position:absolute;transform:translateX(-50%)}.mia .mx span:first-child{transform:none}
 html[data-mode] .mia .mc.amor>.mi b:not(.wa){color:var(--m-tx)!important}
 html[data-mode=dark] .mia .mi button.mof{background:#5a1b14;color:#ff9d94}
+/*v412 (Giorgio 29/12 "le ultime sono tagliate"): sull'iPhone vero le card finiscono ~6 px più in basso che nelle prove e l'ultima riga entrava 3 px sotto la barra. Testata e distanza dalle card salgono di 15 px (la sfocatura di iOS in cima è già tolta dalla v376); le card NON cambiano misura*/
+@media(max-width:699px){
+  html:not(.ipad) main[data-v=home]>.hero:not(.soh){margin-top:-4px}
+  html:not(.ipad) main[data-v=home]>.hero:not(.soh)>div:first-child{margin-top:0}
+  html:not(.ipad) main[data-v=home]>.hero:not(.soh)+.bwrap .bento{margin-top:4px}
+  html:not(.ipad) main[data-v=home]>.hero:not(.soh)+.bwrap .bento>.b-remm{margin-top:12px} /*Promemoria resta sotto la barra, senza far spuntare il bordo*/
+}
