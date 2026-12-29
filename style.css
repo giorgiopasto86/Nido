@@ -2558,7 +2558,7 @@ main .hero.soh h1{line-height:1.15;margin:0}
 .soc.soe{background:var(--so-g);color:#fff;box-shadow:none;padding:0}
 .soe small{color:#cfe2d5;font-weight:500}.soe .wa{color:#ffd27a;font-weight:600}
 .soc.soe{display:grid;grid-template-columns:minmax(0,27fr) minmax(0,25fr) minmax(0,48fr);gap:12px;padding:12px 14px 12px 12px}.soe:active{opacity:1}
-.gl{min-width:0;display:flex;flex-direction:column;justify-content:space-between;white-space:nowrap}.gl:active,.gr:active,.gm:not(.n0):active{opacity:.7}.gl small{font-size:12.5px}
+.gl{min-width:0;display:flex;flex-direction:column;justify-content:space-between;white-space:nowrap}.gl:active,.gr:active,.gm:active{opacity:.7}.gl small{font-size:12.5px}
 .gw{display:block;font-size:44px;letter-spacing:-.05em;line-height:1.02;margin-left:-2px}.gw em{font-size:19px;letter-spacing:0;font-weight:400}.gw.lg{font-size:35px;line-height:1.283}.gl .k{font-size:18px;line-height:1.22;letter-spacing:-.02em}
 .gr{min-width:0;display:flex;flex-direction:column;justify-content:space-between}.gr p{margin:0;display:flex;justify-content:space-between;gap:6px;font-size:14px;line-height:1.326;white-space:nowrap}.gr p span{overflow:hidden;text-overflow:ellipsis}.gr p b{flex:none}
 .gr s{display:block;height:4px;border-radius:2px;margin:1px 0 4px;background:hsl(0 0% 100%/.13);overflow:hidden}.gr s.z{background:none}.gr u{display:block;height:100%;border-radius:2px;background:hsl(140 30% 72%)}.gr .on u{background:#ff8a1f}.gr .on p{color:#ffb673}.gr .on span{font-weight:600}
