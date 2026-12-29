@@ -2672,7 +2672,7 @@ function tHum(id){if(id===WSI+'temperatura') return wsv(WSI+'umidita'); var c=[i
 function tCol(t,out){if(out) return t<5?['#4f7fa8','#e9f1f8','Freddo']:t<12?['#5b9bb0','#e7f3f6','Fresco']:['#5f8f6f','#eef5f0','Mite']; return t<17?['#4f7fa8','#e9f1f8','Freddo']:t<19?['#5b9bb0','#e7f3f6','Fresco']:t<=23?['#5f8f6f','#eef5f0','Giusto']:['#c8791d','#fbf1de','Caldo']}
 function loadTHist(L){if(!L.length) return; var miss=L.some(function(x){return !THIST[x.id]}); if(!miss&&Date.now()-THT<5*6e4) return; var _k=L.map(function(x){return x.id}).join(','); if(miss&&THK[_k]&&Date.now()-THK[_k]<3e4) return; THK[_k]=Date.now(); THT=Date.now(); var st=new Date(Date.now()-864e5).toISOString();
   function take(r,ids,cl){ids.forEach(function(id){var a=(r&&r[id])||[], P=[], t=null, la=null; a.forEach(function(x){var ts=x.lu||x.lc||(x.last_changed?Date.parse(x.last_changed)/1000:null); if(ts) t=ts; var v; if(cl){if(x.a) la=x.a; v=la?parseFloat(la.current_temperature):NaN} else v=parseFloat(x.s!=null?x.s:x.state); if(!isNaN(v)&&t&&!(TSTART[id]&&t*1000<TSTART[id])) P.push([t*1000,v])}); THIST[id]=P})}
-  var sI=L.filter(function(x){return x.k==='s'}).map(function(x){return x.id}), cI=L.filter(function(x){return x.k==='c'}).map(function(x){return x.id}), n=0, done=function(){if(++n===2&&(S.view==='temps'||S.view==='rooms')&&!S.sheet) render()};
+  var sI=L.filter(function(x){return x.k==='s'}).map(function(x){return x.id}), cI=L.filter(function(x){return x.k==='c'}).map(function(x){return x.id}), n=0, done=function(){if(++n===2&&(S.view==='temps'||S.view==='rooms'||S.view==='home')&&!S.sheet) render()};
   if(sI.length) send({type:'history/history_during_period',start_time:st,entity_ids:sI,minimal_response:true,no_attributes:true}).then(function(r){take(r,sI,0); done()}).catch(done); else done();
   if(cI.length) send({type:'history/history_during_period',start_time:st,entity_ids:cI,minimal_response:false,no_attributes:false,significant_changes_only:false}).then(function(r){take(r,cI,1); done()}).catch(done); else done()}
 function tSeries(id,cur){var P=THIST[id]; if(!P) return null; var now=Date.now(), t0=now-864e5, out=[], j=0, last=P.length?P[0][1]:cur; for(var k=0;k<=48;k++){var tk=t0+k*18e5; while(j<P.length&&P[j][0]<=tk){last=P[j][1]; j++} if(P.length&&P[0][0]<=tk) out.push(last)} out.push(cur); return out}
@@ -3376,19 +3376,6 @@ NAV.splice(NAV.findIndex(function(x){return x[0]==='tv'}),0,['auto','Auto','auto
   var K='nidoHome';
   function can(){return !isIpad()&&!isMacD()&&innerWidth<700}
   function sel(){try{return localStorage.getItem(K)==='classica'?'classica':'ordinata'}catch(e){return 'ordinata'}}
-  /*metà Elettrodomestici: due riquadri sempre, così la card non cambia misura. Prima chi è acceso (>30 W), poi lavatrice e lavastoviglie coi loro cicli*/
-  function apBox(attr){
-    if(Date.now()-APLT>600000) aplLoad();
-    var n=new Date(), d0=new Date(n.getFullYear(),n.getMonth(),n.getDate()).getTime(), kw=function(v){return f2k(v)+' kWh'};
-    var A=APPL.map(function(a){var k=a[1]==='washer'?'lavatrice':a[1]==='dish'?'lavastoviglie':null, w=numS(a[2]), cy=!!k&&(sv('binary_sensor.ciclo_'+k)==='on'||sv('input_boolean.'+k+'_sessione_attiva')==='on'), fb=!!k&&!cy&&aplFb(k), run=cy||fb||(w!=null&&w>30&&w>=a[5]); return {a:a,k:k,w:w,cy:cy||fb,fb:fb,run:run,t:apToday(a)}});
-    var on=A.filter(function(x){return x.run}).sort(function(x,y){return (y.cy-x.cy)||((y.w||0)-(x.w||0))}), two=on.concat(A.filter(function(x){return !x.run&&x.k})).slice(0,2), sum=A.reduce(function(t,x){return t+(x.t||0)},0), cic='';
-    var tile=function(x){var l2;
-      if(x.cy){var st=S.states['input_datetime.'+x.k+'_inizio_sessione'], t0=st&&st.attributes.timestamp?st.attributes.timestamp*1000:null, es=S.states['sensor.'+x.k+'_energia_'+x.k], e1=nv('sensor.'+x.k+'_energia_'+x.k), e0=x.fb?null:nv('input_number.'+x.k+'_energia_iniziale'), ck=e1!=null&&e0!=null&&es?Math.max(0,e1-e0)/(/^wh$/i.test(es.attributes.unit_of_measurement||'')?1000:1):null;
-        l2=(x.w!=null?fW(Math.round(x.w)):'In funzione')+(t0?' · da '+Math.max(0,Math.round((Date.now()-t0)/60000))+' min':''); if(ck!=null&&!cic) cic='ciclo '+kw(ck)+' · '+f2k(ck*PRICE)+' €'}
-      else if(x.run){l2=fW(Math.round(x.w))+(x.t!=null?' · oggi '+kw(x.t):'')}
-      else {var L=(APLEV||[]).filter(function(y){return y.a===x.k}), T=L.filter(function(y){return y.s.getTime()>=d0}).length; l2=!APLEV?'…':'oggi '+T+(T===1?' ciclo':' cicli')+' · mese '+L.length}
-      return '<div class="soat'+(x.run?' on':'')+' apd-'+x.a[1]+'"><i>'+apSvg(x.a[1])+'</i><div><b>'+esc(x.a[0])+'</b><span>'+l2+'</span></div></div>'}, tl=two.map(tile).join('');
-    return '<div class="soe2" '+attr+'><div class="soah"><small>Elettrodomestici</small><span>'+(on.length>2?'<b>+'+(on.length-2)+(on.length===3?' acceso':' accesi')+'</b> · ':on.length?'':'a riposo · ')+(cic||'oggi '+kw(sum))+'</span></div><div class="soag">'+tl+'</div></div>'}
   /*programma del riscaldamento: comandano le fasce di HA ("Riscaldamento · Inverno 2026"), non il programma Netatmo. Le fasce si scrivono come temperatura a mano: per il termostato è "manual" anche quando segue il programma, quindi si confronta l'obiettivo con quello previsto*/
   var HR='riscaldamento_', HID=[['input_datetime.'+HR+'ora_inizio','input_datetime.'+HR+'ora_fine','input_number.'+HR+'temperatura_programma'],['input_datetime.'+HR+'ora_inizio_2','input_datetime.'+HR+'ora_fine_2','input_number.'+HR+'temperatura_programma_2']], HON='input_boolean.'+HR+'inverno_2026', HF2='input_boolean.'+HR+'seconda_fascia_attiva', HOP='input_boolean.'+HR+'off_permanente', HOR='input_boolean.'+HR+'off_richiesto';
   DYS_IDS.push(HON,HF2,HOP,HOR); HID.forEach(function(x){x.forEach(function(i){DYS_IDS.push(i)})});
@@ -3401,6 +3388,29 @@ NAV.splice(NAV.findIndex(function(x){return x[0]==='tv'}),0,['auto','Auto','auto
     var cur=function(m){m=(m+1440)%1440; return B.filter(function(b){return b[0]<b[1]?m>=b[0]&&m<b[1]:m>=b[0]||m<b[1]})[0]}, ex=function(m){var b=cur(m); return b?b[2]:16}, tg=THP!=null?THP:a.temperature, ok=function(v){return v!=null&&tg!=null&&Math.abs(v-tg)<.05};
     if(pm!=='schedule'&&!ok(ex(now))&&!ok(ex(now-3))) return {t:'Manuale',l:'poi torna<br>al programma'}; /*3 minuti di margine al cambio di fascia*/
     var c=cur(now); return {t:'In programma',l:B.map(function(b){return '<span class="'+(b===c?'hnow':'')+'">'+tf(b[0])+' – '+tf(b[1])+'</span>'}).join('')}}
+  /*v400 card consumi "A Classifica" (Giorgio 29/12): sempre W adesso, kWh ed euro di oggi, i 5 consumi maggiori del momento e l'elettrodomestico acceso ben in vista*/
+  function top5(){var Q='quadro_elettrico', LKS={}; Object.keys(LKIDS).forEach(function(p){LKIDS[p].forEach(function(k){LKS[k]=1})}); var seen={};
+    return M.ids.filter(function(id){if(!/^(switch|light)\./.test(id)||KIDSET[id]||LKS[id]) return false; var k=sensOf(M.pw,id); if(!k||seen[k]) return false; seen[k]=1; return areaOf(id)===Q||kind(id)!=='light'})
+    .map(function(id){var k=sensOf(M.pw,id), a=APPL.filter(function(a){return a[2]===k})[0], ar=areaOf(id); return {id:id,k:k,a:a,w:pwOf(id),n:(a?a[0]:name(id,ar===Q?Q:ar)).replace(/^Generale prese$/i,'Prese').replace(/^Generale luc[ei]$/i,'Luci').replace(/^CDZ (LG)$/i,'Clima $1').replace(/^CDZ /i,'')}}).filter(function(x){return x.w!=null&&x.w>=1}).sort(function(a,b){return b.w-a.w}).slice(0,5)}
+  /*elettrodomestici accesi: il frigo no, va e viene tutto il giorno (sta nei 5 consumi)*/
+  function apRun(){return APPL.filter(function(a){return a[1]!=='fridge'}).map(function(a){var k=a[1]==='washer'?'lavatrice':a[1]==='dish'?'lavastoviglie':null, w=numS(a[2]), cy=!!k&&(sv('binary_sensor.ciclo_'+k)==='on'||sv('input_boolean.'+k+'_sessione_attiva')==='on'), fb=!!k&&!cy&&aplFb(k), run=cy||fb||(w!=null&&w>30&&w>=a[5]), o={a:a,k:k,w:w,cy:cy||fb,run:run};
+      if(o.cy){var st=S.states['input_datetime.'+k+'_inizio_sessione'], t0=st&&st.attributes.timestamp?st.attributes.timestamp*1000:null, es=S.states['sensor.'+k+'_energia_'+k], e1=nv('sensor.'+k+'_energia_'+k), e0=fb?null:nv('input_number.'+k+'_energia_iniziale'); if(t0) o.min=Math.max(0,Math.round((Date.now()-t0)/60000)); if(e1!=null&&e0!=null&&es) o.kwh=Math.max(0,e1-e0)/(/^wh$/i.test(es.attributes.unit_of_measurement||'')?1000:1)}
+      return o})}
+  function cyc(k){var n=new Date(), d0=new Date(n.getFullYear(),n.getMonth(),n.getDate()).getTime(), L=(APLEV||[]).filter(function(y){return y.a===k}), T=L.filter(function(y){return y.s.getTime()>=d0}).length; return !APLEV?['…','']:[T+(T===1?' ciclo':' cicli'),L.length+'']}
+  function strip(attr){var A=apRun(), on=A.filter(function(x){return x.run}).sort(function(x,y){return (y.cy-x.cy)||((y.w||0)-(x.w||0))}), h;
+    var pw=function(x){return x.w!=null?fW(Math.round(x.w)):''}, mt=function(m){return m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+m%60+' min':'')};
+    if(on.length===1){var x=on[0]; h='<div class="tkon"><i>'+apSvg(x.a[1])+'</i><div><b>'+esc(x.a[0])+'</b><span>'+(x.min!=null?'da '+mt(x.min):x.a[6])+(x.kwh!=null?' · '+f2k(x.kwh)+' kWh · '+f2k(x.kwh*PRICE)+' €':'')+'</span></div><em>'+pw(x)+'</em></div>'}
+    else if(on.length) h=on.slice(0,2).map(function(x){return '<div class="tkon two"><i>'+apSvg(x.a[1])+'</i><div><b>'+esc(x.a[0])+'</b><span><u>'+pw(x)+'</u>'+(x.min!=null?' · '+mt(x.min):'')+'</span></div></div>'}).join('');
+    else h=A.filter(function(x){return x.k}).map(function(x){var c=cyc(x.k); return '<div class="tkof"><i>'+apSvg(x.a[1])+'</i><div><b>'+esc(x.a[0])+'</b><span>oggi '+c[0]+' · mese '+c[1]+'</span></div></div>'}).join('');
+    return '<div class="tkst" '+attr+'>'+h+'</div>'}
+  function enCard(ae,aa,big,dy,vo){
+    if(Date.now()-APLT>600000) aplLoad();
+    var T=top5(), mx=T.length?T[0].w:1, on={}, R=T.map(function(x){return x}); apRun().forEach(function(x){if(x.run) on[x.a[2]]=1}); while(R.length<5) R.push(null); /*sempre 5 righe: la card non cambia misura*/
+    return '<div class="soc soe"><div class="tkt" '+ae+'><div class="tkl"><small>Adesso</small><b class="tkw">'+big+'</b><div class="tkd"><b>'+(dy[0]||'').replace(/^oggi /,'')+'</b><b>'+(dy[1]||'')+'</b></div><small class="tko">oggi'+(vo?' · '+vo:'')+'</small></div><div class="tkr">'+R.map(function(x){return x?'<div class="'+(on[x.k]?'on':'')+'"><s style="width:'+Math.max(3,Math.round(x.w/mx*100))+'%"></s><span>'+esc(x.n)+'</span><b>'+fW(Math.round(x.w))+'</b></div>':'<div><span>&nbsp;</span></div>'}).join('')+'</div></div>'+(aa?strip(aa):'')+'</div>'}
+  /*v400 Dentro e Fuori con il grafico delle ultime 24 ore, minima e massima (stessi dati della pagina Temperature)*/
+  function ttCard(a,ti,to,hi,wx){
+    var I=WSI+'temperatura', O=outId(), f1=function(x){return x!=null?fmt(Math.round(x*10)/10)+'°':'…'}, D=function(id){var t=wsv(id), s=t!=null?tSeries(id,t):null; return {t:t,s:s,mn:s?Math.min.apply(0,s):null,mx:s?Math.max.apply(0,s):null}}; loadTHist([{id:I,k:'s'},{id:O,k:'s'}]);
+    return '<div class="soc sot" '+a+'>'+[['Dentro',ti,D(I),(/\d+%/.exec(hi)||[''])[0],'#5f8f6f'],['Fuori',to,D(O),wx,'hsl(204 53% 50%)']].map(function(x){var y=x[2]; return '<div><div class="h"><small>'+x[0]+'</small><span>'+x[3]+'</span></div><b>'+x[1]+'</b>'+(y.t!=null?tSpark(y.s,x[4],y.t):'<i class="tsp"></i>')+'<div class="m"><span>'+f1(y.mn)+'</span><span>'+f1(y.mx)+'</span></div></div>'}).join('')+'</div>'}
   function remount(h){
     var T=document.createElement('template'); T.innerHTML=h; var R=T.content, q=function(s,r){return (r||R).querySelector(s)};
     var at=function(e){return e?[].filter.call(e.attributes,function(a){return a.name.indexOf('data-')===0}).map(function(a){return a.name+'="'+esc(a.value)+'"'}).join(' '):''};
@@ -3415,10 +3425,10 @@ NAV.splice(NAV.findIndex(function(x){return x[0]==='tv'}),0,['auto','Auto','auto
     var o='<div class="hero soh"><div><h1>'+tx('h1',hero)+'</h1><div class="sub">'+tx('.sub',hero)+(sun&&!q('.noconn',hero)?' · '+esc(sun.textContent):'')+'</div></div>'+out(q('.rfm',hero))+'</div>'; /*v398 (Giorgio): niente avvisi sopra la card consumi; restano nelle loro card, in Promemoria e nelle notifiche*/
     /*consumo + elettrodomestici: una card sola. Sopra (tocco = Consumi) il consumo di casa, sotto (tocco = pagina Elettrodomestici) chi è acceso e i cicli*/
     var up=q('.upsv',en), dy=tx('.bs',en).split(' · ');
-    o+='<div class="so"><div class="soc soe"><div class="soe1" '+at(en)+'><small>Consumo adesso</small><div class="soer"><span>'+dy[0].replace(/^oggi (.*)$/,'<b>$1</b> oggi').replace('<b>…</b> oggi','oggi …')+'</span>'+(dy[1]?'<span><b>'+dy[1]+'</b></span>':'')+(up?'<span class="'+(has(up,'ok')?'':'wa')+'" '+at(up)+'><b>'+esc(up.textContent)+'</b>'+'</span>':'')+'</div><b class="soet">'+tx('.bbig',en)+'</b>'+(q('.bbars',en)?'<div class="soeb">'+tx('.bbars',en)+'</div>':'')+'</div>'+(ap?apBox(at(ap)):'')+'</div>';
+    o+='<div class="so">'+enCard(at(en),ap?at(ap):'',tx('.bbig',en),dy,up?'<span class="'+(has(up,'ok')?'':'wa')+'" '+at(up)+'>'+esc(up.textContent)+'</span>':'');
     /*temperature e termostato*/
-    var tc=tt.querySelectorAll('.ttc>div'), tcol=function(n,e){return '<div><small>'+n+'</small><b>'+tx('b',e)+'</b><span>'+tx('.bs',e)+'</span></div>'};
-    o+='<div class="sor2"><div class="soc sot" '+at(tt)+'><div class="sott">'+tcol('Dentro',tc[0])+tcol('Fuori',tc[1])+'</div></div>';
+    var tc=tt.querySelectorAll('.ttc>div');
+    o+='<div class="sor2">'+ttCard(at(tt),tx('b',tc[0]),tx('b',tc[1]),tx('.bs',tc[0]),tx('.bs',tc[1]));
     if(th){var bst=q('.thoff',th), md=tx('.thc small',th), stt=tx('.thst',th), hot=has(th,'heat');
       var hp=bst?{t:'Boost',l:/^ancora/.test(md)?md:'attivo'}:hProg(md);
       o+='<div class="soc soth'+(hot?' hot':'')+'" '+at(th)+'><div class="sothh"><small>Termostato</small><em>'+hp.t+'</em></div><div class="sothl"><div class="sofa">'+hp.l+'</div>'+(bst?'<button class="soff" data-act="boost">Spegni</button>':'<div class="sopm">'+[].map.call(th.querySelectorAll('.thb'),function(b,i){return (i?'<b>'+(tx('.thr span',th).replace(/<small>.*?<\/small>/,''))+'</b>':'')+'<button class="thb" '+at(b)+' aria-label="'+(i?'Alza':'Abbassa')+'">'+b.innerHTML+'</button>'}).join('')+'</div>')+'</div><div class="sog">'+out(q('.thg',th))+'<b>'+tx('.thc b',th)+'</b>'+(bst?'':'<u>'+stt+'</u>')+'</div></div>'}
