@@ -3252,7 +3252,7 @@ var TVIDS=[TVSKY].concat(TVS.map(function(t){return t.id}));
     else if(k==='src'){call('media_player','select_source',{entity_id:t.id,source:v}); TGT=null; toast('Apro '+x.textContent); return}
     render()},true);
 })();
-/*AUTO v391 (Giorgio 29/12 "più bella e più piena"): Tesla sua, Kuga di Michela e Tucson di mamma. Solo lettura: nessun comando, nessun risveglio delle auto.
+/*AUTO v392 (Giorgio 29/12 "più bella e più piena"): Tesla sua, Kuga di Michela e Tucson di mamma. Unico comando: aprire e chiudere le serrature (v392, Giorgio), sempre dopo una conferma.
   iPhone: le tre batterie in alto, sotto i dati dell'auto scelta. iPad e Mac: tre schede affiancate.
   I luoghi della Tucson (A casa, Fuorimenu) NON stanno qui, perché questo file è pubblico: li dà sensor.nido_auto_luoghi in Home Assistant*/
 P.auto='<path d="M3 16.5v-3.8l2-5a2.4 2.4 0 0 1 2.2-1.5h9.6A2.4 2.4 0 0 1 19 7.7l2 5v3.8a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zM3.4 12h17.2M6.5 14.8h1.5M16 14.8h1.5M5.5 17.5v1.8M18.5 17.5v1.8"/>';
@@ -3328,8 +3328,21 @@ NAV.splice(NAV.findIndex(function(x){return x[0]==='tv'}),0,['auto','Auto','auto
   function tires(a){var B=[], w=false, A; if(a.ft){A=at(a.ft); if(v(a.ft)==null) return ''; ['frontLeft','frontRight','rearLeft','rearRight'].forEach(function(k){var x=parseFloat(A[k]); if(!isNaN(x)) B.push(x); if(A[k+'_state']&&!/^NORMAL/.test(A[k+'_state'])) w=true})}
     else{if(!a.tw.some(function(i){return v(i)!=null})) return ''; w=a.tw.some(isOpen); (a.bar||[]).forEach(function(i){var x=n(i), u=at(i).unit_of_measurement; if(x!=null) B.push(u==='psi'?x/14.5038:u==='kPa'?x/100:x)})}
     var lo=B.length&&fmt(Math.min.apply(0,B)), hi=B.length&&fmt(Math.max.apply(0,B)); return tile('autire','Gomme',w?'Controlla':'Ok',B.length?(lo===hi?lo:lo+'–'+hi)+' bar':w?'pressione bassa':'nessun avviso',w?'wa':'')}
+  /*v392 aprire e chiudere: LK = comando partito e non ancora confermato dall'auto*/
+  var LK={};
+  function lkP(a){var p=LK[a.k]; if(p&&p.same!==1&&v(a.lock)===p.to){delete LK[a.k]; p=null} return p}
+  function lkSend(a,to){var op=to==='unlocked', p=LK[a.k]={to:to,same:v(a.lock)===to?1:0}, mine=function(){return LK[a.k]===p};
+    send({type:'call_service',domain:'lock',service:op?'unlock':'lock',service_data:{entity_id:a.lock}}).then(function(){
+      if(!mine()) return; if(p.same){delete LK[a.k]; toast('Comando inviato alla '+a.n); render()}
+    }).catch(function(e){if(!mine()) return; delete LK[a.k]; toast(a.n+': comando non riuscito'+(e&&e.message?' ('+e.message+')':'')); render()});
+    setTimeout(function(){if(!mine()) return; if(lkP(a)){delete LK[a.k]; toast('La '+a.n+' non ha ancora confermato: controlla'); } render()},120000); render()}
+  function lkAsk(a,to){var op=to==='unlocked', q=place(a), x=v(a.lock); if(LK[a.k]&&lkP(a)) return; if(x==null){toast('La '+a.n+' non risponde'); return}
+    S.confirm=function(){lkSend(a,to)};
+    openSheet('confirm',{title:(op?'Aprire':'Chiudere')+' la '+a.n+'?',text:(op?'Le porte si sbloccano':'Le porte si bloccano')+(q==='A casa'?'. L\'auto risulta a casa.':q==='Fuori'?'. L\'auto risulta fuori casa.':q?'. L\'auto risulta a '+q+'.':'.'),ok:op?'Apri':'Chiudi'})}
+  function lkRow(a){var x=v(a.lock), p=lkP(a); if(x==null) return ''; var b=function(to,l,w,ic){var on=p&&p.to===to; return '<button data-aulk="'+a.k+'" data-to="'+to+'"'+(p?' disabled':'')+(on?' class="wt"':'')+'>'+svg(ic)+(on?w:l)+'</button>'};
+    return '<div class="aulk">'+b('unlocked','Apri','Apro…','auunl')+b('locked','Chiudi','Chiudo…','aulock')+'</div>'}
   function tiles(a){var H=[], x=v(a.lock), c, y;
-    if(x) H.push(tile(x==='locked'?'aulock':'auunl','Serratura',x==='locked'?'Bloccata':'Sbloccata','',x==='locked'?'':'wa'));
+    if(x) H.push(tile(x==='locked'?'aulock':'auunl','Serratura',{locked:'Chiusa',unlocked:'Aperta',locking:'Chiude…',unlocking:'Apre…',jammed:'Bloccata male'}[x]||x,'',/^lock/.test(x)?'':'wa'));
     H.push(openings(a),tires(a));
     if(a.cl&&(c=v(a.cl))!=null){y=at(a.cl).temperature; H.push(tile('fan','Clima',c==='off'?'Spento':'Acceso',c!=='off'&&y!=null?'a '+fmt(y)+'°':'',c==='off'?'':'ok'))}
     if(a.rs&&(c=v(a.rs))!=null) H.push(tile('fan','Avvio a distanza',/^inactive$/i.test(c)?'Spento':'Acceso','',/^inactive$/i.test(c)?'':'ok'));
@@ -3347,11 +3360,12 @@ NAV.splice(NAV.findIndex(function(x){return x[0]==='tv'}),0,['auto','Auto','auto
     return '<section class="auc'+(o.ch?' ch':'')+(o.low?' low':'')+(a.k===SEL?' sel':'')+'"><div class="auh"><div><b>'+a.f+'</b><span>'+a.di+(o.st&&o.pos?' · '+o.pos:'')+'</span></div><div class="autg">'+(o.st?tag(o.st,o.ch?'on':'','bolt'):tag(o.pos))+'</div></div>'+car(a,o)+
       '<div class="aun"><b>'+pct(b)+'</b><span>'+(b==null?'nessun dato':o.km>=1?Math.round(o.km)+' km':b<2&&a.fuel?'scarica':'')+'</span>'+(s?'<small>'+s+'</small>':'')+'</div>'+
       (f!=null?bar2('Benzina',f,Math.round(f)+'%'+(k>0?' · '+Math.round(k)+' km':'')):l!=null?bar2('Limite di carica',l,Math.round(l)+'%'):'')+
-      '<div class="autl">'+tiles(a)+'</div>'+kmBox(a)+'</section>'}
+      lkRow(a)+'<div class="autl">'+tiles(a)+'</div>'+kmBox(a)+'</section>'}
   function tab(a){var o=info(a), R=2*Math.PI*30, p=o.b==null?0:Math.max(0,Math.min(100,o.b))/100;
     return '<button class="aur'+(a.k===SEL?' sel':'')+(o.low?' low':'')+(o.ch?' ch':'')+'" data-auto="'+a.k+'" aria-pressed="'+(a.k===SEL)+'"><span class="aurg"><svg viewBox="0 0 72 72"><circle cx="36" cy="36" r="30"/>'+(p?'<circle class="p" cx="36" cy="36" r="30" stroke-dasharray="'+(R*p).toFixed(1)+' '+R.toFixed(1)+'" transform="rotate(-90 36 36)"/>':'')+'</svg><b>'+pct(o.b)+'</b></span><strong>'+a.n+'</strong><small>'+(o.st||o.pos||a.di)+'</small></button>'}
   window.vAuto=function(){loadOdo(); var c=AUTO.filter(function(a){return info(a).ch});
     return '<div class="top phead"><div><h1>Auto</h1><div class="sub">'+(c.length?c.map(function(a){return a.n}).join(' e ')+' in carica':'Nessuna in carica')+'</div></div></div><div class="aurs">'+AUTO.map(tab).join('')+'</div><div class="aup">'+AUTO.map(card).join('')+'</div>'};
+  document.addEventListener('click',function(ev){var x=ev.target.closest&&ev.target.closest('[data-aulk]'); if(!x) return; ev.preventDefault(); ev.stopPropagation(); if(x.disabled) return; var a=AUTO.filter(function(q){return q.k===x.getAttribute('data-aulk')})[0]; if(a) lkAsk(a,x.getAttribute('data-to'))},true);
   document.addEventListener('click',function(ev){var x=ev.target.closest&&ev.target.closest('[data-auto]'); if(!x) return; ev.preventDefault(); ev.stopPropagation(); SEL=x.getAttribute('data-auto'); try{localStorage.setItem('nido_auto_sel',SEL)}catch(e){} render()},true);
 })();
 })();
