@@ -1749,7 +1749,7 @@ function vHome(){
   var APH=B('b-ap2 sp2'+(nr?' gon':''),L('ELETTRODOMESTICI')+'<span class="apn">'+(nr?nr+' in funzione · '+fW(RN.reduce(function(t,x){return t+x.w},0)):'')+'</span>'+(nr?'<div class="apg '+cls+'">'+RN.slice(0,4).map(function(x){var kk=x.k!=null&&x.k>=0.005?f2k(x.k):null; return '<div class="on apd-'+x.ic+'"><i>'+apSvg(x.ic)+'</i><span><b>'+esc(x.n)+'</b><small>'+fW(Math.round(x.w))+'</small><em class="apsb">'+(nr===1?esc((x.st||'').toLowerCase()):(kk?'oggi '+kk+' kWh':esc((x.st||'').toLowerCase())))+'</em></span>'+(nr===1&&kk?'<div class="apkb"><em>oggi</em><b>'+kk+' kWh</b><em>'+f2k(x.k*PRICE)+' €</em></div>':'')+'</div>'}).join('') /*v271 ritocco B*/+'</div>':'<div class="ap0"><i>'+svg('bolt')+'</i><span><b>A riposo</b><small>nessuno sopra i 30 W</small></span></div>'),'data-act="apl"'); h+=APH; h+='<div class="bx bmid2 sp2 rw2"><div class="mtop">'+APH+'</div><div class="mrow">'+(typeof AMH!=='undefined'&&AMH?AMH:'')+(typeof ALH!=='undefined'&&ALH?ALH:'')+'</div></div>';
   // scene
   var sc=homeScenes();
-  if(sc.length) h+=B('b-sc sp4',L('SCENE')+'<button class="lnk bmod" data-act="view" data-v="settings">Modifica</button><div class="bchips">'+sc.map(function(id){return '<button class="bchip'+(scActive(id)?' on':'')+'" data-act="scene" data-id="'+id+'">'+(scIconOf(id)||svg('scene'))+'<span>'+esc(name(id))+'</span></button>'}).join('')+'</div>');
+  if(sc.length) h+=B('b-sc sp4',L('SCENE')+'<div class="bchips">'+sc.map(function(id){return '<button class="bchip'+(scActive(id)?' on':'')+'" data-act="scene" data-id="'+id+'">'+(scIconOf(id)||svg('scene'))+'<span>'+esc(name(id))+'</span></button>'}).join('')+'</div>');
   // serrature
   var lk=LOCKS.map(function(l){return l[0]}).filter(function(id){return S.states[id]});
   if(lk.length) h+=B('b-lk sp2',L('SERRATURE')+'<div class="bico">'+lk.map(function(id){return '<button class="bic lk '+lkCol(id)+'" data-act="lkopen" data-id="'+id+'"><i>'+svg('lock')+'</i><b>'+esc(LOCKN[id]||name(id))+'</b><small>'+esc(label(id))+'</small></button>'}).join('')+'</div>');
@@ -3434,6 +3434,9 @@ NAV.splice(NAV.findIndex(function(x){return x[0]==='tv'}),0,['auto','Auto','auto
   ['volte_mangiato'].forEach(function(k){DYS_IDS.push('sensor.'+PD+k)});
   function fasce(){var hm=function(v){var m=/^(\d+):(\d+)/.exec(v||''); return m?+m[1]*60+ +m[2]:null}, tf=function(m){return Math.floor(m/60)+':'+('0'+m%60).slice(-2)}, d=new Date(), n=d.getHours()*60+d.getMinutes();
     if(sv(HON)!=='on'||sv(HOP)==='on') return ''; return HID.filter(function(x,i){return !i||sv(HF2)==='on'}).map(function(x){var a=hm(sv(x[0])), b=hm(sv(x[1])); return a==null||b==null?'':'<span class="'+((a<b?n>=a&&n<b:n>=a||n<b)?'hnow':'')+'">'+tf(a)+' – '+tf(b)+'</span>'}).join('')}
+  /*quanto la card Energia scende sotto Consumo adesso: misurato sulle card vere, così finisce sempre dove finiva Elettrodomestici*/
+  var EH=95; function ehFit(){var e=document.querySelector('.mall'), a=document.querySelector('.mcov'); if(!e||!a) return; var d=Math.round((a.getBoundingClientRect().bottom-e.getBoundingClientRect().bottom)*100)/100; if(d>0&&Math.abs(d-EH)>.05){EH=d; e.style.setProperty('--eh',d+'px')}}
+  window.addEventListener('resize',ehFit);
   function mia(h){
     var T=document.createElement('template'); T.innerHTML=h; var R=T.content, q=function(s,r){return (r||R).querySelector(s)}, tx=function(s,r){var e=r&&q(s,r); return e?e.innerHTML:''}, has=function(e,c){return !!e&&e.classList.contains(c)};
     var at=function(e){return e?[].filter.call(e.attributes,function(a){return a.name.indexOf('data-')===0}).map(function(a){return a.name+'="'+esc(a.value)+'"'}).join(' '):''};
@@ -3443,16 +3446,18 @@ NAV.splice(NAV.findIndex(function(x){return x[0]==='tv'}),0,['auto','Auto','auto
     if(!en||!tt) return h;
     /*consumo*/
     var up=q('.upsv',en), ba=en.querySelectorAll('.bbars i'), dy=tx('.bs',en).replace(/^oggi (.*?) · (.*)$/,'oggi <em>$1</em> · <em>$2</em>');
-    put(en,'en',hd('Consumo adesso',up?'<span class="mv '+(has(up,'ok')?'':'wa')+'" '+at(up)+'>'+up.innerHTML+'</span>':'')+'<b class="mw">'+tx('.bbig',en)+'</b><span class="md">'+dy+'</span><div class="mb"><div>'+[].map.call(ba,function(b){return '<i class="'+b.className+'" style="'+esc(b.getAttribute('style')||'')+'"></i>'}).join('')+'</div></div><div class="mx">'+[0,6,12,18].map(function(k){return '<span style="left:'+(k/23*100).toFixed(1)+'%">'+k+'</span>'}).join('')+'</div>');
+    /*v417 card unica "Energia" (Giorgio 29/12 "Proviamo con la A"): copre lo spazio di Consumo adesso + Elettrodomestici, che restano invisibili sotto e danno la misura. La parte in basso apre gli Elettrodomestici, il resto i Consumi*/
+    var low='';
+    if(ap){if(Date.now()-APLT>600000) aplLoad(); var on=apRun().filter(function(x){return x.run}).sort(function(x,y){return (y.w||0)-(x.w||0)}), mt=function(m){return m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+m%60+"'":'')}, sn=function(x){return esc(x.a[0].replace(/^Piano a induzione$/,'Induzione').replace(/^Frigorifero$/,'Frigo').replace(/^Friggitrice ad aria$/,'Friggitrice').replace(/^Macchina del caffè$/,'Caffè'))}, w=function(x){return x.w!=null?fW(Math.round(x.w)):''}, n=on.length, vis=on.slice(0,n>3?2:3);
+      low='<div class="mel" '+at(ap)+'>'+(n?vis.map(function(x){return '<div>'+chip(apSvg(x.a[1]),'on')+'<b>'+sn(x)+'</b><span>'+(n<2&&x.min!=null?mt(x.min):'')+'</span><em>'+w(x)+'</em></div>'}).join('')+(n>3?'<div>'+chip('+'+(n-2),'on')+'<b>altri</b><span></span><em>'+fW(Math.round(on.slice(2).reduce(function(t,x){return t+(x.w||0)},0)))+'</em></div>':''):'<div class="of">'+chip(apSvg('washer'))+'<b class="mu">Elettrodomestici a riposo</b></div>')+'</div>';
+      ap.className+=' mcov'; en.className+=' mall'; en.setAttribute('style','--eh:'+EH+'px')}
+    put(en,'en',hd(ap?'Energia':'Consumo adesso',up?'<span class="mv '+(has(up,'ok')?'':'wa')+'" '+at(up)+'>'+up.innerHTML+'</span>':'')+'<b class="mw">'+tx('.bbig',en)+'</b><span class="md">'+dy+'</span><div class="mb"><div>'+[].map.call(ba,function(b){return '<i class="'+b.className+'" style="'+esc(b.getAttribute('style')||'')+'"></i>'}).join('')+'</div></div><div class="mx">'+[0,6,12,18].map(function(k){return '<span style="left:'+(k/23*100).toFixed(1)+'%">'+k+'</span>'}).join('')+'</div>'+low);
     /*dentro e fuori: 24 ore, minima e massima*/
     var I=WSI+'temperatura', O=outId(), D=function(id){var t=wsv(id), s=t!=null?tSeries(id,t):null; return {t:t,s:s,mn:s?Math.min.apply(0,s):null,mx:s?Math.max.apply(0,s):null}}, f1=function(x){return x!=null?fmt(Math.round(x*10)/10)+'°':'…'}, tc=tt.querySelectorAll('.ttc>div'); loadTHist([{id:I,k:'s'},{id:O,k:'s'}]);
     put(tt,'tt',[['Dentro',tx('b',tc[0]),D(I),(/\d+%/.exec(tx('.bs',tc[0]))||[''])[0],'#5f8f6f'],['Fuori',tx('b',tc[1]),D(O),tx('.bs',tc[1]),'hsl(204 53% 50%)']].map(function(x){var y=x[2]; return '<div><div class="mh"><small>'+x[0]+'</small><span>'+x[3]+'</span></div><div class="mt"><b>'+x[1]+'</b><span>'+f1(y.mx)+'<br>'+f1(y.mn)+'</span></div>'+(y.t!=null?tSpark(y.s,x[4],y.t):'')+'</div>'}).join(''));
     /*allarme e rete*/
     if(al){var ac=has(al,'alrt')?'al':q('.alk',al)?'wa':has(al,'arm')?'on':''; put(al,'s',hd('Allarme',chip(svg('alarm'),has(al,'alrt')?'al':has(al,'arm')?'on':''))+ft(tx('b',al),tx('.bs',al),has(al,'alrt')?'al':''))}
     if(nt) {var ko=has(nt,'ko'); put(nt,'s',hd('Rete',chip(svg('wifi'),ko?'al':''))+ft(tx('b',nt),tx('.bs',nt),ko?'al':''))}
-    /*elettrodomestici*/
-    if(ap){if(Date.now()-APLT>600000) aplLoad(); var on=apRun().filter(function(x){return x.run}).sort(function(x,y){return (y.w||0)-(x.w||0)}), mt=function(m){return m<60?m+' min':Math.floor(m/60)+' h '+(m%60?m%60+' min':'')}, sn=function(x){return esc(x.a[0].replace(/^Piano a induzione$/,'Induzione').replace(/^Frigorifero$/,'Frigo').replace(/^Friggitrice ad aria$/,'Friggitrice').replace(/^Macchina del caffè$/,'Caffè'))}, w=function(x){return x.w!=null?fW(Math.round(x.w)):''}, n=on.length;
-      put(ap,'ap',hd('Elettrodomestici',n>1?'<span>'+n+' in funzione</span>':'')+'<div class="ma n'+Math.min(n,3)+'">'+(n?on.slice(0,3).map(function(x){return '<div>'+chip(apSvg(x.a[1]),'on')+'<p><b>'+sn(x)+'</b>'+(n<2?'<span><em>'+w(x)+'</em>'+(x.min!=null?' · '+mt(x.min):'')+'</span>':'')+'</p>'+(n<2?'':'<em>'+w(x)+'</em>')+'</div>'}).join(''):'<div>'+chip(apSvg('washer'))+'<p><b class="mu">Tutto a riposo</b><span>nessuno in funzione</span></p></div>')+'</div>')}
     /*ambrogio e orto*/
     if(am){var run=has(am,'gon'), pb=q('.apb i',am), bt=q('.bs u',am), er=q('.er',am); put(am,'s',hd('Ambrogio',chip(svg('vacuum'),run?'on':er?'al':''))+ft(tx('b',am),(q('.bs em',am)?tx('.bs em',am):tx('.bs',am))+(bt?'<br>batteria '+esc(bt.textContent):''))+(run&&pb?'<u class="mp"><i style="'+esc(pb.getAttribute('style')||'')+'"></i></u>':''))}
     if(or){var lw=has(or,'low'); put(or,'s',hd('Orto',chip(svg('leaf'),lw?'wa':tx('b',or)==='Acceso'?'on':''))+ft(tx('b',or),tx('.bs',or),lw?'wa':''))}
@@ -3466,7 +3471,7 @@ NAV.splice(NAV.findIndex(function(x){return x[0]==='tv'}),0,['auto','Auto','auto
     [].forEach.call(R.querySelectorAll('.b-lk .bic.wa>i'),function(i){i.innerHTML=svg('unlock')});
     var B=q('.bento'); if(B) B.classList.add('mia');
     return T.innerHTML}
-  var _vh=vHome; vHome=function(){var h=_vh(); if(!can()) return h; h=noAttn(h); try{return mia(h)}catch(e){console.error('Home iPhone',e); return h}}; /*se qualcosa va storto si vede la Home classica*/
+  var _vh=vHome; vHome=function(){var h=_vh(); if(!can()) return h; h=noAttn(h); try{requestAnimationFrame(ehFit); return mia(h)}catch(e){console.error('Home iPhone',e); return h}}; /*se qualcosa va storto si vede la Home classica*/
 })();
 })();
 /*PROVA WATT ROSSI v382: numero di "Consumo adesso" in rosso per 5 minuti dalla prima volta che si vede su ogni dispositivo, solo il 25/12; poi torna da solo*/
