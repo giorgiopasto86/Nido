@@ -2096,7 +2096,7 @@ function aplFb(k){var st=S.states['input_datetime.'+k+'_inizio_sessione'], t0=st
 var APLC=[['lavatrice','Lavatrice','washer'],['lavastoviglie','Lavastoviglie','dish']], APLEV=null, APLT=0;
 APLC.forEach(function(a){var k=a[0]; DYS_IDS.push('binary_sensor.ciclo_'+k,'input_boolean.'+k+'_sessione_attiva','input_datetime.'+k+'_inizio_sessione','input_number.'+k+'_energia_iniziale','sensor.'+k+'_energia_'+k,'sensor.'+k+'_potenza','sensor.'+k+'_potenza_diretta','sensor.'+k+'_oggi')});
 function aplLoad(){if(Date.now()-APLT<60000&&APLEV) return; APLT=Date.now(); var n=new Date(), m0=new Date(n.getFullYear(),n.getMonth(),1), e=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1);
-  api('GET','calendars/calendar.storico_elettrodomestici?start='+encodeURIComponent(m0.toISOString())+'&end='+encodeURIComponent(e.toISOString())).then(function(r){APLEV=(r||[]).map(function(x){var d={}; try{d=JSON.parse(x.description||'{}')}catch(_){} return {a:d.elettrodomestico,kwh:+d.kwh||0,eur:d.euro!=null?+d.euro:(+d.kwh||0)*PRICE,min:+d.durata_min||0,s:new Date(x.start.dateTime||x.start.date)}}).filter(function(x){return x.a}); try{renderSheet()}catch(_){} if(S.view==='appl') schedule()}).catch(function(){APLEV=APLEV||[]})}
+  api('GET','calendars/calendar.storico_elettrodomestici?start='+encodeURIComponent(m0.toISOString())+'&end='+encodeURIComponent(e.toISOString())).then(function(r){APLEV=(r||[]).map(function(x){var d={}; try{d=JSON.parse(x.description||'{}')}catch(_){} return {a:d.elettrodomestico,kwh:+d.kwh||0,eur:d.euro!=null?+d.euro:(+d.kwh||0)*PRICE,min:+d.durata_min||0,s:new Date(x.start.dateTime||x.start.date)}}).filter(function(x){return x.a}); try{renderSheet()}catch(_){} if(S.view==='appl'||S.view==='home') schedule()}).catch(function(){APLEV=APLEV||[]})}
 function aplCard(a){var k=a[0], run=sv('binary_sensor.ciclo_'+k)==='on'||sv('input_boolean.'+k+'_sessione_attiva')==='on', w=nv('sensor.'+k+'_potenza'); if(w==null) w=nv('sensor.'+k+'_potenza_diretta'); var apfb=!run&&aplFb(k); if(apfb) run=true;
   var n=new Date(), d0=new Date(n.getFullYear(),n.getMonth(),n.getDate()), L=(APLEV||[]).filter(function(x){return x.a===k}), T=L.filter(function(x){return x.s>=d0});
   var sum=function(arr,f){return arr.reduce(function(t,x){return t+x[f]},0)}, kw=function(v){return fmt(Math.round(v*100)/100)+' kWh'}, eu=function(v){return fmt(Math.round(v*100)/100)+' €'};
@@ -3376,6 +3376,31 @@ NAV.splice(NAV.findIndex(function(x){return x[0]==='tv'}),0,['auto','Auto','auto
   var K='nidoHome';
   function can(){return !isIpad()&&!isMacD()&&innerWidth<700}
   function sel(){try{return localStorage.getItem(K)==='classica'?'classica':'ordinata'}catch(e){return 'ordinata'}}
+  /*metà Elettrodomestici: due riquadri sempre, così la card non cambia misura. Prima chi è acceso (>30 W), poi lavatrice e lavastoviglie coi loro cicli*/
+  function apBox(attr){
+    if(Date.now()-APLT>600000) aplLoad();
+    var n=new Date(), d0=new Date(n.getFullYear(),n.getMonth(),n.getDate()).getTime(), kw=function(v){return f2k(v)+' kWh'};
+    var A=APPL.map(function(a){var k=a[1]==='washer'?'lavatrice':a[1]==='dish'?'lavastoviglie':null, w=numS(a[2]), cy=!!k&&(sv('binary_sensor.ciclo_'+k)==='on'||sv('input_boolean.'+k+'_sessione_attiva')==='on'), fb=!!k&&!cy&&aplFb(k), run=cy||fb||(w!=null&&w>30&&w>=a[5]); return {a:a,k:k,w:w,cy:cy||fb,fb:fb,run:run,t:apToday(a)}});
+    var on=A.filter(function(x){return x.run}).sort(function(x,y){return (y.cy-x.cy)||((y.w||0)-(x.w||0))}), two=on.concat(A.filter(function(x){return !x.run&&x.k})).slice(0,2), sum=A.reduce(function(t,x){return t+(x.t||0)},0), cic='';
+    var tile=function(x){var l2;
+      if(x.cy){var st=S.states['input_datetime.'+x.k+'_inizio_sessione'], t0=st&&st.attributes.timestamp?st.attributes.timestamp*1000:null, es=S.states['sensor.'+x.k+'_energia_'+x.k], e1=nv('sensor.'+x.k+'_energia_'+x.k), e0=x.fb?null:nv('input_number.'+x.k+'_energia_iniziale'), ck=e1!=null&&e0!=null&&es?Math.max(0,e1-e0)/(/^wh$/i.test(es.attributes.unit_of_measurement||'')?1000:1):null;
+        l2=(x.w!=null?fW(Math.round(x.w)):'In funzione')+(t0?' · da '+Math.max(0,Math.round((Date.now()-t0)/60000))+' min':''); if(ck!=null&&!cic) cic='ciclo '+kw(ck)+' · '+f2k(ck*PRICE)+' €'}
+      else if(x.run){l2=fW(Math.round(x.w))+(x.t!=null?' · oggi '+kw(x.t):'')}
+      else {var L=(APLEV||[]).filter(function(y){return y.a===x.k}), T=L.filter(function(y){return y.s.getTime()>=d0}).length; l2=!APLEV?'…':'oggi '+T+(T===1?' ciclo':' cicli')+' · mese '+L.length}
+      return '<div class="soat'+(x.run?' on':'')+' apd-'+x.a[1]+'"><i>'+apSvg(x.a[1])+'</i><div><b>'+esc(x.a[0])+'</b><span>'+l2+'</span></div></div>'}, tl=two.map(tile).join('');
+    return '<div class="soe2" '+attr+'><div class="soah"><small>Elettrodomestici</small><span>'+(on.length>2?'<b>+'+(on.length-2)+(on.length===3?' acceso':' accesi')+'</b> · ':on.length?'':'a riposo · ')+(cic||'oggi '+kw(sum))+'</span></div><div class="soag">'+tl+'</div></div>'}
+  /*programma del riscaldamento: comandano le fasce di HA ("Riscaldamento · Inverno 2026"), non il programma Netatmo. Le fasce si scrivono come temperatura a mano: per il termostato è "manual" anche quando segue il programma, quindi si confronta l'obiettivo con quello previsto*/
+  var HR='riscaldamento_', HID=[['input_datetime.'+HR+'ora_inizio','input_datetime.'+HR+'ora_fine','input_number.'+HR+'temperatura_programma'],['input_datetime.'+HR+'ora_inizio_2','input_datetime.'+HR+'ora_fine_2','input_number.'+HR+'temperatura_programma_2']], HON='input_boolean.'+HR+'inverno_2026', HF2='input_boolean.'+HR+'seconda_fascia_attiva', HOP='input_boolean.'+HR+'off_permanente', HOR='input_boolean.'+HR+'off_richiesto';
+  DYS_IDS.push(HON,HF2,HOP,HOR); HID.forEach(function(x){x.forEach(function(i){DYS_IDS.push(i)})});
+  function hProg(md){ /*{t: scritta, l: righe sotto}*/
+    var th=S.states[BST_TH], a=(th&&th.attributes)||{}, pm=a.preset_mode, hm=function(v){var m=/^(\d+):(\d+)/.exec(v||''); return m?+m[1]*60+ +m[2]:null}, tf=function(m){return Math.floor(m/60)+':'+('0'+m%60).slice(-2)};
+    if(!th||th.state==='off') return {t:'Spento',l:''}; if(th.state==='unavailable'||th.state==='unknown') return {t:'Non risponde',l:''};
+    if(pm==='away'||pm==='frost_guard') return {t:md,l:''}; if(sv(HOP)==='on') return {t:'Spento',l:'programma fermo'}; if(sv(HOR)==='on') return {t:'Sospeso',l:'riparte alla<br>prossima fascia'};
+    if(sv(HON)!=='on') return {t:md==='Programma'?'Netatmo':md,l:sv(HON)==='off'?'programma fermo':''};
+    var B=HID.filter(function(x,i){return !i||sv(HF2)==='on'}).map(function(x){return [hm(sv(x[0])),hm(sv(x[1])),nv(x[2])]}).filter(function(b){return b[0]!=null&&b[1]!=null}), d=new Date(), now=d.getHours()*60+d.getMinutes();
+    var cur=function(m){m=(m+1440)%1440; return B.filter(function(b){return b[0]<b[1]?m>=b[0]&&m<b[1]:m>=b[0]||m<b[1]})[0]}, ex=function(m){var b=cur(m); return b?b[2]:16}, tg=THP!=null?THP:a.temperature, ok=function(v){return v!=null&&tg!=null&&Math.abs(v-tg)<.05};
+    if(pm!=='schedule'&&!ok(ex(now))&&!ok(ex(now-3))) return {t:'Manuale',l:'poi torna<br>al programma'}; /*3 minuti di margine al cambio di fascia*/
+    var c=cur(now); return {t:'In programma',l:B.map(function(b){return '<span class="'+(b===c?'hnow':'')+'">'+tf(b[0])+' – '+tf(b[1])+'</span>'}).join('')}}
   function remount(h){
     var T=document.createElement('template'); T.innerHTML=h; var R=T.content, q=function(s,r){return (r||R).querySelector(s)};
     var at=function(e){return e?[].filter.call(e.attributes,function(a){return a.name.indexOf('data-')===0}).map(function(a){return a.name+'="'+esc(a.value)+'"'}).join(' '):''};
@@ -3385,28 +3410,28 @@ NAV.splice(NAV.findIndex(function(x){return x[0]==='tv'}),0,['auto','Auto','auto
     if(!hero||!en||!tt) return h;
     /*testata*/
     var sun=q('.sunc',hero), ppl=[].filter.call(hero.querySelectorAll('.prs'),function(e){return !has(e,'sunc')}).map(function(e){var x=e.textContent.split(' · '); return [x[0],x[1]||'',has(e,'in')]});
-    var all=ppl.length>1&&ppl.every(function(x){return x[1]===ppl[0][1]});
-    var who=!ppl.length?'':'<div class="sow'+(all||ppl.length<2?'':' mx')+'"><i class="'+(ppl.some(function(x){return x[2]})?'in':'')+'"></i><span>'+(all?ppl.map(function(x){return esc(x[0])}).join(' e ')+' '+(ppl[0][1]==='fuori'?'fuori casa':esc(ppl[0][1])):ppl.map(function(x){return esc(x[0])+' '+esc(x[1])}).join(' · '))+'</span></div>';
+    var pin=ppl.filter(function(x){return x[2]}), pout=ppl.filter(function(x){return !x[2]}), nms=function(A){return A.map(function(x){return esc(x[0])}).join(' e ')};
+    var who=!ppl.length?'':'<div class="sos sop1'+(pin.length?'':' of')+'"><i>'+svg('home')+'</i><div><b>'+(pin.length?nms(pin):'Nessuno')+'</b><span>in casa</span>'+(pout.length?'<span class="l3">'+pout.map(function(x){return esc(x[0])+' '+esc(x[1])}).join(' · ')+'</span>':'')+'</div></div>';
     var o='<div class="hero soh"><div><h1>'+tx('h1',hero)+'</h1><div class="sub">'+tx('.sub',hero)+(sun&&!q('.noconn',hero)?' · '+esc(sun.textContent):'')+'</div></div>'+out(q('.rfm',hero))+'</div>'+out(q('.attn'));
-    /*consumo*/
+    /*consumo + elettrodomestici: una card sola. Sopra (tocco = Consumi) il consumo di casa, sotto (tocco = pagina Elettrodomestici) chi è acceso e i cicli*/
     var up=q('.upsv',en), dy=tx('.bs',en).split(' · ');
-    o+='<div class="so"><div class="soc soe" '+at(en)+'><div class="soet"><div><small>Consumo adesso</small><b>'+tx('.bbig',en)+'</b></div><div class="soer"><span>'+dy[0].replace(/^oggi (.*)$/,'<b>$1</b> oggi').replace('<b>…</b> oggi','oggi …')+'</span>'+(dy[1]?'<span><b>'+dy[1]+'</b> spesi</span>':'')+(up?'<span class="'+(has(up,'ok')?'':'wa')+'" '+at(up)+'><b>'+esc(up.textContent)+'</b>'+(/ V$/.test(up.textContent)?' rete':'')+'</span>':'')+'</div></div>'+(q('.bbars',en)?'<div class="soeb">'+tx('.bbars',en)+'</div>':'')+'</div>';
+    o+='<div class="so"><div class="soc soe"><div class="soe1" '+at(en)+'><small>Consumo adesso</small><div class="soer"><span>'+dy[0].replace(/^oggi (.*)$/,'<b>$1</b> oggi').replace('<b>…</b> oggi','oggi …')+'</span>'+(dy[1]?'<span><b>'+dy[1]+'</b></span>':'')+(up?'<span class="'+(has(up,'ok')?'':'wa')+'" '+at(up)+'><b>'+esc(up.textContent)+'</b>'+'</span>':'')+'</div><b class="soet">'+tx('.bbig',en)+'</b>'+(q('.bbars',en)?'<div class="soeb">'+tx('.bbars',en)+'</div>':'')+'</div>'+(ap?apBox(at(ap)):'')+'</div>';
     /*temperature e termostato*/
     var tc=tt.querySelectorAll('.ttc>div'), tcol=function(n,e){return '<div><small>'+n+'</small><b>'+tx('b',e)+'</b><span>'+tx('.bs',e)+'</span></div>'};
-    o+='<div class="sor2"><div class="soc sot" '+at(tt)+'><div class="sott">'+tcol('Dentro',tc[0])+tcol('Fuori',tc[1])+'</div>'+who+'</div>';
+    o+='<div class="sor2"><div class="soc sot" '+at(tt)+'><div class="sott">'+tcol('Dentro',tc[0])+tcol('Fuori',tc[1])+'</div></div>';
     if(th){var bst=q('.thoff',th), md=tx('.thc small',th), stt=tx('.thst',th), hot=has(th,'heat');
-      o+='<div class="soc soth'+(hot?' hot':'')+'" '+at(th)+'><div class="sothl"><div><small>Termostato</small><em>'+(bst?(/^ancora/.test(md)?'Boost, '+md:md):stt)+'</em></div>'+(bst?'<button class="soff" data-act="boost">Spegni</button>':'<div class="sopm">'+[].map.call(th.querySelectorAll('.thb'),function(b,i){return (i?'<b>'+(tx('.thr span',th).replace(/<small>.*?<\/small>/,''))+'</b>':'')+'<button class="thb" '+at(b)+' aria-label="'+(i?'Alza':'Abbassa')+'">'+b.innerHTML+'</button>'}).join('')+'</div>')+'</div><div class="sog">'+out(q('.thg',th))+'<b>'+tx('.thc b',th)+'</b></div></div>'}
+      var hp=bst?{t:'Boost',l:/^ancora/.test(md)?md:'attivo'}:hProg(md);
+      o+='<div class="soc soth'+(hot?' hot':'')+'" '+at(th)+'><div class="sothh"><small>Termostato</small><em>'+hp.t+'</em></div><div class="sothl"><div class="sofa">'+hp.l+'</div>'+(bst?'<button class="soff" data-act="boost">Spegni</button>':'<div class="sopm">'+[].map.call(th.querySelectorAll('.thb'),function(b,i){return (i?'<b>'+(tx('.thr span',th).replace(/<small>.*?<\/small>/,''))+'</b>':'')+'<button class="thb" '+at(b)+' aria-label="'+(i?'Alza':'Abbassa')+'">'+b.innerHTML+'</button>'}).join('')+'</div>')+'</div><div class="sog">'+out(q('.thg',th))+'<b>'+tx('.thc b',th)+'</b>'+(bst?'':'<u>'+stt+'</u>')+'</div></div>'}
     o+='</div>';
     /*stato della casa: sei righe uguali*/
     var row=function(e,ic,big,l2,l3,c){return e?'<div class="sos '+(c||'')+'" '+at(e)+'><i>'+ic+'</i><div><b>'+big+'</b><span>'+l2+'</span>'+(l3?'<span class="l3">'+l3+'</span>':'')+'</div></div>':''};
     var S6='';
     if(al) S6+=row(al,svg('alarm'),has(al,'arm')&&/^(In casa|Fuori|Notte)$/.test(tx('b',al))?'Inserito '+tx('b',al).toLowerCase():tx('b',al),'Allarme',br(tx('.bs',al)).join(', '),has(al,'alrt')?'al':q('.alk',al)?'wl':has(al,'arm')?'on':'');
     if(nt){var nb=br(tx('.bs',nt)); S6+=row(nt,svg('wifi'),tx('b',nt),'Rete · '+nb[0],nb[1]||'',has(nt,'ko')?'al':'')}
-    if(ap){var one=q('.one',ap), li=ap.querySelectorAll('.li:not(.g)'), W=one?[[tx('b',one),tx('em',one)]]:[].map.call(li,function(x){return [tx('span',x),tx('em',x)]}), mo=q('.lim',ap), ai=q('i',ap);
-      S6+=row(ap,ai?ai.innerHTML:svg('bolt'),W.length?W[0][0]:'A riposo','Elettrodomestici',W.length?W[0][1]+(W[1]?' · '+W[1][0]+' '+W[1][1]:'')+(mo?' '+mo.textContent.replace(/ altri$/,''):''):'nessuno sopra 30 W',W.length?'on':'')}
     if(am){var bt=q('.bs u',am), pb=q('.apb i',am), run=has(am,'gon'); S6+=row(am,svg('vacuum'),tx('b',am),'Ambrogio'+(bt?' · '+esc(bt.textContent):''),(q('.bs em',am)?tx('.bs em',am):tx('.bs',am))+(run&&pb?'<u class="sopb"><i style="'+esc(pb.getAttribute('style')||'')+'"></i></u>':''),run?'on':q('.er',am)?'al':'')}
     if(or) S6+=row(or,svg('leaf'),tx('b',or),'Orto',br(tx('.bs',or)).join(' '),has(or,'low')?'wa':'');
     if(bo){var bm=q('.bmid',bo); S6+=row(bo,svg('paw'),bm?esc(bm.textContent):'','Bonny',tx('.bs',bo),has(bm,'bnr')?'al':has(bm,'bno')?'wa':'')}
+    S6+=who;
     if(S6) o+='<div class="soc sogrid">'+S6+'</div>';
     /*scene*/
     if(sc) o+='<div class="soc sosc"><div class="sohd"><small>Scene</small>'+out(q('.bmod',sc)).replace('lnk bmod','somod')+'</div><div class="sosg">'+[].map.call(sc.querySelectorAll('.bchip'),function(b){var ic=b.firstElementChild; return '<button class="'+(has(b,'on')?'on':'')+'" '+at(b)+'><i>'+(ic&&ic.tagName!=='SPAN'?ic.outerHTML:svg('scene'))+'</i><span>'+tx('span:last-child',b).replace(/^(\S+) (\S+)$/,'$1<br>$2')+'</span></button>'}).join('')+'</div></div>';
