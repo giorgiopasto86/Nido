@@ -2558,11 +2558,12 @@ main .hero.soh h1{line-height:1.15;margin:0}
 .so svg{width:20px;height:20px;stroke-width:1.5}
 .sor2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
 /*consumo: stessa altezza di prima, il grafico prende lo spazio che resta*/
-.soc.soe{background:var(--so-g);color:#fff;box-shadow:none;display:flex;flex-direction:column;gap:9px;min-height:calc(5*(14px*1.326 + 9px) + 24px);box-sizing:border-box;padding:12px 16px}
-.soe small{color:#cfe2d5;font-weight:500;font-size:13px}.gt{display:flex;justify-content:space-between;gap:10px;white-space:nowrap}
-.gw{display:block;font-size:44px;font-weight:400;letter-spacing:-.045em;line-height:1.08}.gw em{font-size:20px;letter-spacing:0;font-weight:400}
-.gd{text-align:right;font-size:13.5px;line-height:1.5;color:#cfe2d5}.gd span{display:block}.gd b{color:#fff}.gd .wa b{color:#ffd27a}
-.gb{flex:1;min-height:0;position:relative}.gb>div{position:absolute;inset:0;display:flex;align-items:flex-end;gap:3px}.gb i{flex:1;min-height:3px;border-radius:3px;background:#8fbb9e}.gb i.now{background:#fff}.gb i.fut{height:3px!important;background:hsl(0 0% 100%/.15)}
+.soc.soe{display:flex;flex-direction:column;gap:9px;min-height:calc(5*(14px*1.326 + 9px) + 24px);box-sizing:border-box;padding:12px 14px}
+.soe small{font-size:12.5px;font-weight:600}.gt{display:flex;justify-content:space-between;gap:10px;white-space:nowrap}
+.gw{display:block;font-size:44px;letter-spacing:-.045em;line-height:1.08;margin-left:-2px}.gw em{color:var(--so-mu);font-size:20px;letter-spacing:0;font-weight:400}
+.gd{text-align:right;font-size:13.5px;line-height:1.5;color:var(--so-mu)}.gd span{display:block}.gd b{color:var(--text)}.gd .wa b{color:#9a6400}html[data-mode=dark] .gd .wa b{color:#f0c060}
+.gb{flex:1;min-height:0;position:relative}.gb>div{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:space-between}.gb i{width:9px;min-height:4px;border-radius:4.5px;background:#8dbb9b}.gb i.now{background:#2f6046}.gb i.fut{height:4px!important;background:var(--so-t)}
+html[data-mode=dark] .gb i{background:#7fb591}html[data-mode=dark] .gb i.now{background:#fff}html[data-mode=dark] .gb i.fut{background:var(--so-t)}
 /*temperature*/
 .soc.sot{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;padding:9px 12px 8px}.sot>div{min-width:0;display:flex;flex-direction:column;justify-content:space-between}
 .sot .h{display:flex;justify-content:space-between;align-items:baseline;gap:4px}.sot .h span{font-size:10.5px;line-height:1.25;color:var(--so-mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sot b{font-size:25px;letter-spacing:-.04em;line-height:1.1}
