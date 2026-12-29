@@ -2728,7 +2728,8 @@ html:not(.ipad):not(.panel) main.uni.uni{
 & .usec .tile.tile.on .ic{background:var(--p-g)!important;color:#fff!important}
 & .usec .tile.light.on .ic,& .usec .rmc.rmc.lit .rmi{background:#f5b82e!important;color:#fff!important;box-shadow:0 0 14px rgba(245,184,46,.35)}
 & .usec .tile.lock:not(.open):not(.na) .ic,& .usec .tile.door:not(.on):not(.na) .ic,& .usec .tile.climate.on .ic{background:var(--p-t)!important;color:var(--p-i)!important}
-& .usec .tile.climate.hot .ic{background:#ff2d1f!important;color:#fff!important}& .usec .tile.climate.hot .st{color:var(--p-red)!important;font-weight:600}
+/*rosso pieno solo sul termostato, le valvole che scaldano hanno la scritta rossa*/
+& .usec .tile.climate.on:not([data-id="climate.ingresso_ingresso"]) .ic{background:var(--p-k)!important;color:var(--p-ki)!important}& .usec .tile.climate.hot[data-id="climate.ingresso_ingresso"] .ic{background:#ff2d1f!important;color:#fff!important}& .usec .tile.climate.hot .st{color:var(--p-red)!important;font-weight:600}
 & .usec .tile.lock.open .ic{background:var(--p-yt)!important;color:var(--p-yi)!important}& .usec .tile.lock.open .st{color:var(--p-ye)!important;font-weight:600}
 & .usec .tile.door.on .ic{background:var(--p-rt)!important;color:var(--p-red)!important}& .usec .tile.door.on .st{color:var(--p-red)!important;font-weight:600}
 & .usec .tile .bar{background:var(--p-tr)}& .usec .tile .cv button{background:var(--p-k);color:var(--p-i)}
