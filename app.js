@@ -3461,7 +3461,7 @@ NAV.splice(NAV.findIndex(function(x){return x[0]==='tv'}),0,['auto','Auto','auto
     else if(x=t.getAttribute('data-vln')){var r=V.ref?new Date(V.ref):new Date(); V.ref=(V.m==='day'?new Date(r.getFullYear(),r.getMonth()+ +x,1):new Date(r.getFullYear()+ +x,r.getMonth(),1)).getTime(); V.sel=null}
     else {x=t.getAttribute('data-vls'); V.sel=V.sel===x?null:x} render()},true);
 })();
-/*CASA 3D v432 (Giorgio 30/12): la casa in miniatura con luci, clima, tapparelle, porte, telecamere e Ambrogio. Il disegno sta in casa3d.js, caricato con three.min.js solo quando si apre la pagina. Posti delle lampade spostate col dito: CFG.c3 = {entità:[stanza,x,y]}*/
+/*CASA 3D v433 (Giorgio 30/12): la casa in miniatura con luci, clima, tapparelle, porte, telecamere e Ambrogio. Il disegno sta in casa3d.js, caricato con three.min.js solo quando si apre la pagina. Posti delle lampade spostate col dito: CFG.c3 = {entità:[stanza,x,y]}*/
 (function(){
   var C=null, st=0; /*0 da caricare, 1 in arrivo, 2 pronto, -1 errore*/
   P.cubo='<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3zM4 7.5l8 4.5 8-4.5M12 12v9"/>';
