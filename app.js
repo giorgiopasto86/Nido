@@ -3252,22 +3252,34 @@ var TVIDS=[TVSKY].concat(TVS.map(function(t){return t.id}));
     else if(k==='src'){call('media_player','select_source',{entity_id:t.id,source:v}); TGT=null; toast('Apro '+x.textContent); return}
     render()},true);
 })();
-/*AUTO v390 (Giorgio 29/12): pagina Auto con Tesla sua, Kuga di Michela e Tucson di mamma. Solo lettura: nessun comando, nessun risveglio delle auto.
-  Per aggiungere altri dati: AUTO qui sotto (AUIDS, le entità da ascoltare, si riempie da solo)*/
+/*AUTO v391 (Giorgio 29/12 "più bella e più piena"): Tesla sua, Kuga di Michela e Tucson di mamma. Solo lettura: nessun comando, nessun risveglio delle auto.
+  iPhone: le tre batterie in alto, sotto i dati dell'auto scelta. iPad e Mac: tre schede affiancate.
+  I luoghi della Tucson (A casa, Fuorimenu) NON stanno qui, perché questo file è pubblico: li dà sensor.nido_auto_luoghi in Home Assistant*/
 P.auto='<path d="M3 16.5v-3.8l2-5a2.4 2.4 0 0 1 2.2-1.5h9.6A2.4 2.4 0 0 1 19 7.7l2 5v3.8a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zM3.4 12h17.2M6.5 14.8h1.5M16 14.8h1.5M5.5 17.5v1.8M18.5 17.5v1.8"/>';
-var AUF='sensor.fordpass_wf0fxxwpmhrd44227_', AUTO=[
-  {k:'tesla',n:'Tesla',di:'di Giorgio',bat:'sensor.dadda_livello_della_batteria',km:'sensor.dadda_autonomia_della_batteria',st:'sensor.dadda_charging',kw:'sensor.dadda_potenza_del_caricatore',end:'sensor.dadda_tempo_per_la_carica_completa',pos:'device_tracker.dadda_posizione',
-    p:'M27 54H13c-4 0-6-3-6-9 0-8 4-12 14-14l24-4C60 13 76 6 98 6c34 0 58 8 78 20 6 2 8 6 8 12 1 10 0 16-5 16h-6M57 54h86M54 28h106M104 6v22M146 15l8 13'},
-  {k:'kuga',n:'Ford Kuga',di:'di Michela',bat:AUF+'soc',km:AUF+'elveh',st:AUF+'elvehcharging',plug:AUF+'elvehplug',kw:AUF+'elvehchargingpower',fuel:AUF+'fuel',fkm:AUF+'fuelrange',upd:AUF+'lastrefresh',pos:'device_tracker.fordpass_wf0fxxwpmhrd44227_tracker',
-    p:'M27 54H13c-4 0-6-3-6-10 0-8 4-12 14-14l26-4C58 13 66 6 88 6h54c13 0 20 5 28 19l11 4c5 5 7 25-1 25h-7M57 54h86M56 27h106M100 6v21M137 6l5 21'},
-  {k:'tucson',n:'Hyundai Tucson',di:'di mamma',bat:'sensor.tucson_lory_ev_battery_level',km:'sensor.tucson_lory_ev_range',kmax:85,st:'binary_sensor.tucson_lory_ev_battery_charge',plug:'binary_sensor.tucson_lory_ev_battery_plug',min:'sensor.tucson_lory_estimated_charge_duration',fuel:'sensor.tucson_lory_fuel_level',upd:'sensor.tucson_lory_last_updated_at',pos:'device_tracker.tucson_lory_location',
-    p:'M27 54H13c-4 0-6-3-6-11 0-8 3-11 14-13l28-4C62 12 70 6 92 6h46c16 0 25 5 36 18l8 5c4 6 5 25-2 25h-7M57 54h86M58 27l108-3M103 6v20M140 7l14 17'}];
-var AUIDS=[].concat.apply([],AUTO.map(function(a){return ['bat','km','st','plug','kw','end','min','fuel','fkm','upd','pos'].map(function(k){return a[k]}).filter(Boolean)}));
+P.audoor='<path d="M5 20V11l6-7h8v16zM5 11h14M14.5 14.5h2"/>'; P.autire='<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5"/><path d="M12 3.5v5M12 15.5v5M3.5 12h5M15.5 12h5"/>'; P.aueye='<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>';
+P.aulock='<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'; P.auunl='<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.7-1.5"/>'; P.au12='<rect x="3" y="7.5" width="18" height="11" rx="2"/><path d="M6.5 7.5V5.5M17.5 7.5V5.5M6 12.5h3M15 12.5h3M16.5 11v3"/>'; P.auoil='<path d="M12 3.5s6 6.7 6 11a6 6 0 0 1-12 0c0-4.3 6-11 6-11z"/>';
+var AULU='sensor.nido_auto_luoghi', AUF='sensor.fordpass_wf0fxxwpmhrd44227_', AUB='binary_sensor.dadda_', AUT='binary_sensor.tucson_lory_', AUTO=[
+  {k:'tesla',n:'Tesla',f:'Tesla Model Y',di:'di Giorgio',bat:'sensor.dadda_livello_della_batteria',km:'sensor.dadda_autonomia_della_batteria',st:'sensor.dadda_charging',kw:'sensor.dadda_potenza_del_caricatore',end:'sensor.dadda_tempo_per_la_carica_completa',pos:'device_tracker.dadda_posizione',
+    odo:'sensor.dadda_contachilometri',lock:'lock.dadda_serratura',cl:'climate.dadda_climatizzatore',tin:'sensor.dadda_temperatura_interna',tout:'sensor.dadda_temperatura_esterna',lim:'number.dadda_limite_di_carica',sen:'switch.dadda_modalita_sentinella',
+    open:[AUB+'porta_anteriore_lato_guidatore',AUB+'porta_posteriore_lato_guidatore',AUB+'porta_anteriore_lato_passeggero',AUB+'porta_posteriore_lato_passeggero','cover.dadda_vano_anteriore','cover.dadda_bagagliaio'],
+    win:[AUB+'finestrino_anteriore_lato_guidatore',AUB+'finestrino_anteriore_lato_passeggero',AUB+'finestrino_posteriore_lato_guidatore',AUB+'finestrino_posteriore_lato_passeggero'],
+    bar:['sensor.dadda_pressione_pneumatici_anteriore_sinistra','sensor.dadda_pressione_pneumatici_anteriore_destra','sensor.dadda_pressione_pneumatici_posteriore_sinistra','sensor.dadda_pressione_dei_pneumatici_posteriore_destra'],
+    tw:[AUB+'avviso_di_pressione_pneumatici_anteriore_sinistro',AUB+'avviso_di_pressione_pneumatici_anteriore_destro',AUB+'avviso_di_pressione_pneumatici_posteriore_sinistro',AUB+'avviso_di_pressione_pneumatico_posteriore_destro'],
+    b:'M9 54C5 54 4 50 4 45c0-8 4-12 14-14l27-4C60 13 76 6 98 6c34 0 60 8 80 20 7 2 10 6 10 12 1 10 0 16-5 16z',w:'M56 27C68 17 80 12 98 11.5V27zM103 11.5c20 .3 38 4 54 10.5 2 1 2 5-1 5h-53z'},
+  {k:'kuga',n:'Kuga',f:'Ford Kuga',di:'di Michela',bat:AUF+'soc',km:AUF+'elveh',st:AUF+'elvehcharging',plug:AUF+'elvehplug',kw:AUF+'elvehchargingpower',fuel:AUF+'fuel',fkm:AUF+'fuelrange',upd:AUF+'lastrefresh',pos:'device_tracker.fordpass_wf0fxxwpmhrd44227_tracker',
+    odo:AUF+'odometer',lock:'lock.fordpass_wf0fxxwpmhrd44227_doorlock',rs:AUF+'remotestartstatus',v12:AUF+'battery',oil:AUF+'oil',fd:AUF+'doorstatus',fw:AUF+'windowposition',ft:AUF+'tirepressure',
+    b:'M9 54C5 54 4 50 4 44c0-8 4-12 14-14l28-4C58 13 66 5 88 5h54c14 0 22 6 30 19l11 4c6 5 8 26-1 26z',w:'M57 26c9-10 15-15.5 31-15.5h9V26zM102 10.5h32l4 15.5h-36zM139.5 10.5c10 0 17 4 23 14 .5 1 0 1.5-1 1.5h-18z'},
+  {k:'tucson',n:'Tucson',f:'Hyundai Tucson',di:'di mamma',bat:'sensor.tucson_lory_ev_battery_level',km:'sensor.tucson_lory_ev_range',kmax:85,st:AUT+'ev_battery_charge',plug:AUT+'ev_battery_plug',min:'sensor.tucson_lory_estimated_charge_duration',fuel:'sensor.tucson_lory_fuel_level',upd:'sensor.tucson_lory_last_updated_at',pos:'device_tracker.tucson_lory_location',luo:1,
+    odo:'sensor.tucson_lory_odometer',lock:'lock.tucson_lory_door_lock',cl:'climate.tucson_lory_climate_control',v12:'sensor.tucson_lory_car_battery_level',wash:AUT+'washer_fluid_warning',
+    open:[AUT+'front_left_door',AUT+'front_right_door',AUT+'back_left_door',AUT+'back_right_door',AUT+'trunk',AUT+'hood'],win:[AUT+'front_left_window',AUT+'front_right_window',AUT+'back_left_window',AUT+'back_right_window'],tw:[AUT+'tire_pressure_all',AUT+'tire_pressure_front_left',AUT+'tire_pressure_front_right',AUT+'tire_pressure_rear_left',AUT+'tire_pressure_rear_right'],
+    b:'M9 54C5 54 4 50 4 43c0-8 3-11 14-13l30-4C62 11 70 5 92 5h46c17 0 27 6 38 19l8 5c5 6 6 25-2 25z',w:'M59 25.5C69 15 75 10.5 92 10.5h9v15zM106 10.5h28l8 14-36 1zM140 10.7c9 .5 16 4 24 12 .5 1 0 1.3-1 1.4l-15 .4z'}];
+var AUIDS=[AULU].concat.apply([AULU],AUTO.map(function(a){return Object.keys(a).filter(function(k){return !/^(k|n|f|di|b|w|kmax|luo)$/.test(k)}).reduce(function(r,k){return r.concat(a[k])},[])}));
 NAV.splice(NAV.findIndex(function(x){return x[0]==='tv'}),0,['auto','Auto','auto',1]);
 (function(){
-  var KM={}, KMT={}; try{KM=JSON.parse(localStorage.getItem('nido_auto_km'))||{}}catch(e){}
+  var KM={}, KMT={}, SEL='tesla', ODO=null, ODOT=0; try{KM=JSON.parse(localStorage.getItem('nido_auto_km'))||{}}catch(e){} try{SEL=localStorage.getItem('nido_auto_sel')||SEL}catch(e){}
   function v(id){var s=id&&S.states[id]; return okS(s)?s.state:null}
   function n(id){var x=parseFloat(v(id)); return isNaN(x)?null:x}
+  function at(id){var s=id&&S.states[id]; return okS(s)&&s.attributes||{}}
   /*la Tucson da ferma manda 0 km di autonomia (e ogni tanto numeri sbagliati, tipo 511): si tiene l'ultima buona, solo se la batteria è ancora la stessa*/
   function kmOk(a,x){return x>0&&x<=a.kmax}
   function keep(a,km,b){KM[a.k]={km:km,b:b}; try{localStorage.setItem('nido_auto_km',JSON.stringify(KM))}catch(e){}}
@@ -3280,24 +3292,67 @@ NAV.splice(NAV.findIndex(function(x){return x[0]==='tv'}),0,['auto','Auto','auto
       var g=function(id){return ((R||[]).filter(function(l){return l[0]&&l[0].entity_id===id})[0]||[]).map(function(x){return [Date.parse(x.last_changed),parseFloat(x.state)]})}, B=g(a.bat).filter(function(x){return !isNaN(x[1])}), t=null;
       for(var i=B.length-1;i>=0&&B[i][1]===b;i--) t=B[i][0]; if(t==null) return;
       var K=g(a.km).filter(function(x){return kmOk(a,x[1])&&x[0]>=t-6e4}).pop(); if(K){keep(a,K[1],b); if(S.view==='auto') render()}}).catch(function(){})}
+  function day(d){return d.toLocaleDateString('sv-SE',{timeZone:'Europe/Rome'})}
   function hm(d){return d.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Rome'})}
-  function when(s){var d=new Date(s); if(!s||isNaN(d)) return ''; var g=function(x){return x.toLocaleDateString('sv-SE',{timeZone:'Europe/Rome'})}, y=new Date(Date.now()-864e5);
-    return 'Dati '+(g(d)===g(new Date())?'delle '+hm(d):g(d)===g(y)?'di ieri alle '+hm(d):'del '+d.toLocaleDateString('it-IT',{day:'numeric',month:'long',timeZone:'Europe/Rome'}))}
+  function when(s){var d=new Date(s); if(!s||isNaN(d)) return ''; return 'Dati '+(day(d)===day(new Date())?'delle '+hm(d):day(d)===day(new Date(Date.now()-864e5))?'di ieri alle '+hm(d):'del '+d.toLocaleDateString('it-IT',{day:'numeric',month:'long',timeZone:'Europe/Rome'}))}
   function dur(m){var h=Math.floor(m/60), r=Math.round(m%60); return h?h+' h'+(r?' '+r+' min':''):r+' min'}
+  function dist(a,b,c,d){return Math.hypot((a-c)*111195,(b-d)*111195*Math.cos(a*Math.PI/180))}
+  function place(a){var p=v(a.pos), t=at(a.pos), L; if(!p) return '';
+    if(!a.luo) return p==='home'?'A casa':'Fuori';
+    L=at(AULU).luoghi; if(!Array.isArray(L)||t.latitude==null) return '';
+    L=L.filter(function(x){return dist(t.latitude,t.longitude,x.lat,x.lon)<=x.r})[0]; return L?L.nome:'Fuori'}
   function info(a){var b=n(a.bat), st=v(a.st), p=v(a.plug), L=(st||'').toLowerCase(),
       ch=a.k==='tucson'?st==='on':/^(charging|starting|in_progress|charge_in_progress|ac_charging|dc_charging|charging_ac|charging_dc)$/.test(L),
-      pl=a.k==='tesla'?/^(stopped|complete|no_power)$/.test(L):p==='on'||p==='CONNECTED', pos=v(a.pos), o={b:b,ch:ch,pl:pl,km:range(a,b),fuel:n(a.fuel),fkm:n(a.fkm)}, T=[], e;
+      pl=a.k==='tesla'?/^(stopped|complete|no_power)$/.test(L):p==='on'||p==='CONNECTED', o={b:b,ch:ch,pl:pl,km:range(a,b),pos:place(a)}, T=[], e;
     if(ch){e=n(a.kw); if(e>0) T.push(fmt(e)+' kW'); if(a.end&&v(a.end)&&!isNaN(e=new Date(v(a.end)))&&e>Date.now()) T.push('pronta alle '+hm(e)); else if(a.min&&n(a.min)>0) T.push('ancora '+dur(n(a.min)))}
-    o.sub=ch?T.join(' · ')||'sta caricando':when(v(a.upd));
-    o.tag=ch?'In carica':pl?(L==='complete'?'Carica completa':'Collegata'):pos==='home'?'A casa':pos?'Fuori':''; return o}
-  function card(a){var o=info(a), b=o.b, low=b!=null&&!a.fuel&&b<20&&!o.ch;
-    return '<div class="auc'+(o.ch?' ch':'')+(low?' low':'')+'"><div class="auh"><div><b>'+a.n+'</b><span>'+a.di+'</span></div>'+(o.tag?'<em>'+(o.ch||o.pl?svg('bolt'):'')+o.tag+'</em>':'')+'</div>'+
-      '<svg class="aud" viewBox="0 0 196 72" aria-hidden="true"><path d="'+a.p+'"/><circle cx="42" cy="54" r="13"/><circle cx="42" cy="54" r="5"/><circle cx="158" cy="54" r="13"/><circle cx="158" cy="54" r="5"/></svg>'+
-      '<div class="aun"><b>'+(b==null?'—':Math.round(b)+'<i>%</i>')+'</b><span>'+(b==null?'nessun dato':o.km>=1?Math.round(o.km)+' km':b<2&&a.fuel?'scarica':'')+'</span></div>'+
-      '<div class="aub" role="img" aria-label="Batteria '+(b==null?'non disponibile':Math.round(b)+'%')+'"><i style="width:'+(b==null?0:Math.max(0,Math.min(100,b)))+'%"></i></div>'+
-      '<div class="auf"><span>'+(o.fuel!=null?'Benzina '+Math.round(o.fuel)+'%'+(o.fkm>0?' · '+Math.round(o.fkm)+' km':''):a.fuel?'':'Elettrica')+'</span><span>'+o.sub+'</span></div></div>'}
-  window.vAuto=function(){var c=AUTO.filter(function(a){return info(a).ch});
-    return '<div class="top phead"><div><h1>Auto</h1><div class="sub">'+(c.length?c.map(function(a){return a.n}).join(' e ')+' in carica':'Nessuna in carica')+'</div></div></div><div class="aup">'+AUTO.map(card).join('')+'</div>'};
+    o.st=ch?'In carica':pl?(L==='complete'?'Carica completa':'Collegata'):''; o.sub=ch?T.join(' · '):''; o.low=b!=null&&!a.fuel&&b<20&&!ch; return o}
+  /*km per giorno dal contachilometri (statistiche di HA), ultimi 7 giorni e mese*/
+  function loadOdo(){if(ODOT&&Date.now()-ODOT<6e5) return; ODOT=Date.now(); var t=new Date(), m=new Date(t.getFullYear(),t.getMonth(),1), w=new Date(t.getFullYear(),t.getMonth(),t.getDate()-6);
+    send({type:'recorder/statistics_during_period',start_time:(m<w?m:w).toISOString(),period:'day',statistic_ids:AUTO.map(function(a){return a.odo}),types:['change','state']}).then(function(r){if(!r) return; ODO={}; AUTO.forEach(function(a){var o=ODO[a.k]={}; (r[a.odo]||[]).forEach(function(p){var c=+p.change; if(c>=0&&c<2000) o[day(new Date(p.start))]=c; if(p.state>0) o.z=+p.state})}); if(S.view==='auto') render()}).catch(function(){ODOT=0})}
+  function kmBox(a){var o=ODO&&ODO[a.k], t=new Date(), D=[], tot=0, mm=0, mx=1, tk=day(t), od=n(a.odo); if(o&&o.z&&od>o.z&&od-o.z<2000){o=Object.assign({},o); o[tk]=(o[tk]||0)+od-o.z} /*le statistiche arrivano ogni ora: si aggiungono i km fatti dopo*/ if(!o||!Object.keys(o).length) return od==null?'':'<div class="auk"><div class="aukh"><b>'+Math.round(od).toLocaleString('it-IT')+' km</b><span>in totale</span></div></div>';
+    for(var i=6;i>=0;i--){var d=new Date(t.getFullYear(),t.getMonth(),t.getDate()-i,12), k=day(d), x=o[k]||0; tot+=x; mx=Math.max(mx,x); D.push([d.toLocaleDateString('it-IT',{weekday:'short'}).slice(0,1).toUpperCase(),x,k===tk])}
+    Object.keys(o).forEach(function(k){if(k!=='z'&&k.slice(0,7)===tk.slice(0,7)) mm+=o[k]});
+    var f=function(x){return Math.round(x).toLocaleString('it-IT')};
+    return '<div class="auk"><div class="aukh"><div><small>Oggi</small><b>'+f(o[tk]||0)+'<i> km</i></b></div><div><small>7 giorni</small><b>'+f(tot)+'<i> km</i></b></div><div><small>Questo mese</small><b>'+f(mm)+'<i> km</i></b></div></div>'+
+      '<div class="aukb">'+D.map(function(x){return '<div'+(x[2]?' class="t"':'')+'><em>'+(x[1]>=.5?f(x[1]):'')+'</em><i style="--q:'+(x[1]/mx).toFixed(3)+'"></i><span>'+x[0]+'</span></div>'}).join('')+'</div>'+
+      (od==null?'':'<p>Contachilometri <b>'+f(od)+' km</b></p>')+'</div>'}
+  function tile(ic,l,val,sub,c){return '<div class="aut'+(c?' '+c:'')+'"><i>'+svg(ic)+'</i><div><small>'+l+'</small><b>'+val+'</b>'+(sub?'<span>'+sub+'</span>':'')+'</div></div>'}
+  function isOpen(id){return /^(on|open|opening)$/.test(v(id)||'')}
+  function pn(id){return /bagagliaio|trunk/.test(id)?'Bagagliaio':/vano|hood/.test(id)?'Cofano':'Porta'}
+  function openings(a){var P0=[], w=0, known;
+    if(a.fd){var A=at(a.fd), W=at(a.fw); known=v(a.fd)!=null; Object.keys(A).forEach(function(k){if(!/^(driverFront|rearLeft|passengerFront|rearRight|tailgate|innerTailgate|hood)$/.test(k)||!/open|ajar/i.test(A[k])) return; var q=/ailgate/.test(k)?'Bagagliaio':k==='hood'?'Cofano':'Porta'; if(q==='Porta'||P0.indexOf(q)<0) P0.push(q)});
+      Object.keys(W).forEach(function(k){var r=W[k]&&W[k].doubleRange; if(r&&r.upperBound>0) w++})}
+    else{known=a.open.some(function(i){return v(i)!=null}); a.open.forEach(function(i){if(isOpen(i)) P0.push(pn(i))}); w=a.win.filter(isOpen).length}
+    var d=P0.filter(function(x){return x==='Porta'}).length, T=P0.filter(function(x){return x!=='Porta'}); if(d) T.unshift(d===1?'1 porta':d+' porte'); if(w) T.push(w===1?'1 finestrino':w+' finestrini');
+    if(!known) return ''; return T.length?tile('audoor','Porte e vetri','Aperti',T.join(', ').toLowerCase(),'wa'):tile('audoor','Porte e vetri','Chiusi','')}
+  function tires(a){var B=[], w=false, A; if(a.ft){A=at(a.ft); if(v(a.ft)==null) return ''; ['frontLeft','frontRight','rearLeft','rearRight'].forEach(function(k){var x=parseFloat(A[k]); if(!isNaN(x)) B.push(x); if(A[k+'_state']&&!/^NORMAL/.test(A[k+'_state'])) w=true})}
+    else{if(!a.tw.some(function(i){return v(i)!=null})) return ''; w=a.tw.some(isOpen); (a.bar||[]).forEach(function(i){var x=n(i), u=at(i).unit_of_measurement; if(x!=null) B.push(u==='psi'?x/14.5038:u==='kPa'?x/100:x)})}
+    var lo=B.length&&fmt(Math.min.apply(0,B)), hi=B.length&&fmt(Math.max.apply(0,B)); return tile('autire','Gomme',w?'Controlla':'Ok',B.length?(lo===hi?lo:lo+'–'+hi)+' bar':w?'pressione bassa':'nessun avviso',w?'wa':'')}
+  function tiles(a){var H=[], x=v(a.lock), c, y;
+    if(x) H.push(tile(x==='locked'?'aulock':'auunl','Serratura',x==='locked'?'Bloccata':'Sbloccata','',x==='locked'?'':'wa'));
+    H.push(openings(a),tires(a));
+    if(a.cl&&(c=v(a.cl))!=null){y=at(a.cl).temperature; H.push(tile('fan','Clima',c==='off'?'Spento':'Acceso',c!=='off'&&y!=null?'a '+fmt(y)+'°':'',c==='off'?'':'ok'))}
+    if(a.rs&&(c=v(a.rs))!=null) H.push(tile('fan','Avvio a distanza',/^inactive$/i.test(c)?'Spento':'Acceso','',/^inactive$/i.test(c)?'':'ok'));
+    if(a.tin&&(x=n(a.tin))!=null) H.push(tile('climate','Abitacolo',fmt(x)+'°',(y=n(a.tout))!=null?'fuori '+fmt(y)+'°':''));
+    if(a.sen&&(x=v(a.sen))) H.push(tile('aueye','Sentinella',x==='on'?'Attiva':'Spenta','',x==='on'?'ok':''));
+    if(a.v12&&(x=n(a.v12))!=null) H.push(tile('au12','Batteria 12 V',Math.round(x)+'%','',x<40?'wa':''));
+    if(a.oil&&(x=n(a.oil))!=null) H.push(tile('auoil','Olio',Math.round(x)+'%','vita rimasta',x<15?'wa':''));
+    if(a.wash&&(x=v(a.wash))) H.push(tile('auoil','Lavavetri',x==='on'?'Da riempire':'Ok','',x==='on'?'wa':''));
+    return H.join('')}
+  function bar2(l,p,r){return '<div class="aug"><div><span>'+l+'</span><b>'+r+'</b></div><p><i style="width:'+Math.max(0,Math.min(100,p))+'%"></i></p></div>'}
+  function pct(b){return b==null?'—':Math.round(b)+'<i>%</i>'}
+  function car(a,o){var x=o.b==null?0:4+184*Math.max(0,Math.min(100,o.b))/100;
+    return '<svg class="aud" viewBox="0 0 192 72" role="img" aria-label="Batteria '+(o.b==null?'non disponibile':Math.round(o.b)+'%')+'"><defs><clipPath id="au_'+a.k+'"><path d="'+a.b+'"/></clipPath></defs><path class="bd" d="'+a.b+'"/><rect class="fl" clip-path="url(#au_'+a.k+')" x="0" y="0" width="'+x.toFixed(1)+'" height="72"/><path class="ln" d="'+a.b+'"/><path class="gl" d="'+a.w+'"/>'+[41,151].map(function(c){return '<circle class="wh" cx="'+c+'" cy="54" r="14.5"/><circle class="ri" cx="'+c+'" cy="54" r="7.5"/>'}).join('')+'</svg>'}
+  function card(a){var o=info(a), b=o.b, tag=function(t,c,ic){return t?'<em'+(c?' class="'+c+'"':'')+'>'+(ic?svg(ic):'')+t+'</em>':''}, f=n(a.fuel), k=n(a.fkm), l=n(a.lim), s=o.sub||when(v(a.upd));
+    return '<section class="auc'+(o.ch?' ch':'')+(o.low?' low':'')+(a.k===SEL?' sel':'')+'"><div class="auh"><div><b>'+a.f+'</b><span>'+a.di+(o.st&&o.pos?' · '+o.pos:'')+'</span></div><div class="autg">'+(o.st?tag(o.st,o.ch?'on':'','bolt'):tag(o.pos))+'</div></div>'+car(a,o)+
+      '<div class="aun"><b>'+pct(b)+'</b><span>'+(b==null?'nessun dato':o.km>=1?Math.round(o.km)+' km':b<2&&a.fuel?'scarica':'')+'</span>'+(s?'<small>'+s+'</small>':'')+'</div>'+
+      (f!=null?bar2('Benzina',f,Math.round(f)+'%'+(k>0?' · '+Math.round(k)+' km':'')):l!=null?bar2('Limite di carica',l,Math.round(l)+'%'):'')+
+      '<div class="autl">'+tiles(a)+'</div>'+kmBox(a)+'</section>'}
+  function tab(a){var o=info(a), R=2*Math.PI*30, p=o.b==null?0:Math.max(0,Math.min(100,o.b))/100;
+    return '<button class="aur'+(a.k===SEL?' sel':'')+(o.low?' low':'')+(o.ch?' ch':'')+'" data-auto="'+a.k+'" aria-pressed="'+(a.k===SEL)+'"><span class="aurg"><svg viewBox="0 0 72 72"><circle cx="36" cy="36" r="30"/>'+(p?'<circle class="p" cx="36" cy="36" r="30" stroke-dasharray="'+(R*p).toFixed(1)+' '+R.toFixed(1)+'" transform="rotate(-90 36 36)"/>':'')+'</svg><b>'+pct(o.b)+'</b></span><strong>'+a.n+'</strong><small>'+(o.st||o.pos||a.di)+'</small></button>'}
+  window.vAuto=function(){loadOdo(); var c=AUTO.filter(function(a){return info(a).ch});
+    return '<div class="top phead"><div><h1>Auto</h1><div class="sub">'+(c.length?c.map(function(a){return a.n}).join(' e ')+' in carica':'Nessuna in carica')+'</div></div></div><div class="aurs">'+AUTO.map(tab).join('')+'</div><div class="aup">'+AUTO.map(card).join('')+'</div>'};
+  document.addEventListener('click',function(ev){var x=ev.target.closest&&ev.target.closest('[data-auto]'); if(!x) return; ev.preventDefault(); ev.stopPropagation(); SEL=x.getAttribute('data-auto'); try{localStorage.setItem('nido_auto_sel',SEL)}catch(e){} render()},true);
 })();
 })();
 /*PROVA WATT ROSSI v382: numero di "Consumo adesso" in rosso per 5 minuti dalla prima volta che si vede su ogni dispositivo, solo il 25/12; poi torna da solo*/
