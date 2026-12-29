@@ -2182,14 +2182,6 @@ html[data-mode=dark] #toast{background:#3a3a3c!important;color:#f5f5f7!important
 .actm{font-style:normal;font-weight:600;font-size:11px;color:var(--c);margin-left:6px;white-space:nowrap;display:inline-flex;align-items:center;gap:3px;vertical-align:1px}.actm svg{width:11px;height:11px}
 .actmp{display:flex;align-items:center;gap:6px;margin:0 0 8px}.actmp svg{width:15px;height:15px}
 /*v317 stampante nella pagina della stanza*/
-.prn{display:flex;flex-direction:column;gap:12px;padding:2px 2px 4px;color:var(--text)}
-.prnh{display:flex;align-items:center;gap:12px}.prnh b{display:block;font-size:15px;font-weight:600}
-.prni{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,currentColor 12%,transparent);flex:none}.prni svg{width:24px;height:24px}
-.prns{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:500;margin-top:2px}.prns i{width:7px;height:7px;border-radius:50%;flex:none}
-.prnb{display:flex;flex-direction:column;gap:5px}.prnl{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}.prnl b{color:var(--text);font-weight:600}
-.prnt{height:8px;border-radius:99px;background:color-mix(in srgb,var(--text) 9%,transparent);overflow:hidden}.prnt i{display:block;height:100%;border-radius:99px}
-.prnb small{font-size:12px;color:#c8791d}.prnb.low .prnl b{color:#c8791d}
-.prnf{font-size:12px;color:var(--muted)}
 /*v318 LA GIORNATA (scelta A)*/
 .gdw .gdok{color:#5f8f6f;font-weight:600}.gdko{color:#c0574f;font-weight:600;font-style:normal}
 .gdw .wdg.gdwa{background:#fbf1e0}.gdw .wdg.gdwa .wv,.gdw .wdg.gdwa .wl span{color:#c98a2b}
@@ -2850,3 +2842,8 @@ html[data-mode=dark] .padrem{background:#4a3a14;color:#f5c35a}
 @keyframes padrem{0%,49.9%{background:#f0a21a;color:#1c1c1e}50%,100%{background:#fbe7b5;color:#8a5a00}}
 @keyframes padremd{0%,49.9%{background:#f5b63a;color:#1c1c1e}50%,100%{background:#4a3a14;color:#f5c35a}}
 .padrem{animation:padrem 2s step-end infinite}html[data-mode=dark] .padrem{animation-name:padremd}
+
+/*v428 bollino promemoria sulla Home iPhone, tra la data e il tasto aggiorna: fuori dal flusso, non sposta niente*/
+html:not(.ipad) main[data-v=home]>.hero>.padrem{position:absolute;right:46px;top:10px;min-width:24px;height:24px;padding:0 6px;border-radius:12px;font-size:14px;line-height:24px}
+html:not(.ipad) main[data-v=home]>.hero>.padrem::after{inset:-12px -7px -10px -14px}
+html:not(.ipad) main[data-v=home]>.hero.hrem .sub{margin-right:74px}

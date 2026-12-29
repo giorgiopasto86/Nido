@@ -116,7 +116,9 @@ function subscribe(msg,fn){
 document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible'&&!S.ws){retry=0;connect()} });
 
 /*v427 (Giorgio 29/12: "elimina da Nido presa collettore, non esiste più"): in HA resta il doppione Netatmo, qui si scarta alla lettura e quindi non compare in nessuna pagina*/
-var GONE=/\.(consumo_)?presa_collettore(_|$)/, GONEMAC='00:04:74:00:00:a1:27:1c';
+/*v428: via anche la stampante HP, scollegata (Giorgio 29/12)*/
+var GONE=/\.(consumo_)?presa_collettore(_|$)|^sensor\.studio_stampante_studio/, GONEMAC='00:04:74:00:00:a1:27:1c';
+try{localStorage.removeItem('nido_prn_last')}catch(e){}
 function onReady(){
   Promise.all([
     send({type:'config/area_registry/list'}),
@@ -138,7 +140,7 @@ function onReady(){
 function subscribeEntities(){
   var go=function(){
     S.states={}; S.wait=true; /*v426: finché non arrivano i dati resta la schermata di prima, non una vuota*/
-    subscribe({type:'subscribe_entities',entity_ids:M.ids.concat(muroIds(),DYS_IDS,[POWER_ID,BST_S,BST_T],PRES.map(function(p){return p[0]}),[BELL_CAM,BELL_EV,BELL_MOT,BELL_IMG,'sun.sun'],netIds(),[NETGB_ID],Object.keys(S.reg||{}).filter(function(id){return /^update\./.test(id)||AMIMG.test(id)||/^climate\.tze200/.test(id)}),AMB_M.map(function(x){return x[0]}),['clima_sala_clima_sala','clima_cucina_clima_cucina','clima_camera_clima_camera'].reduce(function(r,b){return r.concat(['switch.'+b+'_temporizzatore','sensor.'+b+'_ora_di_fine_del_temporizzatore'])},['number.cdz_studio_sleep_timer','sensor.cdz_studio_sleep_timer','number.cdz_vittoria_sleep_timer','sensor.cdz_vittoria_sleep_timer']) /*v316 timer clima*/,['climate.cdz_studio','climate.cdz_vittoria','climate.clima_sala_clima_sala','climate.clima_cucina_clima_cucina','climate.clima_camera_clima_camera'] /*v305 clima LG senza stanza: stato in tempo reale*/,Object.keys(KTD).map(function(k){return KTD[k]}),KIDPW,APIDS,WSIDS,PRN_IDS /*v317 stampante*/,TVIDS /*v381 TV e Sky*/,AUIDS /*v390 auto*/,AIDS,PIDS,M.ringIds,M.autos,M.persons,M.pwAll,Object.keys(DOORC).map(function(k){return DOORC[k]}),M.weather,M.local,M.cams,[].concat.apply([],Object.keys(M.temps).map(function(k){return M.temps[k]})))},applyCompressed).then(function(id){entSub=id});
+    subscribe({type:'subscribe_entities',entity_ids:M.ids.concat(muroIds(),DYS_IDS,[POWER_ID,BST_S,BST_T],PRES.map(function(p){return p[0]}),[BELL_CAM,BELL_EV,BELL_MOT,BELL_IMG,'sun.sun'],netIds(),[NETGB_ID],Object.keys(S.reg||{}).filter(function(id){return /^update\./.test(id)||AMIMG.test(id)||/^climate\.tze200/.test(id)}),AMB_M.map(function(x){return x[0]}),['clima_sala_clima_sala','clima_cucina_clima_cucina','clima_camera_clima_camera'].reduce(function(r,b){return r.concat(['switch.'+b+'_temporizzatore','sensor.'+b+'_ora_di_fine_del_temporizzatore'])},['number.cdz_studio_sleep_timer','sensor.cdz_studio_sleep_timer','number.cdz_vittoria_sleep_timer','sensor.cdz_vittoria_sleep_timer']) /*v316 timer clima*/,['climate.cdz_studio','climate.cdz_vittoria','climate.clima_sala_clima_sala','climate.clima_cucina_clima_cucina','climate.clima_camera_clima_camera'] /*v305 clima LG senza stanza: stato in tempo reale*/,Object.keys(KTD).map(function(k){return KTD[k]}),KIDPW,APIDS,WSIDS,TVIDS /*v381 TV e Sky*/,AUIDS /*v390 auto*/,AIDS,PIDS,M.ringIds,M.autos,M.persons,M.pwAll,Object.keys(DOORC).map(function(k){return DOORC[k]}),M.weather,M.local,M.cams,[].concat.apply([],Object.keys(M.temps).map(function(k){return M.temps[k]})))},applyCompressed).then(function(id){entSub=id});
   };
   if(entSub){var old=entSub; entSub=null; delete subs[old]; send({type:'unsubscribe_events',subscription:old}).catch(function(){}).then(go)} else go();
 }
@@ -2695,7 +2697,6 @@ function uniWrap(){var m=document.querySelector('#app main.uni'); if(!m) return;
     g.appendChild(el)})}
 /*DA CONTROLLARE v280: dispositivi che non rispondono e batterie basse, in una pagina (voce "Da controllare")*/
 function chkTip(d){var t=((d.name_by_user||d.name||'')+' '+(d.manufacturer||'')+' '+(d.model||'')).toLowerCase();
-  if(/stampant|printer|envy|hp /.test(t)) return 'normale se è spenta';
   if(/air_conditioner|lge|cdz/.test(t)) return 'non si collegano: controlla dall’app LG ThinQ';
   if(/sensibo|clima|condiz/.test(t)) return 'd\'inverno spesso è spento';
   if(/deco|router|mesh/.test(t)) return 'controlla che sia acceso e collegato';
@@ -2703,8 +2704,8 @@ function chkTip(d){var t=((d.name_by_user||d.name||'')+' '+(d.manufacturer||'')+
   if(/legrand|outlet|plug|presa/.test(t)) return d.via_device_id?'controlla il gateway Legrand o la corrente':'controlla che sia in corrente';
   if(/purific|airpurifier/.test(t)) return 'controlla che sia in corrente';
   return 'controlla corrente o batterie'}
-function chkIc(d){var t=((d.name_by_user||d.name||'')+' '+(d.model||'')).toLowerCase(); return /stampant|printer|envy/.test(t)?'plug':/clima|sensibo|cdz|air_conditioner/.test(t)?'fan':/deco|router/.test(t)?'wifi':/purific/.test(t)?'fan':/presa|outlet|plug/.test(t)?'plug':/hub|bridge/.test(t)?'nas':'wifi'}
-function chkOff(d){return /stampant|printer|envy|sensibo|clima|cdz|condiz|air_conditioner/i.test((d.name_by_user||d.name||'')+' '+(d.manufacturer||'')+' '+(d.model||''))}
+function chkIc(d){var t=((d.name_by_user||d.name||'')+' '+(d.model||'')).toLowerCase(); return /clima|sensibo|cdz|air_conditioner/.test(t)?'fan':/deco|router/.test(t)?'wifi':/purific/.test(t)?'fan':/presa|outlet|plug/.test(t)?'plug':/hub|bridge/.test(t)?'nas':'wifi'}
+function chkOff(d){return /sensibo|clima|cdz|condiz|air_conditioner/i.test((d.name_by_user||d.name||'')+' '+(d.manufacturer||'')+' '+(d.model||''))}
 function chkData(){var U=[], B=[], H=[], Z=[]; if(!ALLST||!S.reg||!S.devs) return null; var ign=CFG.remIgn||[], by={};
   Object.keys(S.reg).forEach(function(ei){var e=S.reg[ei]; if(e.di) (by[e.di]=by[e.di]||[]).push(ei)});
   Object.keys(by).forEach(function(di){var d=S.devs[di]; if(!d||d.disabled_by||d.entry_type==='service') return; var nm=(d.name_by_user||d.name||'').trim(); if(!nm||DPBAN.test(nm)||/^vin:|ford/i.test(nm+' '+(d.manufacturer||''))) return;
@@ -2915,28 +2916,6 @@ addEventListener('resize',function(){try{lvFit()}catch(e){}}); /*v315*/
     else _cl(id);
     try{lvMount()}catch(e){}};
   document.addEventListener('click',function(e){var w=e.target.closest&&e.target.closest('#sheet.camfs .livew'); if(!w) return; w.classList.toggle('fill'); var h=document.querySelector('#sheet .cfh'); if(h) h.remove()});
-})();
-/*STAMPANTE v317 (Giorgio 18/12 "la stampante portala"): blocco nella pagina della stanza della stampante (Studio) con stato e inchiostro nero/colore; promemoria quando l'inchiostro sta finendo. Se è spenta mostra gli ultimi livelli visti (salvati nel telefono).*/
-var PRN_ST='sensor.studio_stampante_studio', PRN_K='sensor.studio_stampante_studio_black_cartridge', PRN_C='sensor.studio_stampante_studio_tri_color_cartridge', PRN_IDS=[PRN_ST,PRN_K,PRN_C], PRN_LS='nido_prn_last';
-P.printer='<path d="M7 8V3.5h10V8"/><rect x="3" y="8" width="18" height="9" rx="2"/><path d="M7 14h10v6.5H7z"/><path d="M17.5 11h.01"/>';
-(function(){
-  function st(id){return S.states[id]||(ALLST&&ALLST[id])}
-  function lvl(id){var x=st(id); if(!okS(x)) return null; var v=parseFloat(x.state); return isNaN(v)?null:Math.max(0,Math.min(100,v))}
-  function last(){try{return JSON.parse(localStorage.getItem(PRN_LS)||'null')}catch(e){return null}}
-  function data(){var k=lvl(PRN_K), c=lvl(PRN_C), s=st(PRN_ST), on=okS(s), L=last();
-    if(k!=null||c!=null){var n={k:k,c:c,t:Date.now()}; if(!L||L.k!==k||L.c!==c||Date.now()-L.t>3600000){try{localStorage.setItem(PRN_LS,JSON.stringify(n))}catch(e){}} L=n}
-    return {on:on, s:on?s.state:null, k:k!=null?k:(L&&L.k), c:c!=null?c:(L&&L.c), old:k==null&&c==null&&L?L.t:null, any:!!(s||st(PRN_K))}}
-  function day(t){var d=new Date(t), n=new Date(); var dd=Math.round((new Date(n.getFullYear(),n.getMonth(),n.getDate())-new Date(d.getFullYear(),d.getMonth(),d.getDate()))/864e5); return dd<=0?'oggi':dd===1?'ieri':d.getDate()+'/'+(d.getMonth()+1)}
-  var STX={idle:['Pronta','#5f8f6f'],printing:['Sta stampando','#4f7fa8'],stopped:['Ferma: controlla carta o messaggi sul display','#c8791d']};
-  function bar(lb,v,cl){var low=v!=null&&v<=15; return '<div class="prnb'+(low?' low':'')+'"><div class="prnl"><span>'+lb+'</span><b>'+(v!=null?Math.round(v)+'%':'—')+'</b></div><div class="prnt"><i style="width:'+(v!=null?Math.max(3,v):0)+'%;background:'+cl+'"></i></div>'+(low?'<small>quasi finito, da comprare</small>':'')+'</div>'}
-  window._nidoPrnBlock=function(){var d=data(); if(!d.any) return ''; var sx=d.on?(STX[d.s]||[d.s,'#5f8f6f']):['Spenta o non collegata','#8a8f8b'];
-    return '<h2>Stampante</h2><div class="prn"><div class="prnh"><span class="prni" style="color:'+sx[1]+'">'+svg('printer')+'</span><div><b>HP ENVY 6400</b><span class="prns" style="color:'+sx[1]+'"><i style="background:'+sx[1]+'"></i>'+esc(sx[0])+'</span></div></div>'+
-      bar('Nero',d.k,'#3b3f3d')+bar('Colore',d.c,'linear-gradient(90deg,#2bb3d6,#d63a9a,#e8c21c)')+
-      (d.old?'<div class="prnf">Livelli visti '+day(d.old)+', quando era accesa</div>':(!d.on&&d.k==null&&d.c==null?'<div class="prnf">Accendila per vedere l’inchiostro</div>':''))+'</div>'};
-  window._nidoPrnRems=function(){var R=[], d=data(); if(d.k!=null&&d.k<=15) R.push({t:'Inchiostro nero quasi finito ('+Math.round(d.k)+'%)',sub:'stampante HP ENVY 6400 · cartuccia da comprare',ic:'printer'}); if(d.c!=null&&d.c<=15) R.push({t:'Inchiostro a colori quasi finito ('+Math.round(d.c)+'%)',sub:'stampante HP ENVY 6400 · cartuccia da comprare',ic:'printer'}); return R};
-  var _vr=vRoom; vRoom=function(a){var h=_vr(a); if(S.edit) return h; var pa=null; try{pa=areaOf(PRN_ST)}catch(e){} if(pa!==a) return h; var b=window._nidoPrnBlock(); if(!b) return h;
-    var i=h.indexOf('<h2>'); i=h.indexOf('<h2>Telecamere</h2>')===i&&i>=0?h.indexOf('<h2>',i+4):i; return i<0?h+b:h.slice(0,i)+b+h.slice(i)};
-  var _dp=devProbs; devProbs=function(){var R=_dp(); try{R=R.concat(window._nidoPrnRems())}catch(e){} return R};
 })();
 /*LA GIORNATA v318 (scelta A di Giorgio 18/12): riepilogo di oggi in schede: consumi, da guardare, Ambrogio, Bonny, casa*/
 P.cal='<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>';
@@ -3459,8 +3438,8 @@ NAV.splice(NAV.findIndex(function(x){return x[0]==='tv'}),0,['auto','Auto','auto
   window.addEventListener('resize',ehFit);
   /*v427: la card dopo Purificatore/Luci/Bonny deve cominciare dietro la barra, con le tre card intere. Si misura la barra vera, così vale per ogni iPhone e per ogni altezza che l'app riceve*/
   var HG=0, HL=0; function homeFit(){var l=document.querySelector('main[data-v=home]>.bwrap>.bento>.b-dyi'), n=document.querySelector('.nav'); if(!l||!n||innerWidth>699) return;
-    var x=l.nextElementSibling; while(x&&!x.offsetHeight) x=x.nextElementSibling; if(!x) return;
-    var y=window.scrollY, bar=n.getBoundingClientRect().top, end=l.getBoundingClientRect().bottom+y-3*HG, nx=x.getBoundingClientRect().top+y-3*HG-HL, room=bar-8-end, need=bar+3-nx, g=0, b=0;
+    var x=l.nextElementSibling; while(x&&!x.offsetHeight) x=x.nextElementSibling;
+    var y=window.scrollY, bar=n.getBoundingClientRect().top, end=l.getBoundingClientRect().bottom+y-3*HG, nx=x?x.getBoundingClientRect().top+y-3*HG-HL:end+4, room=bar-8-end, need=bar+3-nx, g=0, b=0;
     if(room>=0&&need>0&&need<=48){g=Math.floor(Math.min(8,room/3,need/3)*2)/2; b=Math.ceil(need-3*g)}
     if(g===HG&&b===HL) return; HG=g; HL=b; var s=document.documentElement.style; s.setProperty('--hg',g+'px'); s.setProperty('--hl',b+'px')}
   window.addEventListener('resize',homeFit); if(document.fonts&&document.fonts.ready) document.fonts.ready.then(homeFit);
@@ -3471,6 +3450,10 @@ NAV.splice(NAV.findIndex(function(x){return x[0]==='tv'}),0,['auto','Auto','auto
     var hd=function(t,r){return '<div class="mh"><small>'+t+'</small>'+(r||'')+'</div>'}, chip=function(i,c){return '<i class="mch '+(c||'')+'">'+i+'</i>'}, ft=function(b,d,c){return '<div class="mf"><b class="'+(c||'')+'">'+b+'</b><span>'+d+'</span></div>'};
     var en=q('.b-en'), tt=q('.b-tt'), th=q('.b-th'), al=q('.bal2 .b-al'), nt=q('.bal2 .b-net2'), ap=q('.apc3'), am=q('.amsp .amh:not(.amor)'), or=q('.amsp .amor'), bo=q('.b-dyi .b-bnh');
     if(!en||!tt) return h;
+    /*v428 (Giorgio 29/12 "il pallino come su iPad per i promemoria e toglierei la card"): numero accanto alla data, via la card in fondo. Sugli iPhone più stretti la data si accorcia per fargli posto. Se manca il collegamento il bollino non c'è: resta tutta la scritta "Non connesso"*/
+    var rm=q('.b-remm'), hr=q('.hero'); if(rm) rm.remove();
+    if(!ASPH&&hr){var pr=S.connected?padRem():'', sb=q('.sub',hr); if(pr){hr.classList.add('hrem'); hr.insertAdjacentHTML('beforeend',pr);
+      if(sb&&innerWidth<440){var ds=new Date().toLocaleDateString('it-IT',{weekday:'short',day:'numeric',month:'short'}); sb.textContent=ds.charAt(0).toUpperCase()+ds.slice(1)}}}
     /*consumo*/
     var up=q('.upsv',en), ba=en.querySelectorAll('.bbars i'), dy=tx('.bs',en).replace(/^oggi (.*?) · (.*)$/,'oggi <em>$1</em> · <em>$2</em>');
     /*v417 card unica "Energia" (Giorgio 29/12 "Proviamo con la A"): copre lo spazio di Consumo adesso + Elettrodomestici, che restano invisibili sotto e danno la misura. La parte in basso apre gli Elettrodomestici, il resto i Consumi*/
