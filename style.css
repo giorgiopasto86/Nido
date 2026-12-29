@@ -2769,3 +2769,14 @@ html[data-mode=dark]:not(.ipad):not(.panel) main.uni.uni{--p-mu:#98989d;--p-tx:#
 
 /*v416 card Luci Home iPhone: lampadina gialla solo se ne avete accesa una voi*/
 .mia .mch.lum{background:#f7b52c;color:#fff}
+/*v417 card unica Energia sulla Home iPhone: grafico a ore e, sotto una linea, chi è in funzione*/
+.mia .mall.mc-en{background:transparent!important;border-color:transparent!important;box-shadow:none!important;z-index:1}
+.mia .mcov{visibility:hidden!important}
+.mia .mall.mc-en>.mi{inset:-1px;bottom:calc(-1*var(--eh,95px) - 1px);padding:9px 14px 8px;background:#fff;border:1px solid rgba(0,0,0,.04);border-radius:18px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+html[data-mode=dark] .mia .mall.mc-en>.mi{background:#17171a;border-color:#232327;box-shadow:none}
+.mia .mall .mb{margin-top:10px}.mia .mall .mx{margin:5px 0 0}
+.mia .mel{flex:none;margin:9px -14px -8px;padding:6px 14px 9px;position:relative;cursor:pointer}.mia .mel:before{content:"";position:absolute;left:14px;right:14px;top:0;height:1px;background:rgba(0,0,0,.08)}html[data-mode=dark] .mia .mel:before{background:rgba(255,255,255,.09)}
+.mia .mel>div{display:flex;align-items:center;gap:7px;height:25px;min-width:0;white-space:nowrap}.mia .mel .mch{width:20px;height:20px;font-size:10px;font-weight:700}.mia .mel .mch svg{width:12.5px;height:12.5px}
+.mia .mel b{font-size:13px!important;min-width:0;overflow:hidden;text-overflow:ellipsis}.mia .mel span{flex:1;font-size:11px}.mia .mel em{font-size:13px;font-weight:700}
+.mia .mel .of b{font-size:12.5px!important}
+@media(max-width:400px){.mia .mall.mc-en>.mi{padding-left:12px;padding-right:12px}.mia .mel{margin-left:-12px;margin-right:-12px;padding-left:12px;padding-right:12px}.mia .mel>div{gap:5px}.mia .mel b,.mia .mel em{font-size:12px!important}.mia .mel .of b{font-size:11.5px!important}}
