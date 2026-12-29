@@ -2769,3 +2769,18 @@ html[data-mode=dark]:not(.ipad):not(.panel) main.uni.uni{--p-mu:#98989d;--p-tx:#
 
 /*v416 card Luci Home iPhone: lampadina gialla solo se ne avete accesa una voi*/
 .mia .mch.lum{background:#f7b52c;color:#fff}
+
+/*v419 tasti allarme nella card Comando centrale: la card resta alta come prima*/
+.tile.altl{container-type:inline-size}
+.altl .aln{flex:1;min-width:0}.altl .nm{line-height:1.2}
+.tile.altl>.alb:last-child{flex:none;display:flex;gap:8px;margin:-4px 0}
+.altl .alb button{position:relative;flex:none;width:38px;height:38px;padding:0;border:0;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--text) 8%,transparent);color:var(--muted);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.altl .alb button::after{content:"";position:absolute;inset:-9px -4px}
+.altl .alb svg{width:19px;height:19px}
+.altl .alb button.on{background:#5f8f6f;color:#fff}.altl .alb button.alx.on{background:var(--text);color:var(--card,#fff)}
+html[data-mode=dark] .altl .alb button.alx.on{background:#e8e8ea;color:#1b1b1e}
+.altl .alb button:disabled{opacity:.4}
+#app .tile.altl.wait.wait .st{color:#a86a00!important;font-weight:600}html[data-mode=dark] #app .tile.altl.wait.wait .st{color:#f5c35a!important}
+#app .tile.altl.trig.trig .st{color:#d92d20!important;font-weight:700}html[data-mode=dark] #app .tile.altl.trig.trig .st{color:#ff8a7a!important}.altl.trig .alb .alx{background:#d92d20;color:#fff}
+.altl .nm:not(:last-child){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@container (max-width:290px){.altl>.ic{display:none!important}}

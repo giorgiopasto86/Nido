@@ -574,7 +574,7 @@ document.addEventListener('click',function(e){
     case 'volt': VOLT=null; openSheet('volt',null,true); loadVolt(); break;
     case 'sheet-full': if(S.sheet){S.sheet.quick=0; renderSheet()} break;
     case 'lk': var ls=el.dataset.s; call(id.split('.')[0]==='lock'?'lock':'cover',ls,{entity_id:id}); closeSheet(); toast(name(id,'_lk')+': '+el.textContent); break;
-    case 'lights-off': var lo=luxSplit().all; if(!lo.length) break; S.confirm=function(){call('homeassistant','turn_off',{entity_id:lo.map(eff)})}; openSheet('confirm',{title:'Spegnere '+lo.length+(lo.length===1?' luce':' luci')+'?',text:'Si spengono tutte le luci accese in casa.',ok:'Spegni'}); break;
+    case 'lights-off': var lo=luxSplit().mine; /*v419 (Giorgio 29/12): le automatiche restano accese, si spengono una per una*/ if(!lo.length) break; S.confirm=function(){call('homeassistant','turn_off',{entity_id:lo.map(eff)})}; openSheet('confirm',{title:'Spegnere '+lo.length+(lo.length===1?' luce':' luci')+'?',text:luxSplit().auto.length?'Quelle automatiche restano accese.':'Si spengono tutte le luci accese in casa.',ok:'Spegni'}); break;
     case 'door': if(isOn(id)) call('cover','close_cover',{entity_id:id}); else { S.confirm=function(){call('cover','open_cover',{entity_id:id})}; openSheet('confirm',{title:'Aprire '+name(id,'_lk')+'?',text:'La porta verrà aperta.',ok:'Apri'}); } break;
     case 'go-climate': S.view='climate'; S.room=null; render(); scrollTo(0,0); break;
     case 'all-covers': var ac=shutters().filter(function(x){return !na(x)}).map(eff); if(ac.length){call('cover',el.dataset.s,{entity_id:ac}); toast(el.dataset.s==='open_cover'?'Apro tutte le tapparelle':'Chiudo tutte le tapparelle')} break;
@@ -881,8 +881,8 @@ function sheetLights(){var X=luxSplit(), n=X.mine.length, m=X.auto.length;
     return order.map(function(r){return '<div class="pgrp">'+esc(r==='_none'?'Altre':roomName(r))+' <small>'+g[r].length+'</small></div><div class="grid lgrid">'+g[r].map(function(id){return tile(id,r)}).join('')+'</div>'}).join('')};
   var h='<h3>Luci accese</h3><div class="sub" style="margin:2px 0 12px">'+(n?n+(n===1?' accesa da voi':' accese da voi'):m?'Nessuna accesa da voi':'Tutte le luci sono spente')+(m?' · '+m+(m===1?' automatica':' automatiche'):'')+(n+m?' · tocca per spegnere':'')+'</div>';
   h+=grp(X.mine);
-  if(m) h+='<h3 style="margin-top:22px">Automatiche</h3><div class="sub" style="margin:2px 0 12px">Non contate nel numero</div>'+grp(X.auto);
-  if(n+m) h+='<div class="row" style="margin-top:16px"><button class="btn dan wide" data-act="lights-off">Spegni tutte</button></div>';
+  if(n) h+='<div class="row" style="margin-top:16px"><button class="btn dan wide" data-act="lights-off">Spegni tutte</button></div>';
+  if(m) h+='<h3 style="margin-top:22px">Automatiche</h3><div class="sub" style="margin:2px 0 12px">Non contate nel numero'+(n?', «Spegni tutte» le lascia accese':'')+'</div>'+grp(X.auto);
   return h}
 function sheetMore(){return '<h3>Altro</h3><div class="mlist">'+NAV.filter(function(x){return x[3]}).map(function(x){return '<button data-act="view" data-v="'+x[0]+'">'+svg(x[2])+'<span>'+x[1]+'</span></button>'}).join('')+'</div>'}
 function alarmBtns(id){var st=S.states[id].state; return '<div class="row">'+(st==='disarmed'?'<button class="btn" data-act="alarm" data-s="alarm_arm_home" data-id="'+id+'">Inserisci casa</button><button class="btn pri" data-act="alarm" data-s="alarm_arm_away" data-id="'+id+'">Inserisci fuori</button>':'<button class="btn dan" data-act="alarm" data-s="alarm_disarm" data-id="'+id+'">Disinserisci</button>')+'</div>'}
@@ -990,6 +990,13 @@ function ringList(){
   out.sort(function(a,b){return ord[a.type]-ord[b.type]||a.name.localeCompare(b.name)});
   return out;
 }
+/*v419 (Giorgio 29/12): nella card Comando centrale tre icone Casa / Fuori / Disinserisci al posto di "Disinserito". Accesa quella attiva; la scritta torna solo se c'e' qualcosa da sapere (in inserimento, in attesa, scattato, non risponde). Conferma come sempre (act alarm)*/
+P.alout='<path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M15 8l4 4-4 4M19 12H9"/>';
+P.aloff='<path d="M8.2 4.4 12 3l8 3v6c0 1.7-.4 3.2-1.1 4.5M16.5 19.1C15.2 20.1 13.7 20.7 12 21c-4.5-1-8-4-8-9V6"/><path d="M3.5 3.5l17 17"/>';
+function alTile(id){var s=S.states[id], st=s.state, bad=na(id), tg=(s.attributes||{}).targetState, cur=st==='armed_night'?'armed_home':/^arm|^disarmed/.test(st)&&st!=='arming'?st:st==='arming'&&/^armed_/.test(tg||'')?tg:'', wait=st==='arming'||st==='pending', tr=st==='triggered';
+  var tx=bad?'Non risponde':/^(disarmed|armed_home|armed_away)$/.test(st)?'':label(id);
+  return '<div class="tile alarm altl'+(tr?' trig':wait?' wait':'')+'" data-act="tile" data-id="'+id+'"><div class="ic">'+icon(id)+'</div><div class="aln"><div class="nm">'+esc(name(id))+'</div>'+(tx?'<div class="st">'+esc(tx)+'</div>':'')+'</div><div class="alb">'+
+    [['armed_home','alarm_arm_home','home','Inserisci in casa'],['armed_away','alarm_arm_away','alout','Inserisci fuori casa'],['disarmed','alarm_disarm','aloff','Disinserisci']].map(function(b){var on=!bad&&cur===b[0]; return '<button class="'+(b[0]==='disarmed'?'alx ':'')+(on?'on':'')+'" '+(on&&!wait?'data-act="noop"':'data-act="alarm" data-s="'+b[1]+'"')+' data-id="'+id+'" aria-label="'+b[3]+'" aria-pressed="'+on+'"'+(bad?' disabled':'')+'>'+svg(b[2])+'</button>'}).join('')+'</div></div>'}
 function vAlarm(){
   var al=M.security.filter(function(id){return kind(id)==='alarm'&&S.states[id]});
   var L=ringList(), open=0, low=0, mov=0, tamp=0;
@@ -1000,7 +1007,7 @@ function vAlarm(){
   var sub=al.length?esc(label(al[0])):'';
   var h=pageHead('Allarme',sub+(L.length?' · '+L.length+' sensori':''));
   h+='<div class="wdgs">'+widget('','alarm','Centrale',al.length?esc(label(al[0])):'—','',tamp?tamp+' manomessi':'Ring')+widget(open?'w-al':'','win','Aperti',open,'',open?'porte o finestre aperte':'tutto chiuso')+widget(low?'w-al':'','alarm','Batterie scariche',low,'',L.length+' sensori · '+mov+' movimenti')+'</div>';
-  if(al.length) h+='<h2>Comando centrale</h2><div class="grid">'+al.map(function(id){return tile(id)}).join('')+'</div>';
+  if(al.length) h+='<h2>Comando centrale</h2><div class="grid">'+al.map(function(id){return alTile(id)}).join('')+'</div>';
   if(!L.length) return h;
   var G=[['c','Porte e finestre'],['m','Sensori di movimento'],['x','Tastiera e centrale']];
   G.forEach(function(g){var arr=L.filter(function(x){return x.type===g[0]}); if(!arr.length) return;
