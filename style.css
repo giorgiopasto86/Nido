@@ -2766,3 +2766,6 @@ html[data-mode=dark]:not(.ipad):not(.panel) main.uni.uni{--p-mu:#98989d;--p-tx:#
 & .btn.dan,& .nbt.dan,& .thoff.thoff{color:#ff9d94!important}& .gdb i.hi,& .ggb i.hi{background-color:#b5e6c4}& .ekid .eb.eb i{background:#4d7a5e}
 }
 }
+
+/*v416 card Luci Home iPhone: lampadina gialla solo se ne avete accesa una voi*/
+.mia .mch.lum{background:#f7b52c;color:#fff}
