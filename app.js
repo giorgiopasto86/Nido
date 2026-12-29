@@ -3368,6 +3368,62 @@ NAV.splice(NAV.findIndex(function(x){return x[0]==='tv'}),0,['auto','Auto','auto
   document.addEventListener('click',function(ev){var x=ev.target.closest&&ev.target.closest('[data-aulk]'); if(!x) return; ev.preventDefault(); ev.stopPropagation(); if(x.disabled) return; var a=AUTO.filter(function(q){return q.k===x.getAttribute('data-aulk')})[0]; if(a) lkAsk(a,x.getAttribute('data-to'))},true);
   document.addEventListener('click',function(ev){var x=ev.target.closest&&ev.target.closest('[data-auto]'); if(!x) return; ev.preventDefault(); ev.stopPropagation(); SEL=x.getAttribute('data-auto'); try{localStorage.setItem('nido_auto_sel',SEL)}catch(e){} render()},true);
 })();
+/*HOME ORDINATA v393 (Giorgio 29/12: "proviamo Salvia ordinata su iPhone"): solo iPhone, scelta per dispositivo in Impostazioni > Aspetto > Home iPhone.
+  La Home classica viene costruita come sempre e poi rimontata qui: dati, tocchi e regole restano quelli, una modifica alla Home classica arriva anche qui. iPad e Mac: niente.*/
+(function(){
+  var K='nidoHome';
+  function can(){return !isIpad()&&!isMacD()&&innerWidth<700}
+  function sel(){try{return localStorage.getItem(K)==='classica'?'classica':'ordinata'}catch(e){return 'ordinata'}}
+  function remount(h){
+    var T=document.createElement('template'); T.innerHTML=h; var R=T.content, q=function(s,r){return (r||R).querySelector(s)};
+    var at=function(e){return e?[].filter.call(e.attributes,function(a){return a.name.indexOf('data-')===0}).map(function(a){return a.name+'="'+esc(a.value)+'"'}).join(' '):''};
+    var tx=function(s,r){var e=r&&q(s,r); return e?e.innerHTML:''}, has=function(e,c){return !!e&&e.classList.contains(c)}, out=function(e){return e?e.outerHTML:''};
+    var br=function(s){return s.split(/<br\s*\/?>/)};
+    var hero=q('.hero'), en=q('.b-en'), tt=q('.b-tt'), th=q('.b-th'), al=q('.bal2 .b-al')||q('.b-al'), nt=q('.b-net2'), ap=q('.apc3'), am=q('.amh:not(.amor)')||q('.amb3m'), or=q('.amor'), bo=q('.b-bnh'), sc=q('.b-sc'), lk=q('.b-lk'), fv=q('.b-fv');
+    if(!hero||!en||!tt) return h;
+    /*testata*/
+    var sun=q('.sunc',hero), ppl=[].filter.call(hero.querySelectorAll('.prs'),function(e){return !has(e,'sunc')}).map(function(e){var x=e.textContent.split(' · '); return [x[0],x[1]||'',has(e,'in')]});
+    var all=ppl.length>1&&ppl.every(function(x){return x[1]===ppl[0][1]});
+    var who=!ppl.length?'':'<div class="sow'+(all||ppl.length<2?'':' mx')+'"><i class="'+(ppl.some(function(x){return x[2]})?'in':'')+'"></i><span>'+(all?ppl.map(function(x){return esc(x[0])}).join(' e ')+' '+(ppl[0][1]==='fuori'?'fuori casa':esc(ppl[0][1])):ppl.map(function(x){return esc(x[0])+' '+esc(x[1])}).join(' · '))+'</span></div>';
+    var o='<div class="hero soh"><div><h1>'+tx('h1',hero)+'</h1><div class="sub">'+tx('.sub',hero)+(sun&&!q('.noconn',hero)?' · '+esc(sun.textContent):'')+'</div></div>'+out(q('.rfm',hero))+'</div>'+out(q('.attn'));
+    /*consumo*/
+    var up=q('.upsv',en), dy=tx('.bs',en).split(' · ');
+    o+='<div class="so"><div class="soc soe" '+at(en)+'><div class="soet"><div><small>Consumo adesso</small><b>'+tx('.bbig',en)+'</b></div><div class="soer"><span>'+dy[0].replace(/^oggi (.*)$/,'<b>$1</b> oggi').replace('<b>…</b> oggi','oggi …')+'</span>'+(dy[1]?'<span><b>'+dy[1]+'</b> spesi</span>':'')+(up?'<span class="'+(has(up,'ok')?'':'wa')+'" '+at(up)+'><b>'+esc(up.textContent)+'</b>'+(/ V$/.test(up.textContent)?' rete':'')+'</span>':'')+'</div></div>'+(q('.bbars',en)?'<div class="soeb">'+tx('.bbars',en)+'</div>':'')+'</div>';
+    /*temperature e termostato*/
+    var tc=tt.querySelectorAll('.ttc>div'), tcol=function(n,e){return '<div><small>'+n+'</small><b>'+tx('b',e)+'</b><span>'+tx('.bs',e)+'</span></div>'};
+    o+='<div class="sor2"><div class="soc sot" '+at(tt)+'><div class="sott">'+tcol('Dentro',tc[0])+tcol('Fuori',tc[1])+'</div>'+who+'</div>';
+    if(th){var bst=q('.thoff',th), md=tx('.thc small',th), stt=tx('.thst',th), hot=has(th,'heat');
+      o+='<div class="soc soth'+(hot?' hot':'')+'" '+at(th)+'><div class="sothl"><div><small>Termostato</small><em>'+(bst?(/^ancora/.test(md)?'Boost, '+md:md):stt)+'</em></div>'+(bst?'<button class="soff" data-act="boost">Spegni</button>':'<div class="sopm">'+[].map.call(th.querySelectorAll('.thb'),function(b,i){return (i?'<b>'+(tx('.thr span',th).replace(/<small>.*?<\/small>/,''))+'</b>':'')+'<button class="thb" '+at(b)+' aria-label="'+(i?'Alza':'Abbassa')+'">'+b.innerHTML+'</button>'}).join('')+'</div>')+'</div><div class="sog">'+out(q('.thg',th))+'<b>'+tx('.thc b',th)+'</b></div></div>'}
+    o+='</div>';
+    /*stato della casa: sei righe uguali*/
+    var row=function(e,ic,big,l2,l3,c){return e?'<div class="sos '+(c||'')+'" '+at(e)+'><i>'+ic+'</i><div><b>'+big+'</b><span>'+l2+'</span>'+(l3?'<span class="l3">'+l3+'</span>':'')+'</div></div>':''};
+    var S6='';
+    if(al) S6+=row(al,svg('alarm'),has(al,'arm')&&/^(In casa|Fuori|Notte)$/.test(tx('b',al))?'Inserito '+tx('b',al).toLowerCase():tx('b',al),'Allarme',br(tx('.bs',al)).join(', '),has(al,'alrt')?'al':q('.alk',al)?'wl':has(al,'arm')?'on':'');
+    if(nt){var nb=br(tx('.bs',nt)); S6+=row(nt,svg('wifi'),tx('b',nt),'Rete · '+nb[0],nb[1]||'',has(nt,'ko')?'al':'')}
+    if(ap){var one=q('.one',ap), li=ap.querySelectorAll('.li:not(.g)'), W=one?[[tx('b',one),tx('em',one)]]:[].map.call(li,function(x){return [tx('span',x),tx('em',x)]}), mo=q('.lim',ap), ai=q('i',ap);
+      S6+=row(ap,ai?ai.innerHTML:svg('bolt'),W.length?W[0][0]:'A riposo','Elettrodomestici',W.length?W[0][1]+(W[1]?' · '+W[1][0]+' '+W[1][1]:'')+(mo?' '+mo.textContent.replace(/ altri$/,''):''):'nessuno sopra 30 W',W.length?'on':'')}
+    if(am){var bt=q('.bs u',am), pb=q('.apb i',am), run=has(am,'gon'); S6+=row(am,svg('vacuum'),tx('b',am),'Ambrogio'+(bt?' · '+esc(bt.textContent):''),(q('.bs em',am)?tx('.bs em',am):tx('.bs',am))+(run&&pb?'<u class="sopb"><i style="'+esc(pb.getAttribute('style')||'')+'"></i></u>':''),run?'on':q('.er',am)?'al':'')}
+    if(or) S6+=row(or,svg('leaf'),tx('b',or),'Orto',br(tx('.bs',or)).join(' '),has(or,'low')?'wa':'');
+    if(bo){var bm=q('.bmid',bo); S6+=row(bo,svg('paw'),bm?esc(bm.textContent):'','Bonny',tx('.bs',bo),has(bm,'bnr')?'al':has(bm,'bno')?'wa':'')}
+    if(S6) o+='<div class="soc sogrid">'+S6+'</div>';
+    /*scene*/
+    if(sc) o+='<div class="soc sosc"><div class="sohd"><small>Scene</small>'+out(q('.bmod',sc)).replace('lnk bmod','somod')+'</div><div class="sosg">'+[].map.call(sc.querySelectorAll('.bchip'),function(b){var ic=b.firstElementChild; return '<button class="'+(has(b,'on')?'on':'')+'" '+at(b)+'><i>'+(ic&&ic.tagName!=='SPAN'?ic.outerHTML:svg('scene'))+'</i><span>'+tx('span:last-child',b).replace(/^(\S+) (\S+)$/,'$1<br>$2')+'</span></button>'}).join('')+'</div></div>';
+    /*serrature e preferiti*/
+    var pills=function(t,e,sel,f){return e?'<div class="soc"><small>'+t+'</small><div class="sopp'+(sel==='lk'?' lk':'')+'">'+[].map.call(e.querySelectorAll('.bic'),f).join('')+'</div></div>':''};
+    if(lk||fv) o+='<div class="sor2">'+pills('Serrature',lk,'lk',function(b){var c=['ok','wa','al','na'].filter(function(x){return has(b,x)})[0]||'ok'; return '<button class="sop lk '+c+'" '+at(b)+' aria-label="'+esc(b.textContent)+'"><i>'+svg(c==='wa'||c==='al'?'unlock':'lock')+'</i><b>'+tx('b',b)+'</b></button>'})+
+      pills('Preferiti',fv,'fv',function(b){return '<button class="sop bfv'+(has(b,'light')?' light':'')+(has(b,'on')?' on':'')+(has(b,'na')?' na':'')+'" '+at(b)+'><i>'+tx('i',b)+'</i><b>'+tx('b',b)+'</b></button>'})+'</div>';
+    /*purificatore e profumo*/
+    var NM={PURIFICATORE:'Purificatore',CURY:'Cury'}, dv=[].filter.call(R.querySelectorAll('.b-dyi>.bh'),function(e){return !has(e,'b-bnh')&&q('.b3v',e)});
+    if(dv.length) o+='<div class="sor2">'+dv.map(function(e){var l=tx('.bl',e); return '<div class="soc sod" '+at(e)+'><div><small>'+(NM[l]||l)+'</small><b>'+tx('.bmid',e)+'</b><span>'+tx('.bs',e)+'</span></div>'+out(q('.dysw',e))+'</div>'}).join('')+'</div>';
+    o+='</div>';
+    /*il resto (Promemoria, eventi, card nuove) rimane com'era, sotto*/
+    var rest=(dv.length?'':out(q('.b-dyi')))+out(q('.b-ev'))+out(q('.b-remm'));
+    return o+(rest?'<div class="bwrap sorest"><div class="bento">'+rest+'</div></div>':'')}
+  var _vh=vHome; vHome=function(){var h=_vh(); if(!can()||sel()!=='ordinata') return h; try{return remount(h)}catch(e){console.error('Home ordinata',e); return h}}; /*se qualcosa va storto si vede la Home classica*/
+  var _vs=vSettings; vSettings=function(){var h=_vs(); if(!can()) return h; var s=sel();
+    return h.replace('<div class="field">Prova<','<div class="field">Home iPhone (solo questo dispositivo)<div class="seg">'+[['ordinata','Ordinata'],['classica','Classica']].map(function(x){return '<button class="'+(s===x[0]?'sel':'')+'" data-homest="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div></div>$&')};
+  document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-homest]'); if(!b) return; try{localStorage.setItem(K,b.getAttribute('data-homest'))}catch(x){} render(); toast('Home '+b.textContent.toLowerCase())});
+})();
 })();
 /*PROVA WATT ROSSI v382: numero di "Consumo adesso" in rosso per 5 minuti dalla prima volta che si vede su ogni dispositivo, solo il 25/12; poi torna da solo*/
 (function(){
