@@ -2229,7 +2229,17 @@ function sendG(q){var ps=[send(q)].concat(GAR_E.concat([GARN]).map(function(e){v
 function sendGS(q){var id=q.statistic_ids[0], ALL=GAR_E.concat([GARN]), q2=Object.assign({},q,{statistic_ids:[id].concat(ALL)});
   return send(q2).then(function(r){if(!r) return r; var m={}, base=r[id]||[], b0=base.length?(typeof base[0].start==='number'?base[0].start:Date.parse(base[0].start)):null; base.forEach(function(p){var ts=typeof p.start==='number'?p.start:Date.parse(p.start); m[ts]=Object.assign({},p,{change:Math.max(0,p.change||0)*(id===ENERGY_ID?SHK:1)})});
     ALL.forEach(function(e){(r[e]||[]).forEach(function(p){var ts=typeof p.start==='number'?p.start:Date.parse(p.start), te=typeof p.end==='number'?p.end:Date.parse(p.end||'')||ts; if(e!==GARN&&ts>=GARSW) return; if(e===GARN&&te<=GARSW) return; var c=Math.max(0,p.change||0)*garU(e); if(e!==GARN&&te>GARSW&&te>ts) c*=(GARSW-ts)/(te-ts); if(m[ts]) m[ts].change+=c; else if(b0!=null&&ts>=b0) m[ts]={start:ts,change:c}})});
+    if(id===ENERGY_ID) gapFix(m,q);
     var o={}; o[id]=Object.keys(m).map(Number).sort(function(x,y){return x-y}).map(function(k){return m[k]}); return o})}
+/*BUCO 29/12/2026 v389 (ok di Giorgio): HA spento 9:10-15:41, lo Shelly ha contato da solo e i 2,647 kWh del buco (+4% compreso) arrivavano tutti alle 15:40.
+  Qui si spostano sulle ore giuste: quota di ogni ora = linee Netatmo di quell'ora / 0,93; 9 e 15 = parte dentro il buco. Il totale non cambia e lo storico di HA non e' toccato. [inizio, fine, kWh]*/
+var GAP_END=Date.parse('2026-12-29T14:40:00Z'), GAPH=[['08:10','09:00',0.530],['09:00','10:00',0.383],['10:00','11:00',0.318],['11:00','12:00',0.370],['12:00','13:00',0.383],['13:00','14:00',0.412],['14:00','14:40',0.251]].map(function(x){return [Date.parse('2026-12-29T'+x[0]+':00Z'),Date.parse('2026-12-29T'+x[1]+':00Z'),x[2]]});
+function gapFix(m,q){var st=q.period==='hour'?36e5:q.period==='5minute'?3e5:0; if(!st) return;
+  var qs=q.start_time?Date.parse(q.start_time):0, sp=null, tot=0; if(qs>GAP_END) return;
+  Object.keys(m).forEach(function(k){var t=+k; if(t+st>GAP_END&&t<=GAP_END+3e5&&(sp==null||m[k].change>m[sp].change)) sp=k});
+  GAPH.forEach(function(g){tot+=g[2]}); if(sp==null||m[sp].change<tot*0.95) return; /*niente scatto = niente da spostare*/
+  m[sp]=Object.assign({},m[sp],{change:Math.max(0,m[sp].change-tot)});
+  GAPH.forEach(function(g){var n=Math.max(1,Math.round((g[1]-g[0])/st)); for(var i=0;i<n;i++){var t=Math.floor(g[0]/st)*st+i*st; if(t<qs) continue; m[t]=m[t]?Object.assign({},m[t],{change:m[t].change+g[2]/n}):{start:t,change:g[2]/n}}})}
 
 /*NEN v184: prima del 7/12 il totale viene dal contatore NeN (dato giornaliero con 3 giorni di ritardo, giorni accorpati ridistribuiti)*/
 function hsSlotOf(R,ts){var d=new Date(ts); return R.per==='hour'?new Date(d.getFullYear(),d.getMonth(),d.getDate(),d.getHours()).getTime():R.per==='day'?new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime():new Date(d.getFullYear(),d.getMonth(),1).getTime()}
@@ -2386,12 +2396,12 @@ function ntSlug(n){return n.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''
 function ntMods(){if(NT.mods&&NT.mods.length) return Promise.resolve(NT.mods); try{var c=JSON.parse(localStorage.getItem('casa_ntmods')||'null'); if(c&&c.t>Date.now()-86400000&&c.m.length){NT.mods=c.m; return Promise.resolve(c.m)}}catch(_){}
   return ntApi('homesdata',{}).then(function(j){var mods=[]; ((j.body&&j.body.homes)||[]).forEach(function(h){(h.modules||[]).forEach(function(m){mods.push({home:h.id,id:m.id,type:m.type,name:m.name||'',bridge:m.bridge||''})})}); NT.mods=mods; try{localStorage.setItem('casa_ntmods',JSON.stringify({t:Date.now(),m:mods}))}catch(_){} return mods})}
 function ntMap(mods){var o={}; mods.forEach(function(m){if(!m.bridge||!/^(NLP|NLPO|NLPM|NLPD|NLPT|NLPS|NLPB|NLC|NLE)$/.test(m.type)) return; var k=ntSlug(m.name), id=NTALIAS[k]||('switch.'+k.replace(/ /g,'_')); if(S.states[id]) o[id]=m}); return o}
-function ntSum(body,a,b){var t=0, any=false; (body||[]).forEach(function(blk){var st=blk.step_time||86400; (blk.value||[]).forEach(function(v,i){var mid=(blk.beg_time+i*st)*1000, s0=mid-st*500; if(s0<a-1000||s0>=b) return; var x=v[0]!=null?v[0]:((v[1]||0)+(v[2]||0)+(v[3]||0)); if(v[0]!=null||v[1]!=null||v[2]!=null||v[3]!=null) any=true; t+=x||0})}); return any?t/1000:null}
+function ntSum(body,a,b,sc){var t=0, any=false; (body||[]).forEach(function(blk){var st=blk.step_time||(sc==='1hour'?3600:86400); /*v389 con un valore solo Netatmo non manda step_time: toccando un'ora usciva "Nessun dato"*/ (blk.value||[]).forEach(function(v,i){var mid=(blk.beg_time+i*st)*1000, s0=mid-st*500; if(s0<a-1000||s0>=b) return; var x=v[0]!=null?v[0]:((v[1]||0)+(v[2]||0)+(v[3]||0)); if(v[0]!=null||v[1]!=null||v[2]!=null||v[3]!=null) any=true; t+=x||0})}); return any?t/1000:null}
 function ntHsFill(key){var R=hsRange(), ra=R.a.getTime(), rb=R.b.getTime(); if(HS.sel!=null){var sl=new Date(HS.sel); ra=sl.getTime(); rb=R.per==='hour'?ra+3600000:R.per==='day'?new Date(sl.getFullYear(),sl.getMonth(),sl.getDate()+1).getTime():new Date(sl.getFullYear(),sl.getMonth()+1,1).getTime()}
   rb=Math.min(rb,Date.now()+3600000); var scale=rb-ra<=86400000*1.05?'1hour':'1day', ck=ra+'_'+rb+'_'+scale;
   if(NTC[ck]&&NTC[ck].t>Date.now()-300000){HS.ntv=NTC[ck].v; return}
   ntMods().then(function(mods){var map=ntMap(mods), ids=Object.keys(map), out={};
-    return ids.reduce(function(p,id){return p.then(function(){var m=map[id]; return ntApi('getmeasure',{device_id:m.bridge,module_id:m.id,scale:scale,type:NTF4,date_begin:Math.floor(ra/1000),date_end:Math.floor(rb/1000)}).then(function(r){var v=ntSum(r.body,ra,rb); if(v!=null) out[id]=v}).catch(function(){})})},Promise.resolve()).then(function(){if(!ids.length) throw new Error('nessun modulo');
+    return ids.reduce(function(p,id){return p.then(function(){var m=map[id]; return ntApi('getmeasure',{device_id:m.bridge,module_id:m.id,scale:scale,type:NTF4,date_begin:Math.floor(ra/1000),date_end:Math.floor(rb/1000)}).then(function(r){var v=ntSum(r.body,ra,rb,scale); if(v!=null) out[id]=v}).catch(function(){})})},Promise.resolve()).then(function(){if(!ids.length) throw new Error('nessun modulo');
       NTC[ck]={t:Date.now(),v:out}; if(HS.key===key){HS.ntv=out; HS.nterr=false; schedule()}})
   }).catch(function(){if(HS.key===key){HS.nterr=true; schedule()}})}
 var _hsLoad0=hsLoad; hsLoad=function(){var k0=HS.key; _hsLoad0(); if(HS.key!==k0){HS.ntv=null; HS.nterr=false; if(ntOk()) ntHsFill(HS.key)}};
