@@ -1869,9 +1869,11 @@ var NETFIX=[[Date.parse('2026-12-20T21:38:30Z'),35104586],[Date.parse('2026-12-2
 var NETJ_MIN=10e9/1024, NETJ={l:null,t:0}; try{NETJ.l=JSON.parse(localStorage.getItem('nido_netjumps')||'null')}catch(_){} if(!Array.isArray(NETJ.l)) NETJ.l=[];
 function netJumps(){return NETFIX.concat(NETJ.l.filter(function(j){return !NETFIX.some(function(f){return Math.abs(f[0]-j[0])<9e5})}))}
 function loadNetJ(){if(Date.now()-NETJ.t<18e5) return; NETJ.t=Date.now(); var st=Math.max(ALP.day,Date.now()-9*864e5);
-  send({type:'recorder/statistics_during_period',start_time:new Date(st).toISOString(),period:'5minute',statistic_ids:[NETGB_ID],types:['change']}).then(function(r){var a=(r&&r[NETGB_ID])||[], add=0;
-    a.forEach(function(p){var c=p.change||0; if(c<NETJ_MIN) return; var t=typeof p.start==='number'?p.start:Date.parse(p.start); if(NETJ.l.some(function(j){return Math.abs(j[0]-t)<3e5})) return; NETJ.l.push([t,Math.round(c-60000)]); add++}); /*60000 KiB ≈ traffico normale di 5 minuti*/
-    if(add){try{localStorage.setItem('nido_netjumps',JSON.stringify(NETJ.l.slice(-60)))}catch(_){} GBD.t=0; loadNetGB()}}).catch(function(){NETJ.t=Date.now()-15e5})}
+  send({type:'recorder/statistics_during_period',start_time:new Date(st).toISOString(),period:'5minute',statistic_ids:[NETGB_ID],types:['change']}).then(function(r){var a=(r&&r[NETGB_ID])||[], old=JSON.stringify(NETJ.l), ts=function(p){return typeof p.start==='number'?p.start:Date.parse(p.start)}, da; if(!a.length) return;
+    /*v395 nel periodo che HA copre ancora a 5 minuti valgono SOLO i salti che ci sono davvero: il 29/12 l'iPhone aveva memorizzato alle 9:42 un salto da 24 GB visto sull'HA di Connee, che qui non esiste, e "oggi" restava a 0. I salti piu' vecchi restano quelli salvati.*/
+    da=ts(a[0]); NETJ.l=NETJ.l.filter(function(j){return j[0]<da});
+    a.forEach(function(p){var c=p.change||0; if(c>=NETJ_MIN) NETJ.l.push([ts(p),Math.round(c-60000)])}); /*60000 KiB ≈ traffico normale di 5 minuti*/
+    if(JSON.stringify(NETJ.l)!==old){try{localStorage.setItem('nido_netjumps',JSON.stringify(NETJ.l.slice(-60)))}catch(_){} GBD.t=0; loadNetGB()}}).catch(function(){NETJ.t=Date.now()-15e5})}
 function netFix(a,b){return netJumps().reduce(function(s,f){return s+(f[0]>=a&&f[0]<(b==null?Infinity:b)?f[1]:0)},0)}
 function gbTxt(kib){var g=kib*1024/1e9; /*v334 GB decimali*/ return g>=1000?fmt(Math.round(g/1000*100)/100)+' TB':(g>=100?fmt(Math.round(g)):fmt(Math.round(g*10)/10))+' GB'}
 var CLD={st:null,sub:null,t:0};
