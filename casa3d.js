@@ -1,18 +1,19 @@
-/* CASA 3D v431 (Giorgio 29/12): la casa in miniatura con luci, temperature e tapparelle vere.
+/* CASA 3D v432 (Giorgio 29/12): la casa in miniatura con luci, clima, tapparelle, porte, telecamere e Ambrogio veri.
    Coordinate: 80 punti = 1 metro.
    Caricato da app.js solo quando si apre la pagina, insieme a three.min.js (r160, licenza MIT).
    A = ponte verso app.js (stati, nomi, comandi). Si ridisegna solo quando cambia qualcosa. */
 window.NIDO_C3=function(A){
 'use strict';
-const SC=80,OX=868,OY=920,{R,DOORS,WIN,PAR,PO,AM,LP,F,RUG}=A.plan;
+const SC=80,OX=868,OY=920,{R,DOORS,WIN,PAR,PO,AM,LP,F,RUG,LK=[],WC={},CM={},RM={},RB=null}=A.plan;
+/* v2 della pianta: LK serrature [entità,x,y,contatto,stanze], WC tapparella -> contatto della finestra, CM telecamera -> stanza,x,y (stanza null = fuori), RM stanza -> nome per Ambrogio, RB [ax,bx,ay,by] da millimetri del robot a punti */
 /* La pianta (muri, stanze, finestre, arredi, posti delle lampade) NON sta qui: questo progetto e' pubblico. Arriva da sensor.nido_casa3d in Home Assistant, copia in nido/mappa-3d/pianta.json nei file del progetto. Forma: R stanze {id,a=stanza HA,s=nome corto,p=poligono,l=etichetta}, DOORS porte, WIN finestre, PAR parapetti, PO portone, AM base del robot, LP lampade, F arredi, RUG tappeti */
 const W='#ffc46b';
 /* LP: entità -> stanza, x, y, altezza m, raggio m. Le lampade spostate col dito stanno in CFG.c3 */
-let L=[],wins=[];
+let L=[],wins=[],K=[],C=[],O=[],rob={},day=0;
 const esc=A.esc,I=A.svg('light'),room=id=>R.find(r=>r.id===id),lit=id=>L.filter(l=>l.r===id&&l.on&&!l.na),deg=v=>(+v).toFixed(1).replace('.',',')+'°';
 let mode='luci',sel=null,edit=false,isDark=null,sig='',bsig='',lsig='';
 try{mode=localStorage.getItem('nidoC3')||'luci'}catch(e){}
-if(!/^(luci|temp|tap)$/.test(mode))mode='luci';
+if(!/^(luci|temp|tap|porte|robot)$/.test(mode))mode='luci';
 const dark=()=>document.documentElement.dataset.mode==='dark';
 const root=document.createElement('div');root.className='c3';
 root.innerHTML='<div class="c3v"><div class="c3p"></div><button class="c3r" data-c3="rst" aria-label="Rimetti la vista intera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div><div class="c3s"><div class="seg c3seg"></div><section class="c3c"></section></div>';
@@ -46,6 +47,10 @@ function drawBase(){const g=cBase.getContext('2d'),d=dark();g.globalAlpha=1;g.fi
  tBase.needsUpdate=true}
 function drawLight(){const g=cLight.getContext('2d');g.globalCompositeOperation='source-over';g.globalAlpha=1;g.fillStyle='#000';g.fillRect(0,0,MW,MH);
  if(mode!=='temp'){g.globalCompositeOperation='lighter';
+ /* giorno: la luce entra dalle finestre, meno se la tapparella è giù */
+ if(day>0){const clip=ids=>{g.beginPath();for(const id of ids){const p=room(id).p;g.moveTo(p[0]-MX,p[1]-MY);for(let i=2;i<p.length;i+=2)g.lineTo(p[i]-MX,p[i+1]-MY);g.closePath()}g.clip()};
+  for(const r of R)if(r.out&&r.id!=='gar'){g.save();clip([r.id]);g.fillStyle=`rgba(232,240,250,${(.42*day).toFixed(3)})`;g.fillRect(0,0,MW,MH);g.restore()}
+  for(const w of wins){const k=day*(w.na?1:w.pos/100);if(k<.02)continue;g.save();clip(w.r==='sog'?['sog','ing']:[w.r]);const x=(w.b[0]+w.b[2])/2-MX,y=(w.b[1]+w.b[3])/2-MY,gr=g.createRadialGradient(x,y,0,x,y,5*SC);for(const[q,a]of[[0,.75],[.3,.5],[.65,.26],[1,0]])gr.addColorStop(q,`rgba(232,240,250,${(a*k).toFixed(3)})`);g.fillStyle=gr;g.fillRect(0,0,MW,MH);g.restore()}}
  for(const l of L)if(l.on&&!l.na){const cols=l.r==='sog'||l.r==='ing'?['sog','ing']:[l.r];
   g.save();g.beginPath();for(const id of cols){const p=room(id).p;g.moveTo(p[0]-MX,p[1]-MY);for(let i=2;i<p.length;i+=2)g.lineTo(p[i]-MX,p[i+1]-MY);g.closePath()}
   /* un filo di luce esce dalle porte della stanza */
@@ -100,7 +105,8 @@ function build(){pos.length=nor.length=col.length=idx.length=0;vn=0;const d=dark
  if(mesh){scene.remove(mesh);mesh.geometry.dispose()}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setIndex(idx);
  mesh=new THREE.Mesh(g,mat);mesh.renderOrder=0;scene.add(mesh);
- U.amb.value=d?.62:.93;U.lk.value=d?1.15:.55;shutters()}
+ U.lk.value=d?1.15:.55;shutters()}
+const setAmb=()=>{U.amb.value=mode==='temp'?(isDark?.62:.93):isDark?.54+.08*day:.8+.06*day};
 const gm=new THREE.MeshBasicMaterial({color:0x9cc7e6,transparent:true,opacity:.28,depthWrite:false}),sm=new THREE.MeshBasicMaterial({color:0x8a8f8c});
 function shutters(){for(const m of glass){scene.remove(m);m.geometry.dispose()}glass=[];sm.color.set(dark()?0x5f6a64:0xaeb8b1);
  for(const w of wins){const[a,b,c,e]=w.b,v=c-a<e-b,cx=X((a+c)/2),cz=Z((b+e)/2),len=(v?e-b:c-a)/SC,hh=H-w.s;
@@ -114,8 +120,16 @@ const ltex=(()=>{const c=document.createElement('canvas');c.width=c.height=128;c
 let spr=[],hal=[];const sg=new THREE.SphereGeometry(.065,16,12);
 function mkLamps(){for(const o of spr.concat(hal)){scene.remove(o);o.material.dispose()}spr=[];hal=[];
  for(const l of L){const s=new THREE.Mesh(sg,new THREE.MeshBasicMaterial());scene.add(s);spr.push(s);const h=new THREE.Sprite(new THREE.SpriteMaterial({map:ltex,transparent:true,depthWrite:false}));h.scale.setScalar(.8);scene.add(h);hal.push(h)}}
-/* Ambrogio, solo quando è alla base */
-const amb=new THREE.Group();{const a=new THREE.Mesh(new THREE.CylinderGeometry(.17,.17,.09,32),new THREE.MeshBasicMaterial({color:0xf7f7f7}));a.position.set(X(AM[0]),.05,Z(AM[1]));amb.add(a);const b=new THREE.Mesh(new THREE.CylinderGeometry(.055,.055,.03,20),new THREE.MeshBasicMaterial({color:0x5f8f6f}));b.position.set(X(AM[0]),.11,Z(AM[1]));amb.add(b);scene.add(amb)}
+/* Ambrogio: alla base o dove sta pulendo */
+const amb=new THREE.Group();{const a=new THREE.Mesh(new THREE.CylinderGeometry(.19,.19,.1,32),new THREE.MeshBasicMaterial({color:0xf7f7f7}));a.position.y=.05;amb.add(a);const b=new THREE.Mesh(new THREE.CylinderGeometry(.065,.065,.03,20),new THREE.MeshBasicMaterial({color:0x5f8f6f}));b.position.y=.12;amb.add(b);scene.add(amb)}
+let ra=null;
+const inside=(r,x,y,m)=>{const p=r.p,xs=p.filter((_,i)=>!(i%2)),ys=p.filter((_,i)=>i%2);return x>Math.min(...xs)-m&&x<Math.max(...xs)+m&&y>Math.min(...ys)-m&&y<Math.max(...ys)+m};
+function robGo(x,y){if(rob.x===x&&rob.y===y)return;const f=rob.x==null?null:[rob.x,rob.y];rob.x=x;rob.y=y;if(!f||!root.isConnected||matchMedia('(prefers-reduced-motion:reduce)').matches){ra=null;amb.position.set(X(x),0,Z(y))}else ra={f:[amb.position.x,amb.position.z],t:[X(x),Z(y)],s:performance.now()};dirty()}
+/* la posizione si chiede solo con la pagina aperta e il robot fuori dalla base. Se non torna con la stanza che dice lui, si mette al centro di quella stanza */
+let rt=0,rb=false;
+function robAsk(){if(rb||!RB||!root.isConnected||document.hidden||rob.home||rob.na||Date.now()-rt<(rob.busy?15000:120000))return;rb=true;rt=Date.now();
+ A.robPos().then(p=>{if(!p||rob.home)return;const x=RB[0]*p.x+RB[1],y=RB[2]*p.y+RB[3],c=rob.rooms.map(room);if(!c.length||c.some(r=>inside(r,x,y,30)))robGo(Math.round(x),Math.round(y));else robGo(...c[0].l)}).catch(()=>{if(!rob.home&&rob.rooms.length)robGo(...room(rob.rooms[0]).l)}).then(()=>{rb=false})}
+setInterval(robAsk,3000);
 function lamps(){const d=dark();L.forEach((l,i)=>{const on=l.on&&!l.na,p=[X(l.x),l.h,Z(l.y)];spr[i].position.set(...p);hal[i].position.set(...p);spr[i].visible=mode==='luci'&&(on||l.r===sel);hal[i].visible=mode==='luci'&&on;spr[i].material.color.set(on?'#fff4da':d?'#77777f':'#b9b9bd');hal[i].material.color.set(l.c);hal[i].material.opacity=d?.95:.8})}
 
 /* ---------- vista ---------- */
@@ -133,7 +147,8 @@ function toRoom(id){return fit(corners(room(id),26),az??-.3,.5,.88)}
 const go=o=>{while(o.az-az>Math.PI)o.az-=2*Math.PI;while(o.az-az<-Math.PI)o.az+=2*Math.PI;if(matchMedia('(prefers-reduced-motion:reduce)').matches){az=o.az;pol=o.pol;dist=o.dist;tgt.copy(o.t);goal=null}else goal={f:{az,pol,dist,t:tgt.clone()},o,s:performance.now()};need=true;tick()};
 let raf=0;const tick=()=>{if(!raf)raf=requestAnimationFrame(frame)};
 function frame(n){raf=0;if(goal){let k=Math.min(1,Math.max(0,(n-goal.s)/520));const e=1-(1-k)**3,{f,o}=goal;az=f.az+(o.az-f.az)*e;pol=f.pol+(o.pol-f.pol)*e;dist=f.dist+(o.dist-f.dist)*e;tgt.lerpVectors(f.t,o.t,e);if(k>=1)goal=null;need=true}
- if(need){need=false;place();ren.render(scene,cam);pins()}if(goal)tick()}
+ if(ra){const k=Math.min(1,Math.max(0,(n-ra.s)/1400)),e=k*k*(3-2*k);amb.position.set(ra.f[0]+(ra.t[0]-ra.f[0])*e,0,ra.f[1]+(ra.t[1]-ra.f[1])*e);if(k>=1)ra=null;need=true}
+ if(need){need=false;place();ren.render(scene,cam);pins()}if(goal||ra)tick()}
 const dirty=()=>{need=true;tick()};
 /* dito: gira; due dita: ingrandisci e sposta */
 const P=new Map();let moved=0,pd=0,pm=null,downAt=null;
@@ -153,26 +168,39 @@ function tap([cx,cy]){const b=view.getBoundingClientRect();ray.setFromCamera(new
 /* ---------- etichette ---------- */
 const pv=new THREE.Vector3();
 const at=(el,x,h,y)=>{pv.set(X(x),h,Z(y)).project(cam);el.style.transform=`translate(${((pv.x+1)/2*view.clientWidth).toFixed(1)}px,${((1-pv.y)/2*view.clientHeight).toFixed(1)}px) translate(-50%,-50%)`};
-function pins(){for(const e of pinEl.children){const r=e.dataset.r;if(r){const q=room(r);at(e,q.l[0],.3,q.l[1])}else{const l=L[+e.dataset.l];if(l)at(e,l.x,l.h,l.y)}}}
+function pins(){for(const e of pinEl.children){const r=e.dataset.r;if(r){const q=room(r);at(e,q.l[0],.3,q.l[1])}else if(e.dataset.q){const q=e.dataset.q.split(',');at(e,+q[0],+q[1],+q[2])}else{const l=ml()[+e.dataset.l];if(l)at(e,l.x,l.h,l.y)}}}
+const ml=()=>mode==='porte'?C:L,okT={ok:'chiusa',wa:'sbloccata',al:'aperta',na:'non risponde'};
 const cc=l=>l.c===W?'':` style="--c:${l.c}"`,covT=w=>w.na?'n.d.':w.st==='opening'?'Sale…':w.st==='closing'?'Scende…':w.pos===0?'Giù':w.pos===100?'Su':Math.round(w.pos)+'%';
 function drawPins(){let h=R.filter(r=>sel?r.id===sel&&mode!=='luci':true).map(r=>{const n=lit(r.id).length,w=wins.filter(w=>w.r===r.id);let s='',on='';
-  if(mode==='luci'){s=n?`<b>${I}${n}</b>`:'';on=n?' on':''}else if(mode==='temp')s=r.t!=null?`<b>${deg(r.t)}</b>`:'';else{if(!w.length)return'';s=`<b>${w.map(covT).join(' · ')}</b>`}
+  if(mode==='luci'){s=n?`<b>${I}${n}</b>`:'';on=n?' on':''}else if(mode==='temp'){s=r.t!=null?`<b>${deg(r.t)}</b>`:'';on=A.clima(r.a).some(c=>c.on)?' on':''}else if(mode==='porte'){if(!wide()||sel)return''}else if(mode==='robot'){if(!RM[r.id]||r.id==='ing')return'';s=`<b>${esc(r.s)}</b>`;on=' rb'+(rob.busy&&rob.rooms.includes(r.id)?' on':'')}else{if(!w.length)return'';s=`<b>${w.map(covT).join(' · ')}</b>`}
   return`<button class="c3n${on}${s?'':' nil'}" data-c3="room" data-r="${r.id}" aria-label="${esc(r.n)}">${s}<small>${esc(r.s)}</small></button>`}).join('');
  if(sel&&mode==='luci')h+=L.map((l,i)=>l.r!==sel?'':`<button class="c3l c3t${l.on&&!l.na?' on':''}${l.na?' na':''}${edit?' mv':''}"${cc(l)} ${edit?'':`data-act="tile" data-id="${esc(l.id)}"`} data-l="${i}" aria-label="${esc(l.n)}" aria-pressed="${l.on}"><i>${I}</i>${edit?`<u>${esc(l.n)}</u>`:''}</button>`).join('');
+ if(mode==='porte'){const vis=q=>!sel||q.includes(sel);
+  if(!edit){h+=O.filter(o=>vis([o.r])).map(o=>`<span class="c3o" data-q="${o.x},.9,${o.y}">Aperta</span>`).join('');
+   h+=K.filter(k=>vis(k.r)).map(k=>`<button class="c3l c3k ${k.door&&k.c==='ok'?'wa':k.c}" data-act="lkopen" data-id="${esc(k.id)}" data-q="${k.x},.9,${k.y}" aria-label="${esc(k.n+', '+k.lab)}"><i>${A.svg('lock')}</i></button>`).join('')}
+  h+=C.map((c,i)=>c.x==null||!vis([c.r])||edit&&c.r!==sel?'':`<button class="c3l c3q${c.na?' na':''}${edit?' mv':''}" ${edit?'':`data-act="cam" data-id="${esc(c.id)}"`} data-l="${i}" aria-label="Telecamera ${esc(c.n)}"><i>${A.svg('cam')}</i>${edit?`<u>${esc(c.n)}</u>`:''}</button>`).join('')}
  pinEl.innerHTML=h}
 /* ---------- pannello ---------- */
 const covRow=(w,full)=>`<div class="c3w"><span>${esc(full?A.name(w.id,'_cov'):A.name(w.id,room(w.r).a))}<small>${esc(A.label(w.id))}</small></span>${[['open_cover','up','Apri'],['stop_cover','stop','Ferma'],['close_cover','down','Chiudi']].map(b=>`<button data-act="cover" data-s="${b[0]}" data-id="${esc(w.id)}" aria-label="${b[2]}"${w.na?' disabled':''}>${A.svg(b[1])}</button>`).join('')}</div>`;
 const tile=l=>`<button class="c3b c3t${l.on&&!l.na?' on':''}${l.na?' na':''}"${cc(l)} data-act="tile" data-id="${esc(l.id)}" aria-pressed="${l.on}"><i>${I}</i><span>${esc(l.n)}<small>${esc(sel?A.label(l.id):room(l.r).n)}</small></span></button>`;
+const row=(act,id,ic,cls,n,sub)=>`<button class="c3b c3wd ${cls}" data-act="${act}" data-id="${esc(id)}"><i>${A.svg(ic)}</i><span>${esc(n)}<small>${esc(sub)}</small></span></button>`;
+const lkRow=k=>row('lkopen',k.id,'lock',k.door&&k.c==='ok'?'wa':k.c,k.n,k.lab+(k.door&&!/aperta/i.test(k.lab)?' · porta aperta':'')),opRow=o=>`<div class="c3b c3wd wa"><i>${A.svg('door')}</i><span>${esc(o.n)}<small>finestra aperta</small></span></div>`,cmRow=c=>row('cam',c.id,'cam',c.na?'na':'',c.n,c.na?'non risponde':'tocca per la diretta');
+/* condizionatore con − e +, termosifone e termostato con la loro scheda */
+const clRow=c=>c.ac?`<div class="c3w${c.on?' on':''}"><button class="c3t2" data-act="ac" data-id="${esc(c.id)}">${esc('Condizionatore')}<small>${esc(c.txt)}</small></button>${c.step?['-0.5','0.5'].map((d,i)=>`<button data-act="ac-t" data-d="${d}" data-id="${esc(c.id)}" aria-label="${i?'Più caldo':'Più freddo'}">${i?'+':'−'}</button>`).join(''):`<button data-act="ac" data-id="${esc(c.id)}" aria-label="Apri il condizionatore">${A.svg('fan')}</button>`}</div>`:`<div class="c3w"><button class="c3t2" data-act="tile" data-id="${esc(c.id)}">${esc(c.n)}<small>${esc(c.txt)}</small></button><button data-act="tile" data-id="${esc(c.id)}" aria-label="Apri ${esc(c.n)}">${A.svg('flame')}</button></div>`;
+const robBtns=()=>rob.na?'':(rob.busy?[['pause','Pausa'],['return_to_base','Torna alla base']]:rob.home?[]:[['start','Riprendi'],['return_to_base','Torna alla base']]).map(b=>`<button class="c3a" data-act="amb" data-s="${b[0]}">${b[1]}</button>`).join('');
 const head=(t,s,b)=>`<div class="c3h"><div><h3>${esc(t)}</h3><p>${esc(s)}</p></div>${b||''}</div>`;
 function panel(){const on=L.filter(l=>l.on&&!l.na);
- $('.c3seg').innerHTML=[['luci','Luci'],['temp','Temperature'],['tap','Tapparelle']].map(([k,n])=>`<button data-c3="mode" data-m="${k}" class="${k===mode?'sel':''}" aria-pressed="${k===mode}">${n}</button>`).join('');
+ $('.c3seg').innerHTML=[['luci','Luci'],['temp','Clima'],['tap','Tapparelle'],['porte','Porte'],['robot','Robot']].map(([k,n])=>`<button data-c3="mode" data-m="${k}" class="${k===mode?'sel':''}" aria-pressed="${k===mode}">${n}</button>`).join('');
  const box=$('.c3c'),ol=box.querySelector('.c3g'),keep=ol?ol.scrollTop:0,k=mode+sel+edit;let h;
  const X='<button class="c3x" data-c3="out" aria-label="Torna a tutta la casa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
- if(edit){h=head(room(sel).n,'Trascina ogni lampada al suo posto','<button class="c3a pri" data-c3="done">Fatto</button>')+`<div class="c3g"><button class="c3a" data-c3="reset">Rimetti come prima</button></div>`}
- else if(sel){const r=room(sel),l=L.filter(l=>l.r===sel),n=lit(sel).length,w=wins.filter(w=>w.r===sel).map(w=>covRow(w));
-  h=head(r.n,[!l.length?'':n?(n===1?'1 luce accesa':n+' luci accese'):'luci spente',r.t!=null?deg(r.t):''].filter(Boolean).join(' · '),(l.length?`<button class="c3a" data-c3="${n?'alloff':'allon'}">${n?'Spegni':'Accendi'}</button>`:'')+X)+`<div class="c3g">${mode==='tap'?w.join('')+l.map(tile).join(''):l.map(tile).join('')+w.join('')}${l.length?'<button class="c3a" data-c3="edit">Sposta le lampade sulla mappa</button>':''}</div>`}
+ if(edit){h=head(room(sel).n,mode==='porte'?'Trascina ogni telecamera al suo posto':'Trascina ogni lampada al suo posto','<button class="c3a pri" data-c3="done">Fatto</button>')+`<div class="c3g"><button class="c3a" data-c3="reset">Rimetti come prima</button></div>`}
+ else if(mode==='porte'){const v=q=>!sel||q.includes(sel),k=K.filter(k=>v(k.r)),o=O.filter(o=>v([o.r])),c=C.filter(c=>v([c.r])),n=k.filter(k=>k.c==='wa'||k.c==='al'||k.door).length+o.length,z=k.filter(k=>k.c==='na').length;
+  h=head(sel?room(sel).n:'Porte e telecamere',[k.length+o.length||!sel?(n?(n===1?'1 da guardare':n+' da guardare'):z?'':'tutto chiuso'):'',z?(z===1?'1 non risponde':z+' non rispondono'):''].filter(Boolean).join(' · '),sel?X:'')+`<div class="c3g">${o.map(opRow).join('')+k.map(lkRow).join('')+c.map(cmRow).join('')||'<p class="c30">Qui non ci sono serrature o telecamere.</p>'}${sel&&c.length?'<button class="c3a" data-c3="edit">Sposta le telecamere sulla mappa</button>':''}</div>`}
+ else if(mode==='robot'){const r=sel&&room(sel),k=sel&&RM[sel];h=head(r?r.n:'Ambrogio',r?(k?(sel==='ing'||sel==='sog'?'Soggiorno e ingresso insieme':'Ambrogio pulisce solo qui'):'Ambrogio qui non arriva'):[rob.lab,rob.bat!=null?'batteria '+rob.bat+'%':''].filter(Boolean).join(' · '),r?X:'')+`<div class="c3g">${r&&k?`<button class="c3a pri" data-c3="clean"${rob.na?' disabled':''}>Pulisci questa stanza</button>`:''}${robBtns()}${r?'':'<p class="c30">Tocca una stanza per farla pulire.</p>'}${!r&&rob.home?'<button class="c3a" data-act="amb-run" data-id="script.ambrogio_aspira_lava">Aspira e lava tutta la casa</button>':''}</div>`}
+ else if(sel){const r=room(sel),l=L.filter(l=>l.r===sel),n=lit(sel).length,w=wins.filter(w=>w.r===sel).map(w=>covRow(w)),cl=A.clima(r.a).map(clRow).join('');
+  h=head(r.n,[!l.length?'':n?(n===1?'1 luce accesa':n+' luci accese'):'luci spente',r.t!=null?deg(r.t):''].filter(Boolean).join(' · '),(l.length?`<button class="c3a" data-c3="${n?'alloff':'allon'}">${n?'Spegni':'Accendi'}</button>`:'')+X)+`<div class="c3g">${mode==='tap'?w.join('')+l.map(tile).join(''):mode==='temp'?cl+l.map(tile).join(''):l.map(tile).join('')+w.join('')+cl}${l.length?'<button class="c3a" data-c3="edit">Sposta le lampade sulla mappa</button>':''}</div>`}
  else if(mode==='luci')h=head('Luci accese','Tocca una stanza per entrarci',A.mine()?'<button class="c3a" data-act="lights-off">Spegni tutte</button>':'')+`<div class="c3g">${on.map(tile).join('')||'<p class="c30">Tutte le luci sono spente.</p>'}</div>`;
- else if(mode==='temp')h=head('Temperature','Dalla più calda alla più fredda')+`<div class="c3g">${R.filter(r=>r.t!=null).sort((a,b)=>b.t-a.t).map(r=>`<button class="c3b" data-c3="room" data-r="${r.id}"><i style="background:rgb(${tcol(r.t).map(Math.round)})"></i><span>${deg(r.t)}<small>${esc(r.n)}</small></span></button>`).join('')}</div>`;
+ else if(mode==='temp')h=head('Clima','Tocca una stanza per regolarla')+`<div class="c3g">${R.filter(r=>r.t!=null).sort((a,b)=>b.t-a.t).map(r=>`<button class="c3b" data-c3="room" data-r="${r.id}"><i style="background:rgb(${tcol(r.t).map(Math.round)})"></i><span>${deg(r.t)}<small>${esc(r.n)}</small></span></button>`).join('')}</div>`;
  else h=head('Tapparelle',wins.filter(w=>!w.na&&w.pos>0).length+' aperte su '+wins.length)+`<div class="c3g">${wins.map(w=>covRow(w,1)).join('')}</div>`;
  box.innerHTML=h;const nl=box.querySelector('.c3g');if(nl&&box.dataset.k===k)nl.scrollTop=keep;box.dataset.k=k}
 
@@ -186,13 +214,17 @@ function read(){const cfg=A.pos(),out=[];
    out.push({id,r:r.id,n:A.name(id,r.a),x:m?m[1]:q[1],y:m?m[2]:q[2],h:q[3],d:q[4],on,na:A.na(id),c:col,b:on&&a.brightness?.35+.65*a.brightness/255:1})}}
  L=out;
  wins=WIN.filter(w=>A.st(w[1])).map(w=>{const s=A.st(w[1]),p=s.attributes.current_position;return{r:w[0],id:w[1],b:w.slice(2,6),s:w[6],st:s.state,na:A.na(w[1]),pos:p!=null?+p:s.state==='closed'?0:100}});
- const v=A.st('vacuum.ambrogio');amb.visible=!v||/docked|charging|unavailable/.test(v.state)}
+ K=LK.filter(k=>A.st(k[0])).map(k=>({id:k[0],x:k[1],y:k[2],r:k[4]||[],c:A.lkCol(k[0]),n:A.name(k[0],'_lk'),lab:A.label(k[0]),door:!!k[3]&&(A.st(k[3])||{}).state==='on'}));
+ O=WIN.filter(w=>WC[w[1]]&&(A.st(WC[w[1]])||{}).state==='on').map(w=>({r:w[0],n:A.name(w[1],'_cov'),x:(w[2]+w[4])/2,y:(w[3]+w[5])/2}));
+ C=A.cams().map(c=>{const d=CM[c.k]||[null,null,null],m=cfg[c.id]&&cfg[c.id][0]===d[0]?cfg[c.id]:null;return{id:c.id,n:c.n,na:!c.ok,r:d[0],x:m?m[1]:d[1],y:m?m[2]:d[2],h:1.1}});
+ day=Math.round(Math.min(1,Math.max(0,(A.sun()+4)/14))*20)/20;
+ const b=A.rob();Object.assign(rob,b,{rooms:R.filter(r=>RM[r.id]&&RM[r.id]===b.room).map(r=>r.id)});amb.visible=!b.gone;if(b.home||b.na||rob.x==null)robGo(...AM);if(!b.home)robAsk()}
 let moving=false;
-function update(force){if(moving)return;read();const d=dark(),s=JSON.stringify([d,mode,sel,edit,L,wins,R.map(r=>[r.n,r.t]),amb.visible,A.mine()]);if(s===sig&&!force)return;sig=s;
+function update(force){if(moving)return;read();const d=dark(),s=JSON.stringify([d,mode,sel,edit,L,wins,R.map(r=>[r.n,r.t,A.clima(r.a)]),K,O,C,day,[rob.home,rob.busy,rob.na,rob.lab,rob.bat,rob.rooms],A.mine()]);if(s===sig&&!force)return;sig=s;
  const ls=L.map(l=>l.id).join();if(ls!==lsig){lsig=ls;mkLamps()}
  if(d!==isDark){isDark=d;build();bsig=''}else shutters();
  const bs=JSON.stringify([d,mode,mode==='temp'&&R.map(r=>r.t)]);if(bs!==bsig){bsig=bs;drawBase()}
- panel();drawPins();drawLight();lamps();dirty()}
+ setAmb();panel();drawPins();drawLight();lamps();dirty()}
 function pick(id){if(edit)return;if(id===sel)id=null;if(!id&&!sel)return;sel=id;update(1);go(sel?toRoom(sel):whole())}
 root.addEventListener('click',e=>{const b=e.target.closest('[data-c3]');if(!b)return;e.stopPropagation();const k=b.dataset.c3;
  if(k==='room')pick(b.dataset.r);
@@ -200,11 +232,12 @@ root.addEventListener('click',e=>{const b=e.target.closest('[data-c3]');if(!b)re
  else if(k==='out'){edit=false;pick(null)}
  else if(k==='rst'){if(edit)return;sel=null;update(1);go(whole())}
  else if(k==='alloff'||k==='allon')L.filter(l=>l.r===sel&&!l.na&&l.on===(k==='alloff')).forEach(l=>A.toggle(l.id));
- else if(k==='edit'){edit=true;mode='luci';const o=toRoom(sel);o.pol=.05;update(1);go(o)}
+ else if(k==='clean')A.clean(RM[sel],room(sel).n);
+ else if(k==='edit'){edit=true;if(mode!=='porte')mode='luci';const o=toRoom(sel);o.pol=.05;update(1);go(o)}
  else if(k==='done'){edit=false;update(1);go(toRoom(sel))}
- else if(k==='reset'){const c=A.pos();L.filter(l=>l.r===sel).forEach(l=>delete c[l.id]);A.save(c);update(1)}});
+ else if(k==='reset'){const c=A.pos();ml().filter(l=>l.r===sel).forEach(l=>delete c[l.id]);A.save(c);update(1)}});
 /* trascinare una lampada: resta dentro la sua stanza */
-pinEl.addEventListener('pointerdown',e=>{const b=e.target.closest('.mv');if(!b)return;e.preventDefault();e.stopPropagation();const l=L[+b.dataset.l];moving=true;b.classList.add('drag');b.setPointerCapture(e.pointerId);
+pinEl.addEventListener('pointerdown',e=>{const b=e.target.closest('.mv');if(!b)return;e.preventDefault();e.stopPropagation();const l=ml()[+b.dataset.l];moving=true;b.classList.add('drag');b.setPointerCapture(e.pointerId);
  const p=room(l.r).p,xs=p.filter((_,i)=>!(i%2)),ys=p.filter((_,i)=>i%2),pl=new THREE.Plane(new THREE.Vector3(0,1,0),-l.h),o=new THREE.Vector3();
  const mv=q=>{const v=view.getBoundingClientRect();ray.setFromCamera(new THREE.Vector2((q.clientX-v.x)/v.width*2-1,1-(q.clientY-v.y)/v.height*2),cam);if(!ray.ray.intersectPlane(pl,o))return;
   l.x=Math.round(Math.min(Math.max(...xs)-6,Math.max(Math.min(...xs)+6,o.x*SC+OX)));l.y=Math.round(Math.min(Math.max(...ys)-6,Math.max(Math.min(...ys)+6,o.z*SC+OY)));drawLight();lamps();dirty()};

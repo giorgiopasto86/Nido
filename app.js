@@ -2818,6 +2818,7 @@ function acS(id){return S.states[id]||(typeof ALLST!=='undefined'&&ALLST&&ALLST[
 function acNa(s){return !s||s.state==='unavailable'||s.state==='unknown'}
 function acInfo(id){return AC.filter(function(a){return a[0]===id})[0]}
 function acTxt(s){if(acNa(s)) return 'Non risponde'; if(s.state==='off') return 'Spento'; var a=s.attributes, t=ACM[s.state]||s.state; if(a.temperature!=null&&s.state!=='dry'&&s.state!=='fan_only') t+=' · '+fmt(a.temperature)+'°'; if(a.fan_mode&&a.fan_mode!=='auto') t+=' · ventola '+(ACF[a.fan_mode]||a.fan_mode).toLowerCase(); return t}
+window.acText=acTxt;
 function acCls(s){return acNa(s)?' na':s.state==='off'?'':s.state==='cool'?' on acool':s.state==='dry'?' on adry':s.state==='heat'?' on aheat':' on afan'}
 function acTile(a){var s=acS(a[0]), ic=acNa(s)?'wifi':!s||s.state==='off'?'fan':s.state==='dry'?'drop':s.state==='heat'?'flame':s.state==='cool'?'snow':'fan';
   var cur=s&&!acNa(s)&&s.attributes.current_temperature!=null?'<div class="tv">'+fmt(s.attributes.current_temperature)+'°</div>':'';
@@ -3460,16 +3461,27 @@ NAV.splice(NAV.findIndex(function(x){return x[0]==='tv'}),0,['auto','Auto','auto
     else if(x=t.getAttribute('data-vln')){var r=V.ref?new Date(V.ref):new Date(); V.ref=(V.m==='day'?new Date(r.getFullYear(),r.getMonth()+ +x,1):new Date(r.getFullYear()+ +x,r.getMonth(),1)).getTime(); V.sel=null}
     else {x=t.getAttribute('data-vls'); V.sel=V.sel===x?null:x} render()},true);
 })();
-/*CASA 3D v431 (Giorgio 30/12): la casa in miniatura con luci, temperature e tapparelle. Il disegno sta in casa3d.js, caricato con three.min.js solo quando si apre la pagina. Posti delle lampade spostate col dito: CFG.c3 = {entità:[stanza,x,y]}*/
+/*CASA 3D v432 (Giorgio 30/12): la casa in miniatura con luci, clima, tapparelle, porte, telecamere e Ambrogio. Il disegno sta in casa3d.js, caricato con three.min.js solo quando si apre la pagina. Posti delle lampade spostate col dito: CFG.c3 = {entità:[stanza,x,y]}*/
 (function(){
   var C=null, st=0; /*0 da caricare, 1 in arrivo, 2 pronto, -1 errore*/
   P.cubo='<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3zM4 7.5l8 4.5 8-4.5M12 12v9"/>';
   NAV.splice(NAV.findIndex(function(x){return x[0]==='rooms'})+1,0,['casa3d','Casa 3D','cubo',1]);
-  var PL='sensor.nido_casa3d'; DYS_IDS.push(PL); /*la pianta sta in HA, non in questo progetto che è pubblico*/
+  var PL='sensor.nido_casa3d'; DYS_IDS.push(PL,'binary_sensor.portone','binary_sensor.contatto_cucina','binary_sensor.finestrone_salone','binary_sensor.finestra_salone','binary_sensor.finestrone_camera_matrimoniale','binary_sensor.finestrone_studio','binary_sensor.finestrone_studio_2'); /*la pianta sta in HA, non in questo progetto che è pubblico*/
   var A={esc:esc,svg:svg,name:name,label:label,isOn:isOn,na:na,toggle:toggle,roomName:roomName,
     st:function(id){return S.states[id]&&stOf(id)},
     temp:function(a){try{var t=tMain(a); return t?t.t:null}catch(e){return null}},
     lights:function(a){var seen={}; return (M.byRoom[a]||[]).filter(function(id){if(seen[id]) return false; seen[id]=1; return kind(id)==='light'&&!LUXFAKE.test(id)&&!ecfg(id).hidden&&S.states[id]})},
+    lkCol:lkCol, sun:function(){var s=S.states['sun.sun']; return s&&s.attributes.elevation!=null?+s.attributes.elevation:20},
+    cams:function(){return camList().map(function(c){return {id:c.id,n:c.name,ok:c.ok,k:String(c.name).toLowerCase().replace(/[^a-z0-9]/g,'')}})},
+    clima:function(a){var ac={soggiorno:'climate.clima_sala_clima_sala',cucina:'climate.clima_cucina_clima_cucina',camera_matrimoniale:'climate.clima_camera_clima_camera',studio:'climate.cdz_studio',vittoria:'climate.cdz_vittoria'}[a], o=[], s=ac&&S.states[ac];
+      if(s) o.push({id:ac,ac:1,on:!na(ac)&&s.state!=='off',txt:window.acText(s),step:!na(ac)&&/^(cool|heat|auto|heat_cool)$/.test(s.state)&&s.attributes.temperature!=null});
+      (M.byRoom[a]||[]).forEach(function(id){if(!/^climate\./.test(id)||id===ac||!S.states[id]||/clima_|cdz_/.test(id)) return; var x=S.states[id], t=x.attributes.current_temperature, T=id===BST_TH; o.push({id:id,n:T?'Termostato di casa':'Termosifone',txt:na(id)?'Non risponde':T?label(id):(x.state==='off'?'chiuso':'aperto')+(t!=null?' · '+fmt(t)+'°':'')})}); return o},
+    rob:function(){var v=S.states[AV], st=asv(AP+'stato')||(v&&v.state), c=asv(AP+'current_room'), k=c&&Object.keys(AMRX).filter(function(k){return AMRX[k].test(c)})[0], off=!v||/unavailable|unknown/.test(v.state);
+      return {gone:!v,na:off,home:!!v&&(v.state==='docked'||/^charging|emptying|air_drying|washing_the_mop/.test(st||'')),busy:!!v&&/^(cleaning|returning)$/.test(v.state),lab:off?'Non risponde':AST[st]||st||'',bat:asv(AP+'batteria'),room:k||null}},
+    robPos:function(){return send({type:'call_service',domain:'roborock',service:'get_vacuum_current_position',service_data:{},target:{entity_id:AV},return_response:true}).then(function(r){var p=r&&r.response&&r.response[AV]; return p&&p.x!=null?p:null})},
+    /*una stanza sola: si sceglie quella e si usa lo stesso script della pagina Ambrogio*/
+    clean:function(k,n){var me='input_boolean.ambrogio_'+k, al=AROOMS.map(function(r){return 'input_boolean.ambrogio_'+r[0]}).filter(function(i){return i!==me&&S.states[i]}), cs=function(d,s,e){return send({type:'call_service',domain:d,service:s,service_data:{entity_id:e}})};
+      S.confirm=function(){cs('input_boolean','turn_off',al).then(function(){return cs('input_boolean','turn_on',me)}).then(function(){return cs('script','turn_on','script.ambrogio_pulisci_stanze_selezionate')}).then(function(){toast('Ambrogio parte')}).catch(function(e){toast('Ambrogio non risponde: '+((e&&e.message)||'comando non riuscito'))})}; openSheet('confirm',{title:'Ambrogio: pulire '+n+'?',text:'Il robot parte subito.',ok:'Avvia'})},
     mine:function(){return luxSplit().mine.length}, pos:function(){return Object.assign({},CFG.c3||{})}, save:function(c){CFG.c3=c; saveCfg()}};
   function sub(){var x=luxSplit(), n=x.mine.length, m=x.auto.length; return n?n+(n===1?' luce accesa':' luci accese')+(m?' · '+m+(m===1?' automatica':' automatiche'):''):m?m+(m===1?' luce automatica accesa':' luci automatiche accese'):'Luci spente'}
   function js(u,ok,ko){var s=document.createElement('script'); s.src=u; s.onload=ok; s.onerror=ko; document.head.appendChild(s)}

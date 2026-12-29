@@ -2902,7 +2902,7 @@ html[data-mode=dark] .c3{--c3k:#17171a;--c3f:#232327;--c3b:#26262b}
 .c3l.on i,.c3b.on i{background:var(--c,#f7b52c)!important;color:#fff;border-color:transparent}.c3l svg{width:19px;height:19px}.c3 .na{opacity:.45}
 .c3l.mv{touch-action:none;cursor:grab}.c3l.mv i{outline:2px dashed var(--accent);outline-offset:2px}.c3l u{position:absolute;top:43px;left:50%;transform:translateX(-50%);text-decoration:none;font-size:11.5px;font-weight:700;white-space:nowrap;background:var(--c3k);border-radius:7px;padding:1px 6px}.c3l.drag{z-index:3}
 .c3s{flex:none;display:flex;flex-direction:column;gap:8px;min-height:0}
-.c3 .c3seg{display:flex;flex-wrap:nowrap}.c3 .c3seg button{flex:1;height:38px;border-radius:9px;font-size:14px;font-weight:700;padding:0 6px}.c3 .c3seg button.sel{background:var(--accent);color:#fff}
+.c3 .c3seg{display:flex;flex-wrap:nowrap}.c3 .c3seg button{flex:1 1 auto;height:38px;border-radius:9px;font-size:13px;font-weight:700;padding:0 4px}.c3 .c3seg button.sel{background:var(--accent);color:#fff}
 .c3c{background:var(--c3k);border:1px solid var(--c3b);border-radius:22px;padding:12px;height:222px;box-sizing:border-box;display:flex;flex-direction:column;min-height:0}
 .c3h{display:flex;align-items:center;gap:8px;margin-bottom:8px}.c3h>div{flex:1;min-width:0}.c3h h3{margin:0;font-size:18px;font-weight:700;line-height:1.2}.c3h p{margin:0;font-size:13.5px;color:var(--muted);line-height:1.25}
 .c3 .c3a{min-height:44px;padding:0 14px;border-radius:14px;background:var(--c3f);font-size:14px;font-weight:700;flex:none}.c3 .c3a.pri{background:var(--accent);color:#fff}
@@ -2914,3 +2914,10 @@ html[data-mode=dark] .c3{--c3k:#17171a;--c3f:#232327;--c3b:#26262b}
 .c3w{display:flex;align-items:center;gap:6px;background:var(--c3f);border-radius:15px;padding:5px 5px 5px 12px;font-size:14px;font-weight:700;line-height:1.2}.c3w span{flex:1;min-width:0}.c3 .c3w button{width:44px;height:44px;border-radius:12px;background:var(--c3k);display:grid;place-items:center}.c3w svg{width:19px;height:19px}.c3w button:disabled{opacity:.4}
 @media(min-width:760px) and (min-aspect-ratio:1/1){.c3{flex-direction:row;gap:14px}.c3s{width:326px}.c3c{flex:1 1 0;height:auto}.c3g{grid-template-columns:1fr}.c3n small{display:block}.c3n b{font-size:15px}.c3n.nil{display:block}}
 @media(min-width:760px) and (max-aspect-ratio:1/1){.c3c{height:300px}.c3n small{display:block}.c3n.nil{display:block}}
+/*v432: porte, telecamere, clima, robot*/
+.c3 .c3k i,.c3 .c3wd.ok i{background:#4f9a63;color:#fff;border-color:transparent}.c3 .c3k.wa i,.c3 .c3wd.wa i{background:#f0a81e;color:#fff;border-color:transparent}.c3 .c3k.al i,.c3 .c3wd.al i{background:#d9483b;color:#fff;border-color:transparent}.c3 .c3k.na i,.c3 .c3wd.na i{background:#8e8e93;color:#fff}
+.c3 .c3q i{color:var(--text,inherit)}.c3l.c3k,.c3l.c3q:not(.mv){z-index:1}
+.c3o{position:absolute;left:0;top:0;white-space:nowrap;font-size:12.5px;font-weight:800;background:#f0a81e;color:#3a2700;border-radius:10px;padding:3px 8px}
+.c3 .c3n.rb small{display:none}
+.c3 .c3w .c3t2{flex:1;width:auto;min-width:0;display:block;place-items:normal;text-align:left;background:none;border-radius:0}.c3 .c3w button{font-size:20px}.c3 .c3w .c3t2{font-size:14px;font-weight:700;line-height:1.2}.c3w.on{box-shadow:inset 0 0 0 1.5px #e8a33a}
+.c3g>.c3a.pri:disabled{opacity:.45}
