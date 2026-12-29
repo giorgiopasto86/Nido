@@ -2789,12 +2789,10 @@ html[data-mode=dark] .mia .mall.mc-en>.mi{background:#17171a;border-color:#23232
 .mia .mel b{font-size:13px!important;min-width:0;overflow:hidden;text-overflow:ellipsis}.mia .mel span{flex:1;font-size:11px}.mia .mel em{font-size:13px;font-weight:700}
 .mia .mel .of b{font-size:12.5px!important}
 @media(max-width:400px){.mia .mall.mc-en>.mi{padding-left:12px;padding-right:12px}.mia .mel{margin-left:-12px;margin-right:-12px;padding-left:12px;padding-right:12px}.mia .mel>div{gap:5px}.mia .mel b,.mia .mel em{font-size:12px!important}.mia .mel .of b{font-size:11.5px!important}}
-/*v418 (Giorgio 29/12 "la home si può allungare un po', si vede il bordo della card sotto"): sugli iPhone alti le righe da Scene in giù si distanziano (4 -> 8 px; non sopra Termostato, o Energia crescerebbe) e la card dopo Purificatore/Luci/Bonny comincia dietro la barra. Le card NON cambiano misura*/
-@media(max-width:699px) and (min-height:940px){
-  html:not(.ipad) main[data-v=home]>.hero:not(.soh)+.bwrap .bento{margin-top:6px}
-  html:not(.ipad) main[data-v=home]>.hero:not(.soh)+.bwrap .bento>.bx:is(.b-sc,.b-lk,.b-fv,.b-dyi){margin-top:0!important}
-  html:not(.ipad) main[data-v=home]>.hero:not(.soh)+.bwrap .bento>.bx.b-dyi{margin-bottom:8px}
-  html:not(.ipad) main[data-v=home]>.hero:not(.soh)+.bwrap .bento>.bx.b-dyi~.bx{margin-top:0!important}
+/*v418, rifatta nella v427 (Giorgio 29/12 "la home si può allungare un po', si vede il bordo della card sotto"): gli spazi da Scene in giù li misura homeFit() in app.js dalla barra vera (--hg tra le righe, --hl sotto l'ultima). La soglia min-height:940px non scattava mai sull'iPhone vero: l'app parte sotto la barra di stato e vede 894 px, non 956. Le card NON cambiano misura*/
+@media(max-width:699px){
+  html:not(.ipad) main[data-v=home]>.hero:not(.soh)+.bwrap .bento>.bx:is(.b-sc,.b-lk,.b-fv,.b-dyi){margin-top:calc(-4px + var(--hg,0px))!important}
+  html:not(.ipad) main[data-v=home]>.hero:not(.soh)+.bwrap .bento>.bx.b-dyi{margin-bottom:var(--hl,0px)}
 }
 
 /*v422 HOME IPAD E MAC CON LE CARD DELL'IPHONE (scala --pz da padFit)*/

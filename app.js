@@ -115,6 +115,8 @@ function subscribe(msg,fn){
 }
 document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible'&&!S.ws){retry=0;connect()} });
 
+/*v427 (Giorgio 29/12: "elimina da Nido presa collettore, non esiste più"): in HA resta il doppione Netatmo, qui si scarta alla lettura e quindi non compare in nessuna pagina*/
+var GONE=/\.(consumo_)?presa_collettore(_|$)/, GONEMAC='00:04:74:00:00:a1:27:1c';
 function onReady(){
   Promise.all([
     send({type:'config/area_registry/list'}),
@@ -124,8 +126,8 @@ function onReady(){
     send({type:'frontend/get_user_data',key:CFG_KEY}).catch(function(){return null})
   ]).then(function(r){
     S.areas={}; r[0].forEach(function(a){S.areas[a.area_id]=a});
-    S.reg={}; r[1].entities.forEach(function(e){S.reg[e.ei]=e});
-    S.devs={}; r[2].forEach(function(d){S.devs[d.id]=d});
+    S.devs={}; var gone={}; r[2].forEach(function(d){if(JSON.stringify(d.identifiers||'').indexOf(GONEMAC)>=0){gone[d.id]=1; return} S.devs[d.id]=d});
+    S.reg={}; r[1].entities.forEach(function(e){if(!GONE.test(e.ei)&&!gone[e.di]) S.reg[e.ei]=e});
     S.user=r[3];
     if(r[4]&&r[4].value){CFG=Object.assign(clone(DEF),r[4].value);store('casa_cfg',CFG)}
     if(r[4]){var _p=cfgReady; cfgReady=true; if(!_p&&cfgDirty&&!(r[4].value)) saveCfg()}
@@ -2092,7 +2094,7 @@ function ambSet(k,v){AMBPD[k]={v:v,u:Date.now()+8000}; render(); setTimeout(rend
 var ALLST=null, ALLT=0, DPBAN=/cury|purificatore|dadda|kuga|tucson|tesla|fordpass|sky ?q/i;
 /*v387 (Giorgio): la TV della Sala da spenta diventa "non disponibile" in HA dopo qualche ora: è normale, non va segnalata*/
 var OFFOK=['media_player.lg_webos_tv_oled65c55la_dpiqljp']; function offOk(L){return L.some(function(ei){return OFFOK.indexOf(ei)>=0})}
-function loadAll(){if(document.hidden||!S.connected||Date.now()-ALLT<600000) return; ALLT=Date.now(); send({type:'get_states'}).then(function(r){var m={}; (r||[]).forEach(function(x){m[x.entity_id]=x}); ALLST=m; render(); try{renderSheet()}catch(_){}}).catch(function(){ALLT=0})}
+function loadAll(){if(document.hidden||!S.connected||Date.now()-ALLT<600000) return; ALLT=Date.now(); send({type:'get_states'}).then(function(r){var m={}; (r||[]).forEach(function(x){if(!GONE.test(x.entity_id)) m[x.entity_id]=x}); ALLST=m; render(); try{renderSheet()}catch(_){}}).catch(function(){ALLT=0})}
 setInterval(loadAll,60000); setTimeout(loadAll,8000);
 function agoTxt(ms){var h=ms/3600000; return h<1?Math.round(h*60)+' min':h<48?Math.round(h)+' ore':Math.round(h/24)+' giorni'}
 function devProbs(){var R=[]; if(!ALLST||!S.reg||!S.devs) return R; var ign=CFG.remIgn||[], by={};
@@ -3021,7 +3023,7 @@ function vDay(){if(!ALLST){try{ALLT=0; loadAll()}catch(e){}} gdLoad(); var n=new
 (function(){
   function sw3(on,attr,dis){return '<button class="dysw'+(on?' on':'')+'" '+attr+' aria-label="Accendi o spegni"'+(dis?' disabled':'')+'><i></i></button>'}
   function dys3(){var f=S.states[DYS], on=f.state==='on', q=DYQ[dyv('air_quality_category')]||null, pm=dyv('pm2_5'), t=q?q[0].replace('Aria ',''):'—'; t=t.charAt(0).toUpperCase()+t.slice(1);
-    return '<small class="bl">PURIFICATORE</small><div class="b3v"><b class="bmid dyq '+(q?q[1]:'')+(t.length>9?' lg':'')+'">'+t+'</b>'+sw3(on,'data-dyt="1"')+'</div><span class="bs">'+(pm!=null?'PM2.5 '+pm+' · ':'')+dyMode().replace('Velocità','vel.')+'</span>'}
+    return '<small class="bl">PURIFICATORE</small><div class="b3v"><b class="bmid dyq '+(q?q[1]:'')+(t.length>9?' lg':'')+'">'+t+'</b>'+sw3(on,'data-dyt="1"')+'</div><span class="bs">'+(pm!=null?'PM2.5 '+pm+' · ':'')+dyMode().replace('Velocità','vel.').replace(' · notte','')+'</span>'}
   /*card Luci iPhone: stesso conto di Stanze; tocco = foglio luci accese, si spegne solo da li'*/
   function lux3(){var X=luxSplit(), n=X.mine.length, m=X.auto.length;
     return '<small class="bl">LUCI</small><div class="b3v"><b class="bmid">'+(n||m?n+(n===1?' accesa':' accese'):'Spente')+'</b></div><span class="bs">'+(m?'+'+m+(m===1?' automatica':' automatiche'):n?'su '+luxTot()+' luci':'tutto spento')+'</span>'}
@@ -3455,6 +3457,13 @@ NAV.splice(NAV.findIndex(function(x){return x[0]==='tv'}),0,['auto','Auto','auto
   /*quanto la card Energia scende sotto Consumo adesso: misurato sulle card vere, così finisce sempre dove finiva Elettrodomestici*/
   var EH=95; function ehFit(){var e=document.querySelector('.mall'), a=document.querySelector('.mcov'); if(!e||!a) return; var d=Math.round((a.getBoundingClientRect().bottom-e.getBoundingClientRect().bottom)*100)/100; if(d>0&&Math.abs(d-EH)>.05){EH=d; e.style.setProperty('--eh',d+'px')}}
   window.addEventListener('resize',ehFit);
+  /*v427: la card dopo Purificatore/Luci/Bonny deve cominciare dietro la barra, con le tre card intere. Si misura la barra vera, così vale per ogni iPhone e per ogni altezza che l'app riceve*/
+  var HG=0, HL=0; function homeFit(){var l=document.querySelector('main[data-v=home]>.bwrap>.bento>.b-dyi'), n=document.querySelector('.nav'); if(!l||!n||innerWidth>699) return;
+    var x=l.nextElementSibling; while(x&&!x.offsetHeight) x=x.nextElementSibling; if(!x) return;
+    var y=window.scrollY, bar=n.getBoundingClientRect().top, end=l.getBoundingClientRect().bottom+y-3*HG, nx=x.getBoundingClientRect().top+y-3*HG-HL, room=bar-8-end, need=bar+3-nx, g=0, b=0;
+    if(room>=0&&need>0&&need<=48){g=Math.floor(Math.min(8,room/3,need/3)*2)/2; b=Math.ceil(need-3*g)}
+    if(g===HG&&b===HL) return; HG=g; HL=b; var s=document.documentElement.style; s.setProperty('--hg',g+'px'); s.setProperty('--hl',b+'px')}
+  window.addEventListener('resize',homeFit); if(document.fonts&&document.fonts.ready) document.fonts.ready.then(homeFit);
   function mia(h){
     var T=document.createElement('template'); T.innerHTML=h; var R=T.content, q=function(s,r){return (r||R).querySelector(s)}, tx=function(s,r){var e=r&&q(s,r); return e?e.innerHTML:''}, has=function(e,c){return !!e&&e.classList.contains(c)};
     var at=function(e){return e?[].filter.call(e.attributes,function(a){return a.name.indexOf('data-')===0}).map(function(a){return a.name+'="'+esc(a.value)+'"'}).join(' '):''};
@@ -3499,7 +3508,7 @@ NAV.splice(NAV.findIndex(function(x){return x[0]==='tv'}),0,['auto','Auto','auto
       if(c) c.remove(); D.innerHTML='<div class="padh"><div class="padck"><span data-act="wxs">'+N.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'})+'</span>'+padRem()+muroBat()+'<b data-act="wxs">'+p2(N.getHours())+':'+p2(N.getMinutes())+'</b></div>'+D.innerHTML+(c?'<div class="padcam">'+c.outerHTML+'</div>':'')+'</div>'; return D.innerHTML}
     catch(e){console.error('Home iPad',e); return null}finally{ASPH=0}}
   var _vh=vHome; vHome=function(){if(padH()){var x=padHome(); if(x){padW=true; requestAnimationFrame(padFit); return x}}
-    var h=_vh(); if(!can()) return h; h=noAttn(h); try{requestAnimationFrame(ehFit); return mia(h)}catch(e){console.error('Home iPhone',e); return h}}; /*se qualcosa va storto si vede la Home classica*/
+    var h=_vh(); if(!can()) return h; h=noAttn(h); try{requestAnimationFrame(function(){ehFit(); homeFit()}); return mia(h)}catch(e){console.error('Home iPhone',e); return h}}; /*se qualcosa va storto si vede la Home classica*/
 })();
 })();
 /*PROVA WATT ROSSI v382: numero di "Consumo adesso" in rosso per 5 minuti dalla prima volta che si vede su ogni dispositivo, solo il 25/12; poi torna da solo*/
