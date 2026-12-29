@@ -2074,6 +2074,7 @@ document.addEventListener('click',function(e){if(!e.target.closest('[data-act="r
 
 /*DYSON v156*/
 var DYP='dyson_16v_eu_vga2858a', DYS='fan.'+DYP, DYS_IDS=[DYS,'sensor.'+DYP+'_pm2_5','sensor.'+DYP+'_pm10','sensor.'+DYP+'_air_quality_category','sensor.'+DYP+'_hepa_filter_life','sensor.'+DYP+'_carbon_filter_life','switch.'+DYP+'_night_mode','sensor.'+DYP+'_outdoor_aqi'];
+DYS_IDS.push('sensor.nido_luci_automatiche'); /*v421: mancava dagli stati chiesti ad HA, quindi le automatiche risultavano accese da voi*/
 var DYQ={good:['Aria buona','g'],fair:['Aria discreta','g'],poor:['Aria scarsa','w'],very_poor:['Aria molto scarsa','a'],extremely_poor:['Aria pessima','a'],severe:['Aria pessima','a']};
 function dyv(k){var x=S.states['sensor.'+DYP+'_'+k]; return x&&x.state!=='unavailable'&&x.state!=='unknown'?x.state:null}
 function dyMode(){var f=S.states[DYS]; if(!f) return ''; var a=f.attributes; if(f.state!=='on') return 'Spento'; return (a.preset_mode==='auto'?'Auto':'Velocità '+Math.round((a.percentage||0)/10))+(a.night_mode?' · notte':'')}
