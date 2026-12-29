@@ -1958,7 +1958,7 @@ function remItems(){var R=[];
   try{ringList().forEach(function(x){var b=wsv(x.bat); if(b!=null&&b<25) R.push({t:'Batteria '+Math.round(b)+'%: '+x.name,ic:'alarm',btn:'Vedi',a:'view',v:'alarm'})})}catch(e){}
   AMB_M.forEach(function(m){var v=nv(m[0]); if(v!=null&&v<24) R.push({t:'Ambrogio: '+m[1]+' '+(v<=0?'da pulire/cambiare':'tra '+Math.round(v)+' h'),ic:'vacuum',btn:'Fatto',a:'amb',v:m[0],n:m[1]})});
   if(sv(NAS+'update_available')==='True') R.push({t:'NAS: aggiornamento UGOS disponibile',ic:'nas',note:'da installare dall\'app UGREEN'});
-  Object.keys(S.states).filter(function(id){return /^update\./.test(id)&&S.states[id].state==='on'}).forEach(function(id){var a=S.states[id].attributes; var bt=isBatDev(id); R.push({bat:bt,t:'Aggiornamento: '+(a.title||a.friendly_name||id).replace(/ Firmware( Update)?$/i,''),sub:(a.installed_version||'')+' → '+(a.latest_version||'')+(bt?' · a batteria: premi il tasto sul sensore e subito dopo Installa':''),ic:'refresh',btn:(a.supported_features&1)?'Installa':null,a:'upd',v:id,n:a.friendly_name||id})});
+  Object.keys(S.states).filter(function(id){return /^update\./.test(id)&&S.states[id].state==='on'&&!/eufy/i.test(id+' '+(S.states[id].attributes.title||'')+' '+(S.states[id].attributes.friendly_name||''))}).forEach(function(id){var a=S.states[id].attributes; var bt=isBatDev(id); R.push({bat:bt,t:'Aggiornamento: '+(a.title||a.friendly_name||id).replace(/ Firmware( Update)?$/i,''),sub:(a.installed_version||'')+' → '+(a.latest_version||'')+(bt?' · a batteria: premi il tasto sul sensore e subito dopo Installa':''),ic:'refresh',btn:(a.supported_features&1)?'Installa':null,a:'upd',v:id,n:a.friendly_name||id})});
   return R}
 function remBlock(){var R=remItems();
   return '<small class="bl">PROMEMORIA'+(R.length>4?' · '+R.length:'')+'</small>'+(R.length?'<ul class="rem">'+R.slice(0,4).map(function(r){return '<li>'+esc(r.t)+'</li>'}).join('')+'</ul>':'<b class="bmid dwc">Niente da fare</b><span class="bs">tutto in ordine</span>')}
@@ -2034,7 +2034,7 @@ setInterval(loadAll,60000); setTimeout(loadAll,8000);
 function agoTxt(ms){var h=ms/3600000; return h<1?Math.round(h*60)+' min':h<48?Math.round(h)+' ore':Math.round(h/24)+' giorni'}
 function devProbs(){var R=[]; if(!ALLST||!S.reg||!S.devs) return R; var ign=CFG.remIgn||[], by={};
   Object.keys(S.reg).forEach(function(ei){var e=S.reg[ei]; if(e.di) (by[e.di]=by[e.di]||[]).push(ei)});
-  Object.keys(by).forEach(function(di){var d=S.devs[di]; if(!d||d.disabled_by||d.entry_type==='service'||ign.indexOf(di)>=0||offOk(by[di])) return; var nm=d.name_by_user||d.name||''; if(DPBAN.test(nm)) return;
+  Object.keys(by).forEach(function(di){var d=S.devs[di]; if(!d||d.disabled_by||d.entry_type==='service'||ign.indexOf(di)>=0||offOk(by[di])) return; var nm=d.name_by_user||d.name||''; if(DPBAN.test(nm)||/eufy/i.test(nm+' '+(d.manufacturer||''))) return; /*v399 (Giorgio 29/12): eufy non si usa più, mai nei Promemoria (nemmeno gli aggiornamenti in remItems)*/
     var st=by[di].map(function(ei){return ALLST[ei]}).filter(Boolean); if(!st.length) return;
     var un=st.filter(function(x){return x.state==='unavailable'}), bad=st.every(function(x){return x.state==='unavailable'||x.state==='unknown'});
     if(bad&&un.length){var lc=Math.max.apply(null,st.map(function(x){return +new Date(x.last_changed)})), age=Date.now()-lc; if(age>1800000) R.push({t:'Scollegato: '+nm,sub:'non risponde da '+agoTxt(age)+(/hub|bridge|deco|router|nas/i.test(nm)?'':' · controlla corrente o batterie'),ic:'wifi',btn:'Ignora',a:'ign',v:di}); return}
