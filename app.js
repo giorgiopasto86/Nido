@@ -3476,8 +3476,10 @@ NAV.splice(NAV.findIndex(function(x){return x[0]==='tv'}),0,['auto','Auto','auto
   function padH(){return (isIpad()||isMacD())&&innerWidth>=900&&innerWidth>innerHeight}
   function padFit(){var b=document.querySelector('.padh>.bwrap'); if(!b||!b.clientWidth) return; var z=Math.max(.9,Math.min(b.clientWidth/880,b.clientHeight/465)).toFixed(3); if(z!==padFit.z){padFit.z=z; document.documentElement.style.setProperty('--pz',z)}}
   var padW=null; window.addEventListener('resize',function(){var p=padH(); if(padW!==null&&p!==padW&&S.view==='home') schedule(); padW=p; padFit()});
+  /*v425 (Giorgio 29/12 "Sì mettilo"): bollino con il numero dei promemoria accanto all'orologio, solo se ce n'è; al tocco l'elenco di sempre*/
+  function padRem(){var n=0; try{n=remItems().length}catch(e){} return n?'<button class="padrem" data-act="rems" aria-label="'+n+' promemoria">'+n+'</button>':''}
   function padHome(){ASPH=1; try{var D=document.createElement('template'), N=new Date(), p2=function(x){return ('0'+x).slice(-2)}; D.innerHTML=mia(noAttn(_vh())); var R=D.content, c=R.querySelector('.b-camr'); if(!R.querySelector('.bento.mia')) return null;
-      if(c) c.remove(); D.innerHTML='<div class="padh"><div class="padck" data-act="wxs"><span>'+N.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'})+'</span>'+muroBat()+'<b>'+p2(N.getHours())+':'+p2(N.getMinutes())+'</b></div>'+D.innerHTML+(c?'<div class="padcam">'+c.outerHTML+'</div>':'')+'</div>'; return D.innerHTML}
+      if(c) c.remove(); D.innerHTML='<div class="padh"><div class="padck"><span data-act="wxs">'+N.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'})+'</span>'+padRem()+muroBat()+'<b data-act="wxs">'+p2(N.getHours())+':'+p2(N.getMinutes())+'</b></div>'+D.innerHTML+(c?'<div class="padcam">'+c.outerHTML+'</div>':'')+'</div>'; return D.innerHTML}
     catch(e){console.error('Home iPad',e); return null}finally{ASPH=0}}
   var _vh=vHome; vHome=function(){if(padH()){var x=padHome(); if(x){padW=true; requestAnimationFrame(padFit); return x}}
     var h=_vh(); if(!can()) return h; h=noAttn(h); try{requestAnimationFrame(ehFit); return mia(h)}catch(e){console.error('Home iPhone',e); return h}}; /*se qualcosa va storto si vede la Home classica*/

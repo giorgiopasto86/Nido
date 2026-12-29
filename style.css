@@ -2800,7 +2800,7 @@ html[data-mode=dark] .mia .mall.mc-en>.mi{background:#17171a;border-color:#23232
 /*v422 HOME IPAD E MAC CON LE CARD DELL'IPHONE (scala --pz da padFit)*/
 main[data-v=home]:has(>.padh){height:calc(100vh - 74px);height:calc(100dvh - 74px);min-height:600px;display:flex;flex-direction:column;overflow:hidden}
 .padh{flex:1;min-height:0;display:flex;flex-direction:column;position:relative}
-.padh>.hero{flex:none}.padh>.hero>div:first-child{max-width:calc(100% - 400px);overflow:hidden}
+.padh>.hero{flex:none}.padh>.hero>div:first-child{max-width:calc(100% - 440px);overflow:hidden}
 .padh>.bwrap{flex:1;min-height:0;position:relative;container-type:normal!important;margin-top:8px}
 html.ipad main[data-v=home] .padh>.bwrap>.bento.mia{position:absolute;left:0;top:0;width:calc(100%/var(--pz,1.28));height:calc(100%/var(--pz,1.28));transform:scale(var(--pz,1.28));transform-origin:0 0;margin:0;display:grid;gap:0 8px;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(500,minmax(0,1fr));align-content:stretch}
 .padh .bento.mia>.bx{min-height:0!important;height:auto!important;margin:0!important;overflow:hidden;grid-column:auto;grid-row:auto}
@@ -2826,7 +2826,7 @@ html.ipad main[data-v=home] .padh>.bwrap>.bento.mia{position:absolute;left:0;top
 .padh .bento.mia .b-sc .bchip span{white-space:normal;overflow:visible;font-size:13px;line-height:1.15;text-align:center}
 .padh .bento.mia .bico b{overflow:visible;letter-spacing:-.2px}
 .padh .bento.mia .mall.mc-en{--eh:0px!important}
-.padck{cursor:pointer;position:absolute;right:50px;top:-6px;display:flex;align-items:baseline;gap:14px;z-index:1}
+.padck [data-act]{cursor:pointer}.padck{position:absolute;right:50px;top:-6px;display:flex;align-items:baseline;gap:14px;z-index:1}
 .padck>span:first-child{font-size:17px;color:#86868b;white-space:nowrap}.padck b{font-size:40px;line-height:44px;font-weight:700;letter-spacing:-1px;font-variant-numeric:tabular-nums}
 .padh .bento.mia>:is(.bal2,.b-dyi){gap:8px!important}
 .padh .bento.mia .b2h,.padh .bento.mia .mcov{display:none!important}
@@ -2844,3 +2844,7 @@ html[data-mode=dark] .padh .bento.mia .amsp>.amh{background:#17171a;border-color
 .padck .mbat{position:static;transform:none;margin:0 -2px 0 0;align-self:center}
 /*tessera allarme stretta (Mac): tasti un po' più piccoli, il nome si legge intero; altezza invariata*/
 @container (max-width:200px){.tile.altl>.alb:last-child{gap:4px}.altl .alb button{width:32px;height:32px}.altl .alb svg{width:17px;height:17px}.altl .nm{font-size:12.5px;letter-spacing:-.2px}}
+/*v425 bollino promemoria accanto all'orologio*/
+.padrem{position:relative;align-self:center;flex:none;min-width:28px;height:28px;padding:0 8px;box-sizing:border-box;border:0;border-radius:14px;background:#fbe7b5;color:#8a5a00;font:inherit;font-size:16px;font-weight:700;line-height:28px;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.padrem::after{content:"";position:absolute;inset:-9px -7px}
+html[data-mode=dark] .padrem{background:#4a3a14;color:#f5c35a}
