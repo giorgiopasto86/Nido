@@ -136,7 +136,7 @@ function onReady(){
 function subscribeEntities(){
   var go=function(){
     S.states={};
-    subscribe({type:'subscribe_entities',entity_ids:M.ids.concat(muroIds(),DYS_IDS,[POWER_ID,BST_S,BST_T],PRES.map(function(p){return p[0]}),[BELL_CAM,BELL_EV,BELL_MOT,BELL_IMG,'sun.sun'],netIds(),[NETGB_ID],Object.keys(S.reg||{}).filter(function(id){return /^update\./.test(id)||AMIMG.test(id)||/^climate\.tze200/.test(id)}),AMB_M.map(function(x){return x[0]}),['clima_sala_clima_sala','clima_cucina_clima_cucina','clima_camera_clima_camera'].reduce(function(r,b){return r.concat(['switch.'+b+'_temporizzatore','sensor.'+b+'_ora_di_fine_del_temporizzatore'])},['number.cdz_studio_sleep_timer','sensor.cdz_studio_sleep_timer','number.cdz_vittoria_sleep_timer','sensor.cdz_vittoria_sleep_timer']) /*v316 timer clima*/,['climate.cdz_studio','climate.cdz_vittoria','climate.clima_sala_clima_sala','climate.clima_cucina_clima_cucina','climate.clima_camera_clima_camera'] /*v305 clima LG senza stanza: stato in tempo reale*/,Object.keys(KTD).map(function(k){return KTD[k]}),KIDPW,APIDS,WSIDS,PRN_IDS /*v317 stampante*/,TVIDS /*v381 TV e Sky*/,AIDS,PIDS,M.ringIds,M.autos,M.persons,M.pwAll,Object.keys(DOORC).map(function(k){return DOORC[k]}),M.weather,M.local,M.cams,[].concat.apply([],Object.keys(M.temps).map(function(k){return M.temps[k]})))},applyCompressed).then(function(id){entSub=id});
+    subscribe({type:'subscribe_entities',entity_ids:M.ids.concat(muroIds(),DYS_IDS,[POWER_ID,BST_S,BST_T],PRES.map(function(p){return p[0]}),[BELL_CAM,BELL_EV,BELL_MOT,BELL_IMG,'sun.sun'],netIds(),[NETGB_ID],Object.keys(S.reg||{}).filter(function(id){return /^update\./.test(id)||AMIMG.test(id)||/^climate\.tze200/.test(id)}),AMB_M.map(function(x){return x[0]}),['clima_sala_clima_sala','clima_cucina_clima_cucina','clima_camera_clima_camera'].reduce(function(r,b){return r.concat(['switch.'+b+'_temporizzatore','sensor.'+b+'_ora_di_fine_del_temporizzatore'])},['number.cdz_studio_sleep_timer','sensor.cdz_studio_sleep_timer','number.cdz_vittoria_sleep_timer','sensor.cdz_vittoria_sleep_timer']) /*v316 timer clima*/,['climate.cdz_studio','climate.cdz_vittoria','climate.clima_sala_clima_sala','climate.clima_cucina_clima_cucina','climate.clima_camera_clima_camera'] /*v305 clima LG senza stanza: stato in tempo reale*/,Object.keys(KTD).map(function(k){return KTD[k]}),KIDPW,APIDS,WSIDS,PRN_IDS /*v317 stampante*/,TVIDS /*v381 TV e Sky*/,AUIDS /*v390 auto*/,AIDS,PIDS,M.ringIds,M.autos,M.persons,M.pwAll,Object.keys(DOORC).map(function(k){return DOORC[k]}),M.weather,M.local,M.cams,[].concat.apply([],Object.keys(M.temps).map(function(k){return M.temps[k]})))},applyCompressed).then(function(id){entSub=id});
   };
   if(entSub){var old=entSub; entSub=null; delete subs[old]; send({type:'unsubscribe_events',subscription:old}).catch(function(){}).then(go)} else go();
 }
@@ -331,7 +331,7 @@ function render(){if(CFG.mode==='sun'||(CFG.mode==='auto'&&isIpad())){var _s=sun
   if(!S.ready){ $('#app').innerHTML='<div class="splash"><div class="logo">'+svg('home')+'</div>'+(S.connected?'Carico i dispositivi…':'Connessione a casa…')+'</div>'; return; }
   if(S.view==='cams'&&!S.room&&!S.edit&&typeof lvKeep==='function'&&lvKeep()) return; /*v279 niente ridisegno della griglia live: evita lo sfarfallio*/
   var v=S.view, body='';
-  try{if(v==='home') body=vHome(); else if(v==='rooms') body=S.room?vRoom(S.room):vRooms(); else if(v==='climate') body=vClimate(); else if(v==='ac') body=window.vAC(); else if(v==='orto') body=window.vOrto(); else if(v==='tv') body=window.vTv(); else if(v==='cams') body=vCams(); else if(v==='temps') body=vTemps(); else if(v==='energy') body=vEnergy(); else if(v==='covers') body=vCovers(); else if(v==='scenes') body=vScenes(); else if(v==='sceneEdit') body=vSceneEdit(); else if(v==='autoEdit') body=vAutoEdit(); else if(v==='vacuum') body=vAmb(); else if(v==='pet') body=vPet(); else if(v==='day') body=vDay(); else if(v==='check') body=vCheck(); else if(v==='autos') body=vAutos(); else if(v==='locks') body=vLocks(); else if(v==='alarm') body=vAlarm(); else if(v==='net') body=vNet(); else if(v==='appl') body=vAppl(); else if(v==='hist') body=vHist(); else if(v==='rep') body=vReport(); else body=vSettings();}catch(_err){body='<div class="card" style="margin:16px;padding:14px"><b>Errore in questa pagina</b><p class="sub">'+esc(String(_err&&_err.message||_err))+' · versione '+window.CASA_V+'</p></div>'; console.error(_err)} /*v227*/
+  try{if(v==='home') body=vHome(); else if(v==='rooms') body=S.room?vRoom(S.room):vRooms(); else if(v==='climate') body=vClimate(); else if(v==='ac') body=window.vAC(); else if(v==='orto') body=window.vOrto(); else if(v==='tv') body=window.vTv(); else if(v==='auto') body=window.vAuto(); else if(v==='cams') body=vCams(); else if(v==='temps') body=vTemps(); else if(v==='energy') body=vEnergy(); else if(v==='covers') body=vCovers(); else if(v==='scenes') body=vScenes(); else if(v==='sceneEdit') body=vSceneEdit(); else if(v==='autoEdit') body=vAutoEdit(); else if(v==='vacuum') body=vAmb(); else if(v==='pet') body=vPet(); else if(v==='day') body=vDay(); else if(v==='check') body=vCheck(); else if(v==='autos') body=vAutos(); else if(v==='locks') body=vLocks(); else if(v==='alarm') body=vAlarm(); else if(v==='net') body=vNet(); else if(v==='appl') body=vAppl(); else if(v==='hist') body=vHist(); else if(v==='rep') body=vReport(); else body=vSettings();}catch(_err){body='<div class="card" style="margin:16px;padding:14px"><b>Errore in questa pagina</b><p class="sub">'+esc(String(_err&&_err.message||_err))+' · versione '+window.CASA_V+'</p></div>'; console.error(_err)} /*v227*/
   if(v==='panel'){var _r=document.documentElement, _md=sunSt()==='below_horizon'?'dark':'light'; _r.classList.add('panel'); if(_r.dataset.mode!==_md) _r.dataset.mode=_md; $('#app').innerHTML='<main class="pnl">'+vPanel()+'</main>'; return}
   document.documentElement.classList.remove('panel');
   var _y=scrollY; $('#app').innerHTML=nav()+'<main class="'+(S.edit?'edit':'')+(v!=='home'?' uni':'')+'" data-v="'+v+'">'+body+'</main>'; if(v!=='home') uniWrap(); mountCams(); if(_y&&Math.abs(scrollY-_y)>2) scrollTo(0,_y);
@@ -3253,6 +3253,178 @@ var TVIDS=[TVSKY].concat(TVS.map(function(t){return t.id}));
     else if(k==='ch'){chan(t,v); toast('Canale '+v); return}
     else if(k==='src'){call('media_player','select_source',{entity_id:t.id,source:v}); TGT=null; toast('Apro '+x.textContent); return}
     render()},true);
+})();
+/*AUTO v392 (Giorgio 29/12 "più bella e più piena"): Tesla sua, Kuga di Michela e Tucson di mamma. Unico comando: aprire e chiudere le serrature (v392, Giorgio), sempre dopo una conferma.
+  iPhone: le tre batterie in alto, sotto i dati dell'auto scelta. iPad e Mac: tre schede affiancate.
+  I luoghi della Tucson (A casa, Fuorimenu) NON stanno qui, perché questo file è pubblico: li dà sensor.nido_auto_luoghi in Home Assistant*/
+P.auto='<path d="M3 16.5v-3.8l2-5a2.4 2.4 0 0 1 2.2-1.5h9.6A2.4 2.4 0 0 1 19 7.7l2 5v3.8a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zM3.4 12h17.2M6.5 14.8h1.5M16 14.8h1.5M5.5 17.5v1.8M18.5 17.5v1.8"/>';
+P.audoor='<path d="M5 20V11l6-7h8v16zM5 11h14M14.5 14.5h2"/>'; P.autire='<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5"/><path d="M12 3.5v5M12 15.5v5M3.5 12h5M15.5 12h5"/>'; P.aueye='<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>';
+P.aulock='<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'; P.auunl='<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.7-1.5"/>'; P.au12='<rect x="3" y="7.5" width="18" height="11" rx="2"/><path d="M6.5 7.5V5.5M17.5 7.5V5.5M6 12.5h3M15 12.5h3M16.5 11v3"/>'; P.auoil='<path d="M12 3.5s6 6.7 6 11a6 6 0 0 1-12 0c0-4.3 6-11 6-11z"/>';
+var AULU='sensor.nido_auto_luoghi', AUF='sensor.fordpass_wf0fxxwpmhrd44227_', AUB='binary_sensor.dadda_', AUT='binary_sensor.tucson_lory_', AUTO=[
+  {k:'tesla',n:'Tesla',f:'Tesla Model Y',di:'di Giorgio',bat:'sensor.dadda_livello_della_batteria',km:'sensor.dadda_autonomia_della_batteria',st:'sensor.dadda_charging',kw:'sensor.dadda_potenza_del_caricatore',end:'sensor.dadda_tempo_per_la_carica_completa',pos:'device_tracker.dadda_posizione',
+    odo:'sensor.dadda_contachilometri',lock:'lock.dadda_serratura',cl:'climate.dadda_climatizzatore',tin:'sensor.dadda_temperatura_interna',tout:'sensor.dadda_temperatura_esterna',lim:'number.dadda_limite_di_carica',sen:'switch.dadda_modalita_sentinella',
+    open:[AUB+'porta_anteriore_lato_guidatore',AUB+'porta_posteriore_lato_guidatore',AUB+'porta_anteriore_lato_passeggero',AUB+'porta_posteriore_lato_passeggero','cover.dadda_vano_anteriore','cover.dadda_bagagliaio'],
+    win:[AUB+'finestrino_anteriore_lato_guidatore',AUB+'finestrino_anteriore_lato_passeggero',AUB+'finestrino_posteriore_lato_guidatore',AUB+'finestrino_posteriore_lato_passeggero'],
+    bar:['sensor.dadda_pressione_pneumatici_anteriore_sinistra','sensor.dadda_pressione_pneumatici_anteriore_destra','sensor.dadda_pressione_pneumatici_posteriore_sinistra','sensor.dadda_pressione_dei_pneumatici_posteriore_destra'],
+    tw:[AUB+'avviso_di_pressione_pneumatici_anteriore_sinistro',AUB+'avviso_di_pressione_pneumatici_anteriore_destro',AUB+'avviso_di_pressione_pneumatici_posteriore_sinistro',AUB+'avviso_di_pressione_pneumatico_posteriore_destro'],
+    b:'M9 54C5 54 4 50 4 45c0-8 4-12 14-14l27-4C60 13 76 6 98 6c34 0 60 8 80 20 7 2 10 6 10 12 1 10 0 16-5 16z',w:'M56 27C68 17 80 12 98 11.5V27zM103 11.5c20 .3 38 4 54 10.5 2 1 2 5-1 5h-53z'},
+  {k:'kuga',n:'Kuga',f:'Ford Kuga',di:'di Michela',bat:AUF+'soc',km:AUF+'elveh',st:AUF+'elvehcharging',plug:AUF+'elvehplug',kw:AUF+'elvehchargingpower',fuel:AUF+'fuel',fkm:AUF+'fuelrange',upd:AUF+'lastrefresh',pos:'device_tracker.fordpass_wf0fxxwpmhrd44227_tracker',
+    odo:AUF+'odometer',lock:'lock.fordpass_wf0fxxwpmhrd44227_doorlock',rs:AUF+'remotestartstatus',v12:AUF+'battery',oil:AUF+'oil',fd:AUF+'doorstatus',fw:AUF+'windowposition',ft:AUF+'tirepressure',
+    b:'M9 54C5 54 4 50 4 44c0-8 4-12 14-14l28-4C58 13 66 5 88 5h54c14 0 22 6 30 19l11 4c6 5 8 26-1 26z',w:'M57 26c9-10 15-15.5 31-15.5h9V26zM102 10.5h32l4 15.5h-36zM139.5 10.5c10 0 17 4 23 14 .5 1 0 1.5-1 1.5h-18z'},
+  {k:'tucson',n:'Tucson',f:'Hyundai Tucson',di:'di mamma',bat:'sensor.tucson_lory_ev_battery_level',km:'sensor.tucson_lory_ev_range',kmax:85,st:AUT+'ev_battery_charge',plug:AUT+'ev_battery_plug',min:'sensor.tucson_lory_estimated_charge_duration',fuel:'sensor.tucson_lory_fuel_level',upd:'sensor.tucson_lory_last_updated_at',pos:'device_tracker.tucson_lory_location',luo:1,
+    odo:'sensor.tucson_lory_odometer',lock:'lock.tucson_lory_door_lock',cl:'climate.tucson_lory_climate_control',v12:'sensor.tucson_lory_car_battery_level',wash:AUT+'washer_fluid_warning',
+    open:[AUT+'front_left_door',AUT+'front_right_door',AUT+'back_left_door',AUT+'back_right_door',AUT+'trunk',AUT+'hood'],win:[AUT+'front_left_window',AUT+'front_right_window',AUT+'back_left_window',AUT+'back_right_window'],tw:[AUT+'tire_pressure_all',AUT+'tire_pressure_front_left',AUT+'tire_pressure_front_right',AUT+'tire_pressure_rear_left',AUT+'tire_pressure_rear_right'],
+    b:'M9 54C5 54 4 50 4 43c0-8 3-11 14-13l30-4C62 11 70 5 92 5h46c17 0 27 6 38 19l8 5c5 6 6 25-2 25z',w:'M59 25.5C69 15 75 10.5 92 10.5h9v15zM106 10.5h28l8 14-36 1zM140 10.7c9 .5 16 4 24 12 .5 1 0 1.3-1 1.4l-15 .4z'}];
+var AUIDS=[AULU].concat.apply([AULU],AUTO.map(function(a){return Object.keys(a).filter(function(k){return !/^(k|n|f|di|b|w|kmax|luo)$/.test(k)}).reduce(function(r,k){return r.concat(a[k])},[])}));
+NAV.splice(NAV.findIndex(function(x){return x[0]==='tv'}),0,['auto','Auto','auto',1]);
+(function(){
+  var KM={}, KMT={}, SEL='tesla', ODO=null, ODOT=0; try{KM=JSON.parse(localStorage.getItem('nido_auto_km'))||{}}catch(e){} try{SEL=localStorage.getItem('nido_auto_sel')||SEL}catch(e){}
+  function v(id){var s=id&&S.states[id]; return okS(s)?s.state:null}
+  function n(id){var x=parseFloat(v(id)); return isNaN(x)?null:x}
+  function at(id){var s=id&&S.states[id]; return okS(s)&&s.attributes||{}}
+  /*la Tucson da ferma manda 0 km di autonomia (e ogni tanto numeri sbagliati, tipo 511): si tiene l'ultima buona, solo se la batteria è ancora la stessa*/
+  function kmOk(a,x){return x>0&&x<=a.kmax}
+  function keep(a,km,b){KM[a.k]={km:km,b:b}; try{localStorage.setItem('nido_auto_km',JSON.stringify(KM))}catch(e){}}
+  function range(a,b){var x=n(a.km); if(!a.kmax) return x; if(b==null) return null;
+    if(kmOk(a,x)){if(!KM[a.k]||KM[a.k].km!==x||KM[a.k].b!==b) keep(a,x,b); return x}
+    if(KM[a.k]&&KM[a.k].b===b) return KM[a.k].km;
+    past(a,b); return null}
+  function past(a,b){if(KMT[a.k]&&Date.now()-KMT[a.k]<6e5) return; KMT[a.k]=Date.now();
+    api('GET','history/period/'+new Date(Date.now()-4*864e5).toISOString()+'?filter_entity_id='+a.km+','+a.bat+'&end_time='+encodeURIComponent(new Date().toISOString())+'&minimal_response&no_attributes').then(function(R){
+      var g=function(id){return ((R||[]).filter(function(l){return l[0]&&l[0].entity_id===id})[0]||[]).map(function(x){return [Date.parse(x.last_changed),parseFloat(x.state)]})}, B=g(a.bat).filter(function(x){return !isNaN(x[1])}), t=null;
+      for(var i=B.length-1;i>=0&&B[i][1]===b;i--) t=B[i][0]; if(t==null) return;
+      var K=g(a.km).filter(function(x){return kmOk(a,x[1])&&x[0]>=t-6e4}).pop(); if(K){keep(a,K[1],b); if(S.view==='auto') render()}}).catch(function(){})}
+  function day(d){return d.toLocaleDateString('sv-SE',{timeZone:'Europe/Rome'})}
+  function hm(d){return d.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Rome'})}
+  function when(s){var d=new Date(s); if(!s||isNaN(d)) return ''; return 'Dati '+(day(d)===day(new Date())?'delle '+hm(d):day(d)===day(new Date(Date.now()-864e5))?'di ieri alle '+hm(d):'del '+d.toLocaleDateString('it-IT',{day:'numeric',month:'long',timeZone:'Europe/Rome'}))}
+  function dur(m){var h=Math.floor(m/60), r=Math.round(m%60); return h?h+' h'+(r?' '+r+' min':''):r+' min'}
+  function dist(a,b,c,d){return Math.hypot((a-c)*111195,(b-d)*111195*Math.cos(a*Math.PI/180))}
+  function place(a){var p=v(a.pos), t=at(a.pos), L; if(!p) return '';
+    if(!a.luo) return p==='home'?'A casa':'Fuori';
+    L=at(AULU).luoghi; if(!Array.isArray(L)||t.latitude==null) return '';
+    L=L.filter(function(x){return dist(t.latitude,t.longitude,x.lat,x.lon)<=x.r})[0]; return L?L.nome:'Fuori'}
+  function info(a){var b=n(a.bat), st=v(a.st), p=v(a.plug), L=(st||'').toLowerCase(),
+      ch=a.k==='tucson'?st==='on':/^(charging|starting|in_progress|charge_in_progress|ac_charging|dc_charging|charging_ac|charging_dc)$/.test(L),
+      pl=a.k==='tesla'?/^(stopped|complete|no_power)$/.test(L):p==='on'||p==='CONNECTED', o={b:b,ch:ch,pl:pl,km:range(a,b),pos:place(a)}, T=[], e;
+    if(ch){e=n(a.kw); if(e>0) T.push(fmt(e)+' kW'); if(a.end&&v(a.end)&&!isNaN(e=new Date(v(a.end)))&&e>Date.now()) T.push('pronta alle '+hm(e)); else if(a.min&&n(a.min)>0) T.push('ancora '+dur(n(a.min)))}
+    o.st=ch?'In carica':pl?(L==='complete'?'Carica completa':'Collegata'):''; o.sub=ch?T.join(' · '):''; o.low=b!=null&&!a.fuel&&b<20&&!ch; return o}
+  /*km per giorno dal contachilometri (statistiche di HA), ultimi 7 giorni e mese*/
+  function loadOdo(){if(ODOT&&Date.now()-ODOT<6e5) return; ODOT=Date.now(); var t=new Date(), m=new Date(t.getFullYear(),t.getMonth(),1), w=new Date(t.getFullYear(),t.getMonth(),t.getDate()-6);
+    send({type:'recorder/statistics_during_period',start_time:(m<w?m:w).toISOString(),period:'day',statistic_ids:AUTO.map(function(a){return a.odo}),types:['change','state']}).then(function(r){if(!r) return; ODO={}; AUTO.forEach(function(a){var o=ODO[a.k]={}; (r[a.odo]||[]).forEach(function(p){var c=+p.change; if(c>=0&&c<2000) o[day(new Date(p.start))]=c; if(p.state>0) o.z=+p.state})}); if(S.view==='auto') render()}).catch(function(){ODOT=0})}
+  function kmBox(a){var o=ODO&&ODO[a.k], t=new Date(), D=[], tot=0, mm=0, mx=1, tk=day(t), od=n(a.odo); if(o&&o.z&&od>o.z&&od-o.z<2000){o=Object.assign({},o); o[tk]=(o[tk]||0)+od-o.z} /*le statistiche arrivano ogni ora: si aggiungono i km fatti dopo*/ if(!o||!Object.keys(o).length) return od==null?'':'<div class="auk"><div class="aukh"><b>'+Math.round(od).toLocaleString('it-IT')+' km</b><span>in totale</span></div></div>';
+    for(var i=6;i>=0;i--){var d=new Date(t.getFullYear(),t.getMonth(),t.getDate()-i,12), k=day(d), x=o[k]||0; tot+=x; mx=Math.max(mx,x); D.push([d.toLocaleDateString('it-IT',{weekday:'short'}).slice(0,1).toUpperCase(),x,k===tk])}
+    Object.keys(o).forEach(function(k){if(k!=='z'&&k.slice(0,7)===tk.slice(0,7)) mm+=o[k]});
+    var f=function(x){return Math.round(x).toLocaleString('it-IT')};
+    return '<div class="auk"><div class="aukh"><div><small>Oggi</small><b>'+f(o[tk]||0)+'<i> km</i></b></div><div><small>7 giorni</small><b>'+f(tot)+'<i> km</i></b></div><div><small>Questo mese</small><b>'+f(mm)+'<i> km</i></b></div></div>'+
+      '<div class="aukb">'+D.map(function(x){return '<div'+(x[2]?' class="t"':'')+'><em>'+(x[1]>=.5?f(x[1]):'')+'</em><i style="--q:'+(x[1]/mx).toFixed(3)+'"></i><span>'+x[0]+'</span></div>'}).join('')+'</div>'+
+      (od==null?'':'<p>Contachilometri <b>'+f(od)+' km</b></p>')+'</div>'}
+  function tile(ic,l,val,sub,c){return '<div class="aut'+(c?' '+c:'')+'"><i>'+svg(ic)+'</i><div><small>'+l+'</small><b>'+val+'</b>'+(sub?'<span>'+sub+'</span>':'')+'</div></div>'}
+  function isOpen(id){return /^(on|open|opening)$/.test(v(id)||'')}
+  function pn(id){return /bagagliaio|trunk/.test(id)?'Bagagliaio':/vano|hood/.test(id)?'Cofano':'Porta'}
+  function openings(a){var P0=[], w=0, known;
+    if(a.fd){var A=at(a.fd), W=at(a.fw); known=v(a.fd)!=null; Object.keys(A).forEach(function(k){if(!/^(driverFront|rearLeft|passengerFront|rearRight|tailgate|innerTailgate|hood)$/.test(k)||!/open|ajar/i.test(A[k])) return; var q=/ailgate/.test(k)?'Bagagliaio':k==='hood'?'Cofano':'Porta'; if(q==='Porta'||P0.indexOf(q)<0) P0.push(q)});
+      Object.keys(W).forEach(function(k){var r=W[k]&&W[k].doubleRange; if(r&&r.upperBound>0) w++})}
+    else{known=a.open.some(function(i){return v(i)!=null}); a.open.forEach(function(i){if(isOpen(i)) P0.push(pn(i))}); w=a.win.filter(isOpen).length}
+    var d=P0.filter(function(x){return x==='Porta'}).length, T=P0.filter(function(x){return x!=='Porta'}); if(d) T.unshift(d===1?'1 porta':d+' porte'); if(w) T.push(w===1?'1 finestrino':w+' finestrini');
+    if(!known) return ''; return T.length?tile('audoor','Porte e vetri','Aperti',T.join(', ').toLowerCase(),'wa'):tile('audoor','Porte e vetri','Chiusi','')}
+  function tires(a){var B=[], w=false, A; if(a.ft){A=at(a.ft); if(v(a.ft)==null) return ''; ['frontLeft','frontRight','rearLeft','rearRight'].forEach(function(k){var x=parseFloat(A[k]); if(!isNaN(x)) B.push(x); if(A[k+'_state']&&!/^NORMAL/.test(A[k+'_state'])) w=true})}
+    else{if(!a.tw.some(function(i){return v(i)!=null})) return ''; w=a.tw.some(isOpen); (a.bar||[]).forEach(function(i){var x=n(i), u=at(i).unit_of_measurement; if(x!=null) B.push(u==='psi'?x/14.5038:u==='kPa'?x/100:x)})}
+    var lo=B.length&&fmt(Math.min.apply(0,B)), hi=B.length&&fmt(Math.max.apply(0,B)); return tile('autire','Gomme',w?'Controlla':'Ok',B.length?(lo===hi?lo:lo+'–'+hi)+' bar':w?'pressione bassa':'nessun avviso',w?'wa':'')}
+  /*v392 aprire e chiudere: LK = comando partito e non ancora confermato dall'auto*/
+  var LK={};
+  function lkP(a){var p=LK[a.k]; if(p&&p.same!==1&&v(a.lock)===p.to){delete LK[a.k]; p=null} return p}
+  function lkSend(a,to){var op=to==='unlocked', p=LK[a.k]={to:to,same:v(a.lock)===to?1:0}, mine=function(){return LK[a.k]===p};
+    send({type:'call_service',domain:'lock',service:op?'unlock':'lock',service_data:{entity_id:a.lock}}).then(function(){
+      if(!mine()) return; if(p.same){delete LK[a.k]; toast('Comando inviato alla '+a.n); render()}
+    }).catch(function(e){if(!mine()) return; delete LK[a.k]; toast(a.n+': comando non riuscito'+(e&&e.message?' ('+e.message+')':'')); render()});
+    setTimeout(function(){if(!mine()) return; if(lkP(a)){delete LK[a.k]; toast('La '+a.n+' non ha ancora confermato: controlla'); } render()},120000); render()}
+  function lkAsk(a,to){var op=to==='unlocked', q=place(a), x=v(a.lock); if(LK[a.k]&&lkP(a)) return; if(x==null){toast('La '+a.n+' non risponde'); return}
+    S.confirm=function(){lkSend(a,to)};
+    openSheet('confirm',{title:(op?'Aprire':'Chiudere')+' la '+a.n+'?',text:(op?'Le porte si sbloccano':'Le porte si bloccano')+(q==='A casa'?'. L\'auto risulta a casa.':q==='Fuori'?'. L\'auto risulta fuori casa.':q?'. L\'auto risulta a '+q+'.':'.'),ok:op?'Apri':'Chiudi'})}
+  function lkRow(a){var x=v(a.lock), p=lkP(a); if(x==null) return ''; var b=function(to,l,w,ic){var on=p&&p.to===to; return '<button data-aulk="'+a.k+'" data-to="'+to+'"'+(p?' disabled':'')+(on?' class="wt"':'')+'>'+svg(ic)+(on?w:l)+'</button>'};
+    return '<div class="aulk">'+b('unlocked','Apri','Apro…','auunl')+b('locked','Chiudi','Chiudo…','aulock')+'</div>'}
+  function tiles(a){var H=[], x=v(a.lock), c, y;
+    if(x) H.push(tile(x==='locked'?'aulock':'auunl','Serratura',{locked:'Chiusa',unlocked:'Aperta',locking:'Chiude…',unlocking:'Apre…',jammed:'Bloccata male'}[x]||x,'',/^lock/.test(x)?'':'wa'));
+    H.push(openings(a),tires(a));
+    if(a.cl&&(c=v(a.cl))!=null){y=at(a.cl).temperature; H.push(tile('fan','Clima',c==='off'?'Spento':'Acceso',c!=='off'&&y!=null?'a '+fmt(y)+'°':'',c==='off'?'':'ok'))}
+    if(a.rs&&(c=v(a.rs))!=null) H.push(tile('fan','Avvio a distanza',/^inactive$/i.test(c)?'Spento':'Acceso','',/^inactive$/i.test(c)?'':'ok'));
+    if(a.tin&&(x=n(a.tin))!=null) H.push(tile('climate','Abitacolo',fmt(x)+'°',(y=n(a.tout))!=null?'fuori '+fmt(y)+'°':''));
+    if(a.sen&&(x=v(a.sen))) H.push(tile('aueye','Sentinella',x==='on'?'Attiva':'Spenta','',x==='on'?'ok':''));
+    if(a.v12&&(x=n(a.v12))!=null) H.push(tile('au12','Batteria 12 V',Math.round(x)+'%','',x<40?'wa':''));
+    if(a.oil&&(x=n(a.oil))!=null) H.push(tile('auoil','Olio',Math.round(x)+'%','vita rimasta',x<15?'wa':''));
+    if(a.wash&&(x=v(a.wash))) H.push(tile('auoil','Lavavetri',x==='on'?'Da riempire':'Ok','',x==='on'?'wa':''));
+    return H.join('')}
+  function bar2(l,p,r){return '<div class="aug"><div><span>'+l+'</span><b>'+r+'</b></div><p><i style="width:'+Math.max(0,Math.min(100,p))+'%"></i></p></div>'}
+  function pct(b){return b==null?'—':Math.round(b)+'<i>%</i>'}
+  function car(a,o){var x=o.b==null?0:4+184*Math.max(0,Math.min(100,o.b))/100;
+    return '<svg class="aud" viewBox="0 0 192 72" role="img" aria-label="Batteria '+(o.b==null?'non disponibile':Math.round(o.b)+'%')+'"><defs><clipPath id="au_'+a.k+'"><path d="'+a.b+'"/></clipPath></defs><path class="bd" d="'+a.b+'"/><rect class="fl" clip-path="url(#au_'+a.k+')" x="0" y="0" width="'+x.toFixed(1)+'" height="72"/><path class="ln" d="'+a.b+'"/><path class="gl" d="'+a.w+'"/>'+[41,151].map(function(c){return '<circle class="wh" cx="'+c+'" cy="54" r="14.5"/><circle class="ri" cx="'+c+'" cy="54" r="7.5"/>'}).join('')+'</svg>'}
+  function card(a){var o=info(a), b=o.b, tag=function(t,c,ic){return t?'<em'+(c?' class="'+c+'"':'')+'>'+(ic?svg(ic):'')+t+'</em>':''}, f=n(a.fuel), k=n(a.fkm), l=n(a.lim), s=o.sub||when(v(a.upd));
+    return '<section class="auc au-'+a.k+(o.ch?' ch':'')+(o.low?' low':'')+(a.k===SEL?' sel':'')+'"><div class="auh"><div><b>'+a.f+'</b><span>'+a.di+(o.low&&o.st?' · '+o.st:'')+((o.low||o.st)&&o.pos?' · '+o.pos:'')+'</span></div><div class="autg">'+(o.low?tag('Da caricare','lo','bolt'):o.st?tag(o.st,o.ch?'on':'','bolt'):tag(o.pos))+'</div></div>'+car(a,o)+
+      '<div class="aun"><b>'+pct(b)+'</b><span>'+(b==null?'nessun dato':o.km>=1?Math.round(o.km)+' km':b<2&&a.fuel?'scarica':'')+'</span>'+(s?'<small>'+s+'</small>':'')+'</div>'+
+      (f!=null?bar2('Benzina',f,Math.round(f)+'%'+(k>0?' · '+Math.round(k)+' km':'')):l!=null?bar2('Limite di carica',l,Math.round(l)+'%'):'')+
+      lkRow(a)+'<div class="autl">'+tiles(a)+'</div>'+kmBox(a)+'</section>'}
+  function tab(a){var o=info(a), R=2*Math.PI*30, p=o.b==null?0:Math.max(0,Math.min(100,o.b))/100;
+    return '<button class="aur au-'+a.k+(a.k===SEL?' sel':'')+(o.low?' low':'')+(o.ch?' ch':'')+'" data-auto="'+a.k+'" aria-pressed="'+(a.k===SEL)+'"><span class="aurg"><svg viewBox="0 0 72 72"><circle cx="36" cy="36" r="30"/>'+(p?'<circle class="p" cx="36" cy="36" r="30" stroke-dasharray="'+(R*p).toFixed(1)+' '+R.toFixed(1)+'" transform="rotate(-90 36 36)"/>':'')+'</svg><b>'+pct(o.b)+'</b></span><strong>'+a.n+'</strong><small>'+(o.low?'Da caricare':o.st||o.pos||a.di)+'</small></button>'}
+  window.vAuto=function(){loadOdo(); var c=AUTO.filter(function(a){return info(a).ch});
+    return '<div class="top phead"><div><h1>Auto</h1><div class="sub">'+(c.length?c.map(function(a){return a.n}).join(' e ')+' in carica':'Nessuna in carica')+'</div></div></div><div class="aurs">'+AUTO.map(tab).join('')+'</div><div class="aup">'+AUTO.map(card).join('')+'</div>'};
+  document.addEventListener('click',function(ev){var x=ev.target.closest&&ev.target.closest('[data-aulk]'); if(!x) return; ev.preventDefault(); ev.stopPropagation(); if(x.disabled) return; var a=AUTO.filter(function(q){return q.k===x.getAttribute('data-aulk')})[0]; if(a) lkAsk(a,x.getAttribute('data-to'))},true);
+  document.addEventListener('click',function(ev){var x=ev.target.closest&&ev.target.closest('[data-auto]'); if(!x) return; ev.preventDefault(); ev.stopPropagation(); SEL=x.getAttribute('data-auto'); try{localStorage.setItem('nido_auto_sel',SEL)}catch(e){} render()},true);
+})();
+/*HOME ORDINATA v393 (Giorgio 29/12: "proviamo Salvia ordinata su iPhone"): solo iPhone, scelta per dispositivo in Impostazioni > Aspetto > Home iPhone.
+  La Home classica viene costruita come sempre e poi rimontata qui: dati, tocchi e regole restano quelli, una modifica alla Home classica arriva anche qui. iPad e Mac: niente.*/
+(function(){
+  var K='nidoHome';
+  function can(){return !isIpad()&&!isMacD()&&innerWidth<700}
+  function sel(){try{return localStorage.getItem(K)==='classica'?'classica':'ordinata'}catch(e){return 'ordinata'}}
+  function remount(h){
+    var T=document.createElement('template'); T.innerHTML=h; var R=T.content, q=function(s,r){return (r||R).querySelector(s)};
+    var at=function(e){return e?[].filter.call(e.attributes,function(a){return a.name.indexOf('data-')===0}).map(function(a){return a.name+'="'+esc(a.value)+'"'}).join(' '):''};
+    var tx=function(s,r){var e=r&&q(s,r); return e?e.innerHTML:''}, has=function(e,c){return !!e&&e.classList.contains(c)}, out=function(e){return e?e.outerHTML:''};
+    var br=function(s){return s.split(/<br\s*\/?>/)};
+    var hero=q('.hero'), en=q('.b-en'), tt=q('.b-tt'), th=q('.b-th'), al=q('.bal2 .b-al')||q('.b-al'), nt=q('.b-net2'), ap=q('.apc3'), am=q('.amh:not(.amor)')||q('.amb3m'), or=q('.amor'), bo=q('.b-bnh'), sc=q('.b-sc'), lk=q('.b-lk'), fv=q('.b-fv');
+    if(!hero||!en||!tt) return h;
+    /*testata*/
+    var sun=q('.sunc',hero), ppl=[].filter.call(hero.querySelectorAll('.prs'),function(e){return !has(e,'sunc')}).map(function(e){var x=e.textContent.split(' · '); return [x[0],x[1]||'',has(e,'in')]});
+    var all=ppl.length>1&&ppl.every(function(x){return x[1]===ppl[0][1]});
+    var who=!ppl.length?'':'<div class="sow'+(all||ppl.length<2?'':' mx')+'"><i class="'+(ppl.some(function(x){return x[2]})?'in':'')+'"></i><span>'+(all?ppl.map(function(x){return esc(x[0])}).join(' e ')+' '+(ppl[0][1]==='fuori'?'fuori casa':esc(ppl[0][1])):ppl.map(function(x){return esc(x[0])+' '+esc(x[1])}).join(' · '))+'</span></div>';
+    var o='<div class="hero soh"><div><h1>'+tx('h1',hero)+'</h1><div class="sub">'+tx('.sub',hero)+(sun&&!q('.noconn',hero)?' · '+esc(sun.textContent):'')+'</div></div>'+out(q('.rfm',hero))+'</div>'+out(q('.attn'));
+    /*consumo*/
+    var up=q('.upsv',en), dy=tx('.bs',en).split(' · ');
+    o+='<div class="so"><div class="soc soe" '+at(en)+'><div class="soet"><div><small>Consumo adesso</small><b>'+tx('.bbig',en)+'</b></div><div class="soer"><span>'+dy[0].replace(/^oggi (.*)$/,'<b>$1</b> oggi').replace('<b>…</b> oggi','oggi …')+'</span>'+(dy[1]?'<span><b>'+dy[1]+'</b> spesi</span>':'')+(up?'<span class="'+(has(up,'ok')?'':'wa')+'" '+at(up)+'><b>'+esc(up.textContent)+'</b>'+(/ V$/.test(up.textContent)?' rete':'')+'</span>':'')+'</div></div>'+(q('.bbars',en)?'<div class="soeb">'+tx('.bbars',en)+'</div>':'')+'</div>';
+    /*temperature e termostato*/
+    var tc=tt.querySelectorAll('.ttc>div'), tcol=function(n,e){return '<div><small>'+n+'</small><b>'+tx('b',e)+'</b><span>'+tx('.bs',e)+'</span></div>'};
+    o+='<div class="sor2"><div class="soc sot" '+at(tt)+'><div class="sott">'+tcol('Dentro',tc[0])+tcol('Fuori',tc[1])+'</div>'+who+'</div>';
+    if(th){var bst=q('.thoff',th), md=tx('.thc small',th), stt=tx('.thst',th), hot=has(th,'heat');
+      o+='<div class="soc soth'+(hot?' hot':'')+'" '+at(th)+'><div class="sothl"><div><small>Termostato</small><em>'+(bst?(/^ancora/.test(md)?'Boost, '+md:md):stt)+'</em></div>'+(bst?'<button class="soff" data-act="boost">Spegni</button>':'<div class="sopm">'+[].map.call(th.querySelectorAll('.thb'),function(b,i){return (i?'<b>'+(tx('.thr span',th).replace(/<small>.*?<\/small>/,''))+'</b>':'')+'<button class="thb" '+at(b)+' aria-label="'+(i?'Alza':'Abbassa')+'">'+b.innerHTML+'</button>'}).join('')+'</div>')+'</div><div class="sog">'+out(q('.thg',th))+'<b>'+tx('.thc b',th)+'</b></div></div>'}
+    o+='</div>';
+    /*stato della casa: sei righe uguali*/
+    var row=function(e,ic,big,l2,l3,c){return e?'<div class="sos '+(c||'')+'" '+at(e)+'><i>'+ic+'</i><div><b>'+big+'</b><span>'+l2+'</span>'+(l3?'<span class="l3">'+l3+'</span>':'')+'</div></div>':''};
+    var S6='';
+    if(al) S6+=row(al,svg('alarm'),has(al,'arm')&&/^(In casa|Fuori|Notte)$/.test(tx('b',al))?'Inserito '+tx('b',al).toLowerCase():tx('b',al),'Allarme',br(tx('.bs',al)).join(', '),has(al,'alrt')?'al':q('.alk',al)?'wl':has(al,'arm')?'on':'');
+    if(nt){var nb=br(tx('.bs',nt)); S6+=row(nt,svg('wifi'),tx('b',nt),'Rete · '+nb[0],nb[1]||'',has(nt,'ko')?'al':'')}
+    if(ap){var one=q('.one',ap), li=ap.querySelectorAll('.li:not(.g)'), W=one?[[tx('b',one),tx('em',one)]]:[].map.call(li,function(x){return [tx('span',x),tx('em',x)]}), mo=q('.lim',ap), ai=q('i',ap);
+      S6+=row(ap,ai?ai.innerHTML:svg('bolt'),W.length?W[0][0]:'A riposo','Elettrodomestici',W.length?W[0][1]+(W[1]?' · '+W[1][0]+' '+W[1][1]:'')+(mo?' '+mo.textContent.replace(/ altri$/,''):''):'nessuno sopra 30 W',W.length?'on':'')}
+    if(am){var bt=q('.bs u',am), pb=q('.apb i',am), run=has(am,'gon'); S6+=row(am,svg('vacuum'),tx('b',am),'Ambrogio'+(bt?' · '+esc(bt.textContent):''),(q('.bs em',am)?tx('.bs em',am):tx('.bs',am))+(run&&pb?'<u class="sopb"><i style="'+esc(pb.getAttribute('style')||'')+'"></i></u>':''),run?'on':q('.er',am)?'al':'')}
+    if(or) S6+=row(or,svg('leaf'),tx('b',or),'Orto',br(tx('.bs',or)).join(' '),has(or,'low')?'wa':'');
+    if(bo){var bm=q('.bmid',bo); S6+=row(bo,svg('paw'),bm?esc(bm.textContent):'','Bonny',tx('.bs',bo),has(bm,'bnr')?'al':has(bm,'bno')?'wa':'')}
+    if(S6) o+='<div class="soc sogrid">'+S6+'</div>';
+    /*scene*/
+    if(sc) o+='<div class="soc sosc"><div class="sohd"><small>Scene</small>'+out(q('.bmod',sc)).replace('lnk bmod','somod')+'</div><div class="sosg">'+[].map.call(sc.querySelectorAll('.bchip'),function(b){var ic=b.firstElementChild; return '<button class="'+(has(b,'on')?'on':'')+'" '+at(b)+'><i>'+(ic&&ic.tagName!=='SPAN'?ic.outerHTML:svg('scene'))+'</i><span>'+tx('span:last-child',b).replace(/^(\S+) (\S+)$/,'$1<br>$2')+'</span></button>'}).join('')+'</div></div>';
+    /*serrature e preferiti*/
+    var pills=function(t,e,sel,f){return e?'<div class="soc"><small>'+t+'</small><div class="sopp'+(sel==='lk'?' lk':'')+'">'+[].map.call(e.querySelectorAll('.bic'),f).join('')+'</div></div>':''};
+    if(lk||fv) o+='<div class="sor2">'+pills('Serrature',lk,'lk',function(b){var c=['ok','wa','al','na'].filter(function(x){return has(b,x)})[0]||'ok'; return '<button class="sop lk '+c+'" '+at(b)+' aria-label="'+esc(b.textContent)+'"><i>'+svg(c==='wa'||c==='al'?'unlock':'lock')+'</i><b>'+tx('b',b)+'</b></button>'})+
+      pills('Preferiti',fv,'fv',function(b){return '<button class="sop bfv'+(has(b,'light')?' light':'')+(has(b,'on')?' on':'')+(has(b,'na')?' na':'')+'" '+at(b)+'><i>'+tx('i',b)+'</i><b>'+tx('b',b)+'</b></button>'})+'</div>';
+    /*purificatore e profumo*/
+    var NM={PURIFICATORE:'Purificatore',CURY:'Cury'}, dv=[].filter.call(R.querySelectorAll('.b-dyi>.bh'),function(e){return !has(e,'b-bnh')&&q('.b3v',e)});
+    if(dv.length) o+='<div class="sor2">'+dv.map(function(e){var l=tx('.bl',e); return '<div class="soc sod" '+at(e)+'><div><small>'+(NM[l]||l)+'</small><b>'+tx('.bmid',e)+'</b><span>'+tx('.bs',e)+'</span></div>'+out(q('.dysw',e))+'</div>'}).join('')+'</div>';
+    o+='</div>';
+    /*il resto (Promemoria, eventi, card nuove) rimane com'era, sotto*/
+    var rest=(dv.length?'':out(q('.b-dyi')))+out(q('.b-ev'))+out(q('.b-remm'));
+    return o+(rest?'<div class="bwrap sorest"><div class="bento">'+rest+'</div></div>':'')}
+  var _vh=vHome; vHome=function(){var h=_vh(); if(!can()||sel()!=='ordinata') return h; try{return remount(h)}catch(e){console.error('Home ordinata',e); return h}}; /*se qualcosa va storto si vede la Home classica*/
+  var _vs=vSettings; vSettings=function(){var h=_vs(); if(!can()) return h; var s=sel();
+    return h.replace('<div class="field">Prova<','<div class="field">Home iPhone (solo questo dispositivo)<div class="seg">'+[['ordinata','Ordinata'],['classica','Classica']].map(function(x){return '<button class="'+(s===x[0]?'sel':'')+'" data-homest="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div></div>$&')};
+  document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-homest]'); if(!b) return; try{localStorage.setItem(K,b.getAttribute('data-homest'))}catch(x){} render(); toast('Home '+b.textContent.toLowerCase())});
 })();
 })();
 /*PROVA WATT ROSSI v382: numero di "Consumo adesso" in rosso per 5 minuti dalla prima volta che si vede su ogni dispositivo, solo il 25/12; poi torna da solo*/
