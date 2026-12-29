@@ -3375,9 +3375,12 @@ NAV.splice(NAV.findIndex(function(x){return x[0]==='tv'}),0,['auto','Auto','auto
 /*HOME ORDINATA v393 (Giorgio 29/12: "proviamo Salvia ordinata su iPhone"): solo iPhone, scelta per dispositivo in Impostazioni > Aspetto > Home iPhone.
   La Home classica viene costruita come sempre e poi rimontata qui: dati, tocchi e regole restano quelli, una modifica alla Home classica arriva anche qui. iPad e Mac: niente.*/
 (function(){
-  var K='nidoHome';
+  /*v410 (Giorgio 29/12: "rimettimi la home iPhone come era stamani tranne il carattere"): si parte dalla Classica; chiave nuova, così la scelta salvata durante la prova non conta più*/
+  var K='nidoHome2';
   function can(){return !isIpad()&&!isMacD()&&innerWidth<700}
-  function sel(){try{return localStorage.getItem(K)==='classica'?'classica':'ordinata'}catch(e){return 'ordinata'}}
+  function sel(){try{return localStorage.getItem(K)==='ordinata'?'ordinata':'classica'}catch(e){return 'classica'}}
+  /*niente avvisi in alto su iPhone neanche nella Classica (Giorgio 29/12)*/
+  function noAttn(h){if(h.indexOf('attn')<0) return h; var T=document.createElement('template'); T.innerHTML=h; [].forEach.call(T.content.querySelectorAll('.attn'),function(e){e.remove()}); return T.innerHTML}
   /*programma del riscaldamento: comandano le fasce di HA ("Riscaldamento · Inverno 2026"), non il programma Netatmo. Le fasce si scrivono come temperatura a mano: per il termostato è "manual" anche quando segue il programma, quindi si confronta l'obiettivo con quello previsto*/
   var HR='riscaldamento_', HID=[['input_datetime.'+HR+'ora_inizio','input_datetime.'+HR+'ora_fine','input_number.'+HR+'temperatura_programma'],['input_datetime.'+HR+'ora_inizio_2','input_datetime.'+HR+'ora_fine_2','input_number.'+HR+'temperatura_programma_2']], HON='input_boolean.'+HR+'inverno_2026', HF2='input_boolean.'+HR+'seconda_fascia_attiva', HOP='input_boolean.'+HR+'off_permanente', HOR='input_boolean.'+HR+'off_richiesto';
   DYS_IDS.push(HON,HF2,HOP,HOR); HID.forEach(function(x){x.forEach(function(i){DYS_IDS.push(i)})});
@@ -3451,9 +3454,9 @@ NAV.splice(NAV.findIndex(function(x){return x[0]==='tv'}),0,['auto','Auto','auto
     /*il resto (Promemoria, eventi, card nuove) rimane com'era, sotto*/
     var rest=(dv.length?'':out(q('.b-dyi')))+out(q('.b-ev'))+out(q('.b-remm'));
     return o+(rest?'<div class="bwrap sorest"><div class="bento">'+rest+'</div></div>':'')}
-  var _vh=vHome; vHome=function(){var h=_vh(); if(!can()||sel()!=='ordinata') return h; try{return remount(h)}catch(e){console.error('Home ordinata',e); return h}}; /*se qualcosa va storto si vede la Home classica*/
+  var _vh=vHome; vHome=function(){var h=_vh(); if(!can()) return h; if(sel()!=='ordinata') return noAttn(h); try{return remount(h)}catch(e){console.error('Home ordinata',e); return h}}; /*se qualcosa va storto si vede la Home classica*/
   var _vs=vSettings; vSettings=function(){var h=_vs(); if(!can()) return h; var s=sel();
-    return h.replace('<div class="field">Prova<','<div class="field">Home iPhone (solo questo dispositivo)<div class="seg">'+[['ordinata','Ordinata'],['classica','Classica']].map(function(x){return '<button class="'+(s===x[0]?'sel':'')+'" data-homest="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div></div>$&')};
+    return h.replace('<div class="field">Prova<','<div class="field">Home iPhone (solo questo dispositivo)<div class="seg">'+[['classica','Classica'],['ordinata','Ordinata']].map(function(x){return '<button class="'+(s===x[0]?'sel':'')+'" data-homest="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div></div>$&')};
   document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-homest]'); if(!b) return; try{localStorage.setItem(K,b.getAttribute('data-homest'))}catch(x){} render(); toast('Home '+b.textContent.toLowerCase())});
 })();
 })();
