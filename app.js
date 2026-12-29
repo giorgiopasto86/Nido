@@ -353,13 +353,14 @@ function render(){if(CFG.mode==='sun'||(CFG.mode==='auto'&&isIpad())){var _s=sun
   if(!S.ready){ $('#app').innerHTML='<div class="splash"><div class="logo">'+svg('home')+'</div>'+(S.connected?'Carico i dispositivi…':'Connessione a casa…')+'</div>'; return; }
   if(S.wait) return;
   if(S.view==='cams'&&!S.room&&!S.edit&&typeof lvKeep==='function'&&lvKeep()) return; /*v279 niente ridisegno della griglia live: evita lo sfarfallio*/
+  if(S.view==='casa3d'&&window.c3Keep&&c3Keep()) return; /*v431 la casa 3D si aggiorna da sola, senza rifare la pagina*/
   var v=S.view, body='';
-  try{if(v==='home') body=vHome(); else if(v==='rooms') body=S.room?vRoom(S.room):vRooms(); else if(v==='climate') body=vClimate(); else if(v==='ac') body=window.vAC(); else if(v==='orto') body=window.vOrto(); else if(v==='tv') body=window.vTv(); else if(v==='auto') body=window.vAuto(); else if(v==='sole') body=window.vSole(); else if(v==='cams') body=vCams(); else if(v==='temps') body=vTemps(); else if(v==='energy') body=vEnergy(); else if(v==='covers') body=vCovers(); else if(v==='scenes') body=vScenes(); else if(v==='sceneEdit') body=vSceneEdit(); else if(v==='autoEdit') body=vAutoEdit(); else if(v==='vacuum') body=vAmb(); else if(v==='pet') body=vPet(); else if(v==='day') body=vDay(); else if(v==='check') body=vCheck(); else if(v==='autos') body=vAutos(); else if(v==='locks') body=vLocks(); else if(v==='alarm') body=vAlarm(); else if(v==='net') body=vNet(); else if(v==='appl') body=vAppl(); else if(v==='hist') body=vHist(); else if(v==='rep') body=vReport(); else body=vSettings();}catch(_err){body='<div class="card" style="margin:16px;padding:14px"><b>Errore in questa pagina</b><p class="sub">'+esc(String(_err&&_err.message||_err))+' · versione '+window.CASA_V+'</p></div>'; console.error(_err)} /*v227*/
+  try{if(v==='home') body=vHome(); else if(v==='casa3d') body=window.vCasa3d(); else if(v==='rooms') body=S.room?vRoom(S.room):vRooms(); else if(v==='climate') body=vClimate(); else if(v==='ac') body=window.vAC(); else if(v==='orto') body=window.vOrto(); else if(v==='tv') body=window.vTv(); else if(v==='auto') body=window.vAuto(); else if(v==='sole') body=window.vSole(); else if(v==='cams') body=vCams(); else if(v==='temps') body=vTemps(); else if(v==='energy') body=vEnergy(); else if(v==='covers') body=vCovers(); else if(v==='scenes') body=vScenes(); else if(v==='sceneEdit') body=vSceneEdit(); else if(v==='autoEdit') body=vAutoEdit(); else if(v==='vacuum') body=vAmb(); else if(v==='pet') body=vPet(); else if(v==='day') body=vDay(); else if(v==='check') body=vCheck(); else if(v==='autos') body=vAutos(); else if(v==='locks') body=vLocks(); else if(v==='alarm') body=vAlarm(); else if(v==='net') body=vNet(); else if(v==='appl') body=vAppl(); else if(v==='hist') body=vHist(); else if(v==='rep') body=vReport(); else body=vSettings();}catch(_err){body='<div class="card" style="margin:16px;padding:14px"><b>Errore in questa pagina</b><p class="sub">'+esc(String(_err&&_err.message||_err))+' · versione '+window.CASA_V+'</p></div>'; console.error(_err)} /*v227*/
   if(v==='panel'){var _r=document.documentElement, _md=sunSt()==='below_horizon'?'dark':'light'; _r.classList.add('panel'); if(_r.dataset.mode!==_md) _r.dataset.mode=_md; $('#app').innerHTML='<main class="pnl">'+vPanel()+'</main>'; return}
   document.documentElement.classList.remove('panel');
   var _y=scrollY, _h=nav()+'<main class="'+(S.edit?'edit':'')+(v!=='home'?' uni':'')+'" data-v="'+v+'">'+body+'</main>';
   if(v==='home'&&!S.edit&&document.querySelector('#app>main[data-v=home]:not(.edit)')&&homePatch(_h)){mountCams(); return}
-  $('#app').innerHTML=_h; if(v!=='home') uniWrap(); mountCams(); if(_y&&Math.abs(scrollY-_y)>2) scrollTo(0,_y);
+  $('#app').innerHTML=_h; if(v!=='home') uniWrap(); if(v==='casa3d') c3Mount(); mountCams(); if(_y&&Math.abs(scrollY-_y)>2) scrollTo(0,_y);
 }
 var NAV=[['home','Casa','home',0],['rooms','Stanze','rooms',0],['covers','Tapparelle','cover',1],['temps','Temperature','climate',1],['energy','Consumi','load',1],['climate','Riscaldamento','flame',0],['ac','Clima','fan',1],['vacuum','Ambrogio','vacuum',1],['pet','Bonny','paw',1],['autos','Automazioni','scene',1],['cams','Telecamere','cam',0],['alarm','Allarme','alarm',1],['net','Rete','wifi',1],['day','La giornata','cal',1],['check','Da controllare','alarm',1],['hist','Storico luce e gas','load',1],['settings','Impostazioni','settings',1]];
 function nav(){
@@ -640,13 +641,13 @@ document.addEventListener('focusout',function(){setTimeout(schedule,50)});
 /* long press */
 var lp={t:null,x:0,y:0,fired:false};
 document.addEventListener('pointerdown',function(e){
-  var el=e.target.closest('.tile,.fav,.bfv'); if(!el||e.target.closest('.cv')) return;
+  var el=e.target.closest('.tile,.fav,.bfv,.c3t'); if(!el||e.target.closest('.cv')) return;
   lp.x=e.clientX; lp.y=e.clientY; lp.fired=false; clearTimeout(lp.t);
   lp.t=setTimeout(function(){lp.fired=true; if(navigator.vibrate)navigator.vibrate(10); openSheet('detail',el.dataset.id,true); if(el.classList.contains('bfv')){S.sheet.quick=1; renderSheet()}},480);
 });
 document.addEventListener('pointermove',function(e){if(lp.t&&(Math.abs(e.clientX-lp.x)>8||Math.abs(e.clientY-lp.y)>8)){clearTimeout(lp.t);lp.t=null}});
 ['pointerup','pointercancel','scroll'].forEach(function(n){document.addEventListener(n,function(){clearTimeout(lp.t);lp.t=null},true)});
-document.addEventListener('contextmenu',function(e){if(e.target.closest('.tile,.fav,.bfv'))e.preventDefault()});
+document.addEventListener('contextmenu',function(e){if(e.target.closest('.tile,.fav,.bfv,.c3t'))e.preventDefault()});
 
 
 /* ---- v2: auto escluse, doppioni locali, icone stanze ---- */
@@ -3458,6 +3459,25 @@ NAV.splice(NAV.findIndex(function(x){return x[0]==='tv'}),0,['auto','Auto','auto
     if(x=t.getAttribute('data-vlm')){V.m=x; V.sel=null}
     else if(x=t.getAttribute('data-vln')){var r=V.ref?new Date(V.ref):new Date(); V.ref=(V.m==='day'?new Date(r.getFullYear(),r.getMonth()+ +x,1):new Date(r.getFullYear()+ +x,r.getMonth(),1)).getTime(); V.sel=null}
     else {x=t.getAttribute('data-vls'); V.sel=V.sel===x?null:x} render()},true);
+})();
+/*CASA 3D v431 (Giorgio 30/12): la casa in miniatura con luci, temperature e tapparelle. Il disegno sta in casa3d.js, caricato con three.min.js solo quando si apre la pagina. Posti delle lampade spostate col dito: CFG.c3 = {entità:[stanza,x,y]}*/
+(function(){
+  var C=null, st=0; /*0 da caricare, 1 in arrivo, 2 pronto, -1 errore*/
+  P.cubo='<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3zM4 7.5l8 4.5 8-4.5M12 12v9"/>';
+  NAV.splice(NAV.findIndex(function(x){return x[0]==='rooms'})+1,0,['casa3d','Casa 3D','cubo',1]);
+  var PL='sensor.nido_casa3d'; DYS_IDS.push(PL); /*la pianta sta in HA, non in questo progetto che è pubblico*/
+  var A={esc:esc,svg:svg,name:name,label:label,isOn:isOn,na:na,toggle:toggle,roomName:roomName,
+    st:function(id){return S.states[id]&&stOf(id)},
+    temp:function(a){try{var t=tMain(a); return t?t.t:null}catch(e){return null}},
+    lights:function(a){var seen={}; return (M.byRoom[a]||[]).filter(function(id){if(seen[id]) return false; seen[id]=1; return kind(id)==='light'&&!LUXFAKE.test(id)&&!ecfg(id).hidden&&S.states[id]})},
+    mine:function(){return luxSplit().mine.length}, pos:function(){return Object.assign({},CFG.c3||{})}, save:function(c){CFG.c3=c; saveCfg()}};
+  function sub(){var x=luxSplit(), n=x.mine.length, m=x.auto.length; return n?n+(n===1?' luce accesa':' luci accese')+(m?' · '+m+(m===1?' automatica':' automatiche'):''):m?m+(m===1?' luce automatica accesa':' luci automatiche accese'):'Luci spente'}
+  function js(u,ok,ko){var s=document.createElement('script'); s.src=u; s.onload=ok; s.onerror=ko; document.head.appendChild(s)}
+  function start(){st=1; var ko=function(){st=-1; if(S.view==='casa3d') render()}, go=function(){js('casa3d.js?v='+window.CASA_V,function(){try{var q=S.states[PL], d=q&&q.attributes.pianta; if(!d) throw new Error('pianta non arrivata'); A.plan=typeof d==='string'?JSON.parse(d):d; C=window.NIDO_C3(A); st=2; if(S.view==='casa3d') render()}catch(e){console.error('casa3d',e); ko()}},ko)}; if(window.THREE) go(); else js('three.min.js?v=160',go,ko)}
+  window.vCasa3d=function(){return '<div class="top phead"><div><h1>Casa 3D</h1><div class="sub c3sub">'+sub()+'</div></div></div><div id="c3h">'+(st===2?'':'<div class="c3m">'+(st<0?'La casa 3D non si è caricata.<br><button class="btn" data-c3try="1">Riprova</button>':'Costruisco la casa…')+'</div>')+'</div>'};
+  window.c3Mount=function(){var h=document.getElementById('c3h'); if(!h) return; if(st===0) start(); if(st===2){h.appendChild(C.root); C.show()}};
+  window.c3Keep=function(){if(st!==2||!C.root.isConnected) return false; var e=document.querySelector('.c3sub'), t=sub(); if(e&&e.textContent!==t) e.textContent=t; try{C.update()}catch(x){console.error('casa3d',x)} return true};
+  document.addEventListener('click',function(ev){if(ev.target.closest&&ev.target.closest('[data-c3try]')){st=0; render()}});
 })();
 /*HOME ORDINATA v393 (oggi Home iPhone unica, funzione mia()): solo iPhone.
   La Home classica viene costruita come sempre e poi rimontata qui: dati, tocchi e regole restano quelli, una modifica alla Home classica arriva anche qui. iPad e Mac: niente.*/

@@ -2884,3 +2884,33 @@ html[data-mode=dark] .gapp span{background:#232327}html[data-mode=dark] .gapp .k
 html[data-mode=dark] .vln i{background:#2c2c2e}html[data-mode=dark] .vln.so.on i{background:#4a3a14;color:#f5c35a}html[data-mode=dark] .vln.ba.on i{background:#22382a;color:#8fc4a2}html[data-mode=dark] .vln.re.on i{background:#2a323d;color:#a9bbd1}html[data-mode=dark] .vln.ca i{background:#5f8f6f;color:#fff}
 html[data-mode=dark] .vls>div{background:#232327}html[data-mode=dark] .vlch i{background:#a87420}html[data-mode=dark] .vlch .now i,html[data-mode=dark] .vlch .sel i{background:#f5b63a}html[data-mode=dark] .vlt svg{color:#8fc4a2}html[data-mode=dark] .sub.vlko{color:#f0b35a!important}
 @media(min-width:760px){.vlg{grid-template-columns:repeat(12,minmax(0,1fr))}.vla{grid-column:1/6}.vlo{grid-column:6/13}.vlh{grid-column:1/9}.vlr{grid-column:9/13}.vlr,.vlo,.vla{display:flex;flex-direction:column}.vlr .vls{grid-template-columns:1fr;flex:1}.vlr .vls>div{display:flex;flex-direction:column;justify-content:center}.vlo .vlc{flex:1;min-height:140px;position:relative}.vlo .vlc svg{position:absolute;inset:0;height:calc(100% - 22px)}.vlo .vlc p{position:absolute;left:0;right:0;bottom:0}.vlo .vlc0{flex:1}.vlo .vls{grid-template-columns:repeat(4,minmax(0,1fr))}.vlf,.vlf.tes{margin:auto}.vlf:not(.tes){top:12px}.vlch.many{gap:4px}}
+
+/*CASA 3D v431: pagina intera in uno schermo, mappa e pannello*/
+.c3m{padding:80px 20px;text-align:center;color:var(--muted)}.c3m .btn{margin-top:14px}
+.c3{display:flex;flex-direction:column;gap:8px;min-height:420px;margin-top:6px;--c3k:#fff;--c3f:#f2f2f5;--c3b:rgba(0,0,0,.05);-webkit-user-select:none;user-select:none}
+html[data-mode=dark] .c3{--c3k:#17171a;--c3f:#232327;--c3b:#26262b}
+.c3 button{font:inherit;color:inherit;border:0;background:none;padding:0;margin:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.c3v{position:relative;flex:1 1 0;min-height:0;overflow:hidden;touch-action:none;border-radius:22px}
+.c3v canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block}
+.c3p{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.c3 .c3r{position:absolute;right:4px;top:4px;width:44px;height:44px;border-radius:15px;background:var(--c3k);border:1px solid var(--c3b);display:grid;place-items:center;z-index:2}.c3r svg{width:21px;height:21px}
+.c3 .c3n{position:absolute;left:0;top:0;pointer-events:auto;white-space:nowrap;text-align:center;line-height:1.15;padding:4px 8px;border-radius:12px;background:color-mix(in srgb,var(--c3k) 88%,transparent);border:1px solid var(--c3b)}
+.c3n b{display:flex;gap:3px;align-items:center;justify-content:center;font-size:13px;font-weight:800}.c3n svg{width:14px;height:14px}.c3n small{display:none;font-size:12.5px;font-weight:600;color:var(--muted)}.c3n.nil{display:none}
+.c3 .c3n.on{background:#ffe2a0;color:#7a4d00;border-color:transparent}.c3n.on small{color:#7a4d00}
+.c3 .c3l{position:absolute;left:0;top:0;pointer-events:auto;width:44px;height:44px;display:grid;place-items:center}
+.c3l i{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--c3k);border:1px solid var(--c3b);color:var(--muted);box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.c3l.on i,.c3b.on i{background:var(--c,#f7b52c)!important;color:#fff;border-color:transparent}.c3l svg{width:19px;height:19px}.c3 .na{opacity:.45}
+.c3l.mv{touch-action:none;cursor:grab}.c3l.mv i{outline:2px dashed var(--accent);outline-offset:2px}.c3l u{position:absolute;top:43px;left:50%;transform:translateX(-50%);text-decoration:none;font-size:11.5px;font-weight:700;white-space:nowrap;background:var(--c3k);border-radius:7px;padding:1px 6px}.c3l.drag{z-index:3}
+.c3s{flex:none;display:flex;flex-direction:column;gap:8px;min-height:0}
+.c3 .c3seg{display:flex;flex-wrap:nowrap}.c3 .c3seg button{flex:1;height:38px;border-radius:9px;font-size:14px;font-weight:700;padding:0 6px}.c3 .c3seg button.sel{background:var(--accent);color:#fff}
+.c3c{background:var(--c3k);border:1px solid var(--c3b);border-radius:22px;padding:12px;height:222px;box-sizing:border-box;display:flex;flex-direction:column;min-height:0}
+.c3h{display:flex;align-items:center;gap:8px;margin-bottom:8px}.c3h>div{flex:1;min-width:0}.c3h h3{margin:0;font-size:18px;font-weight:700;line-height:1.2}.c3h p{margin:0;font-size:13.5px;color:var(--muted);line-height:1.25}
+.c3 .c3a{min-height:44px;padding:0 14px;border-radius:14px;background:var(--c3f);font-size:14px;font-weight:700;flex:none}.c3 .c3a.pri{background:var(--accent);color:#fff}
+.c3 .c3x{width:44px;height:44px;border-radius:14px;background:var(--c3f);display:grid;place-items:center;flex:none}.c3x svg{width:19px;height:19px}
+.c3g{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:8px;align-content:start;border-radius:14px}
+.c3g>.c3a,.c3w,.c30{grid-column:1/-1}.c30{color:var(--muted);margin:6px 2px}
+.c3 .c3b{display:flex;align-items:center;gap:9px;text-align:left;background:var(--c3f);border-radius:15px;padding:7px 10px;min-height:52px;font-size:14px;font-weight:700;line-height:1.15;min-width:0}.c3b span{min-width:0;overflow-wrap:anywhere}
+.c3b i{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:rgba(127,127,127,.2);color:var(--muted);flex:none}.c3b svg{width:18px;height:18px}.c3b small,.c3w small{display:block;font-size:12.5px;font-weight:600;color:var(--muted)}
+.c3w{display:flex;align-items:center;gap:6px;background:var(--c3f);border-radius:15px;padding:5px 5px 5px 12px;font-size:14px;font-weight:700;line-height:1.2}.c3w span{flex:1;min-width:0}.c3 .c3w button{width:44px;height:44px;border-radius:12px;background:var(--c3k);display:grid;place-items:center}.c3w svg{width:19px;height:19px}.c3w button:disabled{opacity:.4}
+@media(min-width:760px) and (min-aspect-ratio:1/1){.c3{flex-direction:row;gap:14px}.c3s{width:326px}.c3c{flex:1 1 0;height:auto}.c3g{grid-template-columns:1fr}.c3n small{display:block}.c3n b{font-size:15px}.c3n.nil{display:block}}
+@media(min-width:760px) and (max-aspect-ratio:1/1){.c3c{height:300px}.c3n small{display:block}.c3n.nil{display:block}}
