@@ -280,7 +280,9 @@ function covVar(id,ar){
 function isCritical(id){var n=rawName(id); var L=n.replace(/[^A-Za-zÀ-ÿ]/g,''); return (L.length>2&&L===L.toUpperCase())||/domotica|frigo|caldaia|generale|wallbox|forno|induzione|lavatrice|lavastoviglie|tapparelle|multimedia|ricarica|charge|cdz/i.test(n)}
 function isLightName(n){return /luce|luci|led|lamp|faret|piantana|lampadario|com[oò]|comodino|binario|specchio|guardaroba|tavolo|corridoio|veranda|terrazza|flos|scrivania|doccia/i.test(n)}
 function kind(id){var d=id.split('.')[0]; if(d==='cover'){var cs=S.states[id]; if(cs&&/garage|gate|door/.test(cs.attributes.device_class||'')) return 'door';} if(d==='switch'){if(isCritical(id))return 'load'; return isLightName(rawName(id))?'light':'plug'} if(d==='alarm_control_panel') return 'alarm'; return d}
-function isOn(id){var s=S.states[eff(id)]; if(!s) return false; var k=kind(id), st=s.state; if(k==='cover'||k==='door') return st==='open'||st==='opening'; if(k==='climate') return st!=='off'&&st!=='unavailable'&&st!=='unknown'; if(k==='lock') return st==='unlocked'||st==='open'; return st==='on'}
+/*v424: le luci Netatmo hanno un gemello locale (HomeKit) che cambia subito, mentre Netatmo arriva fino a un minuto dopo. Per dire se una luce è accesa vale il gemello; Netatmo solo se il gemello non risponde. I comandi restano come prima*/
+function stOf(id){var t=kind(id)==='light'?twinOf(id):null; return S.states[t||eff(id)]}
+function isOn(id){var s=stOf(id); if(!s) return false; var k=kind(id), st=s.state; if(k==='cover'||k==='door') return st==='open'||st==='opening'; if(k==='climate') return st!=='off'&&st!=='unavailable'&&st!=='unknown'; if(k==='lock') return st==='unlocked'||st==='open'; return st==='on'}
 function na(id){var s=S.states[eff(id)]; return !s||s.state==='unavailable'||s.state==='unknown'}
 
 /* ---------------- ICONS ---------------- */
@@ -309,7 +311,7 @@ function icon(id){var c=ecfg(id).icon; if(c) return '<span>'+esc(c)+'</span>'; v
 var HVAC={off:'Spento',heat:'Riscalda',cool:'Raffresca',auto:'Auto',heat_cool:'Auto',dry:'Deumidifica',fan_only:'Ventilazione'};
 var WX={'clear-night':['Sereno','🌙'],sunny:['Sereno','☀️'],partlycloudy:['Poco nuvoloso','⛅'],cloudy:['Nuvoloso','☁️'],rainy:['Pioggia','🌧️'],pouring:['Pioggia forte','🌧️'],fog:['Nebbia','🌫️'],snowy:['Neve','❄️'],'snowy-rainy':['Nevischio','🌨️'],lightning:['Temporale','⛈️'],'lightning-rainy':['Temporale','⛈️'],windy:['Ventoso','💨'],'windy-variant':['Ventoso','💨'],hail:['Grandine','🌨️'],exceptional:['Eccezionale','⚠️']};
 function label(id){
-  var s=S.states[eff(id)]; if(na(id)) return 'Non disponibile';
+  var s=stOf(id); if(na(id)) return 'Non disponibile';
   var k=kind(id), a=s.attributes, st=s.state;
   if(k==='light'){ if(st!=='on') return 'Spenta'; return a.brightness?Math.round(a.brightness/2.55)+'%':'Accesa'; }
   if(k==='plug'||k==='load'||k==='fan') return st==='on'?'Acceso':'Spento';
@@ -371,7 +373,7 @@ function vHome(){
   ids.forEach(function(id){var k=kind(id); if(!isOn(id)||ecfg(id).hidden) return; if(k==='light')lights++; else if(k==='cover')covers++; else if(k==='climate')clim++;});
   covers=shutters().filter(isOn).length; M.security.forEach(function(id){if(kind(id)==='lock'&&isOn(id))open++});
   var h='<div class="top"><div><div class="sub">'+(S.connected?'':'<span class="conn off"></span>')+esc(d)+'</div><h1>Casa Pastorelli</h1></div>'+weatherHtml()+'</div>';
-  h+='<div class="stats"><div class="stat"><b>'+luxMine().length+'</b>luci accese</div><div class="stat"><b>'+covers+'</b>tapparelle aperte</div><div class="stat"><b>'+clim+'</b>clima attivi</div><div class="stat"><b>'+open+'</b>serrature sbloccate</div></div>'; h+=homeCards();
+  h+='<div class="stats"><div class="stat"><b>'+luxSplit().mine.length+'</b>luci accese</div><div class="stat"><b>'+covers+'</b>tapparelle aperte</div><div class="stat"><b>'+clim+'</b>clima attivi</div><div class="stat"><b>'+open+'</b>serrature sbloccate</div></div>'; h+=homeCards();
   var sc=M.scenes.filter(function(id){var n=rawName(id); return S.states[id]&&!ecfg(id).hidden&&!(n.indexOf(' ')<0&&n.indexOf('_')>=0)});
   if(sc.length) h+='<h2>Scenari</h2><div class="chips">'+sc.map(function(id){return '<button class="chip" data-act="scene" data-id="'+id+'">'+esc(name(id))+'</button>'}).join('')+'</div>';
   var fav=CFG.favorites.filter(function(id){return S.states[id]});
@@ -523,7 +525,7 @@ function toggle(id){
   var k=kind(id), tid=eff(id), d=tid.split('.')[0], on=isOn(id);
   if(na(id)) return toast('Dispositivo non disponibile');
   if(k==='load'&&on){ S.confirm=function(){call(d,'turn_off',{entity_id:tid})}; openSheet('confirm',{title:'Spegnere '+name(id)+'?',text:'Questa linea alimenta un carico importante. Sei sicuro di volerla spegnere?',ok:'Spegni'}); return; }
-  optimistic(tid,on?'off':'on');
+  optimistic(tid,on?'off':'on'); if(k==='light'){var tw=twinOf(id); if(tw&&tw!==tid) optimistic(tw,on?'off':'on')}
   call(d,on?'turn_off':'turn_on',{entity_id:tid});
 }
 function tap(id){
@@ -871,7 +873,8 @@ function casaT(){var t=wsv(WSI+'temperatura'); return t!=null?{t:t,s:'stazione m
 function luxSplit(){var key=function(id){return norm(rawName(id))}, by={}, mine=[], auto=[], got={};
   Object.keys(S.states).forEach(function(id){if(id.indexOf('light.')===0&&!LUXNO.test(id)) by[key(id)]=id});
   var my=luxMine();
-  litLights().forEach(function(id){if(LUXFAKE.test(id)) return; var l=S.states[id]&&id.indexOf('light.')===0&&!LUXNO.test(id)?id:id.indexOf('switch.')===0?by[key(id)]:null; if(!l){auto.push(id); return} if(got[l]) return; if(my.indexOf(l)>=0){got[l]=1; mine.push(id)} else if(S.states[l].state==='on'){got[l]=1; auto.push(id)}});
+  var au=(S.states['sensor.nido_luci_automatiche']||{attributes:{}}).attributes.l||[];
+  litLights().forEach(function(id){if(LUXFAKE.test(id)) return; var l=id.indexOf('light.')===0&&!LUXNO.test(id)?id:by[key(id)]; if(!l){auto.push(id); return} if(got[l]) return; got[l]=1; (au.indexOf(l)>=0?auto:mine).push(id)}); /*l = l'entità che HA segue per sapere se l'ha accesa un'automazione; senza (Faretto terrazza, Lampada Scrivania, Led Veranda, Scrivania Vittoria) = automatica*/
   my.forEach(function(l){if(!got[l]) mine.push(l)});
   return {mine:mine,auto:auto,all:mine.concat(auto)}}
 function sheetLights(){var X=luxSplit(), n=X.mine.length, m=X.auto.length;
@@ -2335,7 +2338,7 @@ function vPanel(){var n=new Date(), p=S.states[POWER_ID], pw=p&&!isNaN(parseFloa
     (al?'<button class="pn-kb '+(as==='triggered'?'al':as==='disarmed'?'off':'ok')+'" data-act="pnl-al" data-id="'+al+'"><i>'+psv('shield')+'</i><b>Allarme</b><small>'+esc(ALN[as]||as)+'</small></button>':'')+'</div>';
   var W=[]; LOCKS.forEach(function(l){var s=S.states[l[0]]; if(!s) return; if(s.state==='open'||s.state==='opening') W.push(l[1]+' aperto'); else if(s.state==='unlocked') W.push(l[1]+' sbloccata')});
   try{ringList().forEach(function(x){if(x.type==='c'&&x.main&&S.states[x.main]&&S.states[x.main].state==='on') W.push(x.name.replace(/^Contatto /,'')+' aperta')})}catch(e){}
-  var lo=0; try{lo=luxMine().length}catch(e){} if(lo) W.push(lo+(lo===1?' luce accesa':' luci accese'));
+  var lo=0; try{lo=luxSplit().mine.length}catch(e){} if(lo) W.push(lo+(lo===1?' luce accesa':' luci accese'));
   if(W.length) h+='<button class="pn-w" data-act="lights">'+psv('warn')+'<span>'+esc(W.slice(0,3).join(' · '))+(W.length>3?' …':'')+'</span></button>';
   return h}
 document.addEventListener('click',function(e){var el=e.target.closest('[data-act="pnl-al"]'); if(!el) return; openSheet('pnal',el.dataset.id,true)});
@@ -3009,7 +3012,7 @@ function vDay(){if(!ALLST){try{ALLT=0; loadAll()}catch(e){}} gdLoad(); var n=new
   function mon3(){var k=energyMonth; return '<small class="bl">QUESTO MESE</small><div class="b3v"><b class="bmid">'+(k!=null?Math.round(k*PRICE)+' €':'—')+'</b></div><span class="bs">'+(k!=null?Math.round(k)+' kWh di luce':'')+'</span>'}
   var _vh=vHome; vHome=function(){var h=_vh(); if(!S.states[DYS]||!bonnySplit()) return h; var d0=dysBlock();
     ['b-dyi sp4','b-dy sp2'].forEach(function(c,k){var a=h.indexOf('<div class="bx '+c+' bsplit"'); if(a<0) return; var b=h.indexOf('<div class="bx bh b-bnh"',a); if(b<0) return;
-      h=h.slice(0,a)+h.slice(a,b).replace(' bsplit"',' bsplit b3"').replace(d0,function(){return dys3()})+(!k?'<div class="bx bh b-lx'+(luxMine().length?' gon':'')+'" data-act="lights">'+lux3()+'</div>':'<div class="bx bh b-mon" data-act="view" data-v="energy">'+mon3()+'</div>')+h.slice(b)}); return h};
+      h=h.slice(0,a)+h.slice(a,b).replace(' bsplit"',' bsplit b3"').replace(d0,function(){return dys3()})+(!k?'<div class="bx bh b-lx'+(luxSplit().mine.length?' gon':'')+'" data-act="lights">'+lux3()+'</div>':'<div class="bx bh b-mon" data-act="view" data-v="energy">'+mon3()+'</div>')+h.slice(b)}); return h};
 })();
 /*ORTO v365 (Giorgio: grafica C scelta e approvata il 22/12, LetPot arrivato il 23/12): pagina Orto con i dati veri dell'integrazione LetPot.
   Le entità si riconoscono da piattaforma + translation_key, non dal nome: funziona con ogni modello e mostra solo i dati che ci sono.
