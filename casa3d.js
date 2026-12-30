@@ -1,11 +1,11 @@
-/* CASA 3D v437 (Giorgio 29/12): la casa in miniatura con luci, clima, tapparelle, porte, telecamere e Ambrogio veri.
+/* CASA 3D v438 (Giorgio 29/12): la casa in miniatura con luci, clima, tapparelle, porte, telecamere e Ambrogio veri.
    Coordinate: 80 punti = 1 metro.
    Caricato da app.js solo quando si apre la pagina, insieme a three.min.js (r160, licenza MIT).
    A = ponte verso app.js (stati, nomi, comandi). Si ridisegna solo quando cambia qualcosa. */
 window.NIDO_C3=function(A){
 'use strict';
 const SC=80,OX=868,OY=920,{R,DOORS,WIN,PAR,PO,AM,LP,F,RUG,LK=[],WC={},CM={},RM={},RB=null,OG={},AX:AXP={},BS=null,RG=[]}=A.plan;
-/* v2 della pianta: LK serrature [entità,x,y,contatto,stanze], WC tapparella -> contatto della finestra, CM telecamera -> stanza,x,y (stanza null = fuori), RM stanza -> nome per Ambrogio, OG oggetto -> stanza,x,y, RB [ax,bx,ay,by] da millimetri del robot a punti, AX stanza -> x,y del condizionatore, BS basculante [entità,x0,y0,x1,y1], RG sensori di movimento Ring [entità,stanza,x,y] */
+/* v2 della pianta: LK serrature [entità,x,y,contatto,stanze,[verso in cui si apre l'anta, 1 = cardine a destra o in basso]], WC tapparella -> contatto della finestra, CM telecamera -> stanza,x,y (stanza null = fuori), RM stanza -> nome per Ambrogio, OG oggetto -> stanza,x,y, RB [ax,bx,ay,by] da millimetri del robot a punti, AX stanza -> x,y del condizionatore, BS basculante [entità,x0,y0,x1,y1], RG sensori di movimento Ring [entità,stanza,x,y] */
 /* La pianta (muri, stanze, finestre, arredi, posti delle lampade) NON sta qui: questo progetto e' pubblico. Arriva da sensor.nido_casa3d in Home Assistant, copia in nido/mappa-3d/pianta.json nei file del progetto. Forma: R stanze {id,a=stanza HA,s=nome corto,p=poligono,l=etichetta}, DOORS porte, WIN finestre, PAR parapetti, PO portone, AM base del robot, LP lampade, F arredi, RUG tappeti */
 const W='#ffc46b';
 /* LP: entità -> stanza, x, y, altezza m, raggio m. Le lampade spostate col dito stanno in CFG.c3 */
@@ -116,10 +116,10 @@ function build(){pos.length=nor.length=col.length=idx.length=0;vn=0;const d=dark
 const setAmb=()=>{U.amb.value=mode==='temp'?(isDark?.62:.93):isDark?.54+.08*day:.8+.06*day};
 /* porte e finestre con un sensore: un'anta sul cardine, aperta verso dentro */
 const am=new THREE.MeshBasicMaterial({color:0xf4f4f2}),ao=new THREE.MeshBasicMaterial({color:0xf0a81e}),pw=new THREE.MeshBasicMaterial({color:0xb08d62}),ag=new THREE.MeshBasicMaterial({color:0x9cc7e6,transparent:true,opacity:.38,depthWrite:false});
-const DO=[PO?['binary_sensor.portone',PO[0],PO[1],PO[2],PO[3],-1,1]:null].concat(LK.filter(k=>k[3]&&k[3]!=='binary_sensor.portone').map(k=>{const d=DOORS.find(d=>k[1]>d[0]-8&&k[1]<d[2]+8&&k[2]>d[1]-8&&k[2]<d[3]+8);return d?[k[3],d[0],d[1],d[2],d[3],1,0]:null})).filter(Boolean);
-function leaf(b,h0,h1,open,inw,solid){const v=b[2]-b[0]<b[3]-b[1],l=(v?b[3]-b[1]:b[2]-b[0])/SC,L=solid||l<1.1?l:l/2,g=new THREE.Group(),m=open?ao:solid||am,q=(x,y,w,h,mt,t)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,t||.05),mt);o.position.set(x,y,0);g.add(o)},hh=h1-h0;
+const DO=[PO?['binary_sensor.portone',PO[0],PO[1],PO[2],PO[3],-1,1]:null].concat(LK.filter(k=>k[3]&&k[3]!=='binary_sensor.portone').map(k=>{const d=DOORS.find(d=>k[1]>d[0]-8&&k[1]<d[2]+8&&k[2]>d[1]-8&&k[2]<d[3]+8);return d?[k[3],d[0],d[1],d[2],d[3],k[5]?k[5][0]:1,0,k[5]?k[5][1]:0]:null})).filter(Boolean);
+function leaf(b,h0,h1,open,inw,solid,far){const v=b[2]-b[0]<b[3]-b[1],l=(v?b[3]-b[1]:b[2]-b[0])/SC,L=solid||l<1.1?l:l/2,g=new THREE.Group(),m=open?ao:solid||am,q=(x,y,w,h,mt,t)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,t||.05),mt);o.position.set(x,y,0);g.add(o)},hh=h1-h0;
  if(solid)q(L/2,h0+hh/2,L,hh,m,.07);else{q(L/2,h0+hh/2,L,hh,ag,.02);for(const y of[h0+.03,h1-.03])q(L/2,y,L,.06,m);for(const x of[.03,L-.03])q(x,h0+hh/2,.06,hh,m)}
- g.position.set(X(v?(b[0]+b[2])/2:b[0]),0,Z(v?b[1]:(b[1]+b[3])/2));const a=open?1.15*inw:0;g.rotation.y=v?-Math.PI/2+a:-a;scene.add(g);glass.push(g)}
+ g.position.set(X(v?(b[0]+b[2])/2:b[far?2:0]),0,Z(v?b[far?3:1]:(b[1]+b[3])/2));const a=(open?1.15*inw:0)*(far?-1:1);g.rotation.y=(v?-Math.PI/2+a:-a)+(far?Math.PI:0);scene.add(g);glass.push(g)}
 const gm=new THREE.MeshBasicMaterial({color:0x9cc7e6,transparent:true,opacity:.28,depthWrite:false}),sm=new THREE.MeshBasicMaterial({color:0x8a8f8c}),cm=new THREE.MeshBasicMaterial({color:0x5f8f6f}),bm=new THREE.MeshBasicMaterial({color:0x8d9691}),bo=new THREE.MeshBasicMaterial({color:0xd9483b});
 function shutters(){for(const m of glass){scene.remove(m);m.traverse(o=>{if(o.geometry)o.geometry.dispose()})}glass=[];sm.color.set(dark()?0x5f6a64:0xaeb8b1);bm.color.set(dark()?0x5a625e:0xa3aca7);
  for(const w of wins){const[a,b,c,e]=w.b,v=c-a<e-b,cx=X((a+c)/2),cz=Z((b+e)/2),len=(v?e-b:c-a)/SC,hh=H-w.s;
@@ -128,7 +128,7 @@ function shutters(){for(const m of glass){scene.remove(m);m.traverse(o=>{if(o.ge
   if(mode==='tap'||mode==='all'){add(H-.13,H+.02,.13,cm);for(let y=low+.09;y<H-.16;y+=.12)add(y,y+.018,.062,cm)}}
  am.color.set(dark()?0x8b8b90:0xf4f4f2);pw.color.set(dark()?0x5c4a37:0xb08d62);
  for(const w of WIN){const k=WC[w[1]]&&A.st(WC[w[1]]);if(!k)continue;const p=room(w[0]).l,v=w[4]-w[2]<w[5]-w[3];leaf(w.slice(2,6),w[6],H-.14,k.state==='on',v?Math.sign(p[0]-(w[2]+w[4])/2):Math.sign(p[1]-(w[3]+w[5])/2))}
- for(const d of DO){const s=A.st(d[0]);leaf(d.slice(1,5),0,1.42,!!s&&s.state==='on',d[5],d[6]?pw:am)}
+ for(const d of DO){const s=A.st(d[0]);leaf(d.slice(1,5),0,1.42,!!s&&s.state==='on',d[5],d[6]?pw:am,d[7])}
  /* basculante: chiusa è un pannello in piedi, aperta sta sdraiata sotto il soffitto, mentre si muove è a metà */
  if(BS&&A.st(BS[0])){const s=A.st(BS[0]).state,cx=X((BS[1]+BS[3])/2),cz=Z((BS[2]+BS[4])/2),l=(BS[4]-BS[2])/SC,hh=1.2,k=s==='open'?1:/ing$/.test(s)?.5:0,g=new THREE.Group(),q=(w,h,d,y,x,m)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x,y,0);g.add(b)};
   q(.05,hh,l,-hh/2,0,s==='open'?bo:bm);for(let y=.2;y<hh;y+=.2)q(.07,.018,l,-y,0,s==='open'?sm:cm);g.position.set(cx,hh,cz);g.rotation.z=k*Math.PI/2*.97*((BS[1]+BS[3])/2<room('gar').l[0]?1:-1);scene.add(g);glass.push(g)}
@@ -142,7 +142,12 @@ function mkLamps(){for(const o of spr.concat(hal)){scene.remove(o);o.material.di
  for(const l of L){const s=new THREE.Mesh(sg,new THREE.MeshBasicMaterial());scene.add(s);spr.push(s);const h=new THREE.Sprite(new THREE.SpriteMaterial({map:ltex,transparent:true,depthWrite:false}));h.scale.setScalar(.8);scene.add(h);hal.push(h)}}
 /* condizionatori: la scatola sta sul muro più vicino, con una luce sotto quando è acceso */
 const acS=[],acCol=c=>c.m==='cool'||c.m==='dry'?'#3fa7f0':c.m==='heat'?'#f08a3a':'#5f8f6f',acB=r=>{const p=r==='sog'?room('sog').p.concat(room('ing').p):room(r).p,xs=p.filter((_,i)=>!(i%2)),ys=p.filter((_,i)=>i%2);return[Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)]};
-const acW=(r,x,y)=>{const b=acB(r),d=[x-b[0],b[2]-x,y-b[1],b[3]-y],k=d.indexOf(Math.min(...d));return k<2?{v:1,x:k?b[2]-8:b[0]+8,y:Math.min(b[3]-34,Math.max(b[1]+34,y))}:{v:0,x:Math.min(b[2]-34,Math.max(b[0]+34,x)),y:k===3?b[3]-8:b[1]+8}};
+const inP=(p,x,y)=>{let k=false;for(let i=0,j=p.length-2;i<p.length;j=i,i+=2)if((p[i+1]>y)!==(p[j+1]>y)&&x<(p[j]-p[i])*(y-p[i+1])/(p[j+1]-p[i+1])+p[i])k=!k;return k};
+/* il muro vero più vicino, seguendo la forma della stanza; il soggiorno e l'ingresso sono un ambiente solo, quindi il confine tra i due non è un muro */
+const acW=(r,x,y)=>{const ps=(r==='sog'?['sog','ing']:[r]).map(q=>room(q).p),inn=(a,b)=>ps.some(p=>inP(p,a,b));let o=null,dm=1e9;
+ for(const p of ps)for(let i=0;i<p.length;i+=2){const a=p[i],b=p[i+1],c=p[(i+2)%p.length],e=p[(i+3)%p.length],v=a===c,lo=v?Math.min(b,e):Math.min(a,c),hi=v?Math.max(b,e):Math.max(a,c);if(hi-lo<40)continue;
+  const t=hi-lo<68?(lo+hi)/2:Math.min(hi-34,Math.max(lo+34,v?y:x)),k=v?(inn(a+8,t)?1:-1):(inn(t,b+8)?1:-1),q=v?{v:1,x:a+8*k,y:t}:{v:0,x:t,y:b+8*k};if(v?inn(a-8*k,t):inn(t,b-8*k))continue;
+  const d=Math.hypot(q.x-x,q.y-y);if(d<dm){dm=d;o=q}}return o||{v:0,x,y}};
 function mkAc(){for(const m of acS.splice(0)){scene.remove(m);m.geometry.dispose();[].concat(m.material).forEach(q=>q.dispose())}const d=dark();
  for(const a of AX){const q=acW(a.r,a.x,a.y),f=v=>new THREE.MeshBasicMaterial({color:new THREE.Color(v,v,v)}),k=d?.52:1,m=new THREE.Mesh(new THREE.BoxGeometry(q.v?.2:.84,.27,q.v?.84:.2),[f(.9*k),f(.86*k),f(k),f(.6*k),f(.94*k),f(.8*k)]);m.position.set(X(q.x),1.27,Z(q.y));scene.add(m);acS.push(m);
   if(a.on){const l=new THREE.Mesh(new THREE.BoxGeometry(q.v?.24:.7,.05,q.v?.7:.24),new THREE.MeshBasicMaterial({color:acCol(a)}));l.position.set(X(q.x),1.13,Z(q.y));scene.add(l);acS.push(l)}}}
@@ -301,7 +306,7 @@ const restBox=()=>{const b=$('.c3rs'),h=rest?A.restTxt(L.filter(l=>l.on&&!l.na).
 /* riquadro del garage: basculante, luce, telecamera e consumo */
 const garBox=()=>{const b=$('.c3ga'),k=K.find(k=>k.r.includes('gar')),l=L.find(l=>l.r==='gar'),c=C.find(c=>c.r==='gar'&&!c.na),r=room('gar'),h=sel||edit||rep||rest||av||!r||!GA?'':`<button class="c3gt" data-c3="room" data-r="gar"><small>Garage</small><b>${k?esc(isG(k)?'Basculante '+k.lab.toLowerCase().replace(/o$/,'a'):k.lab):''}</b><span>${[r.t!=null?deg(r.t):'',GA.w].filter(Boolean).join(' · ')}</span></button><div>${k?`<button class="${k.c}" data-act="lkopen" data-id="${esc(k.id)}" aria-label="Basculante, ${esc(k.lab)}">${A.svg('garage')}</button>`:''}${l?`<button class="${l.on?'on':''}" data-act="tile" data-id="${esc(l.id)}" aria-label="${esc(l.n)}" aria-pressed="${l.on}">${I}</button>`:''}${c?`<button data-act="cam" data-id="${esc(c.id)}" aria-label="Telecamera del garage">${A.svg('cam')}</button>`:''}</div>`;if(b.__h!==h){b.__h=h;b.innerHTML=h}};
 /* telecamere in fila sotto la Home */
-const strip=()=>{const b=$('.c3cm'),h=root.classList.contains('pad')&&!rest?A.strip():'';if(b.__h!==h){b.__h=h;b.innerHTML=h}if(h&&!b.querySelector('img'))A.mount()};
+const strip=()=>{const b=$('.c3cm'),h=root.classList.contains('pad')&&mode==='cam'&&!rest?A.strip():'';if(b.__h!==h){b.__h=h;b.innerHTML=h}if(h&&!b.querySelector('img'))A.mount()};
 const scene3=()=>{const h=scn.map(x=>`<button class="${x.on?'on':''}" data-act="scene" data-id="${esc(x.id)}">${esc(x.n)}</button>`).join(''),b=$('.c3sc');if(b.dataset.h!==h){b.dataset.h=h;b.innerHTML=h}};
 /* iPad orizzontale e Mac: sotto la casa le card della Home */
 const home=()=>{const h=A.home()||'',b=$('.c3hm');root.classList.toggle('pad',!!h);if(b.__h!==h){b.__h=h;b.innerHTML=h}};
@@ -316,7 +321,7 @@ function read(){const cfg=A.pos(),out=[];for(const k in cfg)if(cfg[k][0]==='gar'
  L=out;
  wins=WIN.filter(w=>A.st(w[1])).map(w=>{const s=A.st(w[1]),p=s.attributes.current_position;return{r:w[0],id:w[1],b:w.slice(2,6),s:w[6],st:s.state,na:A.na(w[1]),pos:p!=null?+p:s.state==='closed'?0:100}});
  K=LK.filter(k=>A.st(k[0])).map(k=>({id:k[0],h:.9,x:(cfg[k[0]]||k)[1],y:(cfg[k[0]]||k)[2],r:k[4]||[],c:A.lkCol(k[0]),n:A.name(k[0],'_lk'),lab:A.label(k[0]),door:!!k[3]&&(A.st(k[3])||{}).state==='on'}));
- AX=[];for(const r of R){const c=A.clima(r.a).find(c=>c.ac);if(c&&(AXP[r.id]||cfg[c.id])){const m=cfg[c.id]||[r.id].concat(AXP[r.id]),q=acW(r.id,m[1],m[2]);AX.push(Object.assign(c,{r:r.id,x:q.x,y:q.y,h:1.27}))}}
+ AX=[];for(const r of R){const c=A.clima(r.a).find(c=>c.ac);if(c&&(AXP[r.id]||cfg['ac:'+c.id])){const m=cfg['ac:'+c.id]||[r.id].concat(AXP[r.id]),q=acW(r.id,m[1],m[2]);AX.push(Object.assign(c,{r:r.id,x:q.x,y:q.y,h:1.27}))}}
  CT=WIN.filter(w=>WC[w[1]]&&A.st(WC[w[1]])).map(w=>({r:w[0],id:WC[w[1]],n:A.name(w[1],'_cov').replace(/^Tapparella /,''),x:(w[2]+w[4])/2,y:(w[3]+w[5])/2,on:A.st(WC[w[1]]).state==='on',na:A.na(WC[w[1]])}));O=CT.filter(o=>o.on);
  MV=RG.filter(m=>A.st(m[0])).map(m=>{const q=cfg[m[0]]||m.slice(1);return{id:m[0],n:'Movimento '+(room(m[1])||{}).s,r:q[0],x:q[1],y:q[2],h:1.25,on:A.st(m[0]).state==='on',na:A.na(m[0])}});
  C=A.cams().map(c=>{const d=CM[c.k]||[null,1000,1390],m=cfg[c.id];return{id:c.id,n:c.n,na:!c.ok,r:m?m[0]:d[0],x:m?m[1]:d[1],y:m?m[2]:d[2],h:1.1}});
@@ -353,14 +358,14 @@ root.addEventListener('click',e=>{const b=e.target.closest('[data-c3]');if(!b)re
  else if(k==='clean')A.clean(RM[sel],room(sel).n);
  else if(k==='edit'){edit=true;av=null;if(b.dataset.m)mode=b.dataset.m;else if(!free())mode='luci';if(rep)repEnd();const o=sel?toRoom(sel):fit(R.flatMap(r=>corners(r,30)),0,.05,.94);o.pol=.05;update(1);go(o)}
  else if(k==='done'){edit=false;update(1);go(sel?toRoom(sel):whole())}
- else if(k==='reset'){const c=A.pos();ml().filter(l=>!sel||inR(l,sel)).forEach(l=>delete c[l.id]);A.save(c);update(1)}});
+ else if(k==='reset'){const c=A.pos();ml().filter(l=>!sel||inR(l,sel)).forEach(l=>delete c[(mode==='temp'?'ac:':'')+l.id]);A.save(c);update(1)}});
 root.addEventListener('input',e=>{if(!rep||!e.target.closest('.c3rb'))return;repStop();rep.t=Math.min(rep.z,rep.a+e.target.value*3e5);cancelAnimationFrame(rep.rf);rep.rf=requestAnimationFrame(()=>update(1))});
 /* trascinare una lampada: resta dentro la sua stanza */
 pinEl.addEventListener('pointerdown',e=>{const b=e.target.closest('.mv');if(!b)return;e.preventDefault();e.stopPropagation();const l=ml()[+b.dataset.l];moving=true;b.classList.add('drag');b.setPointerCapture(e.pointerId);
  const fr=free(),p=fr?[310,470,1430,1480]:mode==='temp'?acB(l.r):room(l.r).p,xs=p.filter((_,i)=>!(i%2)),ys=p.filter((_,i)=>i%2),pl=new THREE.Plane(new THREE.Vector3(0,1,0),-l.h),o=new THREE.Vector3();
  const mv=q=>{const v=view.getBoundingClientRect();ray.setFromCamera(new THREE.Vector2((q.clientX-v.x)/v.width*2-1,1-(q.clientY-v.y)/v.height*2),cam);if(!ray.ray.intersectPlane(pl,o))return;
   l.x=Math.round(Math.min(Math.max(...xs)-6,Math.max(Math.min(...xs)+6,o.x*SC+OX)));l.y=Math.round(Math.min(Math.max(...ys)-6,Math.max(Math.min(...ys)+6,o.z*SC+OY)));if(mode==='temp')mkAc();else{drawLight();lamps()}dirty()};
- const end=()=>{b.removeEventListener('pointermove',mv);b.removeEventListener('pointerup',end);b.removeEventListener('pointercancel',end);b.classList.remove('drag');moving=false;const lk=!!l.lab,zr=(roomAt(l.x,l.y)||{}).id||null;if(fr&&!lk)l.r=zr;if(mode==='temp'){const q=acW(l.r,l.x,l.y);l.x=q.x;l.y=q.y}const c=A.pos();c[l.id]=[lk?zr:l.r,l.x,l.y];if(fr&&!lk&&sel&&l.r!==sel){sel=null;go(Object.assign(fit(R.flatMap(r=>corners(r,30)),0,.05,.94)))}A.save(c);update(1)};
+ const end=()=>{b.removeEventListener('pointermove',mv);b.removeEventListener('pointerup',end);b.removeEventListener('pointercancel',end);b.classList.remove('drag');moving=false;const lk=!!l.lab,zr=(roomAt(l.x,l.y)||{}).id||null;if(fr&&!lk)l.r=zr;if(mode==='temp'){const q=acW(l.r,l.x,l.y);l.x=q.x;l.y=q.y}const c=A.pos();c[(mode==='temp'?'ac:':'')+l.id]=[lk?zr:l.r,l.x,l.y];if(fr&&!lk&&sel&&l.r!==sel){sel=null;go(Object.assign(fit(R.flatMap(r=>corners(r,30)),0,.05,.94)))}A.save(c);update(1)};
  b.addEventListener('pointermove',mv);b.addEventListener('pointerup',end);b.addEventListener('pointercancel',end)});
 ren.domElement.addEventListener('webglcontextrestored',()=>{isDark=null;update(1)});
 /* grandezza: la pagina sta tutta in uno schermo, sopra la barra */
