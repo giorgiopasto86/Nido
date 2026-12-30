@@ -1,4 +1,4 @@
-/* CASA 3D v439 (Giorgio 29/12): la casa in miniatura con luci, clima, tapparelle, porte, telecamere e Ambrogio veri.
+/* CASA 3D v440 (Giorgio 29/12): la casa in miniatura con luci, clima, tapparelle, porte, telecamere e Ambrogio veri.
    Coordinate: 80 punti = 1 metro.
    Caricato da app.js solo quando si apre la pagina, insieme a three.min.js (r160, licenza MIT).
    A = ponte verso app.js (stati, nomi, comandi). Si ridisegna solo quando cambia qualcosa. */
@@ -187,11 +187,11 @@ const dirty=()=>{need=true;tick()};
 const P=new Map();let moved=0,pd=0,pm=null,downAt=null;
 view.addEventListener('pointerdown',e=>{if(edit&&!free()&&mode!=='temp'||e.target.closest('button,.c3rb'))return;view.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);if(P.size===1){moved=0;downAt=[e.clientX,e.clientY]}pd=0;pm=null;goal=null});
 view.addEventListener('pointermove',e=>{const q=P.get(e.pointerId);if(!q)return;const dx=e.clientX-q[0],dy=e.clientY-q[1];moved+=Math.abs(dx)+Math.abs(dy);P.set(e.pointerId,[e.clientX,e.clientY]);
- if(P.size===1){if(moved<6)return;az-=dx*.007;pol=Math.min(1.25,Math.max(.05,pol-dy*.005))}
+ turned=true;if(P.size===1){if(moved<6)return;az-=dx*.007;pol=Math.min(1.25,Math.max(.05,pol-dy*.005))}
  else{moved=99;const[a,b]=[...P.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),m=[(a[0]+b[0])/2,(a[1]+b[1])/2];if(pd)dist=Math.min(60,Math.max(5,dist*pd/d));if(pm)pan(m[0]-pm[0],m[1]-pm[1]);pd=d;pm=m}dirty()});
 const pan=(dx,dy)=>{const u=2*Math.tan(cam.fov*Math.PI/360)*dist/view.clientHeight,c=Math.cos(az),s=Math.sin(az),q=dy/Math.max(.3,Math.cos(pol));tgt.x-=(dx*c+q*s)*u;tgt.z-=(-dx*s+q*c)*u;tgt.x=Math.min(7,Math.max(-7,tgt.x));tgt.z=Math.min(8,Math.max(-7,tgt.z))};
 const up=e=>{if(P.delete(e.pointerId)&&!P.size&&moved<8&&e.type==='pointerup')tap(downAt);pd=0;pm=null};view.addEventListener('pointerup',up);view.addEventListener('pointercancel',up);
-view.addEventListener('wheel',e=>{e.preventDefault();goal=null;dist=Math.min(60,Math.max(5,dist*Math.exp(e.deltaY*.0012)));dirty()},{passive:false});
+view.addEventListener('wheel',e=>{e.preventDefault();goal=null;turned=true;dist=Math.min(60,Math.max(5,dist*Math.exp(e.deltaY*.0012)));dirty()},{passive:false});
 const ray=new THREE.Raycaster();
 function tap([cx,cy]){const b=view.getBoundingClientRect();ray.setFromCamera(new THREE.Vector2((cx-b.x)/b.width*2-1,1-(cy-b.y)/b.height*2),cam);const o=new THREE.Vector3();if(!ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),0),o))return;const r=roomAt(o.x*SC+OX,o.z*SC+OY);pick(r?r.id:null)}
 function roomAt(x,y){return R.find(r=>{let c=false;const p=r.p,n=p.length;for(let i=0,j=n-2;i<n;j=i,i+=2)if((p[i+1]>y)!==(p[j+1]>y)&&x<(p[j]-p[i])*(y-p[i+1])/(p[j+1]-p[i+1])+p[i])c=!c;return c})}
@@ -224,7 +224,9 @@ function drawPins(){const M=cur(),inS=q=>!sel||q.includes(sel);let h='';
  if(edit)h=ml().map((l,i)=>sel&&!inR(l,sel)?'':mode==='porte'?(l.lab?pLk(l,i):pMv(l,i)):mode==='cam'?pCam(l,i):mode==='cose'?pObj(l,i):mode==='temp'?pAc(l,i):pLamp(l,i)).join('');
  else if(rest)h=R.map(r=>{const n=lit(r.id).length;return n?`<span class="c3n on" data-r="${r.id}"><b>${I}${n}</b></span>`:''}).join('')+OF().map(pOp).join('');
  else{
-  if(M!=='tap')h=R.map(r=>{const n=lit(r.id).length,ac=AX.some(c=>c.r===r.id&&c.on);let s='',on='';if(sel&&(r.id!==sel||M==='luci'||M==='all'))return'';
+  /* su iPad da lontano la mappa resta pulita: solo stanze con luci accese e cose da guardare */
+  const cl=isPad()&&M==='all'&&!sel;
+  if(M!=='tap')h=R.map(r=>{const n=lit(r.id).length,ac=AX.some(c=>c.r===r.id&&c.on);if(cl&&!n)return'';let s='',on='';if(sel&&(r.id!==sel||M==='luci'||M==='all'))return'';
    if(M==='all'&&!sel&&view.clientHeight<250){s=n?`<b>${I}${n}</b>`:'';on=n?' on':''}else if(M==='all'){s=(n?`<b>${I}${n}</b>`:'')+(r.t!=null?`<b class="t">${deg(r.t)}</b>`:'');on=' two'+(n?' on':'')}
    else if(M==='luci'){s=n?`<b>${I}${n}</b>`:'';on=n?' on':''}else if(M==='temp'){s=r.t!=null?`<b>${deg(r.t)}</b>`:'';on=ac?' on':''}else if(free()){if(!wide()||sel)return''}else if(M==='robot'){if(!RM[r.id]||r.id==='ing')return'';s=`<b>${esc(r.s)}</b>`;on=' rb'+(rob.busy&&rob.rooms.includes(r.id)?' on':'')}
    return`<button class="c3n${on}${s?'':' nil'}" data-c3="room" data-r="${r.id}" aria-label="${esc(r.n)}">${s}<small>${esc(r.s)}</small></button>`}).join('');
@@ -233,11 +235,11 @@ function drawPins(){const M=cur(),inS=q=>!sel||q.includes(sel);let h='';
   if(M==='temp'||M==='all')h+=AX.filter(c=>inS([c.r])&&(sel||M==='temp'||c.on)).map(pAc).join('');
   if(M==='porte')h+=CT.filter(o=>!o.on&&inS([o.r])).map(pCt).join('');
   if(M==='porte'||M==='all')h+=MV.filter(m=>inS([m.r])&&(M==='porte'||sel)).map(m=>pMv(m)).join('');
-  if(M==='porte'||M==='all'){h+=OF().filter(o=>inS([o.r])).map(pOp).join('')+K.filter(k=>inS(k.r)&&(M==='porte'||sel||isG(k)||k.door||k.c==='wa'||k.c==='al')).map(k=>pLk(k)).join('');}{if(M==='cam'||M==='all'&&sel)h+=C.filter(c=>inS([c.r])).map(pCam).join('')}
+  if(M==='porte'||M==='all'){h+=OF().filter(o=>inS([o.r])).map(pOp).join('')+K.filter(k=>inS(k.r)&&(M==='porte'||sel||isG(k)&&!cl||k.door||k.c==='wa'||k.c==='al')).map(k=>pLk(k)).join('');}{if(M==='cam'||M==='all'&&sel)h+=C.filter(c=>inS([c.r])).map(pCam).join('')}
   if(M==='cose'||M==='all')h+=Q.filter(c=>inS([c.r])&&!hid(c)&&(M==='cose'||sel||c.on&&(c.p>=100||!c.p&&c.k!=='orto'&&c.k!=='dyson'))).map(pObj).join('')}
  if(!edit)h+=PE.map(z=>`<span class="c3o c3pe${z.away?' al':''}" data-q="${z.x},1.2,${z.y}">${PSV}${z.away?'Persona!':''}</span>`).join('');
  /* avvisi: un punto che lampeggia per ogni stanza, col numero se sono più di uno */
- if(!edit&&!rep){const g={};AL.filter(a=>!(a.lk&&(M==='all'||M==='porte'))).forEach(a=>{(g[a.r]=g[a.r]||[]).push(a)});for(const r in g)if(!sel||r===sel){const q=g[r],o=q.length===1&&q[0].x!=null?q[0]:null,z=room(r).l;h+=`<button class="c3av${q.some(a=>a.c==='al')?' al':''}" data-c3="al" data-k="${r}" data-q="${o?o.x:z[0]},${o?1.6:1.5},${o?o.y:z[1]}" aria-label="${esc(room(r).n+': '+q.map(a=>a.t).join(', '))}"><i>${q.length>1?q.length:WSV}</i></button>`}}
+ if(!edit&&!rep){const g={};AL.filter(a=>!(a.lk&&(M==='all'||M==='porte'))).forEach(a=>{(g[a.r]=g[a.r]||[]).push(a)});for(const r in g)if(!sel||r===sel){const q=g[r],o=q.length===1&&q[0].x!=null?q[0]:null,z=room(r).l;h+=`<button class="c3av${q.some(a=>a.c==='al')?' al':''}" data-c3="al" data-k="${r}" data-q="${o?o.x:z[0]},${o?2.1:1.9},${o?o.y:z[1]}" aria-label="${esc(room(r).n+': '+q.map(a=>a.t).join(', '))}"><i>${q.length>1?q.length:WSV}</i></button>`}}
  pinEl.innerHTML=h}
 /* ---------- pannello ---------- */
 const covRow=(w,full)=>`<div class="c3w"><span>${esc(full?A.name(w.id,'_cov'):A.name(w.id,room(w.r).a))}<small>${esc(A.label(w.id))}</small></span>${[['open_cover','up','Apri'],['stop_cover','stop','Ferma'],['close_cover','down','Chiudi']].map(b=>`<button data-act="cover" data-s="${b[0]}" data-id="${esc(w.id)}" aria-label="${b[2]}"${w.na?' disabled':''}>${A.svg(b[1])}</button>`).join('')}</div>`;
@@ -303,7 +305,9 @@ function restOn(){rest={mode,sel};mode='luci';sel=null;av=null;goal=null;root.cl
 function restOff(){if(!rest)return;mode=rest.mode;rest=null;root.classList.remove('rest');document.documentElement.classList.remove('c3rest');lw=0;update(1);size()}
 addEventListener('pointerdown',e=>{last=Date.now();if(rest){e.preventDefault();e.stopImmediatePropagation();wake=last;restOff()}},true);
 addEventListener('click',e=>{if(wake&&Date.now()-wake<700){wake=0;e.preventDefault();e.stopImmediatePropagation()}},true);
-setInterval(()=>{if(rest){if(!root.isConnected)restOff();else update();return}if(root.isConnected&&!document.hidden&&!edit&&!rep&&!moving&&Date.now()-last>REST&&root.classList.contains('pad')&&A.wall())restOn()},10000);
+setInterval(()=>{if(rest){if(!root.isConnected)restOff();else update();return}if(root.isConnected&&!document.hidden&&!edit&&!rep&&!moving&&isPad()&&A.wall()){if(Date.now()-last>REST&&A.night())restOn();else if(Date.now()-last>6e4)still()}},10000);
+/* dopo un minuto senza tocchi torna la casa intera, ferma, vista sempre dallo stesso lato */
+function still(){if(!A.homeMap()||!(turned||sel||lst||av||mode!=='all'))return;turned=false;sel=null;lst=false;av=null;mode='all';update(1);go(whole())}
 const restBox=()=>{const b=$('.c3rs'),h=rest?A.restTxt(L.filter(l=>l.on&&!l.na).length,AL.length+OF().length):'';if(b.__h!==h){b.__h=h;b.innerHTML=h}};
 /* riquadro del garage: basculante, luce, telecamera e consumo */
 /* telecamere in fila sotto la Home */
@@ -336,7 +340,7 @@ function read(){const cfg=A.pos(),out=[];for(const k in cfg)if(cfg[k][0]==='gar'
   for(const k of K)if(k.r.includes('gar')&&k.c==='al')AL.push({lk:k.id,r:'gar',x:k.x,y:k.y,c:'al',t:'Basculante aperta',s:'',act:`data-act="lkopen" data-id="${esc(k.id)}"`});
   for(const a of A.alerts()){const q=a.o&&Q.find(c=>c.k===a.o),r=a.o?q&&q.r:a.amb?(roomAt(AM[0],AM[1])||{}).id:(R.find(r=>r.a===a.a)||{}).id;if(r)AL.push(Object.assign(a,{r,c:a.c||'wa',x:q?q.x:a.amb?AM[0]:null,y:q?q.y:a.amb?AM[1]:null}))}}
  const b=A.rob();Object.assign(rob,b,{rooms:R.filter(r=>RM[r.id]&&RM[r.id]===b.room).map(r=>r.id)});amb.visible=!b.gone;if(rep){if(b.home||b.na||!rob.rooms.length)robGo(...AM);else robGo(...room(rob.rooms[0]).l);return}if(b.home||b.na||rob.x==null)robGo(...AM);if(!b.home)robAsk()}
-let moving=false;
+let moving=false,turned=false;
 function update(force){if(moving)return;if(rep){if(force){if(rep.h)A.at(rep.h,rep.t,()=>paint(1));else paint(1)}return}paint(force)}
 function paint(force){read();if(!rep)home();root.classList.toggle('rep',!!rep);root.classList.toggle('cams',mode==='cam'&&!edit&&!rep&&!rest);const op=isPad()&&!rest&&!!(lst||sel||edit||rep||av),oc=op!==root.classList.contains('pan');root.classList.toggle('pan',op);if(oc&&lw&&!force)force=1;const d=dark(),s=JSON.stringify([d,mode,sel,edit,L,wins,R.map(r=>[r.n,r.t,A.clima(r.a)]),K,O,C,Q,PE,scn,day,sun&&[sun.s,sun.k],[rob.home,rob.busy,rob.na,rob.lab,rob.bat,rob.rooms],A.mine(),AX,AL,GA,av,CT,MV,DO.map(q=>(A.st(q[0])||{}).state)]);restBox();if(s===sig&&!force)return;sig=s;
  const ls=L.map(l=>l.id).join();if(ls!==lsig){lsig=ls;mkLamps()}
@@ -376,4 +380,4 @@ const size=()=>{if(!root.isConnected)return;if(!rest){const n=document.querySele
  const ex=document.documentElement.scrollHeight-innerHeight;if(ex>0&&ex<200)root.style.height=Math.max(420,root.offsetHeight-ex)+'px'}
  const w=view.clientWidth,h=view.clientHeight;if(!w||!h||(w===lw&&h===lh))return;lw=w;lh=h;ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();const o=sel?toRoom(sel):whole();goal=null;az=o.az;pol=o.pol;dist=o.dist;tgt.copy(o.t);dirty()};
 const ro=new ResizeObserver(size);ro.observe(view);addEventListener('resize',size);
-return{root,update,show(){lw=0;edit=false;av=null;lst=false;last=Date.now();if(rep){repStop();rep=null;rob.x=null}if(sel){sel=null}update(1);size()}}};
+return{root,update,show(){lw=0;edit=false;av=null;lst=false;turned=false;if(A.homeMap())mode='all';last=Date.now();if(rep){repStop();rep=null;rob.x=null}if(sel){sel=null}update(1);size()}}};
