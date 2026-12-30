@@ -173,7 +173,7 @@ function scena(id){
   var ko=function(m){toast('Scenario '+n+' non partito: '+m)};
   var via=function(){
     var p=send({type:'call_service',domain:'scene',service:'turn_on',service_data:{entity_id:id}}); wsVivo();
-    p.then(function(){toast('Scenario '+n+' attivato')},function(e){
+    p.then(function(){toast('Scenario '+n+' attivato'); if(window.nidoNotteScena) nidoNotteScena(id)},function(e){
       var m=e&&e.message||'errore'; if(bis||!/^(Connessione persa|Non connesso)$/.test(m)) return ko(/^(Connessione persa|Non connesso)$/.test(m)?'casa non raggiungibile, riprova':m);
       bis=true; toast('Mi ricollego a casa…'); if(!S.ws){retry=0; connect()}
       (function asp(){if(Date.now()-t0>20000) return ko('casa non raggiungibile, riprova'); if(S.connected&&S.ws&&S.ws.readyState===1) return via(); setTimeout(asp,300)})()})};
@@ -3768,6 +3768,41 @@ NAV.splice(NAV.findIndex(function(x){return x[0]==='tv'}),0,['auto','Auto','auto
   window.c3Pad=function(){return isIpad()&&!isMacD()&&padH()&&!c3E};
   var _vh=vHome; vHome=function(){if(padH()){var x=padHome(); if(x){padW=true; requestAnimationFrame(padFit); return x}}
     var h=_vh(); if(!can()) return h; h=noAttn(h); try{requestAnimationFrame(function(){ehFit(); homeFit()}); return mia(h)}catch(e){console.error('Home iPhone',e); return h}}; /*se qualcosa va storto si vede la Home classica*/
+})();
+/*CONTROLLO PRIMA DI DORMIRE v450 (Giorgio 31/12: "Fai 1"): dopo Buonanotte guarda portone, veranda, garage, finestre e allarme e dice "Tutto chiuso" o cosa manca.
+  Aspetta fino a 45 secondi che le serrature si chiudano. Un sensore che non risponde è "da controllare", mai "chiuso". L'allarme si dice e basta: qui non si inserisce niente.
+  La notifica la manda Home Assistant (automazione "Nido · Controllo prima di dormire"), così arriva anche con Nido chiuso: se cambia l'elenco qui, cambiarlo anche lì.
+  I due bagni non hanno sensori alle finestre*/
+(function(){
+  var SC='scene.buonanotte', ATT=45000, T0=0, AL='alarm_control_panel.casa_scelby_alarm', GAR='cover.smart_garage_door_2207182603322261070148e1e99a6ce1_garage_1',
+    PO=[['lock.portone_casa_scelby','binary_sensor.portone','Portone'],['lock.veranda','binary_sensor.contatto_veranda','Veranda']],
+    FI=[['binary_sensor.contatto_cucina','Cucina'],['binary_sensor.finestrone_salone','Finestrone salone'],['binary_sensor.finestra_salone','Finestra salone'],['binary_sensor.finestrone_camera_matrimoniale','Camera matrimoniale'],['binary_sensor.finestrone_studio','Vittoria'],['binary_sensor.finestrone_studio_2','Studio']];
+  PO.forEach(function(p){DYS_IDS.push(p[0],p[1])}); FI.forEach(function(f){DYS_IDS.push(f[0])}); DYS_IDS.push(GAR,AL);
+  var v=function(id){var s=S.states[id]; return !s||/^(unavailable|unknown)$/.test(s.state)?null:s.state};
+  /*ogni riga: nome, testo, stato (ok, ko, w = si sta chiudendo), icona*/
+  function righe(){
+    var att=Date.now()-T0<ATT, o=PO.map(function(p){var l=v(p[0]), d=v(p[1]);
+      if(d==='on') return [p[2],'Porta aperta','ko','lock'];
+      if(l==='locked') return d==null?[p[2],'Chiusa a chiave, ma il sensore della porta non risponde','ko','lock']:[p[2],'Chiusa a chiave','ok','lock'];
+      if(att) return [p[2],'Aspetto che si chiuda…','w','lock'];
+      return [p[2],l==null?'La serratura non risponde':l==='jammed'?'Serratura inceppata':'Non è chiusa a chiave','ko','lock']});
+    var g=v(GAR); o.push(['Garage',g==='closed'?'Chiuso':g==null?'Non risponde':g==='closing'?'Si sta chiudendo…':'Aperto',g==='closed'?'ok':g==='closing'&&att?'w':'ko','garage']);
+    var ch=0; FI.forEach(function(f){var s=v(f[0]); if(s==='off') ch++; else o.push([f[1],s==null?'Il sensore non risponde':'Finestra aperta','ko','win'])});
+    if(ch) o.push(['Finestre',ch===FI.length?'Tutte chiuse':ch+' chiuse','ok','win']);
+    return o}
+  function foglio(){
+    var R=righe(), ko=R.filter(function(r){return r[2]==='ko'}), w=R.some(function(r){return r[2]==='w'}), a=v(AL), off=a==='disarmed',
+      row=function(r){return '<div class="srow bnr '+r[2]+'"><div class="ic">'+svg(r[3])+'</div><div class="sn"><b>'+esc(r[0])+'</b><small>'+esc(r[1])+'</small></div></div>'};
+    return '<h3>'+(w?'Controllo la casa…':ko.length?(ko.length===1?'Una cosa da controllare':ko.length+' cose da controllare'):'Tutto chiuso')+'</h3><div class="card slist">'+
+      ko.concat(R.filter(function(r){return r[2]!=='ko'})).map(row).join('')+row(['Allarme',a==null?'Non risponde':off?'Disinserito':label(AL),a==null?'ko':'n','alarm'])+'</div>'+
+      '<p class="sub" style="margin:12px 0 0">Le finestre dei bagni non hanno sensori.</p>'}
+  var _r=renderSheet; renderSheet=function(){if(S.sheet&&S.sheet.type==='notte'){$('#sheet').innerHTML='<div class="grab"></div>'+foglio(); return} return _r.apply(this,arguments)};
+  window.nidoNotte=function(dopo){T0=dopo?Date.now():0; openSheet('notte',null,true); if(dopo) setTimeout(schedule,ATT+200)};
+  window.nidoNotteScena=function(id){if(id===SC) window.nidoNotte(true)};
+  /*tocco sulla notifica: #notte*/
+  function hv(){if(location.hash!=='#notte') return; if(!S.ready){setTimeout(hv,500); return} history.replaceState(null,'',location.pathname+location.search); window.nidoNotte(false)}
+  window.addEventListener('hashchange',hv); hv();
+  var st=document.createElement('style'); st.textContent='.bnr.ok .ic{background:rgba(95,143,111,.16)!important;color:#5f8f6f!important}.bnr.ko .ic{background:rgba(217,72,59,.14)!important;color:#d9483b!important}.bnr.ko .sn small{color:#d9483b}.bnr.w .ic{opacity:.5}html[data-mode=dark] .bnr.ko .ic,html[data-mode=dark] .bnr.ko .sn small{color:#ff8b7f!important}html[data-mode=dark] .bnr.ok .ic{color:#9cc7aa!important}'; document.head.appendChild(st);
 })();
 })();
 /*PROVA WATT ROSSI v382: numero di "Consumo adesso" in rosso per 5 minuti dalla prima volta che si vede su ogni dispositivo, solo il 25/12; poi torna da solo*/
