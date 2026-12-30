@@ -1,4 +1,4 @@
-/* CASA 3D v445 (Giorgio 29/12): la casa in miniatura con luci, clima, tapparelle, porte, telecamere e Ambrogio veri.
+/* CASA 3D v446 (Giorgio 29/12): la casa in miniatura con luci, clima, tapparelle, porte, telecamere e Ambrogio veri.
    Coordinate: 80 punti = 1 metro.
    Caricato da app.js solo quando si apre la pagina, insieme a three.min.js (r160, licenza MIT).
    A = ponte verso app.js (stati, nomi, comandi). Si ridisegna solo quando cambia qualcosa. */
@@ -6,7 +6,7 @@ window.NIDO_C3=function(A){
 'use strict';
 const SC=80,OX=868,OY=920,{R,DOORS,WIN,PAR,PO,AM,LP,F,RUG,LK=[],WC={},CM={},RM={},RB=null,OG={},AX:AXP={},BS=null,RG=[],BW=[],TX=null,VS=null}=A.plan;
 /* v2 della pianta: LK serrature [entità,x,y,contatto,stanze,[verso in cui si apre l'anta, 1 = cardine a destra o in basso]], WC tapparella -> contatto della finestra, CM telecamera -> stanza,x,y (stanza null = fuori), RM stanza -> nome per Ambrogio, OG oggetto -> stanza,x,y, RB [ax,bx,ay,by] da millimetri del robot a punti, AX stanza -> x,y del condizionatore, BS basculante [entità,x0,y0,x1,y1], RG sensori di movimento Ring [entità,stanza,x,y], BW muri bassi [x0,y0,x1,y1,altezza], VS [angolo di partenza sulla Home dell'iPad a muro, i suoi muri bassi, scritte delle stanze spostate]: la casa girata come la vede chi guarda l'iPad */
-/* La pianta (muri, stanze, finestre, arredi, posti delle lampade) NON sta qui: questo progetto e' pubblico. Arriva da sensor.nido_casa3d in Home Assistant, copia in nido/mappa-3d/pianta.json nei file del progetto. Forma: R stanze {id,a=stanza HA,s=nome corto,p=poligono,l=etichetta}, DOORS porte, WIN finestre, PAR parapetti, PO portone, AM base del robot, LP lampade, F arredi [x0,y0,x1,y1,sopra,sotto,colore K,gambe,[r,g,b] colore vero,1 = tondo, 2 = cuscino smussato, materiale: 1 tessuto, 2 tenda], RUG tappeti */
+/* La pianta (muri, stanze, finestre, arredi, posti delle lampade) NON sta qui: questo progetto e' pubblico. Arriva da sensor.nido_casa3d in Home Assistant, copia in nido/mappa-3d/pianta.json nei file del progetto. Forma: R stanze {id,a=stanza HA,s=nome corto,p=poligono,l=etichetta}, DOORS porte, WIN finestre, PAR parapetti, PO portone, AM base del robot, LP lampade, F arredi [x0,y0,x1,y1,sopra,sotto,colore K,gambe,[r,g,b] colore vero,1 = tondo, 2 = cuscino smussato, materiale: 1 tessuto, 2 tenda], RUG tappeti [x0,y0,x1,y1,[r,g,b]]; nelle stanze fc = colore vero del pavimento */
 if(VS&&VS[2]&&A.wall())for(const r of R)if(VS[2][r.id])r.l=VS[2][r.id]; /* scritte spostate per non coprirsi nella vista girata */
 const W='#ffc46b';
 /* LP: entità -> stanza, x, y, altezza m, raggio m. Le lampade spostate col dito stanno in CFG.c3 */
@@ -43,15 +43,15 @@ const tcol=t=>{const s=[[6,[92,150,214]],[14,[120,185,205]],[18,[132,190,150]],[
 function drawBase(){const g=cBase.getContext('2d'),d=dark();g.setTransform(2,0,0,2,0,0);g.globalAlpha=1;g.fillStyle=d?'#1c1c20':'#e6e4e0';g.fillRect(0,0,MW,MH);
  for(const r of R){g.save();path(g,r.p);g.clip();
   const tile=/^b/.test(r.id),out=r.out;
-  g.fillStyle=mode==='temp'&&r.t!=null?`rgb(${tcol(r.t).map(v=>Math.round(v*(d?.62:1)))})`:out?(d?'#34353a':'#d2d2d0'):tile?(d?'#3b3d42':'#dfe0df'):(d?'#4a3f35':'#dcc6a8');g.fillRect(0,0,MW,MH);
+  g.fillStyle=mode==='temp'&&r.t!=null?`rgb(${tcol(r.t).map(v=>Math.round(v*(d?.62:1)))})`:r.fc?`rgb(${r.fc.map(v=>Math.round(v*(d?.42:1)))})`:out?(d?'#34353a':'#d2d2d0'):tile?(d?'#3b3d42':'#dfe0df'):(d?'#4a3f35':'#dcc6a8');g.fillRect(0,0,MW,MH);
   const wood=!tile&&!out&&txi.par&&mode!=='temp';
   if(wood){const q=g.createPattern(txi.par,'repeat');q.setTransform(new DOMMatrix().scale(.25,.25));g.fillStyle=q;g.fillRect(0,0,MW,MH);if(d){g.fillStyle='rgba(18,14,14,.66)';g.fillRect(0,0,MW,MH)}g.restore();continue}
   g.strokeStyle=d?'rgba(0,0,0,.28)':'rgba(90,70,45,.16)';g.lineWidth=1;g.beginPath();
-  if(tile||out)for(let i=0;i<MH;i+=out?40:28){g.moveTo(i,0);g.lineTo(i,MH);g.moveTo(0,i);g.lineTo(MW,i)}
+  if(tile||out)for(let i=0;i<MH;i+=r.fc?20:out?40:28){g.moveTo(i,0);g.lineTo(i,MH);g.moveTo(0,i);g.lineTo(MW,i)}
   else for(let y=0,k=0;y<MH;y+=13,k++){g.moveTo(0,y);g.lineTo(MW,y);for(let x=(k*67)%120;x<MW;x+=120){g.moveTo(x,y);g.lineTo(x,y+13)}}
   g.stroke();g.restore()}
  g.fillStyle=d?'#4a3f35':'#d3bd9e';for(const q of DOORS)g.fillRect(q[0]-MX,q[1]-MY,q[2]-q[0],q[3]-q[1]);
- if(mode!=='temp')for(const b of RUG){g.fillStyle=d?'#5b6b60':'#b9c7bb';g.beginPath();g.roundRect(b[0]-MX,b[1]-MY,b[2]-b[0],b[3]-b[1],8);g.fill()}
+ if(mode!=='temp')for(const b of RUG){g.fillStyle=b[4]?`rgb(${b[4].map(v=>Math.round(v*(d?.52:1)))})`:d?'#5b6b60':'#b9c7bb';g.beginPath();g.roundRect(b[0]-MX,b[1]-MY,b[2]-b[0],b[3]-b[1],8);g.fill()}
  /* ombra morbida vicino ai muri e sotto gli arredi */
  for(const r of R){g.save();path(g,r.p);g.clip();for(let k=1;k<=6;k++){g.strokeStyle=`rgba(0,0,0,${d?.06:.028})`;g.lineWidth=k*5;path(g,r.p);g.stroke()}g.restore()}
  for(const f of F)if(!f[8]||f[5]<.45)for(let k=0;k<4;k++){g.fillStyle=`rgba(0,0,0,${d?.09:.05})`;g.beginPath();g.roundRect(f[0]-MX-k*3+2,f[1]-MY-k*3+3,f[2]-f[0]+k*6,f[3]-f[1]+k*6,3+k*3);g.fill()}
