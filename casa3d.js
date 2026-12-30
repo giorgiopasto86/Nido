@@ -1,12 +1,12 @@
-/* CASA 3D v440 (Giorgio 29/12): la casa in miniatura con luci, clima, tapparelle, porte, telecamere e Ambrogio veri.
+/* CASA 3D v441 (Giorgio 29/12): la casa in miniatura con luci, clima, tapparelle, porte, telecamere e Ambrogio veri.
    Coordinate: 80 punti = 1 metro.
    Caricato da app.js solo quando si apre la pagina, insieme a three.min.js (r160, licenza MIT).
    A = ponte verso app.js (stati, nomi, comandi). Si ridisegna solo quando cambia qualcosa. */
 window.NIDO_C3=function(A){
 'use strict';
-const SC=80,OX=868,OY=920,{R,DOORS,WIN,PAR,PO,AM,LP,F,RUG,LK=[],WC={},CM={},RM={},RB=null,OG={},AX:AXP={},BS=null,RG=[]}=A.plan;
-/* v2 della pianta: LK serrature [entità,x,y,contatto,stanze,[verso in cui si apre l'anta, 1 = cardine a destra o in basso]], WC tapparella -> contatto della finestra, CM telecamera -> stanza,x,y (stanza null = fuori), RM stanza -> nome per Ambrogio, OG oggetto -> stanza,x,y, RB [ax,bx,ay,by] da millimetri del robot a punti, AX stanza -> x,y del condizionatore, BS basculante [entità,x0,y0,x1,y1], RG sensori di movimento Ring [entità,stanza,x,y] */
-/* La pianta (muri, stanze, finestre, arredi, posti delle lampade) NON sta qui: questo progetto e' pubblico. Arriva da sensor.nido_casa3d in Home Assistant, copia in nido/mappa-3d/pianta.json nei file del progetto. Forma: R stanze {id,a=stanza HA,s=nome corto,p=poligono,l=etichetta}, DOORS porte, WIN finestre, PAR parapetti, PO portone, AM base del robot, LP lampade, F arredi, RUG tappeti */
+const SC=80,OX=868,OY=920,{R,DOORS,WIN,PAR,PO,AM,LP,F,RUG,LK=[],WC={},CM={},RM={},RB=null,OG={},AX:AXP={},BS=null,RG=[],BW=[]}=A.plan;
+/* v2 della pianta: LK serrature [entità,x,y,contatto,stanze,[verso in cui si apre l'anta, 1 = cardine a destra o in basso]], WC tapparella -> contatto della finestra, CM telecamera -> stanza,x,y (stanza null = fuori), RM stanza -> nome per Ambrogio, OG oggetto -> stanza,x,y, RB [ax,bx,ay,by] da millimetri del robot a punti, AX stanza -> x,y del condizionatore, BS basculante [entità,x0,y0,x1,y1], RG sensori di movimento Ring [entità,stanza,x,y], BW muri bassi [x0,y0,x1,y1,altezza] */
+/* La pianta (muri, stanze, finestre, arredi, posti delle lampade) NON sta qui: questo progetto e' pubblico. Arriva da sensor.nido_casa3d in Home Assistant, copia in nido/mappa-3d/pianta.json nei file del progetto. Forma: R stanze {id,a=stanza HA,s=nome corto,p=poligono,l=etichetta}, DOORS porte, WIN finestre, PAR parapetti, PO portone, AM base del robot, LP lampade, F arredi [x0,y0,x1,y1,sopra,sotto,colore K,gambe,[r,g,b] colore vero,1 = tondo], RUG tappeti */
 const W='#ffc46b';
 /* LP: entità -> stanza, x, y, altezza m, raggio m. Le lampade spostate col dito stanno in CFG.c3 */
 let L=[],wins=[],K=[],C=[],O=[],rob={},day=0,Q=[],PE=[],sun=null,seen={},scn=[],AX=[],AL=[],GA=null,CT=[],MV=[];
@@ -47,7 +47,7 @@ function drawBase(){const g=cBase.getContext('2d'),d=dark();g.globalAlpha=1;g.fi
  if(mode!=='temp')for(const b of RUG){g.fillStyle=d?'#5b6b60':'#b9c7bb';g.beginPath();g.roundRect(b[0]-MX,b[1]-MY,b[2]-b[0],b[3]-b[1],8);g.fill()}
  /* ombra morbida vicino ai muri e sotto gli arredi */
  for(const r of R){g.save();path(g,r.p);g.clip();for(let k=1;k<=6;k++){g.strokeStyle=`rgba(0,0,0,${d?.06:.028})`;g.lineWidth=k*5;path(g,r.p);g.stroke()}g.restore()}
- for(const f of F)for(let k=0;k<4;k++){g.fillStyle=`rgba(0,0,0,${d?.09:.05})`;g.beginPath();g.roundRect(f[0]-MX-k*3+2,f[1]-MY-k*3+3,f[2]-f[0]+k*6,f[3]-f[1]+k*6,3+k*3);g.fill()}
+ for(const f of F)if(!f[8]||f[5]<.45)for(let k=0;k<4;k++){g.fillStyle=`rgba(0,0,0,${d?.09:.05})`;g.beginPath();g.roundRect(f[0]-MX-k*3+2,f[1]-MY-k*3+3,f[2]-f[0]+k*6,f[3]-f[1]+k*6,3+k*3);g.fill()}
  tBase.needsUpdate=true}
 function drawLight(){const g=cLight.getContext('2d');g.globalCompositeOperation='source-over';g.globalAlpha=1;g.fillStyle='#000';g.fillRect(0,0,MW,MH);
  if(mode!=='temp'){g.globalCompositeOperation='lighter';
@@ -84,6 +84,8 @@ const quad=(a,b,c,d,n,k)=>{for(const p of[a,b,c,d]){pos.push(...p);nor.push(...n
 const box=(x0,y0,x1,y1,h0,h1,k)=>{x0=X(x0);x1=X(x1);const z0=Z(y0),z1=Z(y1);
  quad([x0,h1,z0],[x0,h1,z1],[x1,h1,z1],[x1,h1,z0],[0,1,0],k);quad([x0,h0,z1],[x1,h0,z1],[x1,h1,z1],[x0,h1,z1],[0,0,1],k);quad([x1,h0,z0],[x0,h0,z0],[x0,h1,z0],[x1,h1,z0],[0,0,-1],k);
  quad([x1,h0,z1],[x1,h0,z0],[x1,h1,z0],[x1,h1,z1],[1,0,0],k);quad([x0,h0,z0],[x0,h0,z1],[x0,h1,z1],[x0,h1,z0],[-1,0,0],k)};
+const cyl=(x0,y0,x1,y1,h0,h1,k)=>{const cx=X((x0+x1)/2),cz=Z((y0+y1)/2),r=(x1-x0)/2/SC,N=24,P=i=>{const a=i/N*2*Math.PI;return[Math.cos(a),Math.sin(a)]};
+ for(let i=0;i<N;i++){const[a,b]=P(i),[c,e]=P(i+1),m=P(i+.5),q=(u,v,h)=>[cx+u*r,h,cz+v*r];quad(q(c,e,h0),q(a,b,h0),q(a,b,h1),q(c,e,h1),[m[0],0,m[1]],k);quad([cx,h1,cz],q(c,e,h1),q(a,b,h1),[cx,h1,cz],[0,1,0],k)}};
 /* muri: griglia da 2,5 cm, tutto ciò che sta vicino alle stanze e non è stanza, porta o finestra */
 const G=2,gx=MX,gy=456,gw=MW/G,gh=430,H=1.5,ins=new Uint8Array(gw*gh);
 {const c=document.createElement('canvas');c.width=gw;c.height=gh;const g=c.getContext('2d',{willReadFrequently:true});g.fillStyle='#fff';
@@ -96,7 +98,11 @@ const big=near(ins,17,1),shr=near(big,12,0),wall=new Uint8Array(ins.length); /* 
 for(let i=0;i<wall.length;i++)wall[i]=!ins[i]&&!shr[i]?1:0;
 const carve=b=>{for(let y=Math.floor((b[1]-gy)/G);y<(b[3]-gy)/G;y++)for(let x=Math.floor((b[0]-gx)/G);x<(b[2]-gx)/G;x++)if(!ins[y*gw+x])wall[y*gw+x]=0};
 DOORS.forEach(carve);WIN.forEach(w=>carve(w.slice(2,6)));
-const wallRects=[];{const u=new Uint8Array(wall);for(let y=0;y<gh;y++)for(let x=0;x<gw;x++)if(u[y*gw+x]){let w=1;while(x+w<gw&&u[y*gw+x+w])w++;let h=1;for(;y+h<gh;h++){let ok=1;for(let k=0;k<w;k++)if(!u[(y+h)*gw+x+k]){ok=0;break}if(!ok)break}
+/* BW: muri bassi verso chi guarda, così si vedono i mobili che ci stanno contro */
+const wallRects=[],lowRects=[];
+for(const q of BW||[]){const x0=Math.max(0,Math.round((q[0]-gx)/G)),x1=Math.min(gw,Math.round((q[2]-gx)/G)),y0=Math.max(0,Math.round((q[1]-gy)/G)),y1=Math.min(gh,Math.round((q[3]-gy)/G));
+ for(let x=x0;x<x1;){const run=c=>{let a=-1,b=-1;for(let y=y0;y<y1;y++)if(wall[y*gw+c]){if(a<0)a=y;b=y+1}return a+','+b},k=run(x);let e=x+1;while(e<x1&&run(e)===k)e++;const[a,b]=k.split(',').map(Number);if(a>=0){lowRects.push([gx+x*G,gy+a*G,gx+e*G,gy+b*G,q[4]]);for(let y=a;y<b;y++)wall.fill(0,y*gw+x,y*gw+e)}x=e}}
+{const u=new Uint8Array(wall);for(let y=0;y<gh;y++)for(let x=0;x<gw;x++)if(u[y*gw+x]){let w=1;while(x+w<gw&&u[y*gw+x+w])w++;let h=1;for(;y+h<gh;h++){let ok=1;for(let k=0;k<w;k++)if(!u[(y+h)*gw+x+k]){ok=0;break}if(!ok)break}
  for(let j=0;j<h;j++)u.fill(0,(y+j)*gw+x,(y+j)*gw+x+w);wallRects.push([gx+x*G,gy+y*G,gx+(x+w)*G,gy+(y+h)*G])}}
 let mesh,glass=[];
 function build(){pos.length=nor.length=col.length=idx.length=0;vn=0;const d=dark(),w=d?[.30,.30,.32]:[.97,.965,.955],top=d?[.40,.40,.43]:[1,1,1];
@@ -107,9 +113,10 @@ function build(){pos.length=nor.length=col.length=idx.length=0;vn=0;const d=dark
   const a=gx+x*G,b=gy+y*G,c=a+q*G,e=b+h*G;box(a,b,c,e,-.22,-.004,sl);quad([X(a),0,Z(b)],[X(a),0,Z(e)],[X(c),0,Z(e)],[X(c),0,Z(b)],[0,1,0],fl)}}
  for(const r of R)if(r.out){const p=r.p,a=p[0],b=p[1],c=p[2],e=p[5],m=r.id==='gar'?6:10;box(a-m,b-m,c+m,e+m,-.22,-.006,sl);quad([X(a),0,Z(b)],[X(a),0,Z(e)],[X(c),0,Z(e)],[X(c),0,Z(b)],[0,1,0],fl)}
  for(const q of PAR)box(q[0],q[1],q[2],q[3],0,q[4],w);
+ for(const q of lowRects){box(q[0],q[1],q[2],q[3],0,q[4],w)}
  for(const q of wallRects){box(...q,0,H,w)}
  for(const q of WIN)if(q[6])box(...q.slice(2,6),0,q[6],w);
- for(const f of F)box(f[0],f[1],f[2],f[3],f[5],f[4],K[f[6]]);
+ for(const f of F)(f[9]?cyl:box)(f[0],f[1],f[2],f[3],f[5],f[4],f[8]?f[8].map(v=>v/255*(d?.52:1)):K[f[6]]);
  for(const f of F)if(f[5]>.2&&(f[6]===0||f[7]))for(const[x,y]of[[f[0]+3,f[1]+3],[f[2]-6,f[1]+3],[f[0]+3,f[3]-6],[f[2]-6,f[3]-6]])box(x,y,x+3,y+3,0,f[5],K[f[7]||3]);
  if(mesh){scene.remove(mesh);mesh.geometry.dispose()}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setIndex(idx);
