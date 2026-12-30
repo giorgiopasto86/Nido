@@ -1,4 +1,4 @@
-/* CASA 3D v444 (Giorgio 29/12): la casa in miniatura con luci, clima, tapparelle, porte, telecamere e Ambrogio veri.
+/* CASA 3D v445 (Giorgio 29/12): la casa in miniatura con luci, clima, tapparelle, porte, telecamere e Ambrogio veri.
    Coordinate: 80 punti = 1 metro.
    Caricato da app.js solo quando si apre la pagina, insieme a three.min.js (r160, licenza MIT).
    A = ponte verso app.js (stati, nomi, comandi). Si ridisegna solo quando cambia qualcosa. */
