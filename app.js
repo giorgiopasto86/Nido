@@ -93,8 +93,10 @@ function connect(){
       else if(m.type==='auth_ok'){retry=0;S.connected=true;onReady()}
       else if(m.type==='result'){var p=pending[m.id]; if(p){delete pending[m.id]; if(m.success)p.res(m.result); else p.rej(m.error||{});}}
       else if(m.type==='event'){var f=subs[m.id]; if(f) f(m.event);}
+      else if(m.type==='pong'){var g=pending[m.id]; if(g){delete pending[m.id]; g.res()}}
     };
     ws.onclose=function(){
+      if(S.ws!==ws) return; /*già sostituito da wsVivo*/
       S.connected=false; S.ws=null; subs={}; entSub=null;
       Object.keys(pending).forEach(function(k){pending[k].rej({message:'Connessione persa'})}); pending={};
       schedule(); reTimer=setTimeout(connect,Math.min(20000,800*Math.pow(2,retry++)));
@@ -113,7 +115,16 @@ function subscribe(msg,fn){
     msg.id=msgId++; subs[msg.id]=fn; pending[msg.id]={res:function(){res(msg.id)},rej:rej}; S.ws.send(JSON.stringify(msg));
   });
 }
-document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible'&&!S.ws){retry=0;connect()} });
+document.addEventListener('visibilitychange',function(){ if(document.visibilityState!=='visible') return; if(!S.ws){retry=0;connect()} else wsVivo() });
+/*v449 (Giorgio 31/12: "ho provato due volte la scena notte ma non parte"): dopo una pausa l'iPhone può lasciare un collegamento che sembra aperto ma è morto,
+  e i comandi si perdevano senza nessun avviso. Al ritorno sull'app e a ogni comando si chiede a HA se c'è (ping): senza risposta in 5 secondi ci si ricollega*/
+var wsPing=null;
+function wsVivo(){
+  var ws=S.ws; if(!ws||ws.readyState!==1||!S.connected||wsPing===ws) return; wsPing=ws;
+  var t=setTimeout(function(){wsPing=null; if(S.ws!==ws) return; var giu=ws.onclose; ws.onmessage=null; retry=0; giu(); try{ws.close()}catch(e){}},5000),
+      ok=function(){clearTimeout(t); if(wsPing===ws) wsPing=null};
+  send({type:'ping'}).then(ok,ok);
+}
 
 /*v427 (Giorgio 29/12: "elimina da Nido presa collettore, non esiste più"): in HA resta il doppione Netatmo, qui si scarta alla lettura e quindi non compare in nessuna pagina*/
 /*v428: via anche la stampante HP, scollegata (Giorgio 29/12)*/
@@ -156,7 +167,20 @@ function applyCompressed(ev){
   if(ev.r) ev.r.forEach(function(i){delete S.states[i]});
   if(ev.a) S.wait=false; S.ready=true; if(!energyT){loadEnergy(); energyT=setInterval(loadEnergy,300000)} schedule();
 }
+/*Scene: se il comando non è arrivato si ripete UNA volta appena torna il collegamento, entro 20 secondi dal tocco (ripetere una scena non fa danni). "Attivato" si scrive solo quando HA lo conferma*/
+function scena(id){
+  var t0=Date.now(), n='«'+name(id)+'»', bis=false;
+  var ko=function(m){toast('Scenario '+n+' non partito: '+m)};
+  var via=function(){
+    var p=send({type:'call_service',domain:'scene',service:'turn_on',service_data:{entity_id:id}}); wsVivo();
+    p.then(function(){toast('Scenario '+n+' attivato')},function(e){
+      var m=e&&e.message||'errore'; if(bis||!/^(Connessione persa|Non connesso)$/.test(m)) return ko(/^(Connessione persa|Non connesso)$/.test(m)?'casa non raggiungibile, riprova':m);
+      bis=true; toast('Mi ricollego a casa…'); if(!S.ws){retry=0; connect()}
+      (function asp(){if(Date.now()-t0>20000) return ko('casa non raggiungibile, riprova'); if(S.connected&&S.ws&&S.ws.readyState===1) return via(); setTimeout(asp,300)})()})};
+  toast('Avvio '+n+'…'); via();
+}
 function call(domain,service,data){
+  setTimeout(wsVivo,0);
   return send({type:'call_service',domain:domain,service:service,service_data:data||{}}).catch(function(e){toast('Errore: '+(e.message||'comando non riuscito'))});
 }
 
@@ -556,7 +580,7 @@ function tap(id){
   if(S.edit) return openSheet('detail',id,true);
   var k=kind(id);
   if(k==='light'||k==='plug'||k==='load'||k==='fan') toggle(id);
-  else if(k==='scene') call('scene','turn_on',{entity_id:id}).then(function(){toast('Scenario attivato')});
+  else if(k==='scene') scena(id);
   else openSheet('detail',id,true);
 }
 document.addEventListener('click',function(e){
@@ -575,7 +599,7 @@ document.addEventListener('click',function(e){
     case 'edet': openSheet('detail',id,true); break; /*v209 righe consumi: apri la scheda, non accendere/spegnere*/
     case 'toggle': toggle(id); break;
     case 'cover': call('cover',el.dataset.s,{entity_id:eff(id)}); break;
-    case 'scene': call('scene','turn_on',{entity_id:id}).then(function(){toast('Scenario «'+name(id)+'» attivato')}); break;
+    case 'scene': scena(id); break;
     case 'svc': call(el.dataset.d,el.dataset.s,{entity_id:id}); break;
     case 'room-lights': (M.byRoom[el.dataset.a]||[]).filter(function(x){return kind(x)==='light'&&isOn(x)&&!LUXFAKE.test(x)}).forEach(function(x){var t=eff(x); call(t.split('.')[0],'turn_off',{entity_id:t})}); break;
     case 'room-covers': var cv=(M.byRoom[el.dataset.a]||[]).filter(function(x){return kind(x)==='cover'&&!na(x)}); if(cv.length) call('cover',el.dataset.s,{entity_id:cv.map(eff)}); break;
