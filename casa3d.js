@@ -1,12 +1,12 @@
-/* CASA 3D v441 (Giorgio 29/12): la casa in miniatura con luci, clima, tapparelle, porte, telecamere e Ambrogio veri.
+/* CASA 3D v442 (Giorgio 29/12): la casa in miniatura con luci, clima, tapparelle, porte, telecamere e Ambrogio veri.
    Coordinate: 80 punti = 1 metro.
    Caricato da app.js solo quando si apre la pagina, insieme a three.min.js (r160, licenza MIT).
    A = ponte verso app.js (stati, nomi, comandi). Si ridisegna solo quando cambia qualcosa. */
 window.NIDO_C3=function(A){
 'use strict';
-const SC=80,OX=868,OY=920,{R,DOORS,WIN,PAR,PO,AM,LP,F,RUG,LK=[],WC={},CM={},RM={},RB=null,OG={},AX:AXP={},BS=null,RG=[],BW=[]}=A.plan;
+const SC=80,OX=868,OY=920,{R,DOORS,WIN,PAR,PO,AM,LP,F,RUG,LK=[],WC={},CM={},RM={},RB=null,OG={},AX:AXP={},BS=null,RG=[],BW=[],TX=null}=A.plan;
 /* v2 della pianta: LK serrature [entità,x,y,contatto,stanze,[verso in cui si apre l'anta, 1 = cardine a destra o in basso]], WC tapparella -> contatto della finestra, CM telecamera -> stanza,x,y (stanza null = fuori), RM stanza -> nome per Ambrogio, OG oggetto -> stanza,x,y, RB [ax,bx,ay,by] da millimetri del robot a punti, AX stanza -> x,y del condizionatore, BS basculante [entità,x0,y0,x1,y1], RG sensori di movimento Ring [entità,stanza,x,y], BW muri bassi [x0,y0,x1,y1,altezza] */
-/* La pianta (muri, stanze, finestre, arredi, posti delle lampade) NON sta qui: questo progetto e' pubblico. Arriva da sensor.nido_casa3d in Home Assistant, copia in nido/mappa-3d/pianta.json nei file del progetto. Forma: R stanze {id,a=stanza HA,s=nome corto,p=poligono,l=etichetta}, DOORS porte, WIN finestre, PAR parapetti, PO portone, AM base del robot, LP lampade, F arredi [x0,y0,x1,y1,sopra,sotto,colore K,gambe,[r,g,b] colore vero,1 = tondo], RUG tappeti */
+/* La pianta (muri, stanze, finestre, arredi, posti delle lampade) NON sta qui: questo progetto e' pubblico. Arriva da sensor.nido_casa3d in Home Assistant, copia in nido/mappa-3d/pianta.json nei file del progetto. Forma: R stanze {id,a=stanza HA,s=nome corto,p=poligono,l=etichetta}, DOORS porte, WIN finestre, PAR parapetti, PO portone, AM base del robot, LP lampade, F arredi [x0,y0,x1,y1,sopra,sotto,colore K,gambe,[r,g,b] colore vero,1 = tondo, 2 = cuscino smussato, materiale: 1 tessuto, 2 tenda], RUG tappeti */
 const W='#ffc46b';
 /* LP: entità -> stanza, x, y, altezza m, raggio m. Le lampade spostate col dito stanno in CFG.c3 */
 let L=[],wins=[],K=[],C=[],O=[],rob={},day=0,Q=[],PE=[],sun=null,seen={},scn=[],AX=[],AL=[],GA=null,CT=[],MV=[];
@@ -31,14 +31,18 @@ const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(26,1,1,120);
 const X=x=>(x-OX)/SC,Z=y=>(y-OY)/SC;
 /* due disegni dall'alto: pavimenti e luce */
 const MX=296,MY=456,MW=1148,MH=1040,cv=()=>{const c=document.createElement('canvas');c.width=MW;c.height=MH;return c};
-const cBase=cv(),cLight=cv(),tBase=new THREE.CanvasTexture(cBase),tLight=new THREE.CanvasTexture(cLight);
+/* TX: ritagli di materiale (parquet, tessuto, tende) presi dalle foto; se mancano restano i colori piatti */
+const txi={},tw=new THREE.DataTexture(new Uint8Array([128,128,128,255]),1,1);tw.needsUpdate=true;
+const cBase=(()=>{const c=cv();c.width*=2;c.height*=2;return c})(),cLight=cv(),tBase=new THREE.CanvasTexture(cBase),tLight=new THREE.CanvasTexture(cLight);
 for(const t of[tBase,tLight]){t.flipY=false;t.anisotropy=8;t.generateMipmaps=true}
 const path=(g,p)=>{g.beginPath();for(let i=0;i<p.length;i+=2)g.lineTo(p[i]-MX,p[i+1]-MY);g.closePath()};
 const tcol=t=>{const s=[[6,[92,150,214]],[14,[120,185,205]],[18,[132,190,150]],[20.5,[226,196,96]],[23,[232,140,84]]];if(t<=6)return s[0][1];for(let i=1;i<s.length;i++)if(t<=s[i][0]){const k=(t-s[i-1][0])/(s[i][0]-s[i-1][0]);return s[i][1].map((v,j)=>v*k+s[i-1][1][j]*(1-k))}return s[4][1]};
-function drawBase(){const g=cBase.getContext('2d'),d=dark();g.globalAlpha=1;g.fillStyle=d?'#1c1c20':'#e6e4e0';g.fillRect(0,0,MW,MH);
+function drawBase(){const g=cBase.getContext('2d'),d=dark();g.setTransform(2,0,0,2,0,0);g.globalAlpha=1;g.fillStyle=d?'#1c1c20':'#e6e4e0';g.fillRect(0,0,MW,MH);
  for(const r of R){g.save();path(g,r.p);g.clip();
   const tile=/^b/.test(r.id),out=r.out;
   g.fillStyle=mode==='temp'&&r.t!=null?`rgb(${tcol(r.t).map(v=>Math.round(v*(d?.62:1)))})`:out?(d?'#34353a':'#d2d2d0'):tile?(d?'#3b3d42':'#dfe0df'):(d?'#4a3f35':'#dcc6a8');g.fillRect(0,0,MW,MH);
+  const wood=!tile&&!out&&txi.par&&mode!=='temp';
+  if(wood){const q=g.createPattern(txi.par,'repeat');q.setTransform(new DOMMatrix().scale(.25,.25));g.fillStyle=q;g.fillRect(0,0,MW,MH);if(d){g.fillStyle='rgba(18,14,14,.66)';g.fillRect(0,0,MW,MH)}g.restore();continue}
   g.strokeStyle=d?'rgba(0,0,0,.28)':'rgba(90,70,45,.16)';g.lineWidth=1;g.beginPath();
   if(tile||out)for(let i=0;i<MH;i+=out?40:28){g.moveTo(i,0);g.lineTo(i,MH);g.moveTo(0,i);g.lineTo(MW,i)}
   else for(let y=0,k=0;y<MH;y+=13,k++){g.moveTo(0,y);g.lineTo(MW,y);for(let x=(k*67)%120;x<MW;x+=120){g.moveTo(x,y);g.lineTo(x,y+13)}}
@@ -71,21 +75,26 @@ function drawLight(){const g=cLight.getContext('2d');g.globalCompositeOperation=
   g.fillStyle=gr;g.fillRect(0,0,MW,MH);g.restore()}
  g.globalCompositeOperation='source-over'}
  tLight.needsUpdate=true}
-const U={uBase:{value:tBase},uL:{value:tLight},amb:{value:1},lk:{value:1}};
-const mat=new THREE.ShaderMaterial({uniforms:U,vertexShader:`attribute vec3 color;varying vec3 vC,vN,vP;void main(){vC=color;vN=normal;vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-fragmentShader:`uniform sampler2D uBase,uL;uniform float amb,lk;varying vec3 vC,vN,vP;
+const U={uBase:{value:tBase},uL:{value:tLight},uT:{value:tw},uC:{value:tw},amb:{value:1},lk:{value:1}};
+const mat=new THREE.ShaderMaterial({uniforms:U,vertexShader:`attribute vec3 color,tx;varying vec3 vC,vN,vP,vT;void main(){vC=color;vT=tx;vN=normal;vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+fragmentShader:`uniform sampler2D uBase,uL,uT,uC;uniform float amb,lk;varying vec3 vC,vN,vP,vT;
 vec2 uv(vec2 p){return (p*${SC}.+vec2(${OX-MX}.,${OY-MY}.))/vec2(${MW}.,${MH}.);}
-void main(){vec3 n=normalize(vN);bool fl=vC.r<0.;vec3 b=fl?texture2D(uBase,uv(vP.xz)).rgb:vC;
+void main(){vec3 n=normalize(vN);bool fl=vC.r<0.;vec3 b=fl?texture2D(uBase,uv(vP.xz)).rgb:vC;float t1=texture2D(uT,vT.xy).r,t2=texture2D(uC,vT.xy).r;if(!fl)b*=vT.z>1.5?t2*2.:vT.z>.5?1.+(t1*2.-1.):1.;
 float sh=fl?1.:.86+.14*n.y+.07*n.x-.05*n.z;vec3 li=texture2D(uL,uv(vP.xz+n.xz*.22)).rgb;
 float k=n.y>.5&&!fl?(vP.y>1.29?.12:.42):1.;
 vec3 c=b*amb*sh+li*k*lk*(b*.75+.22);gl_FragColor=vec4(c,1.);}`});
-const pos=[],nor=[],col=[],idx=[];let vn=0;
-const quad=(a,b,c,d,n,k)=>{for(const p of[a,b,c,d]){pos.push(...p);nor.push(...n);col.push(...k)}idx.push(vn,vn+1,vn+2,vn,vn+2,vn+3);vn+=4};
+const pos=[],nor=[],col=[],idx=[],txa=[];let vn=0;
+let tl=0;/* materiale in uso: 1 tessuto, 2 tenda */
+const quad=(a,b,c,d,n,k)=>{for(const p of[a,b,c,d]){const h=Math.abs(n[1])>.6?[p[0],p[2]]:[Math.abs(n[0])>Math.abs(n[2])?p[2]:p[0],p[1]];txa.push(tl===2?h[0]/.8:h[0]/.42,tl===2?1-p[1]/1.44:h[1]/.42,tl);pos.push(...p);nor.push(...n);col.push(...k)}idx.push(vn,vn+1,vn+2,vn,vn+2,vn+3);vn+=4};
 const box=(x0,y0,x1,y1,h0,h1,k)=>{x0=X(x0);x1=X(x1);const z0=Z(y0),z1=Z(y1);
  quad([x0,h1,z0],[x0,h1,z1],[x1,h1,z1],[x1,h1,z0],[0,1,0],k);quad([x0,h0,z1],[x1,h0,z1],[x1,h1,z1],[x0,h1,z1],[0,0,1],k);quad([x1,h0,z0],[x0,h0,z0],[x0,h1,z0],[x1,h1,z0],[0,0,-1],k);
  quad([x1,h0,z1],[x1,h0,z0],[x1,h1,z0],[x1,h1,z1],[1,0,0],k);quad([x0,h0,z0],[x0,h0,z1],[x0,h1,z1],[x0,h1,z0],[-1,0,0],k)};
 const cyl=(x0,y0,x1,y1,h0,h1,k)=>{const cx=X((x0+x1)/2),cz=Z((y0+y1)/2),r=(x1-x0)/2/SC,N=24,P=i=>{const a=i/N*2*Math.PI;return[Math.cos(a),Math.sin(a)]};
  for(let i=0;i<N;i++){const[a,b]=P(i),[c,e]=P(i+1),m=P(i+.5),q=(u,v,h)=>[cx+u*r,h,cz+v*r];quad(q(c,e,h0),q(a,b,h0),q(a,b,h1),q(c,e,h1),[m[0],0,m[1]],k);quad([cx,h1,cz],q(c,e,h1),q(a,b,h1),[cx,h1,cz],[0,1,0],k)}};
+/* cuscino: scatola con il bordo di sopra smussato */
+const cush=(x0,y0,x1,y1,h0,h1,k)=>{const c=Math.min(.05,(h1-h0)*.45,(x1-x0)/SC*.3,(y1-y0)/SC*.3),q=.72,a=X(x0),b=X(x1),e=Z(y0),f=Z(y1),m=h1-c;for(const[p,u,n]of[[[a,f],[b,f],[0,1]],[[b,e],[a,e],[0,-1]],[[b,f],[b,e],[1,0]],[[a,e],[a,f],[-1,0]]]){const i=v=>[v[0]+(v[0]===a?c:-c),v[1]+(v[1]===e?c:-c)],s=i(p),t=i(u);
+ quad([p[0],h0,p[1]],[u[0],h0,u[1]],[u[0],m,u[1]],[p[0],m,p[1]],[n[0],0,n[1]],k);quad([p[0],m,p[1]],[u[0],m,u[1]],[t[0],h1,t[1]],[s[0],h1,s[1]],[n[0]*q,q,n[1]*q],k)}
+ quad([a+c,h1,e+c],[a+c,h1,f-c],[b-c,h1,f-c],[b-c,h1,e+c],[0,1,0],k)};
 /* muri: griglia da 2,5 cm, tutto ciò che sta vicino alle stanze e non è stanza, porta o finestra */
 const G=2,gx=MX,gy=456,gw=MW/G,gh=430,H=1.5,ins=new Uint8Array(gw*gh);
 {const c=document.createElement('canvas');c.width=gw;c.height=gh;const g=c.getContext('2d',{willReadFrequently:true});g.fillStyle='#fff';
@@ -105,7 +114,7 @@ for(const q of BW||[]){const x0=Math.max(0,Math.round((q[0]-gx)/G)),x1=Math.min(
 {const u=new Uint8Array(wall);for(let y=0;y<gh;y++)for(let x=0;x<gw;x++)if(u[y*gw+x]){let w=1;while(x+w<gw&&u[y*gw+x+w])w++;let h=1;for(;y+h<gh;h++){let ok=1;for(let k=0;k<w;k++)if(!u[(y+h)*gw+x+k]){ok=0;break}if(!ok)break}
  for(let j=0;j<h;j++)u.fill(0,(y+j)*gw+x,(y+j)*gw+x+w);wallRects.push([gx+x*G,gy+y*G,gx+(x+w)*G,gy+(y+h)*G])}}
 let mesh,glass=[];
-function build(){pos.length=nor.length=col.length=idx.length=0;vn=0;const d=dark(),w=d?[.30,.30,.32]:[.97,.965,.955],top=d?[.40,.40,.43]:[1,1,1];
+function build(){txa.length=0;pos.length=nor.length=col.length=idx.length=0;vn=0;const d=dark(),w=d?[.30,.30,.32]:[.97,.965,.955],top=d?[.40,.40,.43]:[1,1,1];
  const K=d?[[.36,.30,.25],[.34,.38,.36],[.46,.46,.48],[.30,.26,.23],[.27,.27,.29],[.13,.13,.14],[.40,.38,.35],[.17,.27,.17]]:[[.80,.70,.57],[.74,.79,.75],[.95,.95,.94],[.68,.58,.47],[.60,.60,.60],[.27,.27,.28],[.88,.85,.80],[.42,.58,.42]];
  /* solaio */
  const fl=[-1,-1,-1],sl=d?[.17,.17,.19]:[.86,.855,.845];
@@ -116,10 +125,10 @@ function build(){pos.length=nor.length=col.length=idx.length=0;vn=0;const d=dark
  for(const q of lowRects){box(q[0],q[1],q[2],q[3],0,q[4],w)}
  for(const q of wallRects){box(...q,0,H,w)}
  for(const q of WIN)if(q[6])box(...q.slice(2,6),0,q[6],w);
- for(const f of F)(f[9]?cyl:box)(f[0],f[1],f[2],f[3],f[5],f[4],f[8]?f[8].map(v=>v/255*(d?.52:1)):K[f[6]]);
+ for(const f of F){tl=f[10]||0;(f[9]===2?cush:f[9]?cyl:box)(f[0],f[1],f[2],f[3],f[5],f[4],f[8]?f[8].map(v=>v/255*(d?.52:1)):K[f[6]]);tl=0}
  for(const f of F)if(f[5]>.2&&(f[6]===0||f[7]))for(const[x,y]of[[f[0]+3,f[1]+3],[f[2]-6,f[1]+3],[f[0]+3,f[3]-6],[f[2]-6,f[3]-6]])box(x,y,x+3,y+3,0,f[5],K[f[7]||3]);
  if(mesh){scene.remove(mesh);mesh.geometry.dispose()}
- const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setIndex(idx);
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setAttribute('tx',new THREE.Float32BufferAttribute(txa,3));g.setIndex(idx);
  mesh=new THREE.Mesh(g,mat);mesh.renderOrder=0;scene.add(mesh);
  U.lk.value=d?1.15:.55;shutters()}
 const setAmb=()=>{U.amb.value=mode==='temp'?(isDark?.62:.93):isDark?.54+.08*day:.8+.06*day};
@@ -170,6 +179,7 @@ let rt=0,rb=false;
 function robAsk(){if(rb||rep||rest||!RB||!root.isConnected||document.hidden||rob.home||rob.na||Date.now()-rt<(rob.busy?15000:120000))return;rb=true;rt=Date.now();
  A.robPos().then(p=>{if(!p||rob.home)return;const x=RB[0]*p.x+RB[1],y=RB[2]*p.y+RB[3],c=rob.rooms.map(room);if(!c.length||c.some(r=>inside(r,x,y,30)))robGo(Math.round(x),Math.round(y));else robGo(...c[0].l)}).catch(()=>{if(!rob.home&&rob.rooms.length)robGo(...room(rob.rooms[0]).l)}).then(()=>{rb=false})}
 setInterval(robAsk,3000);
+if(TX)for(const k in TX){const i=new Image();i.onload=()=>{txi[k]=i;if(k!=='par'){const t=new THREE.Texture(i);t.wrapS=t.wrapT=k==='tes'?THREE.MirroredRepeatWrapping:THREE.RepeatWrapping;t.flipY=false;t.anisotropy=8;t.needsUpdate=true;U[k==='tes'?'uT':'uC'].value=t}bsig='';update(1)};i.src=TX[k]}
 function lamps(){const d=dark();L.forEach((l,i)=>{const on=l.on&&!l.na,p=[X(l.x),l.h,Z(l.y)];spr[i].position.set(...p);hal[i].position.set(...p);const v=mode==='luci'||mode==='all';spr[i].visible=v&&(on||l.r===sel);hal[i].visible=v&&on;spr[i].material.color.set(on?'#fff4da':d?'#77777f':'#b9b9bd');hal[i].material.color.set(l.c);hal[i].material.opacity=d?.95:.8})}
 
 /* ---------- vista ---------- */
