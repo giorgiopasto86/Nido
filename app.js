@@ -381,7 +381,7 @@ function render(){if(CFG.mode==='sun'||(CFG.mode==='auto'&&isIpad())){var _s=sun
   if(S.view==='cams'&&!S.room&&!S.edit&&typeof lvKeep==='function'&&lvKeep()) return; /*v279 niente ridisegno della griglia live: evita lo sfarfallio*/
   if(S.view==='casa3d'&&window.c3Keep&&c3Keep()) return; /*v431 la casa 3D si aggiorna da sola, senza rifare la pagina*/
   var v=S.view, body='';
-  try{if(v==='home') body=vHome(); else if(v==='casa3d') body=window.vCasa3d(); else if(v==='rooms') body=S.room?vRoom(S.room):vRooms(); else if(v==='climate') body=vClimate(); else if(v==='ac') body=window.vAC(); else if(v==='orto') body=window.vOrto(); else if(v==='tv') body=window.vTv(); else if(v==='auto') body=window.vAuto(); else if(v==='sole') body=window.vSole(); else if(v==='cams') body=vCams(); else if(v==='temps') body=vTemps(); else if(v==='energy') body=vEnergy(); else if(v==='covers') body=vCovers(); else if(v==='scenes') body=vScenes(); else if(v==='sceneEdit') body=vSceneEdit(); else if(v==='autoEdit') body=vAutoEdit(); else if(v==='vacuum') body=vAmb(); else if(v==='pet') body=vPet(); else if(v==='day') body=vDay(); else if(v==='check') body=vCheck(); else if(v==='autos') body=vAutos(); else if(v==='locks') body=vLocks(); else if(v==='alarm') body=vAlarm(); else if(v==='net') body=vNet(); else if(v==='appl') body=vAppl(); else if(v==='hist') body=vHist(); else if(v==='rep') body=vReport(); else body=vSettings();}catch(_err){body='<div class="card" style="margin:16px;padding:14px"><b>Errore in questa pagina</b><p class="sub">'+esc(String(_err&&_err.message||_err))+' · versione '+window.CASA_V+'</p></div>'; console.error(_err)} /*v227*/
+  try{if(v==='home') body=vHome(); else if(v==='casa3d') body=window.vCasa3d(); else if(v==='rooms') body=S.room?vRoom(S.room):vRooms(); else if(v==='climate') body=vClimate(); else if(v==='ac') body=window.vAC(); else if(v==='orto') body=window.vOrto(); else if(v==='tv') body=window.vTv(); else if(v==='auto') body=window.vAuto(); else if(v==='sole') body=window.vSole(); else if(v==='cams') body=vCams(); else if(v==='temps') body=vTemps(); else if(v==='energy') body=vEnergy(); else if(v==='covers') body=vCovers(); else if(v==='scenes') body=vScenes(); else if(v==='sceneEdit') body=vSceneEdit(); else if(v==='autoEdit') body=vAutoEdit(); else if(v==='vacuum') body=vAmb(); else if(v==='pet') body=vPet(); else if(v==='day') body=vDay(); else if(v==='notif') body=vNotif(); else if(v==='check') body=vCheck(); else if(v==='autos') body=vAutos(); else if(v==='locks') body=vLocks(); else if(v==='alarm') body=vAlarm(); else if(v==='net') body=vNet(); else if(v==='appl') body=vAppl(); else if(v==='hist') body=vHist(); else if(v==='rep') body=vReport(); else body=vSettings();}catch(_err){body='<div class="card" style="margin:16px;padding:14px"><b>Errore in questa pagina</b><p class="sub">'+esc(String(_err&&_err.message||_err))+' · versione '+window.CASA_V+'</p></div>'; console.error(_err)} /*v227*/
   if(v==='panel'){var _r=document.documentElement, _md=sunSt()==='below_horizon'?'dark':'light'; _r.classList.add('panel'); if(_r.dataset.mode!==_md) _r.dataset.mode=_md; $('#app').innerHTML='<main class="pnl">'+vPanel()+'</main>'; return}
   document.documentElement.classList.remove('panel');
   var _y=scrollY, _h=nav()+'<main class="'+(S.edit?'edit':'')+(v!=='home'?' uni':'')+'" data-v="'+v+'">'+body+'</main>';
@@ -2490,7 +2490,7 @@ function ntSection(){var c=ntCfg(), ok=!!(c.id&&c.sec&&c.rt);
     '<div class="field">Refresh token<input type="text" id="nt-rt" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="'+(c.rt?'salvato ••••':'incolla qui')+'"></div>'+
     '<div class="row" style="margin-top:10px"><button class="btn pri" data-act="ntsave">Salva</button><button class="btn" data-act="nttest"'+(ok&&!NT.busy?'':' disabled')+'>Prova collegamento</button>'+(ok?'<button class="btn" data-act="ntdel">Cancella</button>':'')+'</div>'+
     (NT.msg?'<p class="sub ntmsg" style="margin-top:10px;word-break:break-word">'+esc(NT.msg)+'</p>':'')+(NT.raw?'<textarea id="nt-raw" readonly style="width:100%;box-sizing:border-box;height:260px;margin-top:8px;font:12px/1.4 ui-monospace,Menlo,monospace;border-radius:10px;padding:8px;border:1px solid rgba(128,128,128,.3);background:transparent;color:inherit">'+esc(NT.raw)+'</textarea><div class="row" style="margin-top:8px"><button class="btn" data-act="ntcopy">Copia risultati</button></div>':'')+'</div>'}
-var _vSet0=vSettings; vSettings=function(){return _vSet0()+pushSection()+ospSection()+ntSection()+'<p class="sub" style="text-align:center;margin:18px 0 8px">Nido versione '+window.CASA_V+'</p>'};
+var _vSet0=vSettings; vSettings=function(){return _vSet0()+ntfLink()+ospSection()+ntSection()+'<p class="sub" style="text-align:center;margin:18px 0 8px">Nido versione '+window.CASA_V+'</p>'};
 document.addEventListener('click',function(e){var b=e.target.closest('[data-act="ntsave"],[data-act="nttest"],[data-act="ntdel"],[data-act="ntcopy"]'); if(!b) return; e.stopPropagation(); var a=b.getAttribute('data-act');
   if(a==='ntsave'){var c=Object.assign({},ntCfg()), v=function(id){var x=document.getElementById(id); return x?x.value.trim():''}; if(v('nt-id')) c.id=v('nt-id'); if(v('nt-sec')) c.sec=v('nt-sec'); if(v('nt-rt')){c.rt=v('nt-rt'); c.at=null; c.exp=0} CFG.ntx=c; saveCfg(); document.activeElement&&document.activeElement.blur&&document.activeElement.blur(); NT.msg='Salvato.'; toast('Dati Netatmo salvati'); render(); return}
   if(a==='nttest'){NT.raw=''; ntTest(); return}
@@ -2606,9 +2606,9 @@ function thMini(th,cur,tg,heat){var a=th.attributes, t=THP!=null?THP:tg, bo=boos
   return '<div class="tcm'+(heat||bo?' gon':'')+'" data-act="hc-th"><div class="thh"><small class="bl">TERMOSTATO</small><em class="thst">'+st+'</em></div>'+
     '<div class="tcr"><b>'+(cur!=null?fmt(cur)+'°':'—')+'</b>'+(bo?'<span class="tcb">'+(boostLeft()!=null?(boostLeft()<1?'sta finendo':'ancora '+boostLeft()+' min'):'attivo')+'</span><button class="tbtn thoff" data-act="boost">Spegni</button>':'<button class="thb" data-th="-1" aria-label="Abbassa">−</button><span class="tct">'+(t!=null?fmt(t)+'°':'—')+'</span><button class="thb" data-th="1" aria-label="Alza">+</button>')+'</div></div>'}
 
-/*NOTIFICHE DA NIDO v448 (Giorgio 31/12, prova sul suo iPhone col riepilogo delle 21): gli avvisi li manda Home Assistant (integrazione html5), li mostra sw.js.
+/*NOTIFICHE DA NIDO v448-v450 (Giorgio 31/12): gli avvisi normali li manda Home Assistant (integrazione html5), li mostra sw.js.
   Solo iPhone, con Nido aggiunto alla schermata Home. Nei file nessuna chiave: quella pubblica si chiede a HA, l'iscrizione resta in HA*/
-var PUSH_N='Nido iPhone Giorgio', PUSH_A='automation.nido_riepilogo_delle_21_da_nido_prova', PUSH={on:null,busy:false,msg:''};
+var PUSH_N='Nido iPhone Giorgio', PUSH={on:null,busy:false,msg:''};
 function pushIph(){return /iPhone/.test(navigator.userAgent||'')&&!!(S.user&&S.user.is_admin)}
 function pushCan(){return 'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window}
 function pushReg(){return navigator.serviceWorker.getRegistration('/local/casa/').then(function(r){return r&&r.pushManager?r:null})}
@@ -2628,15 +2628,15 @@ function pushOff(){PUSH.busy=true; PUSH.msg='';
     return api('DELETE','notify.html5',{subscription:{endpoint:j.endpoint,keys:{auth:j.keys.auth,p256dh:j.keys.p256dh}}}).then(function(){return s.unsubscribe()}).then(pushReload)})
     .then(function(){store('nido_push',null); PUSH.on=false; PUSH.busy=false; toast('Notifiche di Nido spente'); schedule()},function(e){PUSH.busy=false; PUSH.msg='Non riuscito: '+(e&&e.message||'errore'); schedule()})}
 function pushTry(){PUSH.msg='';
-  api('POST','services/automation/trigger',{entity_id:PUSH_A,skip_condition:true}).then(function(){PUSH.msg='Mandata: arriva tra qualche secondo.'; schedule()},function(){PUSH.msg='Prova non riuscita: Home Assistant non ha risposto.'; schedule()})}
+  api('POST','services/script/turn_on',{entity_id:'script.nido_notifica',variables:{titolo:'Prova',messaggio:'Le notifiche di Nido funzionano.',url:'/local/casa/index.html#notif',tag:'nido-prova'}}).then(function(){PUSH.msg='Mandata: arriva tra qualche secondo.'; schedule()},function(){PUSH.msg='Prova non riuscita: Home Assistant non ha risposto.'; schedule()})}
 function pushLook(){if(PUSH.on!==null||PUSH.busy) return; PUSH.busy=true;
   pushSub().then(function(s){PUSH.on=!!s&&Notification.permission==='granted'&&!!load('nido_push'); PUSH.busy=false; schedule()},function(){PUSH.on=false; PUSH.busy=false; schedule()})}
 function pushSection(){
   if(!pushIph()) return '';
-  var h='<h2>Notifiche da Nido<small>prova</small></h2><div class="card ospc">', t=function(x){return '<p class="sub" style="margin:4px 0 14px">'+x+'</p>'};
+  var h='<h2>Notifiche da Nido<small>questo iPhone</small></h2><div class="card ospc">', t=function(x){return '<p class="sub" style="margin:4px 0 14px">'+x+'</p>'};
   if(!pushCan()) return h+t('Qui non si possono attivare. Apri Nido dalla sua icona sulla schermata Home: se non c’è, in Safari tocca <b>Condividi</b> e poi <b>Aggiungi alla schermata Home</b>.')+'</div>';
   if(PUSH.on===null) pushLook();
-  h+=PUSH.on?t('Attive su questo iPhone. Alle 21 il riepilogo della giornata arriva da Nido, oltre a quello di Home Assistant.'):t('Alle 21 il riepilogo della giornata arriva anche da Nido, con il suo nome e la sua icona. Quello di Home Assistant resta.');
+  h+=PUSH.on?t('Attive. Se un avviso non arriva da Nido entro un minuto, te lo manda Home Assistant.'):t('Ora gli avvisi arrivano tutti dall’app Home Assistant. Se le attivi, quelli normali arrivano con il nome e l’icona di Nido.');
   h+='<div class="lkbig">'+(PUSH.on?'<button class="btn pri" data-act="push-try">Manda una prova</button><button class="lkx al" data-act="push-off"'+(PUSH.busy?' disabled':'')+'>Spegni</button>':
     '<button class="btn pri" data-act="push-on"'+(PUSH.busy?' disabled':'')+'>'+(PUSH.busy&&PUSH.on===false?'Un momento…':'Attiva le notifiche')+'</button>')+'</div>';
   return h+(PUSH.msg?'<p class="sub" style="margin:12px 0 2px">'+esc(PUSH.msg)+'</p>':'')+'</div>'}
@@ -2646,6 +2646,33 @@ document.addEventListener('click',function(e){var b=e.target.closest('[data-act^
 function pushOpen(){if(!pushCan()||!('caches' in window)||!load('nido_push')) return;
   caches.open('nido-apri').then(function(c){return c.match('/local/casa/nido-apri').then(function(r){if(!r) return; return Promise.all([r.json(),c.delete('/local/casa/nido-apri')]).then(function(x){var o=x[0]; if(!o.h||Date.now()-o.t>60000) return; if(location.hash===o.h) hashView(); else location.hash=o.h})})}).catch(function(){})}
 if(pushCan()){navigator.serviceWorker.addEventListener('message',function(e){if(e.data&&e.data.nidoApri) pushOpen()}); document.addEventListener('visibilitychange',function(){if(!document.hidden) pushOpen()}); setTimeout(pushOpen,0)}
+/*PAGINA NOTIFICHE v450 (Giorgio 31/12): un interruttore per ogni avviso. L'elenco sta in sensor.nido_notifiche_elenco, le spente in sensor.nido_notifiche (MQTT, valgono per tutti i dispositivi).
+  Le automazioni guardano le spente solo prima di mandare l'avviso: luci, valvole e tutto il resto continuano a funzionare*/
+var NTF_E='sensor.nido_notifiche_elenco', NTF_S='sensor.nido_notifiche', NTF_P=null, NTF_CH=['allarme_scattato','allarme_attesa','acqua_cucina'];
+DYS_IDS.push(NTF_E,NTF_S);
+NAV.splice(NAV.findIndex(function(x){return x[0]==='check'}),0,['notif','Notifiche','bell',1]);
+P.bell='<path d="M6 16.5V11a6 6 0 0 1 12 0v5.500l1.500 2h-15z"/><path d="M10 21a2.200 2.200 0 0 0 4 0"/>';
+function ntfL(){var e=S.states[NTF_E]; return (e&&e.attributes.elenco)||[]}
+function ntfSp(){if(NTF_P) return NTF_P; var s=S.states[NTF_S]; return s&&Array.isArray(s.attributes.spente)?s.attributes.spente:null}
+function ntfAOff(x){return (x.a||[]).filter(function(id){var s=gdS(id); return s&&s.state==='off'})}
+function ntfOn(x){var sp=ntfSp(); return !!sp&&sp.indexOf(x.i)<0&&!ntfAOff(x).length}
+function ntfSet(id,on){var x=ntfL().filter(function(q){return q.i===id})[0], sp=ntfSp(); if(!x||!sp) return;
+  var l=sp.filter(function(q){return q!==id}), off=on?ntfAOff(x):[]; if(!on) l.push(id);
+  NTF_P=l; schedule();
+  var ps=[send({type:'call_service',domain:'mqtt',service:'publish',service_data:{topic:'nido/notifiche',payload:JSON.stringify({spente:l}),retain:true,qos:1}})];
+  if(off.length) ps.push(send({type:'call_service',domain:'automation',service:'turn_on',service_data:{entity_id:off}}).then(function(){off.forEach(function(a){if(S.states[a]) S.states[a].state='on'; if(ALLST&&ALLST[a]) ALLST[a].state='on'})}));
+  Promise.all(ps).then(function(){toast(x.n+(on?': accesa':': spenta')); setTimeout(function(){if(NTF_P===l) NTF_P=null; schedule()},4000)},function(){if(NTF_P===l) NTF_P=null; toast('Non riuscito: riprova'); schedule()})}
+function ntfRow(x){var on=ntfOn(x); return '<label class="field ntfr"><span>'+esc(x.n)+(x.v==='h'?'<em>da Home Assistant</em>':'')+'</span><input type="checkbox" class="sw" data-ntf="'+esc(x.i)+'"'+(on?' checked':'')+(ntfSp()?'':' disabled')+'></label>'}
+function vNotif(){if(!ALLST){try{ALLT=0; loadAll()}catch(e){}}
+  var L=ntfL(), on=L.filter(ntfOn).length, h=pageHead('Notifiche',L.length&&ntfSp()?on+' accese, '+(L.length-on)+' spente':'Elenco non disponibile: Home Assistant non risponde')+pushSection(), G=[];
+  L.forEach(function(x){if(G.indexOf(x.g)<0) G.push(x.g)});
+  G.forEach(function(g){var l=L.filter(function(x){return x.g===g}); h+='<h2>'+esc(g)+'<small>'+l.filter(ntfOn).length+' di '+l.length+'</small></h2><div class="card">'+l.map(ntfRow).join('')+'</div>'});
+  if(L.length) h+='<p class="sub" style="margin:14px 4px">Spegnere una notifica ferma solo l’avviso: luci, allarme e automazioni continuano a funzionare. Quelle “da Home Assistant” restano lì perché possono avere la foto, i tasti o suonare anche in Non disturbare.</p>';
+  return h}
+function ntfLink(){return '<h2>Notifiche</h2><div class="card ospc"><p class="sub" style="margin:4px 0 14px">Scegli quali avvisi ricevere, uno per uno.</p><div class="lkbig"><button class="btn pri" data-act="view" data-v="notif">Apri le notifiche</button></div></div>'}
+document.addEventListener('change',function(e){var el=e.target; if(!el||!el.dataset||!el.dataset.ntf) return; e.stopPropagation(); var id=el.dataset.ntf, on=el.checked;
+  if(!on&&NTF_CH.indexOf(id)>=0){el.checked=true; var x=ntfL().filter(function(q){return q.i===id})[0]; S.confirm=function(){ntfSet(id,false)}; openSheet('confirm',{title:'Spegnere questo avviso?',text:x.n+': se succede, non lo saprai dal telefono.',ok:'Spegni'}); return}
+  ntfSet(id,on)},true);
 /*OSPITI v239 (v242: spostato in Impostazioni, sezione Link ospite): link ospite temporaneo (solo Portone e Condominio). Il controllo vero lo fa l'automazione HA "Nido · Ospite"
   (webhook + stato sensor.nido_ospite scritto via REST: attributi codice/scadenza/nome; non sopravvive a un riavvio di HA = link revocato). Nei file nessun segreto: l'id del webhook
   si legge dalla config dell'automazione (solo utenti loggati), il codice nasce qui a caso e va solo nel link.*/
