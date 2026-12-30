@@ -1,4 +1,4 @@
-/* CASA 3D v443 (Giorgio 29/12): la casa in miniatura con luci, clima, tapparelle, porte, telecamere e Ambrogio veri.
+/* CASA 3D v444 (Giorgio 29/12): la casa in miniatura con luci, clima, tapparelle, porte, telecamere e Ambrogio veri.
    Coordinate: 80 punti = 1 metro.
    Caricato da app.js solo quando si apre la pagina, insieme a three.min.js (r160, licenza MIT).
    A = ponte verso app.js (stati, nomi, comandi). Si ridisegna solo quando cambia qualcosa. */
@@ -14,14 +14,16 @@ let L=[],wins=[],K=[],C=[],O=[],rob={},day=0,Q=[],PE=[],sun=null,seen={},scn=[],
 /* av = stanza degli avvisi aperti, rep = giornata da rivedere {d giorni fa,t ora,h storia}, rest = iPad a riposo */
 let av=null,rep=null,rest=null;
 /* su iPad orizzontale e Mac la casa prende tutto lo schermo: l'elenco è un pannello che si apre sopra la mappa (lst) */
-let lst=false;const isPad=()=>root.classList.contains('pad'),panW=()=>root.classList.contains('pan')?356:0;
+let lst=false;const isPad=()=>root.classList.contains('pad'),hn=()=>root.classList.contains('hn'),panW=()=>root.classList.contains('pan')&&!hn()?356:0;
+/* Home dell'iPad a muro (hn): mappa a sinistra, colonna a destra (A.side), tasto Mostra con i filtri; l'elenco prende il posto della colonna */
+let mn=false;
 const esc=A.esc,I=A.svg('light'),room=id=>R.find(r=>r.id===id),lit=id=>L.filter(l=>l.r===id&&l.on&&!l.na),deg=v=>(+v).toFixed(1).replace('.',',')+'°';
 let mode='all',sel=null,edit=false,isDark=null,sig='',bsig='',lsig='';
 try{mode=localStorage.getItem('nidoC3')||'all'}catch(e){}
 if(!/^(all|luci|temp|tap|porte|cam|robot|cose)$/.test(mode))mode='all';
 const dark=()=>!!rest||document.documentElement.dataset.mode==='dark';
 const root=document.createElement('div');root.className='c3';
-root.innerHTML='<div class="c3v"><div class="c3p"></div><button class="c3r" data-c3="rst" aria-label="Rimetti la vista intera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button class="c3r c3r2" data-c3="rep" aria-label="Rivedi la giornata"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4.5V8h3.5M12 8v4.3l2.8 1.7"/></svg></button><button class="c3r c3r3" data-c3="pan" aria-label="Elenco"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11M4.5 6v.01M4.5 12v.01M4.5 18v.01"/></svg></button><div class="c3rb"></div><div class="c3rs"></div></div><div class="c3hm"></div><div class="c3s"><div class="c3sc"></div><div class="seg c3seg"></div><section class="c3c"></section></div><div class="c3cm"></div>';
+root.innerHTML='<div class="c3v"><div class="c3p"></div><button class="c3r" data-c3="rst" aria-label="Rimetti la vista intera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button class="c3r c3r2" data-c3="rep" aria-label="Rivedi la giornata"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4.5V8h3.5M12 8v4.3l2.8 1.7"/></svg></button><button class="c3r c3r3" data-c3="pan" aria-label="Elenco"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11M4.5 6v.01M4.5 12v.01M4.5 18v.01"/></svg></button><div class="c3rb"></div><div class="c3rs"></div></div><div class="c3hm"></div><div class="c3s"><div class="c3sc"></div><div class="seg c3seg"></div><section class="c3c"></section></div><div class="c3cm"></div><button class="c3ms" data-c3="menu" aria-label="Mostra sulla mappa"></button><div class="c3hs"></div>';
 const $=q=>root.querySelector(q),view=$('.c3v'),pinEl=$('.c3p');
 /* ---------- 3D ---------- */
 THREE.ColorManagement.enabled=false;
@@ -199,7 +201,7 @@ const go=o=>{while(o.az-az>Math.PI)o.az-=2*Math.PI;while(o.az-az<-Math.PI)o.az+=
 let raf=0;const tick=()=>{if(!raf)raf=requestAnimationFrame(frame)};
 function frame(n){raf=0;if(goal){let k=Math.min(1,Math.max(0,(n-goal.s)/520));const e=1-(1-k)**3,{f,o}=goal;az=f.az+(o.az-f.az)*e;pol=f.pol+(o.pol-f.pol)*e;dist=f.dist+(o.dist-f.dist)*e;tgt.lerpVectors(f.t,o.t,e);if(k>=1)goal=null;need=true}
  if(ra){const k=Math.min(1,Math.max(0,(n-ra.s)/1400)),e=k*k*(3-2*k);amb.position.set(ra.f[0]+(ra.t[0]-ra.f[0])*e,0,ra.f[1]+(ra.t[1]-ra.f[1])*e);if(k>=1)ra=null;need=true}
- if(need){need=false;place();ren.render(scene,cam);pins()}if(goal||ra)tick()}
+ if(need){need=false;root.classList.toggle('tu',turned);place();ren.render(scene,cam);pins()}if(goal||ra)tick()}
 const dirty=()=>{need=true;tick()};
 /* dito: gira; due dita: ingrandisci e sposta */
 const P=new Map();let moved=0,pd=0,pm=null,downAt=null;
@@ -244,10 +246,10 @@ function drawPins(){const M=cur(),inS=q=>!sel||q.includes(sel);let h='';
  else{
   /* su iPad da lontano la mappa resta pulita: solo stanze con luci accese e cose da guardare */
   const cl=isPad()&&M==='all'&&!sel;
-  if(M!=='tap')h=R.map(r=>{const n=lit(r.id).length,ac=AX.some(c=>c.r===r.id&&c.on);if(cl&&!n)return'';let s='',on='';if(sel&&(r.id!==sel||M==='luci'||M==='all'))return'';
+  if(M!=='tap')h=R.map(r=>{const n=lit(r.id).length,ac=AX.some(c=>c.r===r.id&&c.on);if(cl&&hn()&&!n&&L.some(l=>l.r===r.id&&!l.na))return`<button class="c3l c3bu" data-c3="bulb" data-k="${r.id}" data-q="${r.l[0]},.3,${r.l[1]}" aria-label="Accendi ${esc(r.n)}"><i>${I}</i></button>`;if(cl&&!n)return'';let s='',on='';if(sel&&(r.id!==sel||M==='luci'||M==='all'))return'';
    if(M==='all'&&!sel&&view.clientHeight<250){s=n?`<b>${I}${n}</b>`:'';on=n?' on':''}else if(M==='all'){s=(n?`<b>${I}${n}</b>`:'')+(r.t!=null?`<b class="t">${deg(r.t)}</b>`:'');on=' two'+(n?' on':'')}
    else if(M==='luci'){s=n?`<b>${I}${n}</b>`:'';on=n?' on':''}else if(M==='temp'){s=r.t!=null?`<b>${deg(r.t)}</b>`:'';on=ac?' on':''}else if(free()){if(!wide()||sel)return''}else if(M==='robot'){if(!RM[r.id]||r.id==='ing')return'';s=`<b>${esc(r.s)}</b>`;on=' rb'+(rob.busy&&rob.rooms.includes(r.id)?' on':'')}
-   return`<button class="c3n${on}${s?'':' nil'}" data-c3="room" data-r="${r.id}" aria-label="${esc(r.n)}">${s}<small>${esc(r.s)}</small></button>`}).join('');
+   return`<button class="c3n${on}${s?'':' nil'}" ${cl&&hn()?`data-c3="bulb" data-k="${r.id}"`:'data-c3="room"'} data-r="${r.id}" aria-label="${esc((cl&&hn()?'Spegni ':'')+r.n)}">${s}<small>${esc(r.s)}</small></button>`}).join('');
   if(M==='tap'||M==='all'&&sel)h+=wins.filter(w=>inS([w.r])).map(w=>{const two=wins.filter(q=>q.r===w.r).length>1;return pCov(w,!sel||!two?'':A.name(w.id,room(w.r).a).replace(/^Tapparella (.)/,(_,c)=>c.toUpperCase()))}).join('');
   if(sel&&(M==='luci'||M==='all'))h+=L.filter(l=>l.r===sel).map(pLamp).join('');
   if(M==='temp'||M==='all')h+=AX.filter(c=>inS([c.r])&&(sel||M==='temp'||c.on)).map(pAc).join('');
@@ -271,7 +273,7 @@ const alRow=a=>`<${a.act?'button':'div'} class="c3b c3wd c3al ${a.c}" ${a.act||'
 const robBtns=()=>rob.na?'':(rob.busy?[['pause','Pausa'],['return_to_base','Torna alla base']]:rob.home?[]:[['start','Riprendi'],['return_to_base','Torna alla base']]).map(b=>`<button class="c3a" data-act="amb" data-s="${b[0]}">${b[1]}</button>`).join('');
 const head=(t,s,b)=>`<div class="c3h"><div><h3>${esc(t)}</h3><p>${esc(s)}</p></div>${b||''}</div>`;
 function panel(){const on=L.filter(l=>l.on&&!l.na);
- $('.c3seg').innerHTML=[['all','Tutto'],['luci','Luci'],['temp','Clima'],['tap','Tapparelle'],['porte','Porte'],['cam','Telecamere'],['robot','Robot'],['cose','Oggetti']].map(([k,n])=>`<button data-c3="mode" data-m="${k}" class="${k===mode?'sel':''}" aria-pressed="${k===mode}">${n}</button>`).join('');
+ $('.c3seg').innerHTML=[['all','Tutto'],['luci','Luci'],['temp','Clima'],['tap','Tapparelle'],['porte','Porte'],['cam','Telecamere'],['robot','Robot'],['cose','Oggetti']].map(([k,n])=>`<button data-c3="mode" data-m="${k}" class="${k===mode?'sel':''}" aria-pressed="${k===mode}">${n}</button>`).join('')+(hn()?'<button data-c3="rep" class="wd">Rivedi la giornata</button>':'');
  const box=$('.c3c'),ol=box.querySelector('.c3g'),keep=ol?ol.scrollTop:0,k=mode+sel+edit+av+!!rep,M=cur();let h;
  const X='<button class="c3x" data-c3="out" aria-label="Torna a tutta la casa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
  if(edit){h=head(sel?room(sel).n:mode==='cose'?'Sposta gli oggetti':mode==='temp'?'Sposta i condizionatori':mode==='cam'?'Sposta le telecamere':'Sposta serrature e sensori',mode==='temp'?'Trascinali: si attaccano al muro più vicino':free()?'Trascinale col dito, due dita per ingrandire':'Trascina ogni lampada al suo posto','<button class="c3a pri" data-c3="done">Fatto</button>')+`<div class="c3g"><button class="c3a" data-c3="reset">Rimetti come prima</button></div>`}
@@ -280,7 +282,7 @@ function panel(){const on=L.filter(l=>l.on&&!l.na);
  else if(M==='all')h=allPanel(X);
  else if(mode==='porte'){const v=q=>!sel||q.includes(sel),k=K.filter(k=>v(k.r)),o=CT.filter(o=>v([o.r])),m=MV.filter(m=>v([m.r])),n=k.filter(k=>k.c==='wa'||k.c==='al'||k.door).length+o.filter(o=>o.on).length,z=k.filter(k=>k.c==='na').length+o.filter(o=>o.na).length;
   h=head(sel?room(sel).n:'Porte e finestre',[k.length+o.length?(n?(n===1?'1 da guardare':n+' da guardare'):z?'':'tutto chiuso'):'',z?(z===1?'1 non risponde':z+' non rispondono'):''].filter(Boolean).join(' · '),'<button class="c3a" data-c3="edit">Sposta</button>'+(sel?X:''))+`<div class="c3g">${o.filter(o=>o.on).map(opRow).join('')+k.map(lkRow).join('')+o.filter(o=>!o.on).map(ctRow).join('')+m.map(mvRow).join('')||'<p class="c30">Qui non ci sono serrature o sensori.</p>'}</div>`}
- else if(mode==='cam'){const l=C.filter(c=>!sel||c.r===sel),z=l.filter(c=>c.na).length;h=head(sel?room(sel).n:'Telecamere',PE.length?'persona vista adesso':z?(z===1?'1 non risponde':z+' non rispondono'):'tocca per la diretta','<button class="c3a" data-c3="edit">Sposta</button>'+(sel?X:''))+`<div class="c3g${root.classList.contains('pad')&&!sel?'':' c3cg'+(sel?' big':'')}">${l.map(root.classList.contains('pad')&&!sel?cmRow:cmImg).join('')||'<p class="c30">Qui non ci sono telecamere.</p>'}</div>`}
+ else if(mode==='cam'){const l=C.filter(c=>!sel||c.r===sel),z=l.filter(c=>c.na).length;h=head(sel?room(sel).n:'Telecamere',PE.length?'persona vista adesso':z?(z===1?'1 non risponde':z+' non rispondono'):'tocca per la diretta','<button class="c3a" data-c3="edit">Sposta</button>'+(sel?X:''))+`<div class="c3g${isPad()&&!hn()&&!sel?'':' c3cg'+(sel?' big':'')}">${l.map(isPad()&&!hn()&&!sel?cmRow:cmImg).join('')||'<p class="c30">Qui non ci sono telecamere.</p>'}</div>`}
  else if(mode==='cose'){const q=Q.filter(c=>!sel||c.r===sel).sort((a,b)=>b.on-a.on||(b.p||0)-(a.p||0)),t=Q.find(c=>c.top);h=head(sel?room(sel).n:'Oggetti',t?'Consuma di più: '+t.n+' '+t.v:'Nessun elettrodomestico in funzione','<button class="c3a" data-c3="edit">Sposta</button>'+(sel?X:''))+`<div class="c3g">${q.map(obRow).join('')||'<p class="c30">Qui non c\'è niente da mostrare.</p>'}</div>`}
  else if(mode==='robot'){const r=sel&&room(sel),k=sel&&RM[sel];h=head(r?r.n:'Ambrogio',r?(k?(sel==='ing'||sel==='sog'?'Soggiorno e ingresso insieme':'Ambrogio pulisce solo qui'):'Ambrogio qui non arriva'):[rob.lab,rob.bat!=null?'batteria '+rob.bat+'%':''].filter(Boolean).join(' · '),r?X:'')+`<div class="c3g">${r&&k?`<button class="c3a pri" data-c3="clean"${rob.na?' disabled':''}>Pulisci questa stanza</button>`:''}${robBtns()}${r?'':'<p class="c30">Tocca una stanza per farla pulire.</p>'}${!r&&rob.home?'<button class="c3a" data-act="amb-run" data-id="script.ambrogio_aspira_lava">Aspira e lava tutta la casa</button>':''}</div>`}
  else if(sel){const r=room(sel),l=L.filter(l=>l.r===sel),n=lit(sel).length,w=wins.filter(w=>w.r===sel).map(w=>covRow(w)),cl=A.clima(r.a).map(clRow).join('');const ax=AX.some(c=>c.r===sel);
@@ -325,14 +327,28 @@ addEventListener('pointerdown',e=>{last=Date.now();if(rest){e.preventDefault();e
 addEventListener('click',e=>{if(wake&&Date.now()-wake<700){wake=0;e.preventDefault();e.stopImmediatePropagation()}},true);
 setInterval(()=>{if(rest){if(!root.isConnected)restOff();else update();return}if(root.isConnected&&!document.hidden&&!edit&&!rep&&!moving&&isPad()&&A.wall()){if(Date.now()-last>REST&&A.night())restOn();else if(Date.now()-last>6e4)still()}},10000);
 /* dopo un minuto senza tocchi torna la casa intera, ferma, vista sempre dallo stesso lato */
-function still(){if(!A.homeMap()||!(turned||sel||lst||av||mode!=='all'))return;turned=false;sel=null;lst=false;av=null;mode='all';update(1);go(whole())}
+function still(){if(!A.homeMap()||!(turned||sel||lst||av||mn||mode!=='all'))return;turned=false;mn=false;sel=null;lst=false;av=null;mode='all';update(1);go(whole())}
 const restBox=()=>{const b=$('.c3rs'),h=rest?A.restTxt(L.filter(l=>l.on&&!l.na).length,AL.length+OF().length):'';if(b.__h!==h){b.__h=h;b.innerHTML=h}};
 /* riquadro del garage: basculante, luce, telecamera e consumo */
 /* telecamere in fila sotto la Home */
-const strip=()=>{const b=$('.c3cm'),h=isPad()&&root.classList.contains('cams')?A.strip():'';if(b.__h!==h){b.__h=h;b.innerHTML=h}if(h&&!b.querySelector('img'))A.mount()};
-const scene3=()=>{const h=scn.map(x=>`<button class="${x.on?'on':''}" data-act="scene" data-id="${esc(x.id)}">${esc(x.n)}</button>`).join(''),b=$('.c3sc');if(b.dataset.h!==h){b.dataset.h=h;b.innerHTML=h}};
+const strip=()=>{const b=$('.c3cm'),h=isPad()&&!hn()&&root.classList.contains('cams')?A.strip():'';if(b.__h!==h){b.__h=h;b.innerHTML=h}if(h&&!b.querySelector('img'))A.mount()};
+const scene3=()=>{const ev=A.sun()<1,h=scn.filter(x=>!hn()||!(ev?/giorno/i:/sera/i).test(x.n)).map(x=>`<button class="${x.on?'on':''}" data-act="scene" data-id="${esc(x.id)}">${esc(x.n)}</button>`).join(''),b=$('.c3sc');if(b.dataset.h!==h){b.dataset.h=h;b.innerHTML=h}};
+/* colonna della Home: ogni riquadro cambia solo se cambia il suo contenuto, così un tocco non si perde */
+const LKS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+function phrase(tr){const n=A.mine(),t=AL.map(a=>a.t).concat(OF().map(o=>'Finestra aperta: '+o.n),KF().filter(k=>k.door||k.c==='wa'||k.c==='al').map(k=>k.door?'Porta '+k.n.toLowerCase()+' aperta':isG(k)?'Basculante '+k.lab.toLowerCase().replace(/o$/,'a'):k.n+': '+k.lab.toLowerCase())),z=K.filter(k=>k.c==='na').length+CT.filter(o=>o.na).length,
+  l=(n?n===1?'1 luce accesa':n+' luci accese':'luci spente')+(z?' · '+(z===1?'1 sensore non risponde':z+' sensori non rispondono'):''),red=tr||AL.some(a=>a.c==='al')||K.some(k=>k.c==='al');if(tr)t.unshift('Allarme scattato');
+ return{k:'fr',c:t.length?red?'al':'wa':'ok',h:`<button data-c3="pan"><i>${t.length?WSV:LKS}</i><span><b>${esc(tr?t.shift():t.length>1?t.length+' cose da guardare':t[0]||'Tutto a posto')}</b><small>${esc(t.length>1||tr&&t.length?t.map(x=>x.replace(/^Finestra aperta: /,'').replace(/^Porta (.*) aperta$/,'Porta $1')).join(' · '):t.length?'Il resto è a posto · '+l:l.charAt(0).toUpperCase()+l.slice(1))}</small></span></button>`}}
+function side(){const b=$('.c3hs'),q=hn()&&A.side();if(!q){if(b.firstChild)b.innerHTML='';return}const l=[phrase(q.some(x=>x.k==='al'&&x.c))].concat(q),ks=l.map(x=>x.k).join();if(b.dataset.k!==ks||!b.firstChild){b.dataset.k=ks;b.innerHTML=l.map(x=>`<section class="hc h-${x.k}"></section>`).join('')}
+ l.forEach((x,i)=>{const e=b.children[i],c='hc h-'+x.k+(x.c?' '+x.c:'');if(e.className!==c)e.className=c;if(e.__h!==x.h){e.__h=x.h;e.innerHTML=x.h}})}
+const MNS={luci:'Luci',temp:'Clima',tap:'Tapparelle',porte:'Porte',cam:'Telecamere',robot:'Robot',cose:'Oggetti'};
+function menu(){root.classList.toggle('mn',mn&&hn()&&!edit&&!rep);const b=$('.c3ms'),m=MNS[mode],h=(m?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h16M7 12h10M10 17h4"/></svg>')+(m||'Mostra');b.classList.toggle('on',!!m);if(b.__h!==h){b.__h=h;b.innerHTML=h;b.setAttribute('aria-label',m?'Togli '+m:'Mostra sulla mappa')}}
+/* luci di una stanza dalla sua lampadina: spegne quelle accese, riaccende le ultime usate lì (o tutte, se non si sa) */
+let la={},lm={};try{lm=JSON.parse(localStorage.getItem('nidoC3l'))||{}}catch(e){}
+const lmS=(r,v)=>{lm[r]=v;try{localStorage.setItem('nidoC3l',JSON.stringify(lm))}catch(e){}};
+function lmTrack(){for(const r of R){const v=lit(r.id).map(l=>l.id),k=v.join(),o=la[r.id];if(!o||o.k!==k){if(o&&o.k&&Date.now()-o.t>3e4)lmS(r.id,o.k.split(','));la[r.id]={k,t:Date.now()}}}}
+function bulb(id){const on=lit(id);if(on.length){lmS(id,on.map(l=>l.id));on.forEach(l=>A.toggle(l.id));return}const q=L.filter(l=>l.r===id&&!l.na&&!l.on),u=q.filter(l=>(lm[id]||[]).includes(l.id));(u.length?u:q).forEach(l=>A.toggle(l.id))}
 /* iPad orizzontale e Mac: sotto la casa le card della Home */
-const home=()=>{const h=A.home()||'',b=$('.c3hm');root.classList.toggle('pad',!!h);if(b.__h!==h){b.__h=h;b.innerHTML=h}};
+const home=()=>{const h=A.home()||'',b=$('.c3hm');root.classList.toggle('pad',!!h);root.classList.toggle('hn',!!h&&A.homeMap());if(b.__h!==h){b.__h=h;b.innerHTML=h}side()};
 /* ---------- dati veri ---------- */
 const hex=c=>'#'+c.map(v=>('0'+Math.max(0,Math.min(255,Math.round(v))).toString(16)).slice(-2)).join('');
 function read(){const cfg=A.pos(),out=[];for(const k in cfg)if(cfg[k][0]==='gar'&&!inside(room('gar'),cfg[k][1],cfg[k][2],20))delete cfg[k]; /* il garage è stato spostato: i posti vecchi non valgono più */
@@ -360,16 +376,19 @@ function read(){const cfg=A.pos(),out=[];for(const k in cfg)if(cfg[k][0]==='gar'
  const b=A.rob();Object.assign(rob,b,{rooms:R.filter(r=>RM[r.id]&&RM[r.id]===b.room).map(r=>r.id)});amb.visible=!b.gone;if(rep){if(b.home||b.na||!rob.rooms.length)robGo(...AM);else robGo(...room(rob.rooms[0]).l);return}if(b.home||b.na||rob.x==null)robGo(...AM);if(!b.home)robAsk()}
 let moving=false,turned=false;
 function update(force){if(moving)return;if(rep){if(force){if(rep.h)A.at(rep.h,rep.t,()=>paint(1));else paint(1)}return}paint(force)}
-function paint(force){read();if(!rep)home();root.classList.toggle('rep',!!rep);root.classList.toggle('cams',mode==='cam'&&!edit&&!rep&&!rest);const op=isPad()&&!rest&&!!(lst||sel||edit||rep||av),oc=op!==root.classList.contains('pan');root.classList.toggle('pan',op);if(oc&&lw&&!force)force=1;const d=dark(),s=JSON.stringify([d,mode,sel,edit,L,wins,R.map(r=>[r.n,r.t,A.clima(r.a)]),K,O,C,Q,PE,scn,day,sun&&[sun.s,sun.k],[rob.home,rob.busy,rob.na,rob.lab,rob.bat,rob.rooms],A.mine(),AX,AL,GA,av,CT,MV,DO.map(q=>(A.st(q[0])||{}).state)]);restBox();if(s===sig&&!force)return;sig=s;
+function paint(force){read();if(!rep)home();root.classList.toggle('rep',!!rep);root.classList.toggle('cams',mode==='cam'&&!hn()&&!edit&&!rep&&!rest);const op=isPad()&&!rest&&!!(lst||sel||edit||rep||av),oc=op!==root.classList.contains('pan');root.classList.toggle('pan',op);if(oc&&lw&&!force)force=1;const d=dark(),s=JSON.stringify([d,mode,sel,edit,L,wins,R.map(r=>[r.n,r.t,A.clima(r.a)]),K,O,C,Q,PE,scn,day,sun&&[sun.s,sun.k],[rob.home,rob.busy,rob.na,rob.lab,rob.bat,rob.rooms],A.mine(),AX,AL,GA,av,CT,MV,DO.map(q=>(A.st(q[0])||{}).state)]);restBox();if(s===sig&&!force)return;sig=s;
  const ls=L.map(l=>l.id).join();if(ls!==lsig){lsig=ls;mkLamps()}
  if(d!==isDark){isDark=d;build();bsig=''}else shutters();mkAc();
  const bs=JSON.stringify([d,mode,mode==='temp'&&R.map(r=>r.t)]);if(bs!==bsig){bsig=bs;drawBase()}
- setAmb();if(av&&!AL.some(a=>a.r===av))av=null;if(!rep){scene3();home()}strip();repBar();panel();drawPins();drawLight();lamps();dirty();if(oc&&lw&&!edit)go(sel?toRoom(sel):whole())}
-function pick(id){if(edit||rest)return;av=null;if(id===sel)id=null;if(!id&&!sel)return;sel=id;update(1);go(sel?toRoom(sel):whole())}
+ setAmb();if(av&&!AL.some(a=>a.r===av))av=null;if(!rep){scene3();home()}strip();repBar();if(!rep)lmTrack();panel();menu();drawPins();drawLight();lamps();dirty();if(oc&&lw&&!edit)go(sel?toRoom(sel):whole())}
+function pick(id){if(mn){mn=false;menu();return}if(edit||rest)return;av=null;if(id===sel)id=null;if(!id&&!sel)return;sel=id;update(1);go(sel?toRoom(sel):whole())}
 root.addEventListener('click',e=>{const b=e.target.closest('[data-c3]');if(!b)return;e.stopPropagation();const k=b.dataset.c3;
+ if(k==='menu'){if(MNS[mode]&&!mn){mode='all';lst=false;edit=false;if(sel){sel=null;go(whole())}try{localStorage.setItem('nidoC3',mode)}catch(_){}}else mn=!mn;update(1);return}
+ if(k==='bulb'){if(!edit&&!rep&&!rest)bulb(b.dataset.k);return}
+ if(mn){mn=false;menu()}
  if(k==='room')pick(b.dataset.r);
  else if(k==='pan'){lst=!lst;if(!lst){av=null;if(sel){pick(null);return}}update(1)}
- else if(k==='mode'){mode=b.dataset.m;edit=false;av=null;lst=mode!=='all'&&mode!=='cam';try{localStorage.setItem('nidoC3',mode)}catch(_){}update(1)}
+ else if(k==='mode'){mode=b.dataset.m;edit=false;av=null;mn=false;lst=mode!=='all'&&(mode!=='cam'||hn());try{localStorage.setItem('nidoC3',mode)}catch(_){}update(1)}
  else if(k==='out'){edit=false;if(av&&!sel){av=null;update(1)}else pick(null)}
  else if(k==='al'){av=av===b.dataset.k?null:b.dataset.k;update(1)}
  else if(k==='fine'){A.fine(b.dataset.k,+b.dataset.t);update(1)}
@@ -377,7 +396,7 @@ root.addEventListener('click',e=>{const b=e.target.closest('[data-c3]');if(!b)re
  else if(k==='repx')repEnd();
  else if(k==='repd'){const d=Math.min(7,Math.max(0,rep.d+ +b.dataset.d));if(d!==rep.d){const o=rep.t-rep.a,x=new Date();x.setHours(0,0,0,0);x.setDate(x.getDate()-d);repDay(d,Math.min(+x+o,Date.now()))}}
  else if(k==='repp'){if(!rep.h)return;if(rep.tm)repStop();else{if(rep.t>=rep.z-3e5)rep.t=rep.a;const me=rep;rep.tm=setInterval(()=>{if(rep!==me||!root.isConnected){clearInterval(me.tm);me.tm=0;return}rep.t=Math.min(rep.z,rep.t+6e5);if(rep.t>=rep.z)repStop();update(1)},160)}update(1)}
- else if(k==='rst'){if(edit)return;sel=null;update(1);go(whole())}
+ else if(k==='rst'){if(edit)return;turned=false;sel=null;update(1);go(whole())}
  else if(k==='alloff'||k==='allon')L.filter(l=>l.r===sel&&!l.na&&l.on===(k==='alloff')).forEach(l=>A.toggle(l.id));
  else if(k==='clean')A.clean(RM[sel],room(sel).n);
  else if(k==='edit'){edit=true;av=null;if(b.dataset.m)mode=b.dataset.m;else if(!free())mode='luci';if(rep)repEnd();const o=sel?toRoom(sel):fit(R.flatMap(r=>corners(r,30)),0,.05,.94);o.pol=.05;update(1);go(o)}
@@ -398,4 +417,4 @@ const size=()=>{if(!root.isConnected)return;if(!rest){const n=document.querySele
  const ex=document.documentElement.scrollHeight-innerHeight;if(ex>0&&ex<200)root.style.height=Math.max(420,root.offsetHeight-ex)+'px'}
  const w=view.clientWidth,h=view.clientHeight;if(!w||!h||(w===lw&&h===lh))return;lw=w;lh=h;ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();const o=sel?toRoom(sel):whole();goal=null;az=o.az;pol=o.pol;dist=o.dist;tgt.copy(o.t);dirty()};
 const ro=new ResizeObserver(size);ro.observe(view);addEventListener('resize',size);
-return{root,update,show(){lw=0;edit=false;av=null;lst=false;turned=false;if(A.homeMap())mode='all';last=Date.now();if(rep){repStop();rep=null;rob.x=null}if(sel){sel=null}update(1);size()}}};
+return{root,update,show(){lw=0;edit=false;av=null;lst=false;mn=false;turned=false;if(A.homeMap())mode='all';last=Date.now();if(rep){repStop();rep=null;rob.x=null}if(sel){sel=null}update(1);size()}}};
