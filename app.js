@@ -3411,7 +3411,7 @@ NAV.splice(NAV.findIndex(function(x){return x[0]==='tv'}),0,['auto','Auto','auto
   REGOLA: non entra MAI nei consumi, nello Storico, nei costi e nella card Energia di questa casa. Qui si leggono solo questi sensori e nessun'altra pagina li usa.*/
 (function(){
   var NOW='sensor.nido_fv', STO=[], V={m:'day',ref:null,sel:null};
-  for(var yy=2026;yy<2041;yy++) STO.push(NOW+'_'+yy);
+  for(var yy=2025;yy<2041;yy++) STO.push(NOW+'_'+yy);
   DYS_IDS.push(NOW); STO.forEach(function(x){DYS_IDS.push(x)});
   P.vbat='<rect x="3" y="7.5" width="15.5" height="9.5" rx="2.5"/><path d="M21 10.8v3M7 10.8v3M10.8 10.8v3"/>'; P.vrete='<path d="M8.5 21L11 3h2l2.5 18M5 8.5h14M6.5 13h11M5 8.5v2M19 8.5v2M9 17.5l5.6-4.5M15 17.5L9.6 13"/>';
   NAV.splice(NAV.findIndex(function(x){return x[0]==='energy'})+1,0,['sole','Fotovoltaico','sun',1]);
@@ -3432,7 +3432,7 @@ NAV.splice(NAV.findIndex(function(x){return x[0]==='tv'}),0,['auto','Auto','auto
     else if(V.m==='month'){for(i=1;i<13;i++) sl.push(y+'-'+z(i)); t=String(y); now=key(n).slice(0,7)}
     else {var y0=Math.min.apply(null,K.concat(Object.keys(M)).map(function(k){return +k.slice(0,4)}).concat([n.getFullYear()])); for(i=y0;i<=Math.max(n.getFullYear(),y0+2);i++) sl.push(String(i)); t='Tutti gli anni'; now=String(n.getFullYear())}
     var L=sl.map(function(k){return V.m==='day'?add([g[k]]):tot(k,g,M)}), pre=V.m==='day'?sl[0].slice(0,7):V.m==='month'?sl[0].slice(0,4):'';
-    return {sl:sl,L:L,t:t,now:now,all:tot(pre,g,M),prev:V.m!=='year'&&K.concat(Object.keys(M)).some(function(k){return k<sl[0]&&(V.m!=='day'||k.length>7)}),next:V.m!=='year'&&sl[sl.length-1]<now,K:K,g:g}}
+    return {M:M,sl:sl,L:L,t:t,now:now,all:tot(pre,g,M),prev:V.m!=='year'&&K.concat(Object.keys(M)).some(function(k){return k<sl[0]&&(V.m!=='day'||k.length>7)}),next:V.m!=='year'&&sl[sl.length-1]<now,K:K,g:g}}
   function flow(a){var s=+a.sole||0, b=+a.batt||0, r=+a.rete||0, t=+a.tesla||0, c=Math.max(0,(+a.casa||0)-t), on=function(v){return Math.abs(v)>=.03};
     var node=function(c,x,y,ic,v,l,o){if(!o) v=0; return '<div class="vln '+c+(o?' on':'')+'" style="left:'+x+'%;top:'+y+'%"><i>'+svg(ic)+'</i><b>'+kw(v)[0]+'<u>'+kw(v)[1]+'</u></b><small>'+l+'</small></div>'};
     /*frecce: il verso dice da dove a dove va la corrente*/
@@ -3451,12 +3451,16 @@ NAV.splice(NAV.findIndex(function(x){return x[0]==='tv'}),0,['auto','Auto','auto
   function hist(){var R=per(), si=V.sel?R.sl.indexOf(V.sel):-1, r=si>=0?R.L[si]:R.all, mx=Math.max.apply(null,R.L.map(function(x){return x.fv}).concat([.1])), many=R.sl.length>16, u=V.m==='day'?'al giorno':'al mese', nn=V.m==='day'?R.all.n:R.L.filter(function(x){return x.n}).length;
     var lb=function(k){return V.m==='day'?String(+k.slice(8)):V.m==='month'?MS[+k.slice(5)-1]:k}, nm=function(k){var d=at(k); return V.m==='day'?d.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'}):V.m==='month'?d.toLocaleDateString('it-IT',{month:'long',year:'numeric'}):k};
     var sub=si>=0?nm(V.sel):V.m==='year'?'':nn>1?'media '+k1(R.all.fv/nn)+' kWh '+u:'';
+    /*mese toccato: lo stesso mese dell'anno prima, tranne quello dell'installazione (incompleto) e quello in corso*/
+    if(si>=0&&V.m==='month'&&V.sel<R.now){var pk=(+V.sel.slice(0,4)-1)+V.sel.slice(4), pm=R.M[pk]; if(pm&&pk>Object.keys(R.M).sort()[0]) sub+=' · nel '+pk.slice(0,4)+' '+k1(pm[0])}
     var h='<section class="vl vlh"><div class="vlhd"><span class="vll">Storico produzione</span><div class="seg">'+[['day','Giorno'],['month','Mese'],['year','Anno']].map(function(x){return '<button class="'+(V.m===x[0]?'sel':'')+'" data-vlm="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div></div>'+
       '<div class="vlnv"><button data-vln="-1" aria-label="Prima"'+(R.prev?'':' disabled')+'>‹</button><b>'+esc(R.t)+'</b><button data-vln="1" aria-label="Dopo"'+(R.next?'':' disabled')+'>›</button></div>'+
       '<div class="vlbig"><b>'+k1(r.fv)+'</b><span>kWh</span><small>'+esc(sub)+'</small></div>'+
       '<div class="vlch'+(many?' many':'')+'">'+R.sl.map(function(k,i){var x=R.L[i]; return '<button data-vls="'+k+'"'+(x.n?'':' disabled')+' class="'+(k===R.now?'now ':'')+(si===i?'sel':si>=0?'dim':'')+'" aria-label="'+esc(nm(k))+', '+k1(x.fv)+' kWh"><span>'+(x.n&&!many?num(x.fv,x.fv>=100?0:1):'')+'</span><i style="--q:'+(x.n?Math.max(2,x.fv/mx*100).toFixed(1):0)+'"></i><em>'+(many&&i%5!==4&&i?'':lb(k))+'</em></button>'}).join('')+'</div>'+split(r)+(V.m==='day'&&si<0&&r.inv?'<div class="vlno" style="margin-top:12px">Il totale del mese viene dall\'app dell\'inverter. Le barre dei giorni sono stime dalla wallbox.</div>':'')+'</section>'; return h}
   function rec(){var g=days(), K=Object.keys(g).sort(); if(!K.length) return ''; var MI=mons(), a=tot('',g,MI), B=K.reduce(function(m,k){return g[k][0]>g[m][0]?k:m},K[0]), M={}, D0=Object.keys(MI).map(function(k){return k+'-01'}).concat(K[0]).sort()[0]; K.concat(Object.keys(MI)).forEach(function(k){var q=k.slice(0,7); if(!M[q]) M[q]=tot(q,g,MI).fv}); var bm=Object.keys(M).reduce(function(m,k){return M[k]>M[m]?k:m}), dd=function(k){var d=at(k); return d.getDate()+' '+MS[d.getMonth()]};
-    return '<section class="vl vlr"><span class="vll">Da quando misuriamo</span><div class="vls">'+st('Giorno migliore',k1(g[B][0])+' kWh',dd(B)+', dal 7 ottobre')+st('Mese migliore',k1(M[bm])+' kWh',at(bm).toLocaleDateString('it-IT',{month:'long'}))+st('Media al giorno',k1(a.fv/a.n)+' kWh','su '+a.n+' giorni')+st('Totale prodotto',k1(a.fv)+' kWh','dal '+dd(D0)+' '+D0.slice(0,4))+'</div></section>'}
+    /*la media salta il mese dell'installazione: non si sa il giorno preciso in cui l'impianto è partito*/
+    var M1=Object.keys(MI).sort(), mn=function(k){return at(k).toLocaleDateString('it-IT',{month:'short',year:'numeric'})}, av=a; if(M1.length>1){var f0=tot(M1[0],g,MI); av={fv:a.fv-f0.fv,n:a.n-f0.n}}
+    return '<section class="vl vlr"><span class="vll">Da quando misuriamo</span><div class="vls">'+st('Giorno migliore',k1(g[B][0])+' kWh',dd(B)+', dal 7 ottobre')+st('Mese migliore',k1(M[bm])+' kWh',at(bm).toLocaleDateString('it-IT',{month:'long',year:'numeric'}))+st('Media al giorno',k1(av.fv/av.n)+' kWh',av===a?'su '+a.n+' giorni':'da '+mn(M1[1])+', '+av.n+' giorni')+st('Totale prodotto',k1(a.fv)+' kWh',M1.length?'da '+mn(M1[0]):'dal '+dd(D0)+' '+D0.slice(0,4))+'</div></section>'}
   window.vSole=function(){var a=att(NOW), min=a&&a.at?(Date.now()/1000-a.at)/60:null, old=min==null||min>45, o=(a&&a.oggi)||{}, sub=min==null?'Dati non ancora arrivati':old?'Dati fermi dalle '+hm(a.at):(a.nome?'Fotovoltaico · a':'A')+'ggiornato alle '+hm(a.at);
     var h='<div class="top phead"><div><h1>'+esc(a&&a.nome||'Fotovoltaico')+'</h1><div class="sub'+(old?' vlko':'')+'">'+sub+'</div></div></div>';
     if(!a&&!Object.keys(days()).length) return h; if(!a) return h+'<div class="vlg">'+hist()+rec()+'</div>';
