@@ -1,12 +1,13 @@
-/* CASA 3D v442 (Giorgio 29/12): la casa in miniatura con luci, clima, tapparelle, porte, telecamere e Ambrogio veri.
+/* CASA 3D v443 (Giorgio 29/12): la casa in miniatura con luci, clima, tapparelle, porte, telecamere e Ambrogio veri.
    Coordinate: 80 punti = 1 metro.
    Caricato da app.js solo quando si apre la pagina, insieme a three.min.js (r160, licenza MIT).
    A = ponte verso app.js (stati, nomi, comandi). Si ridisegna solo quando cambia qualcosa. */
 window.NIDO_C3=function(A){
 'use strict';
-const SC=80,OX=868,OY=920,{R,DOORS,WIN,PAR,PO,AM,LP,F,RUG,LK=[],WC={},CM={},RM={},RB=null,OG={},AX:AXP={},BS=null,RG=[],BW=[],TX=null}=A.plan;
-/* v2 della pianta: LK serrature [entità,x,y,contatto,stanze,[verso in cui si apre l'anta, 1 = cardine a destra o in basso]], WC tapparella -> contatto della finestra, CM telecamera -> stanza,x,y (stanza null = fuori), RM stanza -> nome per Ambrogio, OG oggetto -> stanza,x,y, RB [ax,bx,ay,by] da millimetri del robot a punti, AX stanza -> x,y del condizionatore, BS basculante [entità,x0,y0,x1,y1], RG sensori di movimento Ring [entità,stanza,x,y], BW muri bassi [x0,y0,x1,y1,altezza] */
+const SC=80,OX=868,OY=920,{R,DOORS,WIN,PAR,PO,AM,LP,F,RUG,LK=[],WC={},CM={},RM={},RB=null,OG={},AX:AXP={},BS=null,RG=[],BW=[],TX=null,VS=null}=A.plan;
+/* v2 della pianta: LK serrature [entità,x,y,contatto,stanze,[verso in cui si apre l'anta, 1 = cardine a destra o in basso]], WC tapparella -> contatto della finestra, CM telecamera -> stanza,x,y (stanza null = fuori), RM stanza -> nome per Ambrogio, OG oggetto -> stanza,x,y, RB [ax,bx,ay,by] da millimetri del robot a punti, AX stanza -> x,y del condizionatore, BS basculante [entità,x0,y0,x1,y1], RG sensori di movimento Ring [entità,stanza,x,y], BW muri bassi [x0,y0,x1,y1,altezza], VS [angolo di partenza sulla Home dell'iPad a muro, i suoi muri bassi, scritte delle stanze spostate]: la casa girata come la vede chi guarda l'iPad */
 /* La pianta (muri, stanze, finestre, arredi, posti delle lampade) NON sta qui: questo progetto e' pubblico. Arriva da sensor.nido_casa3d in Home Assistant, copia in nido/mappa-3d/pianta.json nei file del progetto. Forma: R stanze {id,a=stanza HA,s=nome corto,p=poligono,l=etichetta}, DOORS porte, WIN finestre, PAR parapetti, PO portone, AM base del robot, LP lampade, F arredi [x0,y0,x1,y1,sopra,sotto,colore K,gambe,[r,g,b] colore vero,1 = tondo, 2 = cuscino smussato, materiale: 1 tessuto, 2 tenda], RUG tappeti */
+if(VS&&VS[2]&&A.wall())for(const r of R)if(VS[2][r.id])r.l=VS[2][r.id]; /* scritte spostate per non coprirsi nella vista girata */
 const W='#ffc46b';
 /* LP: entità -> stanza, x, y, altezza m, raggio m. Le lampade spostate col dito stanno in CFG.c3 */
 let L=[],wins=[],K=[],C=[],O=[],rob={},day=0,Q=[],PE=[],sun=null,seen={},scn=[],AX=[],AL=[],GA=null,CT=[],MV=[];
@@ -109,7 +110,7 @@ const carve=b=>{for(let y=Math.floor((b[1]-gy)/G);y<(b[3]-gy)/G;y++)for(let x=Ma
 DOORS.forEach(carve);WIN.forEach(w=>carve(w.slice(2,6)));
 /* BW: muri bassi verso chi guarda, così si vedono i mobili che ci stanno contro */
 const wallRects=[],lowRects=[];
-for(const q of BW||[]){const x0=Math.max(0,Math.round((q[0]-gx)/G)),x1=Math.min(gw,Math.round((q[2]-gx)/G)),y0=Math.max(0,Math.round((q[1]-gy)/G)),y1=Math.min(gh,Math.round((q[3]-gy)/G));
+for(const q of (VS&&A.wall()?VS[1]:BW)||[]){const x0=Math.max(0,Math.round((q[0]-gx)/G)),x1=Math.min(gw,Math.round((q[2]-gx)/G)),y0=Math.max(0,Math.round((q[1]-gy)/G)),y1=Math.min(gh,Math.round((q[3]-gy)/G));
  for(let x=x0;x<x1;){const run=c=>{let a=-1,b=-1;for(let y=y0;y<y1;y++)if(wall[y*gw+c]){if(a<0)a=y;b=y+1}return a+','+b},k=run(x);let e=x+1;while(e<x1&&run(e)===k)e++;const[a,b]=k.split(',').map(Number);if(a>=0){lowRects.push([gx+x*G,gy+a*G,gx+e*G,gy+b*G,q[4]]);for(let y=a;y<b;y++)wall.fill(0,y*gw+x,y*gw+e)}x=e}}
 {const u=new Uint8Array(wall);for(let y=0;y<gh;y++)for(let x=0;x<gw;x++)if(u[y*gw+x]){let w=1;while(x+w<gw&&u[y*gw+x+w])w++;let h=1;for(;y+h<gh;h++){let ok=1;for(let k=0;k<w;k++)if(!u[(y+h)*gw+x+k]){ok=0;break}if(!ok)break}
  for(let j=0;j<h;j++)u.fill(0,(y+j)*gw+x,(y+j)*gw+x+w);wallRects.push([gx+x*G,gy+y*G,gx+(x+w)*G,gy+(y+h)*G])}}
@@ -192,7 +193,7 @@ function fit(pts,a,p,mg){const xs=pts.map(q=>q[0]),ys=pts.map(q=>q[1]),x0=Math.m
  const o={az,pol,dist,t:tgt.clone()};if(s[2]){[az,pol,dist]=s;tgt.copy(s[3])}return o}
 const wide=()=>view.clientWidth>560;
 const corners=(r,m)=>{const p=r.p,xs=p.filter((_,i)=>!(i%2)),ys=p.filter((_,i)=>i%2),a=Math.min(...xs)-m,b=Math.min(...ys)-m,c=Math.max(...xs)+m,d=Math.max(...ys)+m;return[[a,b],[c,b],[a,d],[c,d]]};
-const whole=()=>fit(R.flatMap(r=>corners(r,12)),wide()?-.42:-.2,isPad()?.8:wide()?.72:.5,rest?.84:.98);
+const whole=()=>fit(R.flatMap(r=>corners(r,12)),VS&&A.homeMap()?VS[0]:wide()?-.42:-.2,isPad()?.8:wide()?.72:.5,rest?.84:.98);
 function toRoom(id){return fit(corners(room(id),26),az??-.3,.5,.88)}
 const go=o=>{while(o.az-az>Math.PI)o.az-=2*Math.PI;while(o.az-az<-Math.PI)o.az+=2*Math.PI;if(matchMedia('(prefers-reduced-motion:reduce)').matches){az=o.az;pol=o.pol;dist=o.dist;tgt.copy(o.t);goal=null}else goal={f:{az,pol,dist,t:tgt.clone()},o,s:performance.now()};need=true;tick()};
 let raf=0;const tick=()=>{if(!raf)raf=requestAnimationFrame(frame)};
