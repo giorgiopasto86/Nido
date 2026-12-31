@@ -1532,8 +1532,8 @@ function scIsLast(id){var t=scWhen(id); return t>0&&!M.scenes.concat(SCSCR).some
 function scActive(id){if(window.scOnlyLast&&scOnlyLast()) return scIsLast(id)&&scMatch(id); return scMatch(id)&&!M.scenes.some(function(o){return o!==id&&scWhen(o)>scWhen(id)&&scMatch(o)})}
 function scMatch(id){var s=S.states[id]; if(!s||!s.attributes.id) return false; if(SCLAST.indexOf(id)>=0&&!scIsLast(id)) return false; if(!S.scCfg||!S.scCfg[s.attributes.id]){scLoad(); return false}
   var E=S.scCfg[s.attributes.id].entities||{}, n=0, ok=true;
-  Object.keys(E).forEach(function(e){if(!ok) return; var cur=S.states[e]; if(!cur||cur.state==='unavailable'||cur.state==='unknown') return; var t=E[e]; var want=typeof t==='string'?t:(t&&t.state); if(want==null) return;
-    var c=cur.state; if(e.indexOf('cover.')===0){c=(c==='opening'?'open':c==='closing'?'closed':c)} n++; if(String(c)!==String(want)) ok=false});
+  Object.keys(E).forEach(function(e){if(!ok) return; var cur=S.states[e]; if(!cur||cur.state==='unavailable'||cur.state==='unknown'||(cur.state==='jammed'&&e.indexOf('lock.')===0)) return; /*v452: una serratura inceppata non spegne il tasto della scena, la segnala il controllo prima di dormire*/ var t=E[e]; var want=typeof t==='string'?t:(t&&t.state); if(want==null) return;
+    var c=cur.state; if(e.indexOf('cover.')===0){c=(c==='opening'?'open':c==='closing'?'closed':c)} else if(e.indexOf('lock.')===0) c=(c==='locking'?'locked':c==='unlocking'?'unlocked':c); n++; if(String(c)!==String(want)) ok=false});
   return ok&&n>0}
 
 /* ---- ICONE SCENARI ---- */
