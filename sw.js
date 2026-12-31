@@ -5,11 +5,13 @@ self.addEventListener('install',function(){self.skipWaiting()});
 self.addEventListener('activate',function(e){e.waitUntil(self.clients.claim())});
 function conferma(d,tipo){ /*dice a Home Assistant "arrivata" o "toccata"; il gettone vale solo per questo avviso*/
   var j=d.data&&d.data.jwt; if(!j) return Promise.resolve();
-  return fetch('/api/notify.html5/callback',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+j},body:JSON.stringify({type:tipo,tag:d.tag})}).catch(function(){})}
+  return fetch('/api/notify.html5/callback',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json','Authorization':'Bearer '+j},body:JSON.stringify({type:tipo,tag:d.tag})}).catch(function(){})}
 self.addEventListener('push',function(e){
   var d={}; try{d=e.data.json()}catch(_){}
   if(d.dismiss){e.waitUntil(self.registration.getNotifications({tag:d.tag}).then(function(l){l.forEach(function(n){n.close()})})); return}
-  e.waitUntil(Promise.all([self.registration.showNotification(d.title||'Nido',{body:d.body||'',tag:d.tag,icon:CASA+'icon-192.png',badge:CASA+'icon-192.png',data:d.data||{}}),conferma(d,'received')]))});
+  /*v453: niente icone da scaricare (l'iPhone usa già quella di Nido) e, se lo stesso avviso arriva due volte, resta solo l'ultimo*/
+  var su=self.registration.getNotifications({tag:d.tag}).then(function(l){if(d.tag) l.forEach(function(n){n.close()})}).catch(function(){}).then(function(){return self.registration.showNotification(d.title||'Nido',{body:d.body||'',tag:d.tag,data:d.data||{}})});
+  e.waitUntil(Promise.all([su,conferma(d,'received')]))});
 self.addEventListener('notificationclick',function(e){
   var n=e.notification, u=new URL((n.data&&n.data.url)||CASA+'index.html',self.location.origin);
   if(u.origin!==self.location.origin||u.pathname.indexOf(CASA)!==0) u=new URL(CASA+'index.html',self.location.origin);
