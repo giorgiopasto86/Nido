@@ -1688,7 +1688,7 @@ function attnBar(){var A=[];
 /*PRES*/
 var PRES=[['device_tracker.iphone_di_giorgio','Giorgio'],['device_tracker.iphone_17_pro_max_scelby','Michela']];
 function presRow(){var o=PRES.filter(function(p){return S.states[p[0]]}).map(function(p){var st=S.states[p[0]].state, h=st==='home'; return '<span class="prs'+(h?' in':'')+'"><i></i>'+p[1]+' · '+(h?'in casa':st==='not_home'?'fuori':esc(st))+'</span>'}); return o.length?'<div class="prow">'+o.join('')+'</div>':''}
-function hashView(){var h=(location.hash||'').slice(1); if(!h) return; if(NAV.some(function(x){return x[0]===h})||h==='rooms'||h==='panel'){S.view=h; S.room=null; if(S.sheet) closeSheet(); if(S.ready){render(); scrollTo(0,0)}}}
+function hashView(){var h=(location.hash||'').slice(1); if(!h) return; if(NAV.some(function(x){return x[0]===h})||h==='rooms'||h==='panel'||h==='notif'){S.view=h; S.room=null; if(S.sheet) closeSheet(); if(S.ready){render(); scrollTo(0,0)}}}
 hashView(); window.addEventListener('hashchange',hashView);
 applyTheme(); connect();
 /*BELL+FC*/
@@ -2606,7 +2606,7 @@ function thMini(th,cur,tg,heat){var a=th.attributes, t=THP!=null?THP:tg, bo=boos
   return '<div class="tcm'+(heat||bo?' gon':'')+'" data-act="hc-th"><div class="thh"><small class="bl">TERMOSTATO</small><em class="thst">'+st+'</em></div>'+
     '<div class="tcr"><b>'+(cur!=null?fmt(cur)+'°':'—')+'</b>'+(bo?'<span class="tcb">'+(boostLeft()!=null?(boostLeft()<1?'sta finendo':'ancora '+boostLeft()+' min'):'attivo')+'</span><button class="tbtn thoff" data-act="boost">Spegni</button>':'<button class="thb" data-th="-1" aria-label="Abbassa">−</button><span class="tct">'+(t!=null?fmt(t)+'°':'—')+'</span><button class="thb" data-th="1" aria-label="Alza">+</button>')+'</div></div>'}
 
-/*NOTIFICHE DA NIDO v448-v450 (Giorgio 31/12): gli avvisi normali li manda Home Assistant (integrazione html5), li mostra sw.js.
+/*NOTIFICHE DA NIDO v448-v451 (Giorgio 31/12): gli avvisi normali li manda Home Assistant (integrazione html5), li mostra sw.js.
   Solo iPhone, con Nido aggiunto alla schermata Home. Nei file nessuna chiave: quella pubblica si chiede a HA, l'iscrizione resta in HA*/
 var PUSH_N='Nido iPhone Giorgio', PUSH={on:null,busy:false,msg:''};
 function pushIph(){return /iPhone/.test(navigator.userAgent||'')&&!!(S.user&&S.user.is_admin)}
@@ -2646,11 +2646,12 @@ document.addEventListener('click',function(e){var b=e.target.closest('[data-act^
 function pushOpen(){if(!pushCan()||!('caches' in window)||!load('nido_push')) return;
   caches.open('nido-apri').then(function(c){return c.match('/local/casa/nido-apri').then(function(r){if(!r) return; return Promise.all([r.json(),c.delete('/local/casa/nido-apri')]).then(function(x){var o=x[0]; if(!o.h||Date.now()-o.t>60000) return; if(location.hash===o.h) hashView(); else location.hash=o.h})})}).catch(function(){})}
 if(pushCan()){navigator.serviceWorker.addEventListener('message',function(e){if(e.data&&e.data.nidoApri) pushOpen()}); document.addEventListener('visibilitychange',function(){if(!document.hidden) pushOpen()}); setTimeout(pushOpen,0)}
-/*PAGINA NOTIFICHE v450 (Giorgio 31/12): un interruttore per ogni avviso. L'elenco sta in sensor.nido_notifiche_elenco, le spente in sensor.nido_notifiche (MQTT, valgono per tutti i dispositivi).
+/*PAGINA NOTIFICHE v451 (Giorgio 31/12): un interruttore per ogni avviso. L'elenco sta in sensor.nido_notifiche_elenco, le spente in sensor.nido_notifiche (MQTT, valgono per tutti i dispositivi).
   Le automazioni guardano le spente solo prima di mandare l'avviso: luci, valvole e tutto il resto continuano a funzionare*/
 var NTF_E='sensor.nido_notifiche_elenco', NTF_S='sensor.nido_notifiche', NTF_P=null, NTF_CH=['allarme_scattato','allarme_attesa','acqua_cucina'];
 DYS_IDS.push(NTF_E,NTF_S);
-NAV.splice(NAV.findIndex(function(x){return x[0]==='check'}),0,['notif','Notifiche','bell',1]);
+if(/iPhone/.test(navigator.userAgent||'')) /*su iPad e Mac si apre da Impostazioni: nella barra in alto non c'è posto*/
+  NAV.splice(NAV.findIndex(function(x){return x[0]==='check'}),0,['notif','Notifiche','bell',1]);
 P.bell='<path d="M6 16.5V11a6 6 0 0 1 12 0v5.500l1.500 2h-15z"/><path d="M10 21a2.200 2.200 0 0 0 4 0"/>';
 function ntfL(){var e=S.states[NTF_E]; return (e&&e.attributes.elenco)||[]}
 function ntfSp(){if(NTF_P) return NTF_P; var s=S.states[NTF_S]; return s&&Array.isArray(s.attributes.spente)?s.attributes.spente:null}
