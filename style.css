@@ -3003,3 +3003,6 @@ html[data-mode=dark] .h-fr.ok{background:#1c2f24;color:#b9e0c7}html[data-mode=da
 .hbn{display:flex;align-items:center;gap:9px;cursor:pointer}.hbn>svg{width:20px;height:20px;color:var(--muted);flex:none}.hbn p{margin:0 0 0 auto;font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hbn p b{color:var(--text);font-size:15px;margin-right:7px}.h-bo.wa p b{color:#a86b00}.h-bo.al p b{color:#d9483b}html[data-mode=dark] .h-bo.wa p b{color:#f0b84a}
 .c3.rest .c3hs,.c3.rest .c3ms{display:none!important}.c3.pad.hn.rest{padding:0;position:fixed}.c3.rep .c3hs,.c3.rep .c3ms{opacity:.35;pointer-events:none}
 @media(max-height:760px){.c3.pad.hn .c3hs{gap:8px}.hc{padding:9px 16px}.h-fr{padding:0}.h-fr button{padding:9px 16px!important}.c3 .hsg button{height:44px}}
+
+/*v451 pagina Notifiche*/
+.ntfr{cursor:pointer}.ntfr>span{min-width:0}.ntfr em{display:block;font-style:normal;font-size:12px;opacity:.55;margin-top:1px}
