@@ -3006,3 +3006,14 @@ html[data-mode=dark] .h-fr.ok{background:#1c2f24;color:#b9e0c7}html[data-mode=da
 
 /*v451 pagina Notifiche*/
 .ntfr{cursor:pointer}.ntfr>span{min-width:0}.ntfr em{display:block;font-style:normal;font-size:12px;opacity:.55;margin-top:1px}
+/*v454 Consumi: schede Adesso | Storico*/
+.entabs{margin:12px 0 14px}.entabs .seg{flex-wrap:nowrap}.entabs .seg button{flex:1;padding:9px 4px;font-size:15px;font-weight:600}
+@media(min-width:700px){.entabs{max-width:420px}}
+.w-gas .whic span{align-self:center;font-size:25px;line-height:25.4px;font-weight:700;letter-spacing:-.02em;color:var(--text);white-space:nowrap}.w-gas .whic small{font-size:14px;font-weight:500;letter-spacing:0;opacity:.6}
+
+.ecard .erow.rkr{grid-template-columns:18px 40px minmax(0,1fr) auto}.ecard .erow:not(.rkr):has(>.eic){grid-template-columns:40px minmax(0,1fr) auto}
+html main.uni.uni .apc.run .api.api{color:#fff!important}main.uni .apc .aph{gap:10px}
+.ensw{display:none}
+@media(max-width:699px){.e1sw>.ensw{display:flex;margin:4px 0 0}.ensw button{flex:1}.e1sw>div:nth-child(3){display:none}.e1sw.oggi>div:nth-child(2){display:none}.e1sw.oggi>div:nth-child(3){display:block}}
+/*v456 il testo vecchio, invisibile, tiene la misura del riquadro*/
+.gs{position:relative;overflow:visible!important}.gs>i{visibility:hidden;font-style:inherit}.gs>b{position:absolute;bottom:0;font-weight:inherit;white-space:nowrap}.nm.gs>b{left:0}.tv .gs{display:inline-block}.tv .gs>b{right:0}
