@@ -1023,6 +1023,8 @@ function vHome(){
 
 var LOCKS=[['lock.portone_casa_scelby','Portone'],['lock.veranda','Veranda'],['cover.smart_garage_door_2203183036623636103348e1e98c2d0a_garage','Condominio'],['cover.smart_garage_door_2207182603322261070148e1e99a6ce1_garage_1','Garage']];
 var LOCKN={}; LOCKS.forEach(function(l){LOCKN[l[0]]=l[1]});
+/*v455 (Giorgio 31/12: "Elimina dagli avvisi di nido ovunque la veranda sbloccata"): la veranda solo sbloccata non è un avviso. Restano la card Serrature, la porta aperta, la serratura inceppata e il controllo prima di dormire*/
+function lkMuta(id){var s=S.states[id]||(typeof ALLST!=='undefined'&&ALLST&&ALLST[id]); return id==='lock.veranda'&&!!s&&/^unlock/.test(s.state)}
 function vLocks(){
   var ids=LOCKS.map(function(l){return l[0]}).filter(function(id){return S.states[id]}), open=ids.filter(isOn).length;
   return pageHead('Serrature',open?open+(open===1?' sbloccata':' sbloccate'):'Tutto bloccato')+'<h2>Porte</h2><div class="grid">'+ids.map(function(id){return tile(id,'_lk')}).join('')+'</div>';
@@ -1592,19 +1594,19 @@ setInterval(function(){if(S.view==='home'&&!S.sheet)schedule()},60000);
 var RCOL={ingresso:'#efe6da',soggiorno:'#f3e6c9',cucina:'#e3ece4',veranda:'#e0edf0',corridoio:'#ececee',bagno_giorno:'#dfeaf3',vittoria:'#f3e0ea',camera_matrimoniale:'#e4e6f0',bagno_scelby:'#dfeaf3',studio:'#efe4dc',terrazza:'#e6efdc',garage:'#e8e8ea',condominio:'#ececee',quadro_elettrico:'#f0ecdf'};
 function roomCards(){
   return '<div class="rmg">'+visibleRooms().map(function(a){
-    var ids=(M.byRoom[a]||[]).filter(function(id){return !ecfg(id).hidden}), lit=0, temp=null, cov=[], warn=[], doors=0;
+    var ids=(M.byRoom[a]||[]).filter(function(id){return !ecfg(id).hidden}), lit=0, temp=null, cov=[], warn=[], doors=0, sbl=0;
     ids.forEach(function(id){var k=kind(id), s=S.states[id]; if(!s) return;
       if(k==='light'&&isOn(id)) lit++;
       if(k==='climate'&&temp==null&&s.attributes.current_temperature!=null) temp=s.attributes.current_temperature;
       if(k==='cover'&&s.state!=='unavailable') cov.push(s);
       if(k==='door'){doors++; if(isOn(id)) warn.push('Aperta')}
-      if(k==='lock'){doors++; if(isOn(id)) warn.push(DOORC[id]&&S.states[DOORC[id]]&&S.states[DOORC[id]].state==='on'?'Porta aperta':'Sbloccata')}});
+      if(k==='lock'){doors++; var dA=DOORC[id]&&S.states[DOORC[id]]&&S.states[DOORC[id]].state==='on'; if(dA) warn.push('Porta aperta'); else if(lkMuta(id)) sbl=1; else if(isOn(id)) warn.push('Sbloccata')}});
     {lit=roomLit(a).length; try{var tm=tMain(a); if(tm) temp=tm.t}catch(_e){}}
     var ch='';
         ch+=lit?'<span class="on">'+svg('light')+lit+(lit===1?' luce':' luci')+'</span>':(ids.some(function(id){return kind(id)==='light'})?'<span>'+svg('light')+'Spente</span>':'');
     if(cov.length){var op=cov.filter(function(s){return s.state==='open'&&(s.attributes.current_position==null||s.attributes.current_position>=95)}).length, cl=cov.filter(function(s){return s.state==='closed'}).length;
       ch+='<span>'+svg('cover')+(cl===cov.length?'Chiuse':op===cov.length?'Aperte':'A metà')+'</span>'}
-    if(warn.length) ch+='<span class="wa">'+svg('lock')+warn[0]+'</span>'; else if(doors) ch+='<span>'+svg('lock')+'Chiusa</span>';
+    if(warn.length) ch+='<span class="wa">'+svg('lock')+warn[0]+'</span>'; else if(doors) ch+='<span>'+svg('lock')+(sbl?'Sbloccata':'Chiusa')+'</span>';
     return '<div class="rmc'+(lit?' lit':'')+'" style="--c:'+(RCOL[a]||'#ececee')+'" data-act="room" data-a="'+a+'"><div class="rmt">'+(temp!=null?fmt(temp)+'°':'')+'</div><div class="rmi">'+roomIco(a)+'</div><b>'+esc(roomName(a))+'</b><div class="rmch">'+ch+'</div></div>';
   }).join('')+'</div>';
 }
@@ -1807,7 +1809,7 @@ function vHome(){
   h+=B('b-clk sp2',clockBlock(tin,tout),'data-act="wxs"');
   // allarme
   var al=M.security.filter(function(id){return kind(id)==='alarm'&&S.states[id]})[0];
-  if(al){var as=S.states[al].state, AL={disarmed:'Disinserito',armed_home:'Inserito in casa',armed_away:'Inserito fuori',armed_night:'Notte',arming:'Inserimento…',pending:'In attesa…',triggered:'ALLARME!'}, opL=LOCKS.filter(function(l){return S.states[l[0]]&&isOn(l[0])}), opn=opL.length; /*v272 nome della serratura aperta, tocco = foglio serratura (con conferma)*/
+  if(al){var as=S.states[al].state, AL={disarmed:'Disinserito',armed_home:'Inserito in casa',armed_away:'Inserito fuori',armed_night:'Notte',arming:'Inserimento…',pending:'In attesa…',triggered:'ALLARME!'}, opL=LOCKS.filter(function(l){return S.states[l[0]]&&isOn(l[0])&&(!lkMuta(l[0])||(S.states[DOORC[l[0]]]||{}).state==='on')}), opn=opL.length; /*v272 nome della serratura aperta, tocco = foglio serratura (con conferma)*/
     var _spl=DECOS.some(function(d){return S.states['binary_sensor.'+d[0]+'_deco_internet_online']}); /*v354 iPhone: spazio Allarme diviso con Rete*/
     var ALH=B('b-al sp2 '+(_spl?'nsp ':'')+(as==='triggered'?'alrt':as==='disarmed'?'off':'arm'),L('ALLARME')+'<b>'+(AL[as]||esc(as))+'</b><span class="bs">'+(as==='triggered'?'controlla subito':opn?'':'tutto tranquillo')+(as!=='triggered'&&opn?opL.slice(0,2).map(function(l){return '<u class="alk" data-act="lkopen" data-id="'+l[0]+'">'+esc(l[1])+' '+esc(label(l[0]).toLowerCase())+'</u>'}).join(', ')+(opn>2?' +'+(opn-2):''):'')+'</span>','data-act="view" data-v="alarm"'); h+=ALH;
     if(_spl){var AS={disarmed:'Disinserito',armed_home:'In casa',armed_away:'Fuori',armed_night:'Notte',arming:'Si attiva',pending:'In attesa',triggered:'ALLARME!'}, armd=/^armed_/.test(as), ni=netInfo(), nas=ni.ns&&!/^normal$/i.test(ni.ns);
@@ -2403,7 +2405,7 @@ function vPanel(){var n=new Date(), p=S.states[POWER_ID], pw=p&&!isNaN(parseFloa
   var al=M.security.filter(function(id){return kind(id)==='alarm'&&S.states[id]})[0], as=al?S.states[al].state:null, ALN={disarmed:'Disinserito',armed_home:'In casa',armed_away:'Fuori casa',armed_night:'Notte',arming:'Inserimento…',pending:'In attesa…',triggered:'ALLARME!'};
   h+='<div class="pn-k">'+PNL_K.map(function(id){var s=S.states[id]; if(!s) return ''; var c=lkCol(id); return '<button class="pn-kb '+c+'" data-act="lkopen" data-id="'+id+'"><i>'+psv(id.indexOf('garage_1')>0?'garage':'gate')+'</i><b>'+esc(LOCKN[id]||name(id))+'</b><small>'+esc(label(id))+'</small></button>'}).join('')+
     (al?'<button class="pn-kb '+(as==='triggered'?'al':as==='disarmed'?'off':'ok')+'" data-act="pnl-al" data-id="'+al+'"><i>'+psv('shield')+'</i><b>Allarme</b><small>'+esc(ALN[as]||as)+'</small></button>':'')+'</div>';
-  var W=[]; LOCKS.forEach(function(l){var s=S.states[l[0]]; if(!s) return; if(s.state==='open'||s.state==='opening') W.push(l[1]+' aperto'); else if(s.state==='unlocked') W.push(l[1]+' sbloccata')});
+  var W=[]; LOCKS.forEach(function(l){var s=S.states[l[0]]; if(!s) return; if(s.state==='open'||s.state==='opening') W.push(l[1]+' aperto'); else if(s.state==='unlocked'&&!lkMuta(l[0])) W.push(l[1]+' sbloccata')});
   try{ringList().forEach(function(x){if(x.type==='c'&&x.main&&S.states[x.main]&&S.states[x.main].state==='on') W.push(x.name.replace(/^Contatto /,'')+' aperta')})}catch(e){}
   var lo=0; try{lo=luxSplit().mine.length}catch(e){} if(lo) W.push(lo+(lo===1?' luce accesa':' luci accese'));
   if(W.length) h+='<button class="pn-w" data-act="lights">'+psv('warn')+'<span>'+esc(W.slice(0,3).join(' · '))+(W.length>3?' …':'')+'</span></button>';
@@ -2743,7 +2745,7 @@ function vPanelNight(){var n=new Date(), z=PTZ(), near=PNN_MODE==='C'&&pnNear();
   if(PNN_MODE!=='A'){var to=outT(), al=M.security.filter(function(id){return kind(id)==='alarm'&&S.states[id]})[0], as=al?S.states[al].state:null, ALN={disarmed:'Allarme spento',armed_home:'Allarme in casa',armed_away:'Allarme fuori casa',armed_night:'Allarme notte',triggered:'ALLARME!'}, R=[];
     if(to!=null) R.push('Fuori '+fmt(Math.round(to))+'°'); if(as&&ALN[as]) R.push(ALN[as]);
     if(R.length) h+='<div class="pnn-r">'+R.map(esc).join('<i>·</i>')+'</div>';
-    var W=[]; LOCKS.forEach(function(l){var s=S.states[l[0]]; if(!s) return; if(s.state==='open'||s.state==='opening') W.push(l[1]+' aperto'); else if(s.state==='unlocked') W.push(l[1]+' sbloccata')});
+    var W=[]; LOCKS.forEach(function(l){var s=S.states[l[0]]; if(!s) return; if(s.state==='open'||s.state==='opening') W.push(l[1]+' aperto'); else if(s.state==='unlocked'&&!lkMuta(l[0])) W.push(l[1]+' sbloccata')});
     try{ringList().forEach(function(x){if(x.type==='c'&&x.main&&S.states[x.main]&&S.states[x.main].state==='on') W.push(x.name.replace(/^Contatto /,'')+' aperta')})}catch(e){}
     if(W.length) h+='<div class="pnn-w">'+esc(W.slice(0,2).join(' · '))+(W.length>2?' …':'')+'</div>';
     if(near){var li='switch.led_ingresso', ls=S.states[eff(li)], lon=ls&&isOn(li);
@@ -3068,7 +3070,7 @@ function gdWatch(){var W=[];
   if(rb&&!/nessun problema/i.test(rb)) W.push(['vacuum','Ambrogio: '+rb.toLowerCase(),'','r','data-act="view" data-v="vacuum"','Apri']);
   if(okS(bs)&&de&&!/^(ok|none|no_error|normal)$/i.test(de)&&!/nessun problema/i.test(bs.state)) W.push(['drop','Base di Ambrogio: '+bs.state.replace(/:.*$/,'').toLowerCase(),(bs.state.split(':')[1]||'').trim().replace(/^./,function(c){return c.toUpperCase()})+(gdLC(AP+'avviso_base_italiano')?' · '+gdDay(gdLC(AP+'avviso_base_italiano')):''),'a','data-act="view" data-v="vacuum"','Apri']);
   [['tempo_residuo_del_sensore','pulisci i sensori'],['tempo_di_filtraggio_rimanente','cambia il filtro'],['tempo_residuo_della_spazzola_laterale','cambia la spazzola laterale'],['tempo_residuo_della_spazzola_principale','cambia la spazzola principale']].forEach(function(m){var v=gdN(AP+m[0]); if(v!=null&&v<=5) W.push(['vacuum','Ambrogio: '+m[1],'Mancano '+Math.max(0,Math.round(v))+' ore','a','data-act="view" data-v="vacuum"','Apri'])});
-  LOCKS.forEach(function(l){var s=gdS(l[0]); if(!s) return; if(s.state==='unlocked'||s.state==='open') W.push([s.state==='open'?'door':'unlock',(l[0].indexOf('cover.')===0?l[1]+' aperto':'Porta '+l[1]+' '+(s.state==='open'?'aperta':'sbloccata')),(gdLC(l[0])?'Da '+gdDay(gdLC(l[0])).replace(/^dal /,'il '):''),'a','data-act="lkopen" data-id="'+l[0]+'"',s.state==='open'?'Apri':'Blocca'])});
+  LOCKS.forEach(function(l){var s=gdS(l[0]); if(!s||lkMuta(l[0])) return; if(s.state==='unlocked'||s.state==='open') W.push([s.state==='open'?'door':'unlock',(l[0].indexOf('cover.')===0?l[1]+' aperto':'Porta '+l[1]+' '+(s.state==='open'?'aperta':'sbloccata')),(gdLC(l[0])?'Da '+gdDay(gdLC(l[0])).replace(/^dal /,'il '):''),'a','data-act="lkopen" data-id="'+l[0]+'"',s.state==='open'?'Apri':'Blocca'])});
   Object.keys(ALLST||S.states).forEach(function(id){var s=gdS(id), a=s.attributes||{};
     if(/^climate\.(clima_|cdz_)/.test(id)&&okS(s)&&s.state!=='off') W.push(['fan',(a.friendly_name||rawName(id))+' acceso',(gdLC(id)?'Da '+gdDay(gdLC(id)).replace(/^dal /,'il '):''),'a','data-act="view" data-v="ac"','Apri']);
     if(id.indexOf('binary_sensor.')===0&&/^(door|window|opening|garage_door)$/.test(a.device_class||'')&&s.state==='on'&&!/ciclo_|_precedente_matter/.test(id)&&!isCar(id,S.reg[id]||{})) W.push([a.device_class==='window'?'win':'door',rawName(id)+' aperta',(gdLC(id)?'Da '+gdDay(gdLC(id)).replace(/^dal /,'il '):''),'a','',''])});
@@ -3583,7 +3585,7 @@ NAV.splice(NAV.findIndex(function(x){return x[0]==='tv'}),0,['auto','Auto','auto
     st:function(id){return S.states[id]&&stOf(id)},
     temp:function(a){try{var t=tMain(a); return t?t.t:null}catch(e){return null}},
     lights:function(a){var seen={}; return (M.byRoom[a]||[]).filter(function(id){if(seen[id]) return false; seen[id]=1; return kind(id)==='light'&&!LUXFAKE.test(id)&&!ecfg(id).hidden&&S.states[id]})},
-    lkCol:lkCol, sun:function(){var s=S.states['sun.sun']; return s&&s.attributes.elevation!=null?+s.attributes.elevation:20},
+    lkCol:lkCol, lkMuta:lkMuta, sun:function(){var s=S.states['sun.sun']; return s&&s.attributes.elevation!=null?+s.attributes.elevation:20},
     cams:function(){return camList().map(function(c){return {id:c.id,n:c.name,ok:c.ok,k:String(c.name).toLowerCase().replace(/[^a-z0-9]/g,'')}})},
     clima:function(a){var ac={soggiorno:'climate.clima_sala_clima_sala',cucina:'climate.clima_cucina_clima_cucina',camera_matrimoniale:'climate.clima_camera_clima_camera',studio:'climate.cdz_studio',vittoria:'climate.cdz_vittoria'}[a], o=[], s=ac&&S.states[ac];
       if(s) o.push({id:ac,ac:1,na:na(ac),m:s.state,g:s.attributes.temperature!=null?fmt(s.attributes.temperature)+'°':'',on:!na(ac)&&s.state!=='off',txt:window.acText(s),step:!na(ac)&&/^(cool|heat|auto|heat_cool)$/.test(s.state)&&s.attributes.temperature!=null});
