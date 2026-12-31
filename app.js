@@ -273,8 +273,9 @@ var ROOM_EMO=[[/cucina/i,'🍳'],[/salone|sala|soggiorno/i,'🛋️'],[/bagno/i,
 function roomEmo(a){var c=rcfg(a).icon; if(c) return c; var n=roomName(a); for(var i=0;i<ROOM_EMO.length;i++) if(ROOM_EMO[i][0].test(n)) return ROOM_EMO[i][1]; return '🏠'}
 function visibleRooms(){return M.rooms.filter(function(a){return !rcfg(a).hidden})}
 function rawName(id){var s=S.states[id]; var n=(s&&s.attributes.friendly_name)||id.split('.')[1].replace(/_/g,' '); var w=n.trim().split(/\s+/); if(w.length%2===0&&w.length>1){var h=w.length/2; if(w.slice(0,h).join(' ').toLowerCase()===w.slice(h).join(' ').toLowerCase()) n=w.slice(0,h).join(' ');} return n.trim()}
+var NOMI={'switch.cucina_orto_pastorelli_alarm_sound':'Orto, suono degli avvisi','switch.cucina_orto_pastorelli_pump_cycling':'Orto, pompa a intervalli','switch.sala_shelly_ricarica_ipad':'Ricarica iPad','switch.smart_switch_23062102673714510d0348e1e9cb156c_config_overtemp_enable':'Babajm, avviso se scalda troppo'};
 function name(id,room){
-  var c=ecfg(id).name; if(c) return c; if(DEFNAME[id]) return DEFNAME[id];
+  var c=ecfg(id).name; if(c) return c; if(NOMI[id]) return NOMI[id]; if(DEFNAME[id]) return DEFNAME[id];
   if(room==='_lk'&&LOCKN[id]) return LOCKN[id];
   var n=rawName(id), k=kind(id), ar=areaOf(id);
   if(room==='_cov'){ var v0=covVar(id,ar); return capN(ar?roomName(ar)+(v0?' '+v0:''):n.replace(/^tapparella\s+/i,'')) }
@@ -349,7 +350,7 @@ function label(id){
   if(k==='plug'||k==='load'||k==='fan') return st==='on'?'Acceso':'Spento';
   if(k==='door') return {open:'Aperto',closed:'Chiuso',opening:'Apertura…',closing:'Chiusura…'}[st]||st;
   if(k==='cover'){var p=a.current_position; if(st==='opening')return 'Apertura…'; if(st==='closing')return 'Chiusura…'; if(p!=null) return p===0?'Chiusa':(p===100?'Aperta':'Aperta al '+p+'%'); return st==='open'?'Aperta':'Chiusa'}
-  if(k==='climate'&&st!=='off'&&a.hvac_action&&a.hvac_action!=='heating'&&/^(auto|heat)$/.test(st)) return 'In pausa'+(a.temperature!=null?' · '+fmt(a.temperature)+'°':'');
+  if(k==='climate'&&st!=='off'&&a.hvac_action&&a.hvac_action!=='heating'&&/^(auto|heat)$/.test(st)) return 'Fermo'+(a.temperature!=null?' · '+fmt(a.temperature)+'°':'');
   if(k==='climate') return (HVAC[st]||st)+(a.temperature!=null&&st!=='off'?' · '+fmt(a.temperature)+'°':'');
   if(k==='lock'){var dc=DOORC[id]&&S.states[DOORC[id]]; if(dc&&dc.state==='on') return 'Porta aperta'; return {locked:'Bloccata',unlocked:'Sbloccata',locking:'Blocco…',unlocking:'Sblocco…',jammed:'Inceppata!',open:'Aperta',opening:'Apertura…'}[st]||st;}
   if(k==='vacuum') return {docked:'In base',cleaning:'Pulisce',returning:'Rientra',idle:'Fermo',paused:'In pausa',error:'Errore'}[st]||st;
@@ -362,6 +363,9 @@ var rq=false;
 function schedule(){ if(rq) return; rq=true; requestAnimationFrame(function(){rq=false; render(); if(S.sheet&&S.sheet.live) renderSheet();}); }
 /*v426 (Giorgio 29/12: "a volte refresha il grafico dell'energia"): la Home non viene più rifatta da capo a ogni dato nuovo. Si confronta quella nuova con quella sullo schermo e si tocca solo ciò che è cambiato: barre, linee e termostato restano fermi*/
 function homePatch(h){try{var T=document.createElement('template'); T.innerHTML=h; domPatch($('#app'),T.content); return true}catch(e){console.error('homePatch',e); return false}}
+/*v456 (Giorgio 31/12: "Tutte e cinque"): anche le altre pagine cambiano solo il dato nuovo. Restano rifatte per intero quelle con campi da scrivere, le telecamere in diretta e la Casa 3D*/
+var PATCHV=/^(energy|hist|rep|appl|climate|ac|rooms|temps|covers|net|vacuum|pet|alarm|locks|day|check|tv|auto|sole)$/;
+function pagePatch(h,k){try{var T=document.createElement('div'); T.innerHTML=h; uniWrap(T); domPatch($('#app'),T); if(k.indexOf('rooms|')===0&&S.room) roomMasonry(); return true}catch(e){console.error('pagePatch',e); return false}}
 function domPatch(o,n){
   var slot=o.hasAttribute&&o.hasAttribute('data-camslot'), a=[].slice.call(o.childNodes), b=[].slice.call(n.childNodes), i;
   if(slot) a=a.filter(function(x){return x.nodeName!=='IMG'}); /*le immagini delle telecamere le mette mountCams*/
@@ -369,9 +373,10 @@ function domPatch(o,n){
     if(!x){o.appendChild(y); continue}
     if(x.nodeType!==y.nodeType||x.nodeName!==y.nodeName||(x.nodeType===1&&['data-act','data-id','data-v','data-camslot'].some(function(k){return x.getAttribute(k)!==y.getAttribute(k)}))){o.replaceChild(y,x); continue} /*comando diverso = elemento nuovo: un tocco a metà non finisce mai su un altro comando*/
     if(x.nodeType!==1){if(x.nodeValue!==y.nodeValue) x.nodeValue=y.nodeValue; continue}
-    var A=x.attributes, B=y.attributes, j;
-    for(j=A.length-1;j>=0;j--) if(!y.hasAttribute(A[j].name)) x.removeAttribute(A[j].name);
+    var A=x.attributes, B=y.attributes, j, dt=x.nodeName==='DETAILS'; /*un elenco aperto col dito resta aperto*/
+    for(j=A.length-1;j>=0;j--) if(!y.hasAttribute(A[j].name)&&!(dt&&A[j].name==='open')) x.removeAttribute(A[j].name);
     for(j=0;j<B.length;j++) if(x.getAttribute(B[j].name)!==B[j].value) x.setAttribute(B[j].name,B[j].value);
+    if(x.nodeName==='INPUT'&&x!==document.activeElement){x.checked=y.checked; if(x.value!==y.value) x.value=y.value}
     domPatch(x,y)}
   for(;i<a.length;i++) o.removeChild(a[i])}
 function render(){if(CFG.mode==='sun'||(CFG.mode==='auto'&&isIpad())){var _s=sunSt(); if(_s&&document.documentElement.dataset.mode!==(_s==='below_horizon'?'dark':'light')) applyTheme()}
@@ -388,6 +393,9 @@ function render(){if(CFG.mode==='sun'||(CFG.mode==='auto'&&isIpad())){var _s=sun
   document.documentElement.classList.remove('panel');
   var _y=scrollY, _h=nav()+'<main class="'+(S.edit?'edit':'')+(v!=='home'?' uni':'')+'" data-v="'+v+'">'+body+'</main>';
   if(v==='home'&&!S.edit&&document.querySelector('#app>main[data-v=home]:not(.edit)')&&homePatch(_h)){mountCams(); return}
+  var _k=v+'|'+(S.room||''), _m=document.querySelector('#app>main.uni:not(.edit)');
+  if(!S.edit&&PATCHV.test(v)&&_m&&_m.dataset.v===v&&render._k===_k&&pagePatch(_h,_k)){mountCams(); return}
+  render._k=_k;
   $('#app').innerHTML=_h; if(v!=='home') uniWrap(); if(v==='casa3d') c3Mount(); mountCams(); if(_y&&Math.abs(scrollY-_y)>2) scrollTo(0,_y);
 }
 var NAV=[['home','Casa','home',0],['rooms','Stanze','rooms',0],['covers','Tapparelle','cover',1],['temps','Temperature','climate',1],['energy','Consumi','load',1],['climate','Riscaldamento','flame',1],['ac','Clima','fan',1],['vacuum','Ambrogio','vacuum',1],['pet','Bonny','paw',1],['autos','Automazioni','flow',1],['cams','Telecamere','cam',0],['alarm','Allarme','alarm',1],['net','Rete','wifi',1],['day','La giornata','cal',1],['check','Da controllare','check',1],['settings','Impostazioni','settings',1]];
@@ -402,13 +410,13 @@ function tile(id,room){
   if(c.hidden) cls+=' hid';
   if(na(id)) cls+=' na'; else if(on&&k!=='lock') cls+=' on';
   if(k==='lock'&&on) cls+=' open';
-  if(k==='climate'){ if(s.state==='cool') cls+=' cool'; if(on&&s.attributes.hvac_action==='heating') cls+=' hot'; if(s.attributes.current_temperature!=null) tv='<div class="tv">'+fmt(s.attributes.current_temperature)+'°</div>'; }
+  if(k==='climate'){ if(s.state==='cool') cls+=' cool'; if(on&&s.attributes.hvac_action==='heating') cls+=' hot'; var _ct=s.attributes.current_temperature, _vr=/^climate\.tze200/.test(id)&&S.view==='climate'?areaOf(id):null, _tm=_vr&&tMain(_vr); if(_ct!=null) tv=_tm?'<div class="tv"><span class="gs"><i>'+fmt(_ct)+'°</i><b>'+fmt(_tm.t)+'°</b></span></div>':'<div class="tv">'+fmt(_ct)+'°</div>'; }
   if(k==='cover'&&!na(id)){
     var p=s.attributes.current_position;
     extra=(p!=null?'<div class="bar"><i style="width:'+p+'%"></i></div>':'')+'<div class="cv"><button data-act="cover" data-s="open_cover" data-id="'+id+'" aria-label="Apri">'+svg('up')+'</button><button data-act="cover" data-s="stop_cover" data-id="'+id+'" aria-label="Stop">'+svg('stop')+'</button><button data-act="cover" data-s="close_cover" data-id="'+id+'" aria-label="Chiudi">'+svg('down')+'</button></div>';
   }
   var star=CFG.favorites.indexOf(id)>=0&&S.view!=='home'?'<span class="star">★</span>':'';
-  return '<div class="'+cls+'" data-act="tile" data-id="'+id+'">'+star+tv+'<div class="ic">'+icon(id)+'</div><div><div class="nm">'+esc(name(id,room))+'</div><div class="st">'+esc(label(id))+((function(){var w=on&&!na(id)?pwOf(id):null; return w!=null&&w>=1?' · '+fW(w):''})())+'</div>'+extra+'</div></div>';
+  return '<div class="'+cls+'" data-act="tile" data-id="'+id+'">'+star+tv+'<div class="ic">'+icon(id)+'</div><div><div class="nm'+(_tm?' gs"><i>'+esc(name(id,room))+'</i><b>Termosifone</b>':'">'+esc(name(id,room)))+'</div><div class="st">'+esc(label(id))+((function(){var w=on&&!na(id)?pwOf(id):null; return w!=null&&w>=1?' · '+fW(w):''})())+'</div>'+extra+'</div></div>';
 }
 function greet(){var h=new Date().getHours(); return h<5?'Buonanotte':h<13?'Buongiorno':h<18?'Buon pomeriggio':h<23?'Buonasera':'Buonanotte'}
 function weatherHtml(){
@@ -478,7 +486,6 @@ function vSettings(){
   h+='<div class="field">Tema'+seg('mode',[['light','Chiaro'],['dark','Scuro'],['auto','Automatico'],['sun','Alba/tramonto']])+'</div>';
   var _tm=window.NIDO_TEMA||(window.NIDO_MONO?'mono':'salvia');
   h+='<div class="field">Stile (solo questo dispositivo)<div class="seg"><button class="'+(_tm==='salvia'?'sel':'')+'" data-act="tema-st" data-t="salvia">Salvia</button><button class="'+(_tm==='mono'?'sel':'')+'" data-act="tema-st" data-t="mono">Bianco e nero</button>'+'</div></div>';
-  h+='<div class="field">Prova<div class="row" style="gap:8px"><button class="nbt" data-act="simsun" data-s="above_horizon">Simula alba (2 min)</button><button class="nbt" data-act="simsun" data-s="below_horizon">Simula tramonto (2 min)</button></div></div>';
   
   h+='<div class="field">Colore<div class="colors">'+ACCENTS.map(function(c){return '<button data-act="cfg" data-k="accent" data-v="'+c+'" style="background:'+c+'" class="'+(CFG.accent===c?'sel':'')+'"></button>'}).join('')+'<input type="color" data-in="accent" value="'+esc(CFG.accent)+'"></div></div>';
   
@@ -492,7 +499,6 @@ function vSettings(){
   });
   h+='</div>';
   h+='<h2>Dispositivi</h2><div class="card"><div class="field">Mostra dispositivi senza stanza<input type="checkbox" class="sw" data-in="arealess"'+(CFG.showArealess?' checked':'')+'></div></div>';
-  h+='<h2>Installa</h2><div class="card"><div class="field" style="display:block;color:var(--muted);font-size:14px;line-height:1.5">iPhone e iPad: apri questa pagina in Safari, tocca <b>Condividi</b> e poi <b>Aggiungi alla schermata Home</b>.<br>Mac: in Safari menu <b>File → Aggiungi al Dock</b>.</div></div>';
   h+='<div class="row" style="margin-top:24px"><button class="btn" data-act="reset">Ripristina personalizzazioni</button><button class="btn" data-act="logout">Esci</button></div>';
   return h;
 }
@@ -860,6 +866,7 @@ function gasCard(){var y=new Date().getFullYear(), g=null, k; for(k=0;k<2&&!g;k+
   /*stessa struttura della vecchia card Storico (cerchio da 42 px, riga sotto): la misura non cambia*/
   return '<div class="wdg w-hist w-gas" data-hsgas="1" data-act="view" data-v="hist"><div class="wl"><span>Gas</span><i>'+svg('flame')+'</i></div><div class="whic"><b class="gas">'+svg('flame')+'</b><span>'+(g?fmt(Math.round(g.v*10)/10):'—')+'<small> m³</small></span></div><div class="ws">'+(g?'<b>'+g.n.charAt(0).toUpperCase()+g.n.slice(1)+'</b> · '+(g.v*pr).toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2})+' € · tutti i mesi ›':'tutti i mesi ›')+'</div></div>'}
 document.addEventListener('click',function(e){if(e.target.closest('[data-hsgas]')) HS.kind='gas'},true);
+document.addEventListener('click',function(e){var b=e.target.closest('[data-enk]'); if(b){S.enk=b.dataset.enk; render()}});
 function vEnergy(){
   var tot=numS(POWER_ID); if(tot!=null) tot=tot*SHK+garW();
   var list=M.ids.filter(function(id){return /^(switch|light)\./.test(id)&&(sensOf(M.pw,id)||sensOf(M.td,id))});
@@ -885,10 +892,10 @@ function vEnergy(){
   function rv(t,w){var on=w!=null&&w>=1; return '<span class="rkv"><b>'+(t!=null?fK(t):'—')+'</b><em class="'+(on?'on':'')+'">'+(on?fW(w):(w!=null?'0 W':'—'))+'</em></span>'}
   var NW=[], GR=[]; tops.forEach(function(x){var ks=kx(kidsOf(x.id).filter(function(k){return k.w!=null&&k.w>=1}).sort(function(a,b){return b.w-a.w}),function(k){return k.w!=null&&k.w>=1}); if(!((x.w!=null&&x.w>=1)||ks.length)) return; GR.push({p:{id:x.id,w:x.w||0,nm:name(x.id,x.line?Q:areaOf(x.id)),line:x.line,sub:x.line?'Linea del quadro':(areaOf(x.id)?roomName(areaOf(x.id)):'')},k:ks})}); /*v225 figli sotto il padre*/
   GR.sort(function(a,b){return b.p.w-a.p.w}).forEach(function(g){NW.push(g.p); g.k.forEach(function(k){NW.push({id:k.id,w:k.w,nm:k.nm,kid:1})})}); var nmax=1; NW.forEach(function(x){if(x.w>nmax) nmax=x.w});
-  h+='<div class="e2col"><div>'; h+='<h2>Consumi adesso<small>W in tempo reale'+(tot!=null?' · casa '+fW(Math.round(tot)):'')+'</small></h2><div class="ecard rank">'+(GR.length?GR.map(function(g,n){var x=g.p, p=Math.max(3,Math.round(x.w/nmax*100)), wv=function(w,t){return '<span class="rkv"><b>'+fW(Math.round(w))+'</b><em>'+(t!=null?fK(t)+' oggi':'')+'</em></span>'};
-    return '<div class="erow rkr'+(x.line?' rkl':'')+'" data-act="edet" data-id="'+x.id+'"><span class="rkn">'+(n+1)+'</span><span class="eic">'+(x.line?svg('bolt'):icon(x.id))+'</span><span class="enm">'+esc(x.nm)+(x.sub?'<small>'+esc(x.sub)+'</small>':'')+'</span>'+wv(x.w,tdOf(x.id))+'<span class="eb o"><i style="width:'+p+'%"></i></span></div>'+g.k.map(function(k){return '<div class="erow rkr rkk'+(k.g?' rkk2':'')+'" data-act="edet" data-id="'+k.id+'"><span class="rkn"></span><span class="eic">↳</span><span class="enm">'+esc(k.nm)+'</span>'+wv(k.w,k.t)+'</div>'}).join('')}).join(''):'<div class="hint">Niente acceso in questo momento</div>')+'</div></div><div>';
+  h+='<div class="e2col e1sw'+(S.enk==='d'?' oggi':'')+'"><div class="seg ensw"><button data-enk="w" class="'+(S.enk==='d'?'':'sel')+'">Adesso, in watt</button><button data-enk="d" class="'+(S.enk==='d'?'sel':'')+'">Da mezzanotte, in kWh</button></div><div>'; h+='<h2>Consumi adesso<small>W in tempo reale'+(tot!=null?' · casa '+fW(Math.round(tot)):'')+'</small></h2><div class="ecard rank">'+(GR.length?GR.map(function(g,n){var x=g.p, p=Math.max(3,Math.round(x.w/nmax*100)), wv=function(w,t){return '<span class="rkv"><b>'+fW(Math.round(w))+'</b><em>'+(t!=null?fK(t)+' oggi':'')+'</em></span>'};
+    return '<div class="erow rkr'+(x.line?' rkl':'')+'" data-act="edet" data-id="'+x.id+'"><span class="rkn">'+(n+1)+'</span><span class="eic">'+hsIcon(x)+'</span><span class="enm">'+esc(x.nm)+(x.sub?'<small>'+esc(x.sub)+'</small>':'')+'</span>'+wv(x.w,tdOf(x.id))+'<span class="eb o"><i style="width:'+p+'%"></i></span></div>'+g.k.map(function(k){return '<div class="erow rkr rkk'+(k.g?' rkk2':'')+'" data-act="edet" data-id="'+k.id+'"><span class="rkn"></span><span class="eic">↳</span><span class="enm">'+esc(k.nm)+'</span>'+wv(k.w,k.t)+'</div>'}).join('')}).join(''):'<div class="hint">Niente acceso in questo momento</div>')+'</div></div><div>';
   h+='<h2>Classifica di oggi<small>kWh da mezzanotte · W adesso</small></h2><div class="ecard rank">'+(tops.length?tops.map(function(x,n){var r=areaOf(x.id), p=Math.max(3,Math.round(x.t/rmax*100));
-    var row='<div class="erow rkr'+(x.line?' rkl':'')+'" data-act="edet" data-id="'+x.id+'"><span class="rkn">'+(n+1)+'</span><span class="eic">'+(x.line?svg('bolt'):icon(x.id))+'</span><span class="enm">'+esc(name(x.id,x.line?Q:r))+'<small>'+(x.line?'Linea del quadro · ':(r?esc(roomName(r))+' · ':''))+eur(x.t)+'</small></span>'+rv(x.t,x.w)+'<span class="eb b"><i style="width:'+p+'%"></i></span></div>';
+    var row='<div class="erow rkr'+(x.line?' rkl':'')+'" data-act="edet" data-id="'+x.id+'"><span class="rkn">'+(n+1)+'</span><span class="eic">'+hsIcon({nm:name(x.id,x.line?Q:r),id:x.id})+'</span><span class="enm">'+esc(name(x.id,x.line?Q:r))+'<small>'+(x.line?'Linea del quadro · ':(r?esc(roomName(r))+' · ':''))+eur(x.t)+'</small></span>'+rv(x.t,x.w)+'<span class="eb b"><i style="width:'+p+'%"></i></span></div>';
     return row+kx(kidsOf(x.id)).map(function(k){return '<div class="erow rkr rkk'+(k.g?' rkk2':'')+'" data-act="edet" data-id="'+k.id+'"><span class="rkn"></span><span class="eic">↳</span><span class="enm">'+esc(k.nm)+(k.t!=null?'<small>'+eur(k.t)+'</small>':'')+'</span>'+rv(k.t,k.w)+'</div>'}).join('')}).join(''):'<div class="eempty">Nessun dato per oggi</div>')+'</div>';
   h+='</div></div>';
   h+=hourCard();
@@ -902,8 +909,8 @@ function sumW(){var v=S.view; if(S.room&&v==='rooms') return ''; var w=[];
     if(v==='rooms'){var X=luxSplit(); w.push(widget('','light','Luci accese',X.mine.length,'',X.auto.length?'+'+X.auto.length+(X.auto.length===1?' automatica':' automatiche'):'su '+luxTot()+' luci')); w.push(widget('','cover','Tapparelle aperte',op,'','su '+sh.length)); var ti=casaT(); w.push(widget('','climate','Temperatura casa',ti.t!=null?fmt(ti.t):'—','°',ti.s))}
     else {w.push(widget('','cover','Aperte',op,'','su '+sh.length)); w.push(widget('','cover','Chiuse',cl,'','')); w.push(widget('','cover','A metà',Math.max(0,sh.length-op-cl),'',''))}}
   if(v==='temps'){return tHero(); var a=wsv(WSI+'temperatura'), b=outT(), u=wsv(WSI+'umidita'); w.push(widget('','climate','Interna',a!=null?fmt(a):'—','°','stazione meteo')); w.push(widget('','climate','Esterna',b!=null?fmt(b):'—','°','')); w.push(widget('','climate','Umidità',u!=null?Math.round(u):'—','%','interna'))}
-  if(v==='climate'){var th=S.states[BST_TH], n=M.ids.filter(function(id){return kind(id)==='climate'&&isOn(id)&&!/^climate\.(clima_|cdz_)/.test(id)}).length; if(th) w.push(widget('','climate','Termostato',th.attributes.current_temperature!=null?fmt(th.attributes.current_temperature):'—','°',(th.attributes.temperature!=null?'impostato '+fmt(th.attributes.temperature)+'°':''))); w.push(widget('','fan','Attivi',n,'','termostato e valvole'));
-    if(th){var bo=boostOn(), ta=THP!=null?THP:th.attributes.temperature; w.push(widget('','flame','Impostata',bo?'Boost':ta!=null&&th.state!=='off'?fmt(ta):'—',bo||ta==null||th.state==='off'?'':'°',bo?'al massimo':th.state==='off'?'spento':th.attributes.hvac_action==='heating'?'sta scaldando':'in pausa'))}}
+  if(v==='climate'){var th=S.states[BST_TH], n=M.ids.filter(function(id){return kind(id)==='climate'&&isOn(id)&&!/^climate\.(clima_|cdz_)/.test(id)}).length; if(th) w.push(widget('','climate','Termostato',th.attributes.current_temperature!=null?fmt(th.attributes.current_temperature):'—','°',(th.attributes.temperature!=null?'impostato '+fmt(th.attributes.temperature)+'°':''))); n=M.ids.filter(function(id){var s=S.states[id]; return kind(id)==='climate'&&s&&s.attributes.hvac_action==='heating'&&!/^climate\.(clima_|cdz_)/.test(id)}).length; w.push(widget('','flame','Adesso',n?'Scalda':'Fermo','','termostato e valvole'));
+    if(th){var bo=boostOn(), ta=THP!=null?THP:th.attributes.temperature; w.push(widget('','flame','Impostata',bo?'Boost':ta!=null&&th.state!=='off'?fmt(ta):'—',bo||ta==null||th.state==='off'?'':'°',bo?'al massimo':th.state==='off'?'spento':th.attributes.hvac_action==='heating'?'sta scaldando':'da raggiungere'))}}
   if(v==='cams'){var cl2=camList(); w.push(widget('','cam','Telecamere',cl2.filter(function(c){return c.ok}).length,'','online su '+cl2.length)); w.push(widget('','cam','Live','Tocca','','una telecamera per vederla dal vivo'))}
   if(v==='autos'){var all=auList(), on=all.filter(function(id){return S.states[id].state==='on'}).length, last=all.slice().sort(function(a,b){return String(S.states[b].attributes.last_triggered||'').localeCompare(String(S.states[a].attributes.last_triggered||''))})[0];
     w.push(widget('','scene','Attive',on,'','su '+all.length)); w.push(widget('','scene','In evidenza',auShown().length,'','scelte da te')); if(last) w.push(widget('','scene','Ultima eseguita',esc(ago(S.states[last].attributes.last_triggered)),'',esc(auNm(last))))}
@@ -1097,7 +1104,7 @@ function vAmb(){
   var v=S.states[AV]; if(!v) return pageHead('Ambrogio','Robot non trovato');
   var st=asv(AP+'stato'), bat=asv(AP+'batteria'), room=asv(AP+'current_room'), prog=asv(AP+'avanzamento_della_pulizia'), busy=/clean|mopping|going|returning|docking|segment|zoned|spot/.test(st||v.state);
   var h=pageHead('Ambrogio',(AST[st]||st||v.state)+(bat!=null?' · batteria '+bat+'%':''));
-  h+='<div class="wdgs">'+widget('w-in','vacuum','Stato',esc(AST[st]||st||v.state),'',room?'stanza: '+esc(room):'',null,busy&&prog!=null?'<div class="wbar"><i style="width:'+prog+'%"></i></div>':'')+widget('w-pw ok','bolt','Batteria',bat!=null?bat:'—','%',busy&&prog!=null?'avanzamento '+prog+'%':'','',null)+widget('w-out','rooms','Ultima pulizia',asv(AP+'area_di_pulizia')||'—',' m²',(asv(AP+'tempo_di_pulizie')?Math.round(asv(AP+'tempo_di_pulizie'))+' min':'')+(asv(AP+'fine_dell_ultima_pulizia')?' · '+esc(ago(asv(AP+'fine_dell_ultima_pulizia')).replace('mai eseguita','—')):''),null,'')+'</div>';
+  h+='<div class="wdgs">'+widget('w-in','vacuum','Stato',esc(AST[st]||st||v.state),'',room?'stanza: '+esc(room):'',null,busy&&prog!=null?'<div class="wbar"><i style="width:'+prog+'%"></i></div>':'')+widget('w-pw ok','bolt','Batteria',bat!=null?bat:'—','%',busy&&prog!=null?'avanzamento '+prog+'%':'','',null)+widget('w-out','rooms','Ultima pulizia',String(asv(AP+'area_di_pulizia')||'—').replace('.',','),' m²',(asv(AP+'tempo_di_pulizie')?Math.round(asv(AP+'tempo_di_pulizie'))+' min':'')+(asv(AP+'fine_dell_ultima_pulizia')?' · '+esc(ago(asv(AP+'fine_dell_ultima_pulizia')).replace('mai eseguita','—')):''),null,'')+'</div>';
   var w=[asv(AP+'avviso_robot_italiano'),asv(AP+'avviso_base_italiano')].filter(function(x){return x&&x!=='Nessun problema'}); if(asv('binary_sensor.ambrogio_mancanza_d_acqua')==='on') w.push('Manca acqua nel serbatoio');
   if(w.length) h+='<div class="pills" style="margin-top:12px">'+w.map(function(x){return '<span class="pill r">'+svg('alarm')+esc(x)+'</span>'}).join('')+'</div>';
   h+='<h2>Comandi</h2><div class="ambtn">'+[['start','Avvia','pri'],['pause','Pausa',''],['return_to_base','Torna alla base',''],['locate','Trovalo','']].map(function(b){return '<button class="btn '+b[2]+'" data-act="amb" data-s="'+b[0]+'">'+b[1]+'</button>'}).join('')+'</div>';
@@ -1271,7 +1278,7 @@ function ambAct(act,el,id){
 var DAYS=[['mon','Lun'],['tue','Mar'],['wed','Mer'],['thu','Gio'],['fri','Ven'],['sat','Sab'],['sun','Dom']];
 function auList(){return (M.autos||[]).filter(function(id){return S.states[id]}).sort(function(a,b){return autoName(a).localeCompare(autoName(b))})}
 function autoName(id){var s=S.states[id]; return (s&&s.attributes.friendly_name)||id.split('.')[1].replace(/_/g,' ')}
-function ago(t){if(!t) return 'mai eseguita'; var d=(Date.now()-Date.parse(t))/60000; if(d<1) return 'adesso'; if(d<60) return Math.round(d)+' min fa'; if(d<1440) return Math.round(d/60)+' ore fa'; return Math.round(d/1440)+' giorni fa'}
+function ago(t){if(!t) return 'mai eseguita'; var d=(Date.now()-Date.parse(t))/60000; if(d<1) return 'adesso'; if(d<60) return Math.round(d)+' min fa'; if(d<1440) return (Math.round(d/60)===1?'1 ora fa':Math.round(d/60)+' ore fa'); return Math.round(d/1440)+' giorni fa'}
 
 /* ---- AUTOMAZIONI IN EVIDENZA ---- */
 var AUGRP=[['Luci al tramonto e all\'alba',['1791133404148','1791205468199','1791120898212','1791120899164','1791120900199','1791120901217','1791120896278','1791563443441']],
@@ -2796,7 +2803,7 @@ function pvSection(){
 /*STILE UNICO v261: ogni titoletto (h2) diventa un blocco bianco come nella Home*/
 /*scritte tutte maiuscole -> normali, le sigle restano*/
 function uniCap(t){if(t!==t.toUpperCase()) return t; return t.toLowerCase().replace(/(^|· )([a-zà-ù])/g,function(x,a,b){return a+b.toUpperCase()}).replace(/\b(nas|usb|ups|sim|dh\d+|wi.fi|gb)\b/gi,function(x){return x.toUpperCase()}).replace(/WI(.)FI/,'Wi$1Fi').replace(/\b(mac|time machine|studio|soggiorno|garage|gio)\b/g,function(x){return x.replace(/\b[a-z]/g,function(c){return c.toUpperCase()})}).replace(/5e 700/,'5E 700').replace(/Pgeimpianti/,'pgeimpianti')}
-function uniWrap(){var m=document.querySelector('#app main.uni'); if(!m) return; var cur=null;
+function uniWrap(root){var m=(root||document.querySelector('#app')).querySelector('main.uni'); if(!m) return; var cur=null;
   [].forEach.call(m.querySelectorAll('.wdg .wl span'),function(e){e.setAttribute('data-l',e.textContent)}), [].forEach.call(m.querySelectorAll('.net .bl,.heroB small'),function(e){[].forEach.call(e.childNodes,function(n){if(n.nodeType===3) n.data=uniCap(n.data)})}); /*v414 etichette come nella Home (CSS PAGINE COME LA HOME)*/
   [].slice.call(m.children).forEach(function(el){
     if(el.tagName==='H2'){cur=document.createElement('section'); cur.className='usec'; m.insertBefore(cur,el); cur.appendChild(el); return}
@@ -2844,7 +2851,7 @@ function vCheck(){var c=chkData(); if(!c){try{ALLT=0; loadAll()}catch(e){} retur
   if(!n) h+='<div class="card" style="padding:18px;text-align:center"><b>Tutti i dispositivi rispondono</b><p class="sub">Nessuna batteria da cambiare</p></div>';
   if(c.Z.length) h+='<h2>Spenti, è normale<small>'+c.Z.length+'</small></h2><div class="ecard">'+c.Z.map(function(o){return '<div class="arow chkr"><span class="eic na">'+svg(chkIc(o.d))+'</span><span class="enm">'+esc(o.nm)+'<small>'+esc([o.room,o.ok?'normale se è spenta':chkTip(o.d)].filter(Boolean).join(' · '))+'</small></span><span class="chkrt"><span class="ast na">spento</span></span></div>'}).join('')+'</div>';
   if(c.H.length) h+='<h2>Nascosti<small>'+c.H.length+'</small></h2><div class="ecard">'+c.H.map(function(o){return '<div class="arow chkr"><span class="eic na">'+svg('wifi')+'</span><span class="enm">'+esc(o.nm)+'<small>'+esc(o.age?'non risponde':'batteria bassa')+'</small></span><span class="chkrt"><button class="lnk chkh" data-act="chkshow" data-id="'+o.di+'">Mostra</button></span></div>'}).join('')+'</div>';
-  h+='<p class="sub" style="margin:10px 4px">"da 38 ore+" vuol dire almeno da quel tempo: Home Assistant conta da quando si è riavviato.</p>';
+  h+='<p class="sub" style="margin:10px 4px">Il segno + dopo le ore vuol dire "almeno": Home Assistant conta da quando si è riavviato l’ultima volta.</p>';
   return h}
 document.addEventListener('click',function(e){var el=e.target.closest('[data-act="chkign"],[data-act="chkshow"]'); if(!el) return; e.preventDefault(); e.stopPropagation(); var id=el.getAttribute('data-id'), l=(CFG.remIgn||[]).slice(); if(el.getAttribute('data-act')==='chkign'){if(l.indexOf(id)<0) l.push(id); toast('Nascosto: non lo segnalo più')} else {l=l.filter(function(x){return x!==id}); toast('Lo segnalo di nuovo')} CFG.remIgn=l; saveCfg(); render()},true);
 /*v293 pagina Temperature "Schede con grafico" (scelta A di Giorgio 16/12): una scheda per stanza con temperatura, umidità, grafico 24 ore, minima e massima; colore secondo il comfort*/
@@ -2902,12 +2909,13 @@ vRoom=function(a){
   GROUPS.forEach(function(g){var body=main.filter(function(id){return g[1].indexOf(kind(id))>=0}).map(function(id){return tile(id,a)}).join(''); if(body) h+='<h2>'+g[0]+'</h2><div class="grid">'+body+'</div>'});
   if(extra.length) h+='<h2>Impostazioni e non disponibili</h2><details class="rext"><summary>Mostra ('+extra.length+')</summary><div class="grid">'+extra.map(function(id){return tile(id,a)}).join('')+'</div></details>';
   return h};
-function roomMasonry(){var m=document.querySelector('#app main.uni[data-v=rooms]'); if(!m||!S.room||S.edit) return; m.classList.add('rpage');
-  var gs=[].slice.call(m.querySelectorAll(':scope > .ugrid')); if(!gs.length) return; var g=gs[0]; gs.slice(1).forEach(function(x){while(x.firstChild) g.appendChild(x.firstChild); x.remove()});
-  g.classList.add('rmas'); [].slice.call(g.children).forEach(function(el){var rc=el.querySelector('.rcams'); if(rc&&rc.querySelectorAll('.cam').length<=2) el.classList.remove('ubig')}); var fit=function(){var cols=getComputedStyle(g).gridTemplateColumns.split(' ').length; [].slice.call(g.children).forEach(function(el){el.style.gridRowEnd=''; if(cols<2){return} var hh=el.getBoundingClientRect().height; el.style.gridRowEnd='span '+Math.max(1,Math.ceil((hh+10)/4))})};
+function roomMerge(m){if(!m||!S.room||S.edit) return null; m.classList.add('rpage');
+  var gs=[].slice.call(m.querySelectorAll(':scope > .ugrid')); if(!gs.length) return null; var g=gs[0]; gs.slice(1).forEach(function(x){while(x.firstChild) g.appendChild(x.firstChild); x.remove()});
+  g.classList.add('rmas'); [].slice.call(g.children).forEach(function(el){var rc=el.querySelector('.rcams'); if(rc&&rc.querySelectorAll('.cam').length<=2) el.classList.remove('ubig')}); return g}
+function roomMasonry(){var g=roomMerge(document.querySelector('#app main.uni[data-v=rooms]')); if(!g) return; var fit=function(){var cols=getComputedStyle(g).gridTemplateColumns.split(' ').length; [].slice.call(g.children).forEach(function(el){el.style.gridRowEnd=''; if(cols<2){return} var hh=el.getBoundingClientRect().height; el.style.gridRowEnd='span '+Math.max(1,Math.ceil((hh+10)/4))})};
   if(getComputedStyle(g).gridTemplateColumns.split(' ').length<2){g.classList.remove('rmas'); return}
   fit(); setTimeout(fit,400); setTimeout(fit,1500)}
-var uniWrap0=uniWrap; uniWrap=function(){uniWrap0(); try{roomMasonry()}catch(_e){}};
+var uniWrap0=uniWrap; uniWrap=function(root){uniWrap0(root); try{if(root) roomMerge(root.querySelector('main.uni[data-v=rooms]')); else roomMasonry()}catch(_e){}};
 var _rmT=null; addEventListener('resize',function(){clearTimeout(_rmT); _rmT=setTimeout(function(){try{if(S.view==='rooms'&&S.room) roomMasonry()}catch(_e){}},250)});
 document.addEventListener('toggle',function(e){if(e.target&&e.target.classList&&e.target.classList.contains('rext')) try{roomMasonry()}catch(_e){}},true);
 /*CLIMA v291: i 5 condizionatori (3 Sensibo + 2 LG) con comandi per tutti*/
@@ -2934,7 +2942,7 @@ window.acSection=function(){
     '<div class="grid acgrid">'+AC.map(acTile).join('')+'</div>'+(na?'<p class="acnote">'+svg('wifi')+' Quelli in grigio non sono collegati al Wi-Fi: i comandi non arrivano finché non si ricollegano.</p>':'')};
 vClimate=function(){
   var n=0; var r=byRoomSections(function(id){var k=kind(id); if(ACIDS.indexOf(id)>=0) return false; if(k==='climate'&&isOn(id)) n++; return k==='climate'||k==='fan'},function(id,a){return tile(id,a)});
-  return pageHead('Riscaldamento',n+' accesi')+(S.states[BST_S]?'<div class="card bstc">'+boostBox(BST_TH)+'</div>':'')+r.html};
+  var _th=S.states[BST_TH], _hz=M.ids.filter(function(id){var s=S.states[id]; return kind(id)==='climate'&&ACIDS.indexOf(id)<0&&s&&s.attributes.hvac_action==='heating'}).length; return pageHead('Riscaldamento',_hz?'Sta scaldando':_th&&_th.state!=='off'&&_th.attributes.temperature!=null?'Fermo, parte sotto '+fmt(_th.attributes.temperature)+'°':'Fermo')+(S.states[BST_S]?'<div class="card bstc">'+boostBox(BST_TH)+'</div>':'')+r.html};
 window.vAC=function(){var on=0; ACIDS.forEach(function(id){var s=acS(id); if(!acNa(s)&&s.state!=='off') on++}); return pageHead('Clima',on?on+(on>1?' condizionatori accesi':' condizionatore acceso'):'condizionatori spenti')+acSection()};
 var ALLM={off:['Spegnere tutti i condizionatori?','Spengo Sala, Cucina, Camera, Studio e Vittoria.','Spegni tutti'],dry:['Tutti in deumidificazione?','Accendo i 5 condizionatori in deumidificazione, ventola automatica e alette che oscillano.','Deumidifica'],heat:['Tutti in caldo?','Accendo i 5 condizionatori in caldo: Sensibo a 22°, LG a 27° (il loro sensore legge più alto). Ventola automatica e alette che oscillano.','Accendi caldo'],cool:['Tutti in freddo a 24°?','Accendo i 5 condizionatori in freddo a 24°, ventola automatica e alette che oscillano.','Accendi freddo']};
 function acDo(id,m,all){var s=acS(id); if(m==='off') return call('climate','set_hvac_mode',{entity_id:id,hvac_mode:'off'}); var p=call('climate','set_hvac_mode',{entity_id:id,hvac_mode:m}); if(m==='cool'||m==='heat') p=p.then(function(){return call('climate','set_temperature',{entity_id:id,temperature:m==='cool'?24:(/cdz_/.test(id)?27:22)})});
