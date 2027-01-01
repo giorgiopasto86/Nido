@@ -2372,33 +2372,48 @@ function gapFix(m,q){var st=q.period==='hour'?36e5:q.period==='5minute'?3e5:0; i
 function hsSlotOf(R,ts){var d=new Date(ts); return R.per==='hour'?new Date(d.getFullYear(),d.getMonth(),d.getDate(),d.getHours()).getTime():R.per==='day'?new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime():new Date(d.getFullYear(),d.getMonth(),1).getTime()}
 function nenDays(a,b){ // giorni (mezzanotte locale) -> kWh, gia spostati del ritardo
   var qa=new Date(Math.min(new Date(a.getFullYear(),a.getMonth(),a.getDate()+NENLAG-6).getTime(),new Date(2026,9,1).getTime())), qb=new Date(b.getFullYear(),b.getMonth(),b.getDate()+NENLAG+6);
-  return send({type:'recorder/statistics_during_period',start_time:qa.toISOString(),end_time:qb.toISOString(),period:'day',statistic_ids:[NEN],types:['change']}).then(function(r){
-    var pts=((r&&r[NEN])||[]).map(function(p){var ts=typeof p.start==='number'?p.start:Date.parse(p.start), d=new Date(ts); d=new Date(d.getFullYear(),d.getMonth(),d.getDate()-NENLAG); return {t:d.getTime(),v:Math.max(0,p.change||0),raw:p.change||0,est:false}});
+  return send({type:'recorder/statistics_during_period',start_time:qa.toISOString(),end_time:qb.toISOString(),period:'day',statistic_ids:[NEN],types:['change','state']}).then(function(r){
+    /*v458: dal 30/12/2026 il dato arriva con 2 giorni di ritardo; il 29/12 ne sono arrivati due insieme (26 e 27/12, valori letti da NeN)*/
+    var pts=[]; ((r&&r[NEN])||[]).forEach(function(p){var ts=typeof p.start==='number'?p.start:Date.parse(p.start), d=new Date(ts), k=d.getFullYear()*1e4+d.getMonth()*100+d.getDate(), add=function(l,c,st){pts.push({t:new Date(d.getFullYear(),d.getMonth(),d.getDate()-l).getTime(),v:Math.max(0,c),raw:c,s:st,est:false})}, c=p.change||0;
+      if(k===20261129&&c>22&&c<24){add(3,10.44); add(2,c-10.44,p.state)} else add(k>20261129?2:NENLAG,c,p.state)});
     var cut=-1; pts.forEach(function(x,i){if(x.raw<-20) cut=i}); if(cut>=0) pts=pts.slice(cut+1); // dopo una correzione grossa del contatore i giorni prima non sono affidabili
     // ridistribuisce i giorni a zero che precedono un valore accorpato (o lo seguono)
     var med=pts.map(function(x){return x.v}).filter(function(v){return v>0}).sort(function(x,y){return x-y}); med=med.length?med[Math.floor(med.length/2)]:0;
     var o=pts.map(function(x){return x.v}), cl=o.map(function(){return false}), L=function(v){return med>0&&v>1.6*med};
+    /*v458: a fine mese NeN manda il mese intero ("Dec, 2026"): se l'ultimo valore ne accorpa più d'uno si divide fino all'ultimo del mese*/
+    var me=nenMon(), la=o.length-1; while(la>0&&!o[la]) la--; if(me&&la>=0&&L(o[la])) for(var g=new Date(pts[pts.length-1].t);;){g=new Date(g.getFullYear(),g.getMonth(),g.getDate()+1); if(g.getTime()>me||pts.length-la>4) break; pts.push({t:g.getTime(),v:0,raw:0,est:false}); o.push(0); cl.push(false)}
     for(var i=0;i<o.length;i++){if(!L(o[i])) continue; var z=-1;
       for(var k=i+1;k<=i+3&&k<o.length;k++){if(L(o[k])) break; if(o[k]===0&&!cl[k]){z=k; break}}
       if(z===i+1){while(z+1<o.length&&o[z+1]===0&&!cl[z+1]) z++; var n=z-i+1; for(var q=i;q<=z;q++){pts[q].v=o[i]/n; pts[q].est=true; cl[q]=true}}
       else if(z>i+1){var nv2=[o[i]/2,o[i]/2].concat(o.slice(i+1,z)); for(var q2=i;q2<=z;q2++){pts[q2].v=nv2[q2-i]; pts[q2].est=true} cl[z]=true}
       else {var j=i; while(j>0&&o[j-1]===0&&!cl[j-1]) j--; if(j<i){var n2=i-j+1; for(var q3=j;q3<=i;q3++){pts[q3].v=o[i]/n2; pts[q3].est=true; cl[q3]=true}}}}
     var m={}; pts.forEach(function(x){if(x.t>=a.getTime()&&x.t<b.getTime()) m[x.t]=x}); return m})}
-function hsData(R,key){var CUT=R.per==='hour'?HS0:hsCut(), m={}, nen={}, est={}, jobs=[], aS=Math.max(R.a.getTime(),CUT);
+function hsData(R,key){nenReady().then(function(){if(HS.key===key) hsData0(R,key)})}
+function hsData0(R,key){var CUT=R.per==='hour'?HS0:hsCut(), m={}, nen={}, est={}, jobs=[], aS=Math.max(R.a.getTime(),CUT);
   HS.rest=null; HS.from=null; HS.dayOnly=null; HS.nenDay=null;
   if(R.per==='hour'&&R.a.getTime()>=HS0&&R.a.getTime()<hsCut()) jobs.push(nenDays(R.a,R.b).then(function(dm){var x=dm[R.a.getTime()]; if(x) HS.nenDay=x}).catch(function(){}));
-  if(R.b.getTime()>CUT) jobs.push(sendGS({type:'recorder/statistics_during_period',start_time:new Date(aS).toISOString(),end_time:R.b.toISOString(),period:R.per,statistic_ids:[ENERGY_ID],types:['change']}).then(function(r){((r&&r[ENERGY_ID])||[]).forEach(function(p){var ts=typeof p.start==='number'?p.start:Date.parse(p.start), k=hsSlotOf(R,Math.max(ts,aS)); m[k]=(m[k]||0)+Math.max(0,hsU(ENERGY_ID,p.change)||0)})}));
+  /*v458: Shelly sempre giorno per giorno (chiesto a mesi, HA ridava tutto il mese e si sommava al NeN) e anche per i giorni in cui NeN non ha il dato*/
+  var sd={}, nd={}, dayP=R.per==='hour'?'hour':'day', sS=R.per==='hour'?aS:Math.max(R.a.getTime(),HS0);
+  if(R.b.getTime()>sS) jobs.push(sendGS({type:'recorder/statistics_during_period',start_time:new Date(sS).toISOString(),end_time:R.b.toISOString(),period:dayP,statistic_ids:[ENERGY_ID],types:['change']}).then(function(r){((r&&r[ENERGY_ID])||[]).forEach(function(p){var ts=typeof p.start==='number'?p.start:Date.parse(p.start); ts=Math.max(ts,sS); sd[ts]=(sd[ts]||0)+Math.max(0,hsU(ENERGY_ID,p.change)||0)})}));
   var _n=new Date(), _h0=new Date(_n.getFullYear(),_n.getMonth(),_n.getDate(),_n.getHours()).getTime(); /*v213 ora in corso: le statistiche orarie arrivano solo a ora finita, uso quelle a 5 minuti*/
   if(R.b.getTime()>_h0&&R.a.getTime()<=_h0&&_h0>=CUT) jobs.push(sendGS({type:'recorder/statistics_during_period',start_time:new Date(_h0).toISOString(),period:'5minute',statistic_ids:[ENERGY_ID],types:['change']}).then(function(r){var t=0; ((r&&r[ENERGY_ID])||[]).forEach(function(p){var ts=typeof p.start==='number'?p.start:Date.parse(p.start); if(ts>=_h0) t+=Math.max(0,hsU(ENERGY_ID,p.change)||0)}); if(t>0){var k=hsSlotOf(R,_h0); m[k]=(m[k]||0)+t}}).catch(function(){}));
-  if(R.a.getTime()<CUT){var nb=new Date(Math.min(R.b.getTime(),CUT)), yr=R.per==='month'&&R.a.getFullYear()===new Date().getFullYear(), na=R.a;
+  if(R.a.getTime()<CUT){var nb=new Date(Math.min(R.b.getTime(),CUT)), yr=R.per==='month'&&R.a.getFullYear()===new Date().getFullYear(), py=R.per==='month'&&!yr, na=R.a;
     jobs.push(nenDays(na,yr?new Date():nb).then(function(dm){var ks=Object.keys(dm).map(Number).sort(function(x,y){return x-y}); if(ks.length){NEN0=NEN0==null?ks[0]:Math.min(NEN0,ks[0]); HS.from=ks[0]}
-      var used=0; ks.forEach(function(t){var x=dm[t]; if(t<CUT){var k=hsSlotOf(R,t); if(R.per==='hour'){HS.dayOnly=(HS.dayOnly||0)+x.v; return} m[k]=(m[k]||0)+x.v; nen[k]=1; if(x.est) est[k]=1}});
-      if(yr){var st=S.states[NEN], ld=st&&st.attributes.latest_date?new Date(st.attributes.latest_date):null, ytd=st?parseFloat(st.state):NaN;
-        if(ld&&!isNaN(ytd)&&ks.length){var ldd=new Date(ld.getFullYear(),ld.getMonth(),ld.getDate()).getTime(); ks.forEach(function(t){if(t<=ldd) used+=dm[t].v}); var rest=ytd-used; if(rest>1) HS.rest={v:rest,to:ks[0]}}}
+      var used=0; ks.forEach(function(t){var x=dm[t]; if(t<CUT){var k=hsSlotOf(R,t); if(R.per==='hour'){HS.dayOnly=(HS.dayOnly||0)+x.v; return} if(x.v<=0.05) return; nd[hsSlotOf({per:'day'},t)]=1; m[k]=(m[k]||0)+x.v; nen[k]=1; if(x.est) est[k]=1}});
+      if((yr||py)&&ks.length&&ks[0]>na.getTime()+1728e5){ /*v458: il totale prima dei dati giornalieri resta anche quando l'anno è finito (contatore letto dallo storico)*/
+        var ldd=null, ytd=0; ks.forEach(function(t){if(dm[t].s>ytd){ytd=dm[t].s; ldd=t}}); ks.forEach(function(t){if(t<=ldd) used+=dm[t].v}); var rest=ytd-used; if(rest>1) HS.rest={v:rest,to:ks[0]}}
     }).catch(function(){}))}
-  Promise.all(jobs).then(function(){if(HS.key===key){HS.data=m; HS.nen=nen; HS.est=est; schedule()}}).catch(function(){if(HS.key===key){HS.data=m; HS.nen=nen; HS.est=est; schedule()}})}
+  Promise.all(jobs).then(function(){if(HS.key===key){Object.keys(sd).forEach(function(t){t=+t; if(R.per!=='hour'&&t<CUT&&nd[t]) return; var k=hsSlotOf(R,t); m[k]=(m[k]||0)+sd[t]}); HS.data=m; HS.nen=nen; HS.est=est; schedule()}}).catch(function(){if(HS.key===key){HS.data=m; HS.nen=nen; HS.est=est; schedule()}})}
 setInterval(function(){try{if(S.view==='hist'&&HS.kind!=='gas'&&!document.hidden&&!S.sheet){var R=hsRange(); if(R.b.getTime()>Date.now()){HS.key=null; schedule()}}}catch(_){}},300000); /*v213 aggiorna lo Storico del periodo in corso ogni 5 min*/
-function hsCut(){var st=S.states[NEN], ld=st&&st.attributes.latest_date?new Date(st.attributes.latest_date):null; if(!ld) return HS0; var c=new Date(ld.getFullYear(),ld.getMonth(),ld.getDate()+1).getTime(); return Math.max(HS0,c)}
+/*v458 (Giorgio 1/1/2027 "storici mensili nn ho dati"): a cambio mese NeN scrive latest_date come "Dec, 2026" invece del giorno; Safari non la legge e lo storico restava vuoto.
+  L'ultimo giorno coperto da NeN ora si ricava dai suoi dati (NLAST); la data serve solo come limite*/
+var NLAST=null, NLT=0, NLP=null;
+function nenRaw(){var st=S.states[NEN]; return String(st&&st.attributes.latest_date||'')}
+function nenMon(){var x=/^([a-z]{3})[a-z]*\.?,?\s+(\d{4})$/i.exec(nenRaw()), i=x?['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'].indexOf(x[1].toLowerCase()):-1; return i<0?null:new Date(+x[2],i+1,0).getTime()}
+function nenLd(){var x=/^(\d{4})-(\d{2})-(\d{2})/.exec(nenRaw()); return x?new Date(+x[1],x[2]-1,+x[3]).getTime():nenMon()}
+function nenReady(){if(NLP&&Date.now()-NLT<6e5) return NLP; NLT=Date.now(); var n=new Date();
+  return NLP=nenDays(new Date(n.getFullYear(),n.getMonth(),n.getDate()-25),n).then(function(m){NLAST=null; Object.keys(m).forEach(function(t){if(m[t].v>0.05&&+t>(NLAST||0)) NLAST=+t})}).catch(function(){NLT=0})}
+function hsCut(){var l=nenLd(); if(l==null||NLAST==null) return HS0; var d=new Date(Math.min(l,NLAST)); return Math.max(HS0,new Date(d.getFullYear(),d.getMonth(),d.getDate()+1).getTime())}
 
 /*PANNELLO SONOFF v187 (index.html#panel): luci, scene giorno/sera, Garage/Condominio/Allarme, avviso. Tema da alba/tramonto*/
 var PNL_L=[['light.piantana_flos','Piantana Flos'],['switch.flos_mobile_sala','Flos mobile'],['switch.led_ingresso','Led ingresso'],['switch.led_piano','Led piano']];
@@ -2432,15 +2447,16 @@ P.flame='<path d="M12 22c4 0 7-2.8 7-7 0-3.2-2-5.6-3.6-7.4-.4 1.8-1.4 3-2.6 3.4.
 function hsKindBar(){var g=HS.kind==='gas'; /*v199 scelta luce/gas grande*/
   return '<div class="hsk2"><button class="hsk2b el'+(g?'':' sel')+'" data-hsk="el"><i>'+svg('bolt')+'</i><span><b>Luce</b><small>Elettricità</small></span></button><button class="hsk2b gas'+(g?' sel':'')+'" data-hsk="gas"><i>'+svg('flame')+'</i><span><b>Gas</b><small>Metano</small></span></button></div>'}
 function gasLoad(y){if(GS[y]) return; GS[y]={loading:1};
-  send({type:'recorder/statistics_during_period',start_time:new Date(y,1,1).toISOString(),end_time:new Date(y+1,1,1).toISOString(),period:'month',statistic_ids:[GAS.ytd],types:['change']}).then(function(r){var m={}; ((r&&r[GAS.ytd])||[]).forEach(function(p){var ts=typeof p.start==='number'?p.start:Date.parse(p.start), d=new Date(ts); var mm=d.getMonth()-1; if(mm>=0) m[mm]=(m[mm]||0)+Math.max(0,p.change||0)}); var man=GAS_MAN[y]||[]; man.forEach(function(v,i){if(v!=null) m[i]=v}); GS[y]={m:m,man:man.length}; schedule()}).catch(function(){GS[y]={m:{}}; schedule()})}
-function vGas(){var y=HS.gy||new Date().getFullYear(), cy=new Date().getFullYear(); gasLoad(y); var G=GS[y], pr=nv(GAS.pr)||0.39, eu=HS.unit==='eur';
+  send({type:'recorder/statistics_during_period',start_time:new Date(y,1,1).toISOString(),end_time:new Date(y+1,1,1).toISOString(),period:'month',statistic_ids:[GAS.ytd],types:['change']}).then(function(r){var m={}; ((r&&r[GAS.ytd])||[]).forEach(function(p){var ts=typeof p.start==='number'?p.start:Date.parse(p.start), d=new Date(ts); var mm=d.getMonth()-1, nw=new Date(); if(!(p.change>0)&&d.getFullYear()===nw.getFullYear()&&d.getMonth()===nw.getMonth()) return; /*v458: lettura del mese scorso non ancora arrivata, non è zero*/ if(mm>=0) m[mm]=(m[mm]||0)+Math.max(0,p.change||0)}); var man=GAS_MAN[y]||[]; man.forEach(function(v,i){if(v!=null) m[i]=v}); GS[y]={m:m,man:man.length}; schedule()}).catch(function(){GS[y]={m:{}}; schedule()})}
+function gasY(){var n=new Date(); return HS.gy||(n.getMonth()?n.getFullYear():n.getFullYear()-1)} /*v458: a gennaio si apre sull'anno appena finito, il primo mese nuovo arriva a febbraio*/
+function vGas(){var y=gasY(), cy=new Date().getFullYear(); gasLoad(y); var G=GS[y], pr=nv(GAS.pr)||0.39, eu=HS.unit==='eur';
   var M2=['gen','feb','mar','apr','mag','giu','lug','ago','set','ott','nov','dic'], f1=function(v){return fmt(Math.round(v*10)/10)}, val=function(v){return eu?fmt((v*pr).toFixed(2))+' €':f1(v)+' m³'};
   var h=pageHead('Consumi','Gas: mese per mese · bollette e contatore NeN')+enTabs('hist');
   h+='<div class="hsbar"><div class="seg hsu"><button class="'+(!eu?'sel':'')+'" data-hsu="kwh">m³</button><button class="'+(eu?'sel':'')+'" data-hsu="eur">€</button></div></div>';
   h+='<div class="card hsc"><div class="hsn"><button class="tbtn" data-gsy="-1">‹</button><b>'+y+'</b><button class="tbtn" data-gsy="1"'+(y>=cy?' disabled':'')+'>›</button></div>';
   var m=G&&G.m, known=0, mx=0, first=null; if(m) for(var i=0;i<12;i++){if(m[i]!=null){known+=m[i]; mx=Math.max(mx,m[i]); if(first==null) first=i}}
   var tot=known, rest=0;
-  h+='<div class="hst"><b>'+(G&&G.m?val(tot):'…')+'</b><span>'+(G&&G.m?(eu?f1(tot)+' m³':fmt((tot*pr).toFixed(2))+' €')+' · da inizio anno':'carico…')+'</span></div>';
+  h+='<div class="hst"><b>'+(G&&G.m?val(tot):'…')+'</b><span>'+(G&&G.m?(eu?f1(tot)+' m³':fmt((tot*pr).toFixed(2))+' €')+(y<cy?' · in tutto il '+y:' · da inizio anno'):'carico…')+'</span></div>';
   h+='<div class="hsch">'+M2.map(function(l,i){var v=m?m[i]:null, fut=y===cy&&i>new Date().getMonth(), p=mx>0&&v!=null?Math.max(2,Math.round(v/mx*100)):0; return '<div class="hsb gas'+(v==null?' fut':'')+'">'+(v!=null&&v>0?'<span>'+(eu?fmt((v*pr).toFixed(1)):f1(v))+'</span>':'')+'<i style="height:'+(v==null?3:p)+'%"></i><em>'+l+'</em></div>'}).join('')+'</div>';
   if(rest) h+='<div class="hsnote">'+(first!=null?'Gen – '+M2[Math.max(0,first-1)]:'Da gennaio')+': <b>'+val(rest)+'</b> dal contatore (solo il totale, i mesi singoli in HA ci sono da ottobre 2026). È già compreso nel totale.</div>';
   h+='<div class="hsnote">'+(G&&G.man?'Gennaio – '+M2[G.man-1]+': valori delle tue bollette. ':'')+'I mesi successivi arrivano da NeN con la lettura del mese dopo, quindi il mese in corso compare a inizio del mese successivo.</div></div>';
@@ -2453,7 +2469,7 @@ function vGas(){var y=HS.gy||new Date().getFullYear(), cy=new Date().getFullYear
   return h}
 document.addEventListener('click',function(e){var b;
   if(b=e.target.closest('[data-hsk]')){HS.kind=b.getAttribute('data-hsk'); render(); return}
-  if(b=e.target.closest('[data-gsy]')){HS.gy=(HS.gy||new Date().getFullYear())+(+b.getAttribute('data-gsy')); render(); return}});
+  if(b=e.target.closest('[data-gsy]')){HS.gy=gasY()+(+b.getAttribute('data-gsy')); render(); return}});
 
 /*DYSON GRAFICO v194: PM2.5 e PM10 nelle ultime 24 ore / 7 giorni*/
 var DYC={r:'24h',d:null,k:''};
@@ -2540,10 +2556,10 @@ var REP={y:null,m:null,d:{},cy:{}};
 function repDef(){var n=new Date(); return {y:n.getMonth()?n.getFullYear():n.getFullYear()-1,m:(n.getMonth()+11)%12}} /*di base l'ultimo mese finito; il mese in corso con ›*/
 function repCur(){if(REP.y==null){var d=repDef(); REP.y=d.y; REP.m=d.m} return {y:REP.y,m:REP.m}}
 function repKey(y,m){return y+'-'+m}
-function repElec(y,m){var k=repKey(y,m); if(REP.d[k]) return REP.d[k]; var o=REP.d[k]={loading:1}; var a=new Date(y,m,1), b=new Date(y,m+1,1), CUT=hsCut(), days={}, nen={}, est={}, miss=[], jobs=[];
+function repElec(y,m){var k=repKey(y,m); if(REP.d[k]) return REP.d[k]; var o=REP.d[k]={loading:1}; nenReady().then(function(){if(REP.d[k]!==o) return; var a=new Date(y,m,1), b=new Date(y,m+1,1), CUT=hsCut(), days={}, nen={}, est={}, miss=[], jobs=[];
   if(a.getTime()<CUT) jobs.push(nenDays(a,new Date(Math.min(b.getTime(),CUT))).then(function(dm){Object.keys(dm).forEach(function(t){t=+t; if(t<CUT){if(dm[t].v<=0.05){miss.push(t); return} days[t]=dm[t].v; nen[t]=1; if(dm[t].est) est[t]=1}})}).catch(function(){}));
-  if(b.getTime()>CUT){var aS=Math.max(a.getTime(),CUT), R={a:a,b:b,per:'day'}; jobs.push(sendGS({type:'recorder/statistics_during_period',start_time:new Date(aS).toISOString(),end_time:b.toISOString(),period:'day',statistic_ids:[ENERGY_ID],types:['change']}).then(function(r){((r&&r[ENERGY_ID])||[]).forEach(function(p){var ts=typeof p.start==='number'?p.start:Date.parse(p.start), kk=hsSlotOf(R,Math.max(ts,aS)); days[kk]=(days[kk]||0)+Math.max(0,hsU(ENERGY_ID,p.change)||0)})}).catch(function(){}))}
-  Promise.all(jobs).then(function(){var t=0,n=0; Object.keys(days).forEach(function(x){t+=days[x]; n++}); REP.d[k]={days:days,nen:nen,est:est,miss:miss.sort(),tot:t,n:n,prov:b.getTime()>CUT,cut:CUT}; if(S.view==='rep') schedule()});
+  var sd={}; if(b.getTime()>HS0){var aS=Math.max(a.getTime(),HS0), R={a:a,b:b,per:'day'}; jobs.push(sendGS({type:'recorder/statistics_during_period',start_time:new Date(aS).toISOString(),end_time:b.toISOString(),period:'day',statistic_ids:[ENERGY_ID],types:['change']}).then(function(r){((r&&r[ENERGY_ID])||[]).forEach(function(p){var ts=typeof p.start==='number'?p.start:Date.parse(p.start), kk=hsSlotOf(R,Math.max(ts,aS)); if(ts>=b.getTime()) return; sd[kk]=(sd[kk]||0)+Math.max(0,hsU(ENERGY_ID,p.change)||0)})}).catch(function(){}))}
+  Promise.all(jobs).then(function(){Object.keys(sd).forEach(function(x){if(days[x]==null&&sd[x]>0.05) days[x]=sd[x]}); miss=miss.filter(function(x){return days[x]==null}); var t=0,n=0; Object.keys(days).forEach(function(x){t+=days[x]; n++}); REP.d[k]={days:days,nen:nen,est:est,miss:miss.sort(),tot:t,n:n,prov:b.getTime()>CUT,cut:CUT}; if(S.view==='rep') schedule()})});
   return o}
 function repLines(y,m){var k='L'+repKey(y,m); if(REP.d[k]) return REP.d[k]; var o=REP.d[k]={loading:1}; var a=new Date(y,m,1).getTime(), b=Math.min(new Date(y,m+1,1).getTime(),Date.now()); /*v226 tutte le voci della classifica Storico (linee, dispositivi, prese figlie)*/
   var D=hsDevList(), out={}, src='ha', pgPre=null; /*v227 Generale garage sempre padre di Prese garage; prima del 13/12 09:57 = prese garage (ricariche auto escluse)*/
