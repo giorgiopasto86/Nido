@@ -1544,7 +1544,9 @@ function scLoad(){if(S.scLd) return; S.scCfg=S.scCfg||{}; var need=Object.keys(S
 /*v380 (Giorgio 24/12): Entro Sera ora contiene solo Tavolo spento + allarme disattivato, quindi il confronto con lo stato della casa è quasi sempre vero. Per le scene in SCLAST serve anche che sia l'ultimo scenario premuto (lo stato di una scena in HA è l'ora in cui è stata attivata; per gli script vale last_triggered).*/
 var SCLAST=['scene.entro_sera'], SCSCR=['script.light_off','script.buonanotte','script.esco_parziale','script.casa_pastorelli_buongiorno'];
 function scWhen(id){var s=S.states[id]; return s&&Date.parse(id.indexOf('script.')===0?s.attributes.last_triggered:s.state)||0}
-function scIsLast(id){var t=scWhen(id); return t>0&&!M.scenes.concat(SCSCR).some(function(o){return o!==id&&scWhen(o)>t})}
+/*v457 (Giorgio 1/1): script.light_off parte da solo 5 minuti dopo che sono usciti tutti e fa quello che fa già Light Off: non toglie la selezione alle scene che spengono le luci. Per Entro e le altre conta ancora.*/
+var SCSPEGNE=['scene.light_off','scene.buonanotte','scene.esco_giorno','scene.esco_sera'];
+function scIsLast(id){var t=scWhen(id); return t>0&&!M.scenes.concat(SCSCR).some(function(o){return o!==id&&!(o==='script.light_off'&&SCSPEGNE.indexOf(id)>=0)&&scWhen(o)>t})}
 /*v407: se la casa corrisponde a più scene resta accesa solo l'ultima usata*/
 function scActive(id){if(window.scOnlyLast&&scOnlyLast()) return scIsLast(id)&&scMatch(id); return scMatch(id)&&!M.scenes.some(function(o){return o!==id&&scWhen(o)>scWhen(id)&&scMatch(o)})}
 function scMatch(id){var s=S.states[id]; if(!s||!s.attributes.id) return false; if(SCLAST.indexOf(id)>=0&&!scIsLast(id)) return false; if(!S.scCfg||!S.scCfg[s.attributes.id]){scLoad(); return false}
