@@ -2168,11 +2168,23 @@ function devProbs(){var R=[]; if(!ALLST||!S.reg||!S.devs) return R; var ign=CFG.
     var pc=bn.length?Math.min.apply(null,bn.map(function(x){return parseFloat(x.state)})):null, crit=bb.some(function(x){return x.state==='on'});
     if(crit||(pc!==null&&pc<20)) R.push({t:'Batteria '+(crit?'scarica'+(pc!==null?' ('+Math.round(pc)+'%)':''):Math.round(pc)+'%')+': '+nm,sub:'da cambiare presto',ic:'alarm',btn:'Ignora',a:'ign',v:di})});
   return R}
-var _remItems0=remItems; function remKey(r){if(r.a==='ign') return (/^Scollegato/.test(r.t)?'dev:':'bat:')+r.v; if(r.a==='amb') return 'amb:'+r.v; if(r.a==='upd') return 'upd:'+r.v; return 'x:'+String(r.t).replace(/[\d%.,]+/g,'').trim()}
+/*v461 (Giorgio 1/1/2027 "ci sono altre cose su HA che non vedo sull'avviso di Nido"): nei Promemoria anche le Riparazioni di Home Assistant (riavvii richiesti ecc.) e i problemi della base di Ambrogio*/
+var RIP={ok:false,at:0,l:[],tr:{}};
+function ripLoad(){if(document.hidden||!S.connected||Date.now()-RIP.at<600000) return; RIP.at=Date.now();
+  send({type:'repairs/list_issues'}).then(function(r){var l=(r&&r.issues||[]).filter(function(i){return !i.ignored&&!/eufy/i.test(i.domain+' '+i.issue_id)}), ds=l.map(function(i){return i.issue_domain||i.domain}).filter(function(d,i,a){return a.indexOf(d)===i});
+    return (ds.length?send({type:'frontend/get_translations',language:'it',category:'issues',integration:ds}).then(function(x){RIP.tr=x&&x.resources||{}}).catch(function(){}):Promise.resolve()).then(function(){RIP.l=l; RIP.ok=true; render(); try{renderSheet()}catch(_){}})}).catch(function(){RIP.at=Date.now()-540000})}
+setInterval(ripLoad,30000); setTimeout(ripLoad,9000);
+function ripItem(i){var p=i.translation_placeholders||{}, k=(i.translation_key||'')+' '+i.issue_id, t=RIP.tr['component.'+(i.issue_domain||i.domain)+'.issues.'+i.translation_key+'.title'], w='Home Assistant: Impostazioni, Sistema, Riparazioni', d=i.created?' · dal '+new Date(i.created).toLocaleDateString('it-IT',{day:'numeric',month:'short'}):'';
+  if(/reboot_required/.test(k)) t='Riavvia il sistema di Home Assistant'; else if(/restart_required/.test(k)){t='Riavvia Home Assistant'; if(p.name) w='Dopo l\'aggiornamento di '+p.name}
+  else t='Home Assistant: '+(t?t.replace(/\{(\w+)\}/g,function(m,x){return p[x]!=null?p[x]:m}):'avviso di '+i.domain);
+  return {t:t,sub:w+d,ic:'refresh',rip:i.domain+'.'+i.issue_id}}
+var _dpRip=devProbs; devProbs=function(){var R=[], b=ambBase(); if(b){var lc=gdLC(AP+'avviso_base_italiano'); R.push({t:'Ambrogio: '+b.t.charAt(0).toLowerCase()+b.t.slice(1),sub:[b.sub.charAt(0).toUpperCase()+b.sub.slice(1),lc?gdDay(lc):''].filter(Boolean).join(' · '),ic:'drop',btn:'Vedi',a:'view',v:'vacuum'})}
+  return R.concat(RIP.l.map(ripItem),_dpRip())};
+var _remItems0=remItems; function remKey(r){if(r.a==='ign') return (/^Scollegato/.test(r.t)?'dev:':'bat:')+r.v; if(r.a==='amb') return 'amb:'+r.v; if(r.a==='upd') return 'upd:'+r.v; if(r.rip) return 'rip:'+r.rip; return 'x:'+String(r.t).replace(/[\d%.,]+/g,'').trim()}
 function remAll(){var R=devProbs().concat(_remItems0()); R.forEach(function(r){r.k=remKey(r)}); return R}
 remItems=function(){var R=remAll(), ack=CFG.remAck||{};
   if(ALLST&&typeof cfgReady!=='undefined'&&cfgReady){ if(!CFG.remAckV){CFG.remAckV=1; ack={}; R.forEach(function(r){ack[r.k]=1}); CFG.remAck=ack; saveCfg()}
-    else {var cur={}, ch=false; R.forEach(function(r){cur[r.k]=1}); Object.keys(ack).forEach(function(k){if(!cur[k]){delete ack[k]; ch=true}}); if(ch){CFG.remAck=ack; saveCfg()}}}
+    else {var cur={}, ch=false; R.forEach(function(r){cur[r.k]=1}); Object.keys(ack).forEach(function(k){if(!cur[k]&&(RIP.ok||k.indexOf('rip:')!==0)){delete ack[k]; ch=true}}); if(ch){CFG.remAck=ack; saveCfg()}}}
   return R.filter(function(r){return !ack[r.k]})};
 document.addEventListener('click',function(e){if(!e.target.closest('[data-act="remack"]')) return; var ack=CFG.remAck||{}; remAll().forEach(function(r){ack[r.k]=1}); CFG.remAck=ack; saveCfg(); toast('Promemoria azzerati: da ora vedrai solo quelli nuovi'); render(); try{renderSheet()}catch(_){}});
 document.addEventListener('click',function(e){var b=e.target.closest('[data-act="remdo"]'); if(!b) return; var r=remItems()[+b.getAttribute('data-i')]; if(!r||r.a!=='ign') return;
@@ -2633,9 +2645,13 @@ repHash(); window.addEventListener('hashchange',repHash);
 var _vHist1=vHist; vHist=function(){var d=repDef(), h=_vHist1(); return h.replace('<div class="hsk2">','<button class="rpcta" data-act="rep"><i>'+svg('report')+'</i><span><b>Report di '+MESI[d.m]+'</b><small>Quanto hai speso di luce e gas, in breve</small></span><em>›</em></button><div class="hsk2">')};
 /*AMBROGIO CARD v224 (stile B scelto da Giorgio): batteria in alto a destra, stanza · m² · minuti, barra di avanzamento*/
 P.batt3='<rect x="2" y="7" width="17" height="10" rx="2.5"/><rect x="4.5" y="9.5" width="10" height="5" rx="1" fill="currentColor" stroke="none"/><path d="M21.5 10.5v3"/>';
+/*v461: problema alla base (acqua finita, acqua sporca piena...), in breve; '' se è tutto a posto*/
+function ambBase(){var s=gdS(AP+'avviso_base_italiano'), e=gdV(AP+'dock_errore_nella_base'), x=s&&okS(s)?s.state:''; if(!x||/^nessun problema/i.test(x)||/^(ok|none|no_error|normal)$/i.test(e||'')) return null;
+  return {t:x.replace(/:.*$/,''),sub:(x.split(':')[1]||'').trim(),s:/acqua pulita.*vuot/i.test(x)?'manca acqua':/acqua sporca|acque? reflu/i.test(x)?'acqua sporca':'controlla base'}}
 function ambSub(st,short){var g=function(k){var x=S.states[AP+k]; return x&&x.state!=='unavailable'&&x.state!=='unknown'?x.state:null};
   if(st==='error'){var e=g('avviso_robot_italiano'); return e&&e!=='Nessun problema'?e:'controlla il robot'}
   if(st==='cleaning'||st==='paused'||st==='returning'){var r=g('current_room'), a=parseFloat(g('area_di_pulizia')), m=parseFloat(g('tempo_di_pulizie')), o=[]; if(st==='returning') o.push('torna alla base'); if(r) o.push(r); if(!isNaN(a)&&a>0) o.push((short?Math.round(a):fmt(Math.round(a*10)/10))+' m²'); if(!isNaN(m)&&m>0&&!short) o.push(Math.round(m)+' min'); return o.join(' · ')}
+  var ab=ambBase(); if(ab) return ab.s; /*v461*/
   var f=g('fine_dell_ultima_pulizia'); if(!f) return ''; var d=new Date(f); if(isNaN(d)) return ''; var t=new Date(), d0=new Date(t.getFullYear(),t.getMonth(),t.getDate()), dd=new Date(d.getFullYear(),d.getMonth(),d.getDate()), n=Math.round((d0-dd)/86400000);
   return 'ultima pulizia '+(n===0?'oggi alle '+d.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}):n===1?'ieri':n<7?d.toLocaleDateString('it-IT',{weekday:'long'}):d.toLocaleDateString('it-IT',{day:'numeric',month:'short'}))}
 
@@ -3220,8 +3236,8 @@ NAV.splice(NAV.findIndex(function(x){return x[0]==='pet'})+1,0,['orto','Orto','l
   var _dp=devProbs; devProbs=function(){var R=_dp(), o=ortoD(), SB={'manca acqua':'riempi il serbatoio','aggiungi il nutrimento':'sta finendo','controlla la pompa':'la pompa segnala un problema','controlla il riempimento':'il riempimento segnala un problema'}; if(o.ok) R=todo(o).map(function(t){return {t:'Orto: '+t,sub:SB[t],ic:'leaf'}}).concat(R); return R};
   /*Home iPhone (Giorgio 22/12 "su iPhone possiamo smezzare la card di Ambrogio"): metà Ambrogio, metà Orto. La card di prima resta al suo posto, invisibile, e dà lei l'altezza; le due metà le stanno sopra. iPad e Mac: niente.*/
   var AS={docked:'In base',cleaning:'Pulisce',returning:'Rientra',idle:'Fermo',paused:'In pausa',error:'Errore'};
-  function halves(){var st=S.states[AV].state, bt=numS(AP+'batteria'), run=/^(cleaning|returning)$/.test(st), act=run||st==='paused', pc=numS(AP+'avanzamento_della_pulizia')||0, m2=numS(AP+'area_di_pulizia'), sub=st==='error'?ambSub(st,1):act?(m2>0?Math.round(m2)+' m²':'')+(st==='cleaning'&&pc>0?(m2>0?' · ':'')+Math.round(pc)+'%':''):ambSub(st,1).replace(/^ultima pulizia /,'').replace('oggi alle ','oggi '), o=ortoD();
-    return '<div class="amsp"><div class="amh'+(run?' gon':'')+'" data-act="view" data-v="vacuum"><small class="bl">AMBROGIO</small><b>'+(AS[st]||esc(st))+'</b><span class="bs">'+(bt!=null&&st!=='error'?'<u>'+svg('batt3')+Math.round(bt)+'%</u>':'')+'<em'+(st==='error'?' class="er"':'')+'>'+esc(sub)+'</em></span><div class="apb"><i style="width:'+(st==='cleaning'?Math.max(2,Math.min(100,pc)):0)+'%"></i></div></div>'+
+  function halves(){var st=S.states[AV].state, bt=numS(AP+'batteria'), run=/^(cleaning|returning)$/.test(st), act=run||st==='paused', pc=numS(AP+'avanzamento_della_pulizia')||0, m2=numS(AP+'area_di_pulizia'), sub=st==='error'?ambSub(st,1):act?(m2>0?Math.round(m2)+' m²':'')+(st==='cleaning'&&pc>0?(m2>0?' · ':'')+Math.round(pc)+'%':''):ambSub(st,1).replace(/^ultima pulizia /,'').replace('oggi alle ','oggi '), o=ortoD(), aw=!act&&st!=='error'&&!!ambBase();
+    return '<div class="amsp"><div class="amh'+(run?' gon':'')+'" data-act="view" data-v="vacuum"><small class="bl">AMBROGIO</small><b>'+(AS[st]||esc(st))+'</b><span class="bs">'+(bt!=null&&st!=='error'?'<u>'+svg('batt3')+Math.round(bt)+'%</u>':'')+'<em'+(st==='error'?' class="er"':aw?' class="aw"':'')+'>'+esc(sub)+'</em></span><div class="apb"><i style="width:'+(st==='cleaning'?Math.max(2,Math.min(100,pc)):0)+'%"></i></div></div>'+
       '<div class="amh amor'+(o.ok&&(o.low||o.pe)?' low':'')+'" data-act="view" data-v="orto"><small class="bl">ORTO</small><b>'+(!o.has?'—':!o.ok?'Offline':o.low?'Acqua':o.pe?'Pompa':o.on?'Acceso':'Spento')+'</b><span class="bs">'+(!o.has?'da<br>collegare':!o.ok?'non<br>risponde':o.low?'riempi il<br>serbatoio':o.pe?'da<br>controllare':!o.on?'luce e pompa<br>ferme':!o.len?'nessun<br>orario luce':o.lit?'luce fino<br>alle '+o.B:'luce dalle<br>'+o.A)+'</span></div></div>'}
   /*v369 Home iPad: card Orto*/
   window.ortoPad=function(){var o=ortoD(), st=function(l,v,w){return '<div'+(w?' class="wa"':'')+'><small>'+l+'</small><span>'+v+'</span></div>'}, R='';
@@ -3756,7 +3772,7 @@ NAV.splice(NAV.findIndex(function(x){return x[0]==='tv'}),0,['auto','Auto','auto
     if(al){var ac=has(al,'alrt')?'al':q('.alk',al)?'wa':has(al,'arm')?'on':''; put(al,'s',hd('Allarme',chip(svg('alarm'),has(al,'alrt')?'al':has(al,'arm')?'on':''))+ft(tx('b',al),tx('.bs',al),has(al,'alrt')?'al':''))}
     if(nt) {var ko=has(nt,'ko'); put(nt,'s',hd('Rete',chip(svg('wifi'),ko?'al':''))+ft(tx('b',nt),tx('.bs',nt),ko?'al':''))}
     /*ambrogio e orto*/
-    if(am){var run=has(am,'gon'), pb=q('.apb i',am), bt=q('.bs u',am), er=q('.er',am); put(am,'s',hd('Ambrogio',chip(svg('vacuum'),run?'on':er?'al':''))+ft(tx('b',am),(q('.bs em',am)?tx('.bs em',am):tx('.bs',am))+(bt?'<br>batteria '+esc(bt.textContent):''))+(run&&pb?'<u class="mp"><i style="'+esc(pb.getAttribute('style')||'')+'"></i></u>':''))}
+    if(am){var run=has(am,'gon'), pb=q('.apb i',am), bt=q('.bs u',am), er=q('.er',am), aw=q('.aw',am); put(am,'s',hd('Ambrogio',chip(svg('vacuum'),run?'on':er?'al':aw?'wa':''))+ft(tx('b',am),(q('.bs em',am)?tx('.bs em',am):tx('.bs',am))+(bt?'<br>batteria '+esc(bt.textContent):''),aw?'wa':'')+(run&&pb?'<u class="mp"><i style="'+esc(pb.getAttribute('style')||'')+'"></i></u>':''))}
     if(or){var lw=has(or,'low'); put(or,'s',hd('Orto',chip(svg('leaf'),lw?'wa':tx('b',or)==='Acceso'?'on':''))+ft(tx('b',or),tx('.bs',or),lw?'wa':''))}
     /*termostato*/
     if(th){var hot=has(th,'heat'), bst=q('.thoff',th), md=tx('.thc small',th), hp=bst?{t:'Boost'}:hProg(md), F=fasce(), left=/^(ancora|sta)/.test(md)?md:'attivo', bb=th.querySelectorAll('.thb'), tg=tx('.thr span',th).replace(/<small>.*?<\/small>/,'');
