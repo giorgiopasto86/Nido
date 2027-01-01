@@ -2088,7 +2088,7 @@ function remBlock(){var R=remItems();
   return '<small class="bl">PROMEMORIA'+(R.length>4?' · '+R.length:'')+'</small>'+(R.length?'<ul class="rem">'+R.slice(0,4).map(function(r){return '<li>'+esc(r.t)+'</li>'}).join('')+'</ul>':'<b class="bmid dwc">Niente da fare</b><span class="bs">tutto in ordine</span>')}
 function remSheet(){var R=remItems(), ri=(CFG.remIgn||[]).length, rl=ri?'<button class="lnk thadv" data-act="remrst">Mostra di nuovo i '+ri+' ignorati</button>':''; if(!R.length) return '<h3>Promemoria</h3><p class="sub" style="margin-top:10px">Tutto in ordine, niente da fare.</p>'+rl;
   var U=R.filter(function(r){return r.a==='upd'&&r.btn&&!r.bat}); var top=U.length>1?'<button class="nbt updall" data-act="updall">Aggiorna tutto ('+U.length+')</button>':'';
-  return '<h3>Promemoria</h3>'+top+'<button class="lnk thadv" style="margin:8px 0 0" data-act="remack">Azzera: mostra solo i nuovi</button><div class="reml">'+R.map(function(r,i){return '<div class="remr"><i>'+svg(r.ic)+'</i><span><b>'+esc(r.t)+'</b>'+(r.sub||r.note?'<small>'+esc(r.sub||r.note)+'</small>':'')+'</span>'+(r.btn?'<button class="nbt" data-act="remdo" data-i="'+i+'">'+r.btn+'</button>':'')+'</div>'}).join('')+'</div>'+rl}
+  return '<h3>Promemoria</h3>'+top+'<button class="lnk thadv" style="margin:8px 0 0" data-act="remack">Azzera: mostra solo i nuovi</button><div class="reml">'+R.map(function(r,i){return '<div class="remr"><i>'+svg(r.ic)+'</i><span><b>'+esc(r.t)+'</b>'+(r.sub||r.note?'<small>'+esc(r.sub||r.note)+'</small>':'')+'</span>'+(r.btn?'<button class="nbt" data-act="'+(r.a==='pila'?'pila" data-v="'+esc(r.v):'remdo')+'" data-i="'+i+'">'+r.btn+'</button>':'')+'</div>'}).join('')+'</div>'+rl}
 document.addEventListener('click',function(e){if(e.target.closest('[data-act="rems"]')){openSheet('rem',null,true); return}
   if(e.target.closest('[data-act="updall"]')){var U=remItems().filter(function(r){return r.a==='upd'&&r.btn&&!r.bat}); S.confirm=function(){Promise.all(U.map(function(r){return call('update','install',{entity_id:r.v}).catch(function(){})})).then(function(){toast(U.length+' aggiornamenti avviati')})}; openSheet('confirm',{title:'Installare '+U.length+' aggiornamenti?',text:U.map(function(r){return r.t.replace('Aggiornamento: ','')}).join(', ')+'. Alcuni dispositivi potrebbero riavviarsi e restare offline per qualche minuto.',ok:'Aggiorna tutto'}); return}
   var b=e.target.closest('[data-act="remdo"]'); if(!b) return; var r=remItems()[+b.getAttribute('data-i')]; if(!r) return;
@@ -2150,7 +2150,7 @@ function ambP(k,v){var p=AMBPD[k]; if(p&&Date.now()<p.u&&p.v!==v) return p.v; re
 function ambSet(k,v){AMBPD[k]={v:v,u:Date.now()+8000}; render(); setTimeout(render,8100)}
 
 /*DEVPROB v154: dispositivi scollegati e batterie in Promemoria*/
-var ALLST=null, ALLT=0, DPBAN=/cury|purificatore|dadda|kuga|tucson|tesla|fordpass|sky ?q/i;
+var ALLST=null, ALLT=0, DPBAN=/^vin:|cury|purificatore|dadda|kuga|tucson|tesla|fordpass|sky ?q/i;
 /*v387 (Giorgio): la TV della Sala da spenta diventa "non disponibile" in HA dopo qualche ora: è normale, non va segnalata*/
 var OFFOK=['media_player.lg_webos_tv_oled65c55la_dpiqljp']; function offOk(L){return L.some(function(ei){return OFFOK.indexOf(ei)>=0})}
 function loadAll(){if(document.hidden||!S.connected||Date.now()-ALLT<600000) return; ALLT=Date.now(); send({type:'get_states'}).then(function(r){var m={}; (r||[]).forEach(function(x){if(!GONE.test(x.entity_id)) m[x.entity_id]=x}); ALLST=m; render(); try{renderSheet()}catch(_){}}).catch(function(){ALLT=0})}
@@ -2161,12 +2161,13 @@ function devProbs(){var R=[]; if(!ALLST||!S.reg||!S.devs) return R; var ign=CFG.
   Object.keys(by).forEach(function(di){var d=S.devs[di]; if(!d||d.disabled_by||d.entry_type==='service'||ign.indexOf(di)>=0||offOk(by[di])) return; var nm=d.name_by_user||d.name||''; if(DPBAN.test(nm)||/eufy/i.test(nm+' '+(d.manufacturer||''))) return; /*v399 (Giorgio 29/12): eufy non si usa più, mai nei Promemoria (nemmeno gli aggiornamenti in remItems)*/
     var st=by[di].map(function(ei){return ALLST[ei]}).filter(Boolean); if(!st.length) return;
     var un=st.filter(function(x){return x.state==='unavailable'}), bad=st.every(function(x){return x.state==='unavailable'||x.state==='unknown'});
-    if(bad&&un.length){var lc=Math.max.apply(null,st.map(function(x){return +new Date(x.last_changed)})), age=Date.now()-lc; if(age>1800000) R.push({t:'Scollegato: '+nm,sub:'non risponde da '+agoTxt(age)+(/hub|bridge|deco|router|nas/i.test(nm)?'':' · controlla corrente o batterie'),ic:'wifi',btn:'Ignora',a:'ign',v:di}); return}
+    if(bad&&un.length){var lc=Math.max.apply(null,st.map(function(x){return +new Date(x.last_changed)})), age=Date.now()-lc; if(age>1800000) R.push({t:'Scollegato: '+dpNm(d),sub:'non risponde da '+agoTxt(age)+(/hub|bridge|deco|router|nas/i.test(nm)?'':' · controlla corrente o batterie'),ic:'wifi',btn:'Ignora',a:'ign',v:di}); return}
     if(/ring/i.test(d.manufacturer||'')) return;
     /*v243: guarda TUTTE le batterie del dispositivo (Nuki: 20% + "Battery critical" on non veniva segnalato perche' si leggeva solo la prima)*/
     var bs=st.filter(function(x){var a=x.attributes||{}; return a.device_class==='battery'&&x.state!=='unavailable'&&x.state!=='unknown'}), bb=bs.filter(function(x){return x.entity_id.indexOf('binary_sensor.')===0}), bn=bs.filter(function(x){return x.entity_id.indexOf('binary_sensor.')<0&&!isNaN(parseFloat(x.state))});
     var pc=bn.length?Math.min.apply(null,bn.map(function(x){return parseFloat(x.state)})):null, crit=bb.some(function(x){return x.state==='on'});
-    if(crit||(pc!==null&&pc<20)) R.push({t:'Batteria '+(crit?'scarica'+(pc!==null?' ('+Math.round(pc)+'%)':''):Math.round(pc)+'%')+': '+nm,sub:'da cambiare presto',ic:'alarm',btn:'Ignora',a:'ign',v:di})});
+    if(pilaGest(di)) return; /*v462: la gestisce la voce "Pila scarica"*/
+    if(crit||(pc!==null&&pc<20)) R.push({t:'Batteria '+(crit?'scarica'+(pc!==null?' ('+Math.round(pc)+'%)':''):Math.round(pc)+'%')+': '+dpNm(d),sub:'da cambiare presto',ic:'alarm',btn:'Ignora',a:'ign',v:di})});
   return R}
 /*v461 (Giorgio 1/1/2027 "ci sono altre cose su HA che non vedo sull'avviso di Nido"): nei Promemoria anche le Riparazioni di Home Assistant (riavvii richiesti ecc.) e i problemi della base di Ambrogio*/
 var RIP={ok:false,at:0,l:[],tr:{}};
@@ -2180,12 +2181,48 @@ function ripItem(i){var p=i.translation_placeholders||{}, k=(i.translation_key||
   return {t:t,sub:w+d,ic:'refresh',rip:i.domain+'.'+i.issue_id}}
 var _dpRip=devProbs; devProbs=function(){var R=[], b=ambBase(); if(b){var lc=gdLC(AP+'avviso_base_italiano'); R.push({t:'Ambrogio: '+b.t.charAt(0).toLowerCase()+b.t.slice(1),sub:[b.sub.charAt(0).toUpperCase()+b.sub.slice(1),lc?gdDay(lc):''].filter(Boolean).join(' · '),ic:'drop',btn:'Vedi',a:'view',v:'vacuum'})}
   return R.concat(RIP.l.map(ripItem),_dpRip())};
-var _remItems0=remItems; function remKey(r){if(r.a==='ign') return (/^Scollegato/.test(r.t)?'dev:':'bat:')+r.v; if(r.a==='amb') return 'amb:'+r.v; if(r.a==='upd') return 'upd:'+r.v; if(r.rip) return 'rip:'+r.rip; return 'x:'+String(r.t).replace(/[\d%.,]+/g,'').trim()}
+/*v462 (Giorgio 1/1/2027 "me le fai vedere finché non seleziono sostituita"): le pile scariche sono quelle dell'avviso mandato da HA (sensor.nido_avvisi_dispositivi, chiavi b:<dispositivo>) e restano finché non si preme Sostituita, anche se la percentuale risale e anche con "Azzera" o "Ignora".
+  Se dopo 24 ore da Sostituita la pila risulta ancora scarica, la voce torna; se si scarica di nuovo, torna subito. Memoria nei dati utente di HA (chiave a parte, riletta prima di ogni scrittura: così iPhone e iPad non si sovrascrivono)*/
+var PL={v:{low:{},ok:{}},sig:null,at:0,busy:false,hist:0}, PLK='nido_pile', PLS='sensor.nido_avvisi_dispositivi', PL0=Date.parse('2027-01-01T20:00:00Z');
+try{var _pl=JSON.parse(localStorage.getItem(PLK)||'null'); if(_pl&&_pl.low&&_pl.ok) PL.v=_pl}catch(e){}
+function dpNm(d){var n=(d.name_by_user||d.name||'').trim(), a=d.area_id?roomName(d.area_id):''; return n+(a&&n.toLowerCase().indexOf(a.toLowerCase())<0?' ('+a+')':'')}
+function avAperti(){var s=S.states[PLS], a=s&&s.attributes&&s.attributes.aperti; return a&&typeof a==='object'?a:{}}
+function pilaSu(di){var l=PL.v.low[di], ok=PL.v.ok[di]||0, op=!!avAperti()['b:'+di]; if(!l) return op&&!ok; return l.t>ok||(op&&Date.now()-ok>864e5)}
+function pilaGest(di){return !!PL.v.low[di]&&(pilaSu(di)||!!avAperti()['b:'+di]||Date.now()-(PL.v.ok[di]||0)<864e5)||!!avAperti()['b:'+di]}
+function plSet(v){v=v||{}; PL.v={low:v.low||{},ok:v.ok||{}}; try{localStorage.setItem(PLK,JSON.stringify(PL.v))}catch(e){}}
+function plRead(){return send({type:'frontend/get_user_data',key:PLK}).then(function(r){if(!r) throw {message:'nessuna risposta'}; return r.value||{low:{},ok:{}}})}
+function plMod(fn){return plRead().then(function(v){v={low:v.low||{},ok:v.ok||{}}; if(!fn(v)){plSet(v); return} return send({type:'frontend/set_user_data',key:PLK,value:v}).then(function(){plSet(v)})})}
+/*quando si è aperto l'ultimo avviso di ogni pila, dalla storia di HA: vale anche se Nido era chiuso*/
+function plHist(){return send({type:'history/history_during_period',start_time:new Date(Math.max(PL0,Date.now()-9*864e5)).toISOString(),entity_ids:[PLS],minimal_response:false,no_attributes:false,significant_changes_only:false}).then(function(r){var L=r&&r[PLS]||[], prev=null, nw={}, base={};
+  L.forEach(function(x){var a=x.a&&x.a.aperti; if(!a||typeof a!=='object') return; var ks=Object.keys(a).filter(function(k){return k.indexOf('b:')===0}).map(function(k){return k.slice(2)}), t=Math.round((x.lu||x.lc)*1000);
+    ks.forEach(function(d){if(!prev) base[d]=t; else if(prev.indexOf(d)<0) nw[d]=t}); prev=ks});
+  return {nw:nw,base:base}})}
+function plTick(){if(document.hidden||!S.connected||PL.busy) return; var s=S.states[PLS]; if(!s) return; var sig=JSON.stringify(Object.keys(avAperti()).sort()), ch=sig!==PL.sig;
+  if((!ch||PL.err)&&Date.now()-PL.at<60000) return; PL.busy=true; PL.err=false; PL.at=Date.now();
+  var old=JSON.stringify(PL.v), full=ch||Date.now()-PL.hist>36e5;
+  (full?plHist().then(function(h){return plMod(function(v){var c=false;
+      Object.keys(h.base).forEach(function(d){if(!v.low[d]&&!v.ok[d]){v.low[d]={t:h.base[d]}; c=true}});
+      Object.keys(h.nw).forEach(function(d){if(!v.low[d]||v.low[d].t<h.nw[d]){v.low[d]={t:h.nw[d]}; c=true}}); return c})}).then(function(){if(ch){ALLT=0; loadAll()} PL.sig=sig; PL.hist=Date.now()}):plRead().then(plSet))
+  .catch(function(){PL.err=true}).then(function(){PL.busy=false; if(ch||old!==JSON.stringify(PL.v)){render(); try{renderSheet()}catch(_){}}})}
+setInterval(plTick,5000); document.addEventListener('visibilitychange',function(){if(!document.hidden) PL.at=0});
+function pilaPc(di){if(!ALLST) return null; var v=Object.keys(S.reg).filter(function(e){return S.reg[e].di===di&&e.indexOf('sensor.')===0}).map(function(e){var x=S.states[e]||ALLST[e]; return x&&(x.attributes||{}).device_class==='battery'?parseFloat(x.state):NaN}).filter(function(n){return !isNaN(n)}); return v.length?Math.min.apply(null,v):null}
+function pilaItems(){var ks={}; Object.keys(PL.v.low).forEach(function(d){ks[d]=1}); Object.keys(avAperti()).forEach(function(k){if(k.indexOf('b:')===0) ks[k.slice(2)]=1});
+  return Object.keys(ks).filter(function(d){return S.devs&&S.devs[d]&&pilaSu(d)}).map(function(d){var p=pilaPc(d), l=PL.v.low[d], op=!!avAperti()['b:'+d];
+    return {t:'Pila scarica: '+dpNm(S.devs[d]),sub:[p!=null?(op?'al ':'ora segna ')+Math.round(p)+'%':'',l?'avviso '+gdDay(l.t):''].filter(Boolean).join(' · ')||'da cambiare',ic:'alarm',btn:'Sostituita',a:'pila',v:d}})}
+document.addEventListener('click',function(e){var b=e.target.closest('[data-act="pila"]'); if(!b) return; var d=b.getAttribute('data-v'); b.disabled=true;
+  plMod(function(v){v.ok[d]=Date.now(); return true}).then(function(){toast('Segnata come sostituita. Se tra 24 ore risulta ancora scarica, te la rimostro'); render(); try{renderSheet()}catch(_){}}).catch(function(){b.disabled=false; toast('Non salvato: riprova')})});
+/*dispositivi scollegati e guasti dell'avviso di HA che qui non risultano ancora (Nido da solo aspetta 30 minuti)*/
+function avItems(R){var A=avAperti(), ign=CFG.remIgn||[];
+  return Object.keys(A).map(function(k){var v=k.slice(2), d=S.devs&&S.devs[v];
+    if(k.indexOf('o:')===0){if(!d||ign.indexOf(v)>=0||R.some(function(r){return r.a==='ign'&&r.v===v})) return null; return {t:'Scollegato: '+dpNm(d),sub:'non risponde',ic:'wifi',btn:'Ignora',a:'ign',v:v}}
+    if(k.indexOf('g:')===0&&!/orto|letpot/i.test(v)) return {t:'Guasto: '+A[k],sub:'segnalato da Home Assistant',ic:'alarm'}; return null}).filter(Boolean)}
+var _dpPila=devProbs; devProbs=function(){var R=_dpPila(); return pilaItems().concat(R,avItems(R))};
+var _remItems0=remItems; function remKey(r){if(r.a==='ign') return (/^Scollegato/.test(r.t)?'dev:':'bat:')+r.v; if(r.a==='amb') return 'amb:'+r.v; if(r.a==='upd') return 'upd:'+r.v; if(r.rip) return 'rip:'+r.rip; if(r.a==='pila') return 'pila:'+r.v; return 'x:'+String(r.t).replace(/[\d%.,]+/g,'').trim()}
 function remAll(){var R=devProbs().concat(_remItems0()); R.forEach(function(r){r.k=remKey(r)}); return R}
 remItems=function(){var R=remAll(), ack=CFG.remAck||{};
   if(ALLST&&typeof cfgReady!=='undefined'&&cfgReady){ if(!CFG.remAckV){CFG.remAckV=1; ack={}; R.forEach(function(r){ack[r.k]=1}); CFG.remAck=ack; saveCfg()}
     else {var cur={}, ch=false; R.forEach(function(r){cur[r.k]=1}); Object.keys(ack).forEach(function(k){if(!cur[k]&&(RIP.ok||k.indexOf('rip:')!==0)){delete ack[k]; ch=true}}); if(ch){CFG.remAck=ack; saveCfg()}}}
-  return R.filter(function(r){return !ack[r.k]})};
+  return R.filter(function(r){return r.a==='pila'||!ack[r.k]})};
 document.addEventListener('click',function(e){if(!e.target.closest('[data-act="remack"]')) return; var ack=CFG.remAck||{}; remAll().forEach(function(r){ack[r.k]=1}); CFG.remAck=ack; saveCfg(); toast('Promemoria azzerati: da ora vedrai solo quelli nuovi'); render(); try{renderSheet()}catch(_){}});
 document.addEventListener('click',function(e){var b=e.target.closest('[data-act="remdo"]'); if(!b) return; var r=remItems()[+b.getAttribute('data-i')]; if(!r||r.a!=='ign') return;
   CFG.remIgn=(CFG.remIgn||[]).concat([r.v]); saveCfg(); toast('Non lo segnalo più'); render(); try{renderSheet()}catch(_){}});
@@ -2193,7 +2230,7 @@ document.addEventListener('click',function(e){if(!e.target.closest('[data-act="r
 
 /*DYSON v156*/
 var DYP='dyson_16v_eu_vga2858a', DYS='fan.'+DYP, DYS_IDS=[DYS,'sensor.'+DYP+'_pm2_5','sensor.'+DYP+'_pm10','sensor.'+DYP+'_air_quality_category','sensor.'+DYP+'_hepa_filter_life','sensor.'+DYP+'_carbon_filter_life','switch.'+DYP+'_night_mode','sensor.'+DYP+'_outdoor_aqi'];
-DYS_IDS.push('sensor.nido_luci_automatiche','sensor.nido_server_gio'); SCSCR.forEach(function(x){DYS_IDS.push(x)}); /*v421: mancava dagli stati chiesti ad HA, quindi le automatiche risultavano accese da voi*/
+DYS_IDS.push('sensor.nido_avvisi_dispositivi','sensor.nido_luci_automatiche','sensor.nido_server_gio'); SCSCR.forEach(function(x){DYS_IDS.push(x)}); /*v421: mancava dagli stati chiesti ad HA, quindi le automatiche risultavano accese da voi*/
 var DYQ={good:['Aria buona','g'],fair:['Aria discreta','g'],poor:['Aria scarsa','w'],very_poor:['Aria molto scarsa','a'],extremely_poor:['Aria pessima','a'],severe:['Aria pessima','a']};
 function dyv(k){var x=S.states['sensor.'+DYP+'_'+k]; return x&&x.state!=='unavailable'&&x.state!=='unknown'?x.state:null}
 function dyMode(){var f=S.states[DYS]; if(!f) return ''; var a=f.attributes; if(f.state!=='on') return 'Spento'; return (a.preset_mode==='auto'?'Auto':'Velocità '+Math.round((a.percentage||0)/10))+(a.night_mode?' · notte':'')}
@@ -3660,7 +3697,7 @@ NAV.splice(NAV.findIndex(function(x){return x[0]==='tv'}),0,['auto','Auto','auto
         if(s&&s.state==='off'&&b&&f&&now-f<72e5&&f-b>6e5&&f-b<18e6&&ok[k[0]]!==f) o.push({o:k[0],t:k[1]+' finita',s:'alle '+new Date(f).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}),act:'data-c3="fine" data-k="'+k[0]+'" data-t="'+f+'"',b:'Fatto'})});
       try{var q=window.c3Txt&&c3Txt(); if(q&&q.bonny&&q.bonny.w) o.push({o:'bonny',t:'Bonny: '+q.bonny.b.toLowerCase(),s:'',act:'data-act="view" data-v="pet"'}); if(q&&q.orto&&q.orto.w) o.push({o:'orto',t:'Orto: '+q.orto.b.toLowerCase(),s:'',act:'data-act="view" data-v="orto"'})}catch(e){console.error('casa3d',e)}
       /*gli stessi Promemoria, tolti quelli già azzerati e gli aggiornamenti*/
-      try{remItems().forEach(function(r){if(r.a==='amb') o.push({amb:1,t:r.t,s:'',act:'data-act="rems"'}); else if(r.a==='ign'){var d=S.devs[r.v], z=d&&d.area_id&&mr(d.area_id); if(z) o.push({a:z,t:r.t,s:r.sub||'',act:'data-act="rems"'})}})}catch(e){console.error('casa3d',e)}
+      try{remItems().forEach(function(r){if(r.a==='amb') o.push({amb:1,t:r.t,s:'',act:'data-act="rems"'}); else if(r.a==='ign'||r.a==='pila'){var d=S.devs[r.v], z=d&&d.area_id&&mr(d.area_id); if(z) o.push({a:z,t:r.t,s:r.sub||'',act:'data-act="rems"'})}})}catch(e){console.error('casa3d',e)}
       return o},
     fine:function(k,t){CFG.c3ok=Object.assign({},CFG.c3ok); CFG.c3ok[k]=t; saveCfg()},
     real:function(id){return twinOf(id)&&S.states[twinOf(id)]?twinOf(id):id}, pres:function(){return PRES.filter(function(p){return S.states[p[0]]})},
