@@ -2088,7 +2088,7 @@ function remBlock(){var R=remItems();
   return '<small class="bl">PROMEMORIA'+(R.length>4?' · '+R.length:'')+'</small>'+(R.length?'<ul class="rem">'+R.slice(0,4).map(function(r){return '<li>'+esc(r.t)+'</li>'}).join('')+'</ul>':'<b class="bmid dwc">Niente da fare</b><span class="bs">tutto in ordine</span>')}
 function remSheet(){var R=remItems(), ri=(CFG.remIgn||[]).length, rl=ri?'<button class="lnk thadv" data-act="remrst">Mostra di nuovo i '+ri+' ignorati</button>':''; if(!R.length) return '<h3>Promemoria</h3><p class="sub" style="margin-top:10px">Tutto in ordine, niente da fare.</p>'+rl;
   var U=R.filter(function(r){return r.a==='upd'&&r.btn&&!r.bat}); var top=U.length>1?'<button class="nbt updall" data-act="updall">Aggiorna tutto ('+U.length+')</button>':'';
-  return '<h3>Promemoria</h3>'+top+'<button class="lnk thadv" style="margin:8px 0 0" data-act="remack">Azzera: mostra solo i nuovi</button><div class="reml">'+R.map(function(r,i){return '<div class="remr"><i>'+svg(r.ic)+'</i><span><b>'+esc(r.t)+'</b>'+(r.sub||r.note?'<small>'+esc(r.sub||r.note)+'</small>':'')+'</span>'+(r.btn?'<button class="nbt" data-act="'+(r.a==='pila'?'pila" data-v="'+esc(r.v):'remdo')+'" data-i="'+i+'">'+r.btn+'</button>':'')+'</div>'}).join('')+'</div>'+rl}
+  return '<h3>Promemoria</h3>'+top+'<button class="lnk thadv" style="margin:8px 0 0" data-act="remack">Azzera: mostra solo i nuovi</button><div class="reml">'+R.map(function(r,i){return '<div class="remr"><i>'+svg(r.ic)+'</i><span><b>'+esc(r.t)+'</b>'+(r.sub||r.note?'<small>'+esc(r.sub||r.note)+'</small>':'')+(r.a==='pila'||r.a==='ign'?'':'<button class="lnk remh" data-act="remhide" data-k="'+esc(r.k)+'">Nascondi</button>')+'</span>'+(r.btn?'<button class="nbt"'+(r.off?' disabled':'')+' data-act="'+(/^(pila|base|riav|ripv)$/.test(r.a)?r.a+'" data-v="'+esc(r.v||''):'remdo')+'" data-i="'+i+'">'+r.btn+'</button>':'')+'</div>'}).join('')+'</div>'+rl}
 document.addEventListener('click',function(e){if(e.target.closest('[data-act="rems"]')){openSheet('rem',null,true); return}
   if(e.target.closest('[data-act="updall"]')){var U=remItems().filter(function(r){return r.a==='upd'&&r.btn&&!r.bat}); S.confirm=function(){Promise.all(U.map(function(r){return call('update','install',{entity_id:r.v}).catch(function(){})})).then(function(){toast(U.length+' aggiornamenti avviati')})}; openSheet('confirm',{title:'Installare '+U.length+' aggiornamenti?',text:U.map(function(r){return r.t.replace('Aggiornamento: ','')}).join(', ')+'. Alcuni dispositivi potrebbero riavviarsi e restare offline per qualche minuto.',ok:'Aggiorna tutto'}); return}
   var b=e.target.closest('[data-act="remdo"]'); if(!b) return; var r=remItems()[+b.getAttribute('data-i')]; if(!r) return;
@@ -2170,16 +2170,18 @@ function devProbs(){var R=[]; if(!ALLST||!S.reg||!S.devs) return R; var ign=CFG.
     if(crit||(pc!==null&&pc<20)) R.push({t:'Batteria '+(crit?'scarica'+(pc!==null?' ('+Math.round(pc)+'%)':''):Math.round(pc)+'%')+': '+dpNm(d),sub:'da cambiare presto',ic:'alarm',btn:'Ignora',a:'ign',v:di})});
   return R}
 /*v461 (Giorgio 1/1/2027 "ci sono altre cose su HA che non vedo sull'avviso di Nido"): nei Promemoria anche le Riparazioni di Home Assistant (riavvii richiesti ecc.) e i problemi della base di Ambrogio*/
-var RIP={ok:false,at:0,l:[],tr:{}};
+var RIP={ok:false,at:0,rb:0,l:[],tr:{}};
 function ripLoad(){if(document.hidden||!S.connected||Date.now()-RIP.at<600000) return; RIP.at=Date.now();
   send({type:'repairs/list_issues'}).then(function(r){var l=(r&&r.issues||[]).filter(function(i){return !i.ignored&&!/eufy/i.test(i.domain+' '+i.issue_id)}), ds=l.map(function(i){return i.issue_domain||i.domain}).filter(function(d,i,a){return a.indexOf(d)===i});
     return (ds.length?send({type:'frontend/get_translations',language:'it',category:'issues',integration:ds}).then(function(x){RIP.tr=x&&x.resources||{}}).catch(function(){}):Promise.resolve()).then(function(){RIP.l=l; RIP.ok=true; render(); try{renderSheet()}catch(_){}})}).catch(function(){RIP.at=Date.now()-540000})}
 setInterval(ripLoad,30000); setTimeout(ripLoad,9000);
 function ripItem(i){var p=i.translation_placeholders||{}, k=(i.translation_key||'')+' '+i.issue_id, t=RIP.tr['component.'+(i.issue_domain||i.domain)+'.issues.'+i.translation_key+'.title'], w='Home Assistant: Impostazioni, Sistema, Riparazioni', d=i.created?' · dal '+new Date(i.created).toLocaleDateString('it-IT',{day:'numeric',month:'short'}):'';
-  if(/reboot_required/.test(k)) t='Riavvia il sistema di Home Assistant'; else if(/restart_required/.test(k)){t='Riavvia Home Assistant'; if(p.name) w='Dopo l\'aggiornamento di '+p.name}
+  var a='ripv', v='', bt='Apri';
+  if(/reboot_required/.test(k)){t='Riavvia il sistema di Home Assistant'; w='Richiesto da Home Assistant'; a='riav'; v='host'} else if(/restart_required/.test(k)){t='Riavvia Home Assistant'; a='riav'; v='core'; if(p.name) w='Dopo l\'aggiornamento di '+p.name}
   else t='Home Assistant: '+(t?t.replace(/\{(\w+)\}/g,function(m,x){return p[x]!=null?p[x]:m}):'avviso di '+i.domain);
-  return {t:t,sub:w+d,ic:'refresh',rip:i.domain+'.'+i.issue_id}}
-var _dpRip=devProbs; devProbs=function(){var R=[], b=ambBase(); if(b){var lc=gdLC(AP+'avviso_base_italiano'); R.push({t:'Ambrogio: '+b.t.charAt(0).toLowerCase()+b.t.slice(1),sub:[b.sub.charAt(0).toUpperCase()+b.sub.slice(1),lc?gdDay(lc):''].filter(Boolean).join(' · '),ic:'drop',btn:'Vedi',a:'view',v:'vacuum'})}
+  if(a==='riav') bt=Date.now()-RIP.rb<18e4?'In corso':'Riavvia';
+  return {t:t,sub:w+d,ic:'refresh',rip:i.domain+'.'+i.issue_id,btn:bt,a:a,v:v,off:bt==='In corso'}}
+var _dpRip=devProbs; devProbs=function(){var R=[], b=ambBase(), bo=b&&PL.v.ok['base:'+b.s]||0; if(b&&Date.now()-bo>864e5){var lc=gdLC(AP+'avviso_base_italiano'); R.push({t:'Ambrogio: '+b.t.charAt(0).toLowerCase()+b.t.slice(1),sub:[b.sub.charAt(0).toUpperCase()+b.sub.slice(1),lc?gdDay(lc):''].filter(Boolean).join(' · '),ic:'drop',btn:/manca acqua/.test(b.s)?'Riempito':'Fatto',a:'base',v:b.s})}
   return R.concat(RIP.l.map(ripItem),_dpRip())};
 /*v462 (Giorgio 1/1/2027 "me le fai vedere finché non seleziono sostituita"): le pile scariche sono quelle dell'avviso mandato da HA (sensor.nido_avvisi_dispositivi, chiavi b:<dispositivo>) e restano finché non si preme Sostituita, anche se la percentuale risale e anche con "Azzera" o "Ignora".
   Se dopo 24 ore da Sostituita la pila risulta ancora scarica, la voce torna; se si scarica di nuovo, torna subito. Memoria nei dati utente di HA (chiave a parte, riletta prima di ogni scrittura: così iPhone e iPad non si sovrascrivono)*/
@@ -2197,7 +2199,7 @@ function plHist(){return send({type:'history/history_during_period',start_time:n
   L.forEach(function(x){var a=x.a&&x.a.aperti; if(!a||typeof a!=='object') return; var ks=Object.keys(a).filter(function(k){return k.indexOf('b:')===0}).map(function(k){return k.slice(2)}), t=Math.round((x.lu||x.lc)*1000);
     ks.forEach(function(d){if(!prev) base[d]=t; else if(prev.indexOf(d)<0) nw[d]=t}); prev=ks});
   return {nw:nw,base:base}})}
-function plTick(){if(document.hidden||!S.connected||PL.busy) return; var s=S.states[PLS]; if(!s) return; var sig=JSON.stringify(Object.keys(avAperti()).sort()), ch=sig!==PL.sig;
+function plTick(){if(document.hidden||!S.connected||PL.busy) return; var bk=Object.keys(PL.v.ok).filter(function(k){return k.indexOf('base:')===0}), bd=function(v){bk.forEach(function(k){delete v.ok[k]}); return true}; if(bk.length&&gdV(AP+'avviso_base_italiano')==='Nessun problema'){PL.busy=true; plMod(bd).catch(function(){bd(PL.v)}).then(function(){PL.busy=false}); return} var s=S.states[PLS]; if(!s) return; var sig=JSON.stringify(Object.keys(avAperti()).sort()), ch=sig!==PL.sig;
   if((!ch||PL.err)&&Date.now()-PL.at<60000) return; PL.busy=true; PL.err=false; PL.at=Date.now();
   var old=JSON.stringify(PL.v), full=ch||Date.now()-PL.hist>36e5;
   (full?plHist().then(function(h){return plMod(function(v){var c=false;
@@ -2211,6 +2213,15 @@ function pilaItems(){var ks={}; Object.keys(PL.v.low).forEach(function(d){ks[d]=
     return {t:'Pila scarica: '+dpNm(S.devs[d]),sub:[p!=null?(op?'al ':'ora segna ')+Math.round(p)+'%':'',l?'avviso '+gdDay(l.t):''].filter(Boolean).join(' · ')||'da cambiare',ic:'alarm',btn:'Sostituita',a:'pila',v:d}})}
 document.addEventListener('click',function(e){var b=e.target.closest('[data-act="pila"]'); if(!b) return; var d=b.getAttribute('data-v'); b.disabled=true;
   plMod(function(v){v.ok[d]=Date.now(); return true}).then(function(){toast('Segnata come sostituita. Se tra 24 ore risulta ancora scarica, te la rimostro'); render(); try{renderSheet()}catch(_){}}).catch(function(){b.disabled=false; toast('Non salvato: riprova')})});
+/*v463 (Giorgio 1/1/2027 "ho 3 voci ma non posso far niente"): ogni voce ha il suo tasto. Base di Ambrogio: Riempito/Fatto (torna dopo 24 ore se la base segnala ancora il problema); riavvii: Riavvia con conferma; tutte: Nascondi, finché non si risolvono*/
+document.addEventListener('click',function(e){var b=e.target.closest('[data-act="base"],[data-act="riav"],[data-act="ripv"],[data-act="remhide"]'); if(!b) return; var act=b.getAttribute('data-act'), v=b.getAttribute('data-v');
+  if(act==='remhide'){var k=b.getAttribute('data-k'); CFG.remAck=Object.assign({},CFG.remAck); CFG.remAck[k]=1; saveCfg(); toast('Nascosta finché non si risolve'); render(); try{renderSheet()}catch(_){} return}
+  if(act==='ripv'){window.open(location.origin+'/config/repairs','_blank'); return}
+  if(act==='base'){b.disabled=true; plMod(function(x){x.ok['base:'+v]=Date.now(); return true}).then(function(){toast('Segnato. Se tra 24 ore la base lo segnala ancora, te lo rimostro'); render(); try{renderSheet()}catch(_){}}).catch(function(){b.disabled=false; toast('Non salvato: riprova')}); return}
+  var host=v==='host';
+  S.confirm=function(){RIP.rb=Date.now(); RIP.at=Date.now()-48e4; toast('Riavvio inviato: Nido torna da solo tra qualche minuto'); render();
+    send({type:'call_service',domain:host?'hassio':'homeassistant',service:host?'host_reboot':'restart',service_data:{}}).catch(function(er){RIP.rb=0; toast('Riavvio non riuscito: '+((er&&er.message)||'riprova')); render()})};
+  openSheet('confirm',{title:host?'Riavviare il sistema?':'Riavviare Home Assistant?',text:'La casa resta qualche minuto senza Home Assistant: Nido, automazioni e notifiche si fermano e poi tornano da soli.'+(host?' Comprende anche il riavvio di Home Assistant.':''),ok:'Riavvia'})});
 /*dispositivi scollegati e guasti dell'avviso di HA che qui non risultano ancora (Nido da solo aspetta 30 minuti)*/
 function avItems(R){var A=avAperti(), ign=CFG.remIgn||[];
   return Object.keys(A).map(function(k){var v=k.slice(2), d=S.devs&&S.devs[v];
@@ -3960,7 +3971,7 @@ function ulzLink(){return '<h2>Orologio Ulanzi</h2><div class="card ospc"><p cla
     if(c){var off=c.off||[];
       h+='<h2>Schermate</h2><div class="card ulc">'+SCR.map(function(x){var k=x[0], y=off.indexOf(k)<0, s=sec(c,k), u=k==='ora'?'':sub(k);
         return '<div class="ulr'+(y?'':' ulo')+'"><div class="uln"><b>'+x[1]+'</b>'+(u?'<small>'+esc(u)+'</small>':'')+'</div>'+(y?'<div class="ult"><button data-ulz="meno" data-k="'+k+'" aria-label="Meno secondi"'+(s<=3?' disabled':'')+'>−</button><span>'+s+' s</span><button data-ulz="piu" data-k="'+k+'" aria-label="Più secondi"'+(s>=60?' disabled':'')+'>+</button></div>':'')+sw(y,'scr" data-k="'+k,'Mostra '+x[1])+'</div>'}).join('')+'</div>';
-      h+='<h2>Automatico</h2><div class="card ulc">'+row('Spento quando siete fuori','si riaccende al primo rientro',sw(c.fuori!==false,'fuori','Spento quando siete fuori'))+row('Spento con Buonanotte','si riaccende al mattino, dalle 6:30',sw(c.notte!==false,'notte','Spento con Buonanotte'))+row('Fine lavaggi','lavatrice e lavastoviglie, per 30 minuti',sw(c.lavaggi!==false,'lavaggi','Avvisa a fine lavaggio'))+'</div>'}
+      h+='<h2>Automatico</h2><div class="card ulc">'+row('Spento quando siete fuori','si riaccende al primo rientro',sw(c.fuori!==false,'fuori','Spento quando siete fuori'))+row('Spento con Buonanotte','si riaccende al mattino, dalle 6:30',sw(c.notte!==false,'notte','Spento con Buonanotte'))+row('Fine lavaggi','lavatrice e lavastoviglie, per 10 minuti',sw(c.lavaggi!==false,'lavaggi','Avvisa a fine lavaggio'))+'</div>'}
     else h+='<p class="sub" style="margin:14px 4px">Le schermate non si possono cambiare adesso: Home Assistant non le sta mandando.</p>';
     var fx=ora('transitionEffect');
     h+='<h2>Aspetto</h2><div class="card ulc">'+row('Secondi nell’ora','',sw(ora('timeShowSeconds')===true,'secondi','Mostra i secondi'))+row('Passaggio tra le schermate','','<label class="ulx"><span>'+esc(FX[fx]||fx||'—')+'</span><select data-uls="'+esc(fx||'')+'" aria-label="Passaggio tra le schermate">'+Object.keys(FX).map(function(k){return '<option value="'+k+'"'+(k===fx?' selected':'')+'>'+FX[k]+'</option>'}).join('')+'</select></label>')+'</div>';

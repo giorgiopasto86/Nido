@@ -3030,3 +3030,5 @@ html main.uni.uni .apc.run .api.api{color:#fff!important}main.uni .apc .aph{gap:
 .ulx{position:relative;flex:none;color:var(--p-i);font-weight:600;padding:8px 0;cursor:pointer}.ulx select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
 /*v461 Ambrogio: problema alla base nella mezza card della Home*/
 .amh .bs em.aw{color:#b26a1d;font-weight:600}html[data-mode=dark] .amh .bs em.aw{color:#e6a75a}
+/*v463 Nascondi nelle righe dei Promemoria*/
+.remr .remh{align-self:flex-start;font-size:12px;font-weight:600;padding:5px 12px 3px 0;cursor:pointer}.remr .nbt[disabled]{opacity:.5}
