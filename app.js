@@ -130,6 +130,8 @@ function wsVivo(){
 /*v428: via anche la stampante HP, scollegata (Giorgio 29/12)*/
 var GONE=/\.(consumo_)?presa_collettore(_|$)|^sensor\.studio_stampante_studio/, GONEMAC='00:04:74:00:00:a1:27:1c';
 try{localStorage.removeItem('nido_prn_last')}catch(e){}
+/*v466: la presa del congelatore è la vecchia "Test Rete" (Giorgio 2/1/2027): in HA ha ancora quel nome e sta nello Studio, in Nido è il Congelatore della Veranda*/
+var CONGOLD=/test rete/i;
 function onReady(){
   Promise.all([
     send({type:'config/area_registry/list'}),
@@ -139,7 +141,7 @@ function onReady(){
     send({type:'frontend/get_user_data',key:CFG_KEY}).catch(function(){return null})
   ]).then(function(r){
     S.areas={}; r[0].forEach(function(a){S.areas[a.area_id]=a});
-    S.devs={}; var gone={}; r[2].forEach(function(d){if(JSON.stringify(d.identifiers||'').indexOf(GONEMAC)>=0){gone[d.id]=1; return} S.devs[d.id]=d});
+    S.devs={}; var gone={}; r[2].forEach(function(d){if(JSON.stringify(d.identifiers||'').indexOf(GONEMAC)>=0){gone[d.id]=1; return} if(CONGOLD.test((d.name_by_user||'')+' '+(d.name||''))) d=Object.assign({},d,{name_by_user:'Congelatore',area_id:'veranda'}); S.devs[d.id]=d});
     S.reg={}; r[1].entities.forEach(function(e){if(!GONE.test(e.ei)&&!gone[e.di]) S.reg[e.ei]=e});
     S.user=r[3];
     if(r[4]&&r[4].value){CFG=Object.assign(clone(DEF),r[4].value);store('casa_cfg',CFG)}
