@@ -969,9 +969,9 @@ function lkCard(id){return '<div class="lkc '+lkCol(id)+'" data-act="lkopen" dat
 function sheetLk(id){return '<h3>'+esc(name(id,'_lk'))+'</h3><p class="sub" style="margin:4px 0 16px">'+esc(label(id))+'</p><div class="lkbig">'+lkBtns(id).map(function(b){return '<button class="lkx '+(b[0]==='open'||b[0]==='open_cover'?'al':b[0]==='unlock'?'wa':'ok')+'" data-act="lk" data-s="'+b[0]+'" data-id="'+id+'">'+b[1]+'</button>'}).join('')+'</div><div class="row" style="margin-top:10px"><button class="btn" data-act="close">Annulla</button></div>'}
 function litLights(){var seen={}; return allRoomIds().filter(function(id){if(seen[id]) return false; seen[id]=1; return kind(id)==='light'&&isOn(id)&&!na(id)&&!ecfg(id).hidden})}
 /*v380 LUCI ACCESE DA VOI: stesso identico conto del widget "Nido casa" (automazione HA nido_widget_dati, campo luci): luci light.* accese, senza quelle di LUXNO e senza quelle accese da un'automazione, elencate in sensor.nido_luci_automatiche. Se cambia la regola là, cambiarla anche qui.*/
-var LUXNO=/_dnd$|led_di_stato|_segment_|luce_ambientale|sonoff_dongle|salone_salone$|light\.piantana_flos$|2201132844093790866248e1e9859a7c|26020644304237560f01c4e7ae27e545/;
-/*voci che HA chiama luci ma non lo sono: segmenti del Led TV, Dnd delle prese Meross, led di stato. Né contate, né mostrate, né toccate da «Spegni tutte»*/
-var LUXFAKE=/^light\..*(_dnd$|led_di_stato|_segment_|luce_ambientale|sonoff_dongle)/;
+var LUXNO=/_dnd$|led_di_stato|_segment_|luce_ambientale|sonoff_dongle|awtrix|salone_salone$|light\.piantana_flos$|2201132844093790866248e1e9859a7c|26020644304237560f01c4e7ae27e545/;
+/*voci che HA chiama luci ma non lo sono: segmenti del Led TV, Dnd delle prese Meross, led di stato, schermo dell'Ulanzi (awtrix, v474: ha la sua pagina). Né contate, né mostrate, né toccate da «Spegni tutte»*/
+var LUXFAKE=/^light\..*(_dnd$|led_di_stato|_segment_|luce_ambientale|sonoff_dongle|awtrix)/;
 function luxMine(){var a=S.states['sensor.nido_luci_automatiche'], l=(a&&a.attributes.l)||[]; return Object.keys(S.states).filter(function(id){return id.indexOf('light.')===0&&!LUXNO.test(id)&&S.states[id].state==='on'&&l.indexOf(id)<0})}
 /*v415 (Giorgio 29/12), dalla v420 su tutti i dispositivi: i numeri delle luci tornano tra testata e stanze, una sola temperatura di casa*/
 function roomLit(a){return luxSplit().all.filter(function(id){return areaOf(id)===a})}
