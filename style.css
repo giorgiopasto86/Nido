@@ -3032,3 +3032,12 @@ html main.uni.uni .apc.run .api.api{color:#fff!important}main.uni .apc .aph{gap:
 .amh .bs em.aw{color:#b26a1d;font-weight:600}html[data-mode=dark] .amh .bs em.aw{color:#e6a75a}
 /*v463 Nascondi nelle righe dei Promemoria*/
 .remr .remh{align-self:flex-start;font-size:12px;font-weight:600;padding:5px 12px 3px 0;cursor:pointer}.remr .nbt[disabled]{opacity:.5}
+
+/*PALLINO FINESTRE APERTE v470: numero rosso sull'icona della card Allarme, non occupa spazio*/
+.apq{position:relative;display:block;flex:none;font-style:normal}
+.bx>.apq{position:absolute;right:14px;top:14px;width:16px;height:16px}
+.mia .b-al>.apq{display:none}
+.apeb{position:absolute;left:-7px;top:-4px;min-width:16px;height:16px;padding:0 4px;box-sizing:border-box;border-radius:8px;background:#d9483b;color:#fff;font-size:11px;font-weight:700;line-height:16px;text-align:center;text-decoration:none;cursor:pointer;box-shadow:0 0 0 2px var(--card,#fff)}
+.apeb::after{content:"";position:absolute;inset:-10px -24px -18px -14px}
+.bx>.apq .apeb{left:0;top:0}
+@media (max-width:389px){.mia .b-al .apeb{left:auto;top:auto;right:-5px;bottom:-6px}}
