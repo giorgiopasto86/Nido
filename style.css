@@ -3054,3 +3054,31 @@ html[data-mode=dark] .shbk{animation-name:shbkd}
 .cgx{font-size:11px;color:var(--m-mu);margin-top:3px}.cgw{font-size:12.5px;color:var(--m-mu)}
 .cgn{margin-top:7px;font-size:14px}.cgn span{flex:1;color:var(--m-mu)}.cgn b{font-weight:600;min-width:86px;text-align:right}.cgn em{font-style:normal;font-weight:700;font-size:16px}
 html[data-mode=dark] .cgl{stroke:#7fb6e0}
+
+/*TESLA IN CARICA v472: riga sottile in cima alla Home*/
+.tsr{--tc:#3f7355;--tb:rgba(95,143,111,.26);position:relative;display:flex;align-items:center;gap:7px;width:100%;box-sizing:border-box;height:32px;margin:4px 0 8px;padding:0 12px 0 9px;border:0;border-radius:16px;background:var(--card,#fff);color:#1d1d1f;box-shadow:0 1px 3px rgba(0,0,0,.06);font:inherit;font-size:13.5px;line-height:1;text-align:left;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tsr::after{content:"";position:absolute;inset:-6px 0}
+.tsr b{font-weight:700}.tsr small{font-size:inherit;color:#7b8079}.tsr i{font-style:normal;color:#a3a7a3;margin:0 5px}
+.tsb{position:relative;flex:none;width:17px;height:17px;color:var(--tc)}.tsb svg{width:17px;height:17px;display:block;fill:currentColor;stroke:none}
+.tsl{position:relative;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;line-height:1.3}.tsx{position:relative;flex:none}
+.tsw{display:none}
+.tsf{position:absolute;left:0;top:0;bottom:0;border-radius:16px;background:var(--tb);overflow:hidden;transition:width 1s}
+.tsf::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent);transform:translateX(-100%);animation:tsf 2.6s ease-in-out infinite}
+.tsm{position:absolute;bottom:0;height:6px;width:2px;border-radius:1px 1px 0 0;background:rgba(95,143,111,.55)}
+.tsr.on .tsb{animation:tsb 1.3s ease-in-out infinite alternate}
+@keyframes tsf{60%,100%{transform:translateX(100%)}}@keyframes tsb{to{opacity:.35}}
+.tsr.go{background:#fbe7b5;--tc:#9a6400;padding-right:4px}.tsr.go small{color:#7a5a14}.tsr.go em{display:block;font-style:normal;font-weight:700;background:#9a6400;color:#fff;border-radius:12px;padding:0 12px;line-height:24px}
+html[data-mode=dark] .tsr{background:#17171a;color:#f5f5f7;--tc:#8fc19f;--tb:rgba(95,143,111,.45);box-shadow:none}html[data-mode=dark] .tsr small{color:#a5a5aa}html[data-mode=dark] .tsf::after{background:linear-gradient(90deg,transparent,rgba(255,255,255,.16),transparent)}
+html[data-mode=dark] .tsr.go{background:#4a3a14;--tc:#f5c35a}html[data-mode=dark] .tsr.go small{color:#dcc48c}html[data-mode=dark] .tsr.go em{background:#f5c35a;color:#1c1c1e}
+@media(min-width:700px){.tsw{display:inline}.tsn{display:none}}
+.padh>.tsr{flex:none;height:25px;margin:-24px 0 -1px;z-index:2;font-size:14px}.padh>.tsr.go em{line-height:20px}.padh>.tsr::after{inset:-3px 0 -2px}
+.padh:has(>.tsr)>.hero,.padh:has(>.tsr)>.padck{transform:translateY(-18px)}
+main[data-v=home]:has(>.padh>.tsr){overflow:visible!important;position:relative;z-index:50} /*la testata salita non deve finire sotto lo sfondo della barra*/
+.tsform{display:flex;flex-direction:column;gap:12px;margin:14px 0 4px}.tsform label{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--muted,#86868b);min-width:0}
+.tsform input:not([type=checkbox]){width:100%;box-sizing:border-box;height:44px;border:0;border-radius:12px;background:#f2f2f4;color:var(--text);font:inherit;font-size:16px;padding:0 12px;-webkit-appearance:none;appearance:none}
+html[data-mode=dark] .tsform input:not([type=checkbox]){background:#29292d}
+.tsform .seg{flex-wrap:nowrap}.tsform .seg button{flex:1;padding:8px 4px;white-space:nowrap}
+.ts2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tsform .tsdc{flex-direction:row;align-items:center;justify-content:space-between;font-size:15px;color:var(--text)}.tsdc input{width:22px;height:22px;accent-color:#5f8f6f}
+.tsact .btn{flex:1}.tsact .btn:disabled{opacity:.5}
+@media(prefers-reduced-motion:reduce){.tsf::after,.tsr.on .tsb{animation:none}}
+@media(max-width:400px){.tsr{font-size:13px}.tsr.on small{display:none}.tsr i{margin:0 3px}}

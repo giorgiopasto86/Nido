@@ -160,7 +160,7 @@ function subscribeEntities(){
 var CYLC={};
 function applyCompressed(ev){
   var id; if(ev.a||ev.r) twinIdx=null;
-  [ev.a,ev.c].forEach(function(o,i){['lavatrice','lavastoviglie'].forEach(function(k){var x=o&&o['binary_sensor.ciclo_'+k]; if(x&&i) x=x['+']; if(x&&x.lc) CYLC[k]=x.lc*1000})}); /*v437: quando è finito il ciclo, per l'avviso nella Casa 3D*/
+  [ev.a,ev.c].forEach(function(o,i){['lavatrice','lavastoviglie'].forEach(function(k){var x=o&&o['binary_sensor.ciclo_'+k]; if(x&&i) x=x['+']; if(x&&x.lc) CYLC[k]=x.lc*1000}); var tc=o&&o['sensor.dadda_charging']; if(tc&&i) tc=tc['+']; if(tc&&tc.lc) CYLC.tesla=tc.lc*1000}); /*v437: quando è finito il ciclo, per l'avviso nella Casa 3D*/
   if(ev.a) for(id in ev.a){var x=ev.a[id]; S.states[id]={entity_id:id,state:x.s,attributes:x.a||{}};}
   if(ev.c) for(id in ev.c){var cur=S.states[id]; if(!cur) continue; cur={entity_id:id,state:cur.state,attributes:Object.assign({},cur.attributes)};
     var p=ev.c[id]['+']; if(p){if(p.s!==undefined)cur.state=p.s; if(p.a)Object.assign(cur.attributes,p.a);}
@@ -3644,6 +3644,7 @@ NAV.splice(NAV.findIndex(function(x){return x[0]==='tv'}),0,['auto','Auto','auto
       lkRow(a)+'<div class="autl">'+tiles(a)+'</div>'+kmBox(a)+'</section>'}
   function tab(a){var o=info(a), R=2*Math.PI*30, p=o.b==null?0:Math.max(0,Math.min(100,o.b))/100;
     return '<button class="aur au-'+a.k+(a.k===SEL?' sel':'')+(o.low?' low':'')+(o.ch?' ch':'')+'" data-auto="'+a.k+'" aria-pressed="'+(a.k===SEL)+'"><span class="aurg"><svg viewBox="0 0 72 72"><circle cx="36" cy="36" r="30"/>'+(p?'<circle class="p" cx="36" cy="36" r="30" stroke-dasharray="'+(R*p).toFixed(1)+' '+R.toFixed(1)+'" transform="rotate(-90 36 36)"/>':'')+'</svg><b>'+pct(o.b)+'</b></span><strong>'+a.n+'</strong><small>'+(o.low?'Da caricare':o.st||o.pos||a.di)+'</small></button>'}
+  window.nidoAuto=function(k){SEL=k}; /*v472: la riga Tesla della Home apre la sua scheda*/
   window.vAuto=function(){loadOdo(); var c=AUTO.filter(function(a){return info(a).ch});
     return '<div class="top phead"><div><h1>Auto</h1><div class="sub">'+(c.length?c.map(function(a){return a.n}).join(' e ')+' in carica':'Nessuna in carica')+'</div></div></div><div class="aurs">'+AUTO.map(tab).join('')+'</div><div class="aup">'+AUTO.map(card).join('')+'</div>'};
   document.addEventListener('click',function(ev){var x=ev.target.closest&&ev.target.closest('[data-aulk]'); if(!x) return; ev.preventDefault(); ev.stopPropagation(); if(x.disabled) return; var a=AUTO.filter(function(q){return q.k===x.getAttribute('data-aulk')})[0]; if(a) lkAsk(a,x.getAttribute('data-to'))},true);
@@ -3837,7 +3838,7 @@ NAV.splice(NAV.findIndex(function(x){return x[0]==='tv'}),0,['auto','Auto','auto
   /*v427: la card dopo Purificatore/Luci/Bonny deve cominciare dietro la barra, con le tre card intere. Si misura la barra vera, così vale per ogni iPhone e per ogni altezza che l'app riceve*/
   var HG=0, HL=0; function homeFit(){var l=document.querySelector('main[data-v=home]>.bwrap>.bento>.b-dyi'), n=document.querySelector('.nav'); if(!l||!n||innerWidth>699) return;
     var x=l.nextElementSibling; while(x&&!x.offsetHeight) x=x.nextElementSibling;
-    var cg=document.querySelector('main[data-v=home]>.bwrap>.cgc'), y=window.scrollY-(cg?l.parentNode.getBoundingClientRect().top-cg.parentNode.getBoundingClientRect().top-parseFloat(getComputedStyle(l.parentNode).marginTop):0)/*v469: le distanze restano quelle di sempre, come se la card del congelatore non ci fosse*/, bar=n.getBoundingClientRect().top, end=l.getBoundingClientRect().bottom+y-3*HG, nx=x?x.getBoundingClientRect().top+y-3*HG-HL:end+4, room=bar-8-end, need=bar+3-nx, g=0, b=0;
+    var cg=document.querySelector('main[data-v=home]>.bwrap>:is(.cgc,.tsr)'), y=window.scrollY-(cg?l.parentNode.getBoundingClientRect().top-cg.parentNode.getBoundingClientRect().top-parseFloat(getComputedStyle(l.parentNode).marginTop):0)/*v469: le distanze restano quelle di sempre, come se la card del congelatore non ci fosse*/, bar=n.getBoundingClientRect().top, end=l.getBoundingClientRect().bottom+y-3*HG, nx=x?x.getBoundingClientRect().top+y-3*HG-HL:end+4, room=bar-8-end, need=bar+3-nx, g=0, b=0;
     if(room>=0&&need>0&&need<=48){g=Math.floor(Math.min(8,room/3,need/3)*2)/2; b=Math.ceil(need-3*g)}
     if(g===HG&&b===HL) return; HG=g; HL=b; var s=document.documentElement.style; s.setProperty('--hg',g+'px'); s.setProperty('--hl',b+'px')}
   window.addEventListener('resize',homeFit); if(document.fonts&&document.fonts.ready) document.fonts.ready.then(homeFit);
@@ -3886,9 +3887,48 @@ NAV.splice(NAV.findIndex(function(x){return x[0]==='tv'}),0,['auto','Auto','auto
   /*v425 (Giorgio 29/12 "Sì mettilo"): bollino con il numero dei promemoria accanto all'orologio, solo se ce n'è; al tocco l'elenco di sempre*/
   function padRem(){var n=0; try{n=remItems().length}catch(e){} return n?'<button class="padrem" data-act="rems" aria-label="'+n+' promemoria">'+n+'</button>':''}
   function padHome(){ASPH=1; try{var D=document.createElement('template'), N=new Date(), p2=function(x){return ('0'+x).slice(-2)}; D.innerHTML=mia(noAttn(_vh())); var R=D.content, c=R.querySelector('.b-camr'); if(!R.querySelector('.bento.mia')) return null;
-      if(c) c.remove(); D.innerHTML='<div class="padh"><div class="padck"><span data-act="wxs">'+N.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'})+'</span>'+padRem()+muroBat()+'<b data-act="wxs">'+p2(N.getHours())+':'+p2(N.getMinutes())+'</b></div>'+D.innerHTML+(c?'<div class="padcam">'+c.outerHTML+'</div>':'')+'</div>'; return D.innerHTML}
+      if(c) c.remove(); D.innerHTML='<div class="padh"><div class="padck"><span data-act="wxs">'+N.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'})+'</span>'+padRem()+muroBat()+'<b data-act="wxs">'+p2(N.getHours())+':'+p2(N.getMinutes())+'</b></div>'+D.innerHTML.replace('<div class="bwrap">',function(m){return tsRow()+m})+(c?'<div class="padcam">'+c.outerHTML+'</div>':'')+'</div>'; return D.innerHTML}
     catch(e){console.error('Home iPad',e); return null}finally{ASPH=0}}
   window.nidoApRun=apRun;
+  /*TESLA IN CARICA v472 (Giorgio 2/1/2027: "una riga piccola in alto a tutta la home che appare solo quando la mia tesla è in carica, dinamica", e a fine ricarica "mi dica di inserire la ricarica come fa Volta").
+    In carica: percentuale, limite, kW, kWh aggiunti e ora di fine dai sensori di HA. Finita fuori casa: Volta mette la ricarica in attesa dentro sensor.nido_fv (ricariche), con un codice che vale solo per quella;
+    il modulo di Nido la rimanda a Volta, che la scrive nel foglio. Quelle di Villarada le registra già Volta da sola. Solo la Tesla, non Kuga e Tucson. Su iPad e Mac la riga sta nello spazio tra testata e card: niente cambia misura*/
+  var TSD={}, TSN='sensor.nido_fv';
+  DYS_IDS.push('sensor.dadda_energia_di_ricarica_aggiunta');
+  function tsN(id){var x=parseFloat((S.states[id]||{}).state); return isNaN(x)?null:x}
+  function tsPend(){var a=(S.states[TSN]||{}).attributes, L=a&&a.ricariche; return Array.isArray(L)?L.filter(function(x){return x&&x.id&&x.k&&x.url&&!TSD[x.id]}):[]}
+  function tsRow(){try{
+    var st=(S.states['sensor.dadda_charging']||{}).state, b=tsN('sensor.dadda_livello_della_batteria'), lim=tsN('number.dadda_limite_di_carica'), ad=tsN('sensor.dadda_energia_di_ricarica_aggiunta'), P, x, d;
+    var row=function(c,a,l,r,f){return '<button class="tsr '+c+'" '+a+'>'+(f||'')+'<span class="tsb">'+svg('bolt')+'</span><span class="tsl">'+l+'</span><span class="tsx">'+r+'</span></button>'}, k1=function(v){return fmt(Math.round(v*10)/10)};
+    if(st==='charging'||st==='starting'){var kw=tsN('sensor.dadda_potenza_del_caricatore'), T=[]; d=new Date((S.states['sensor.dadda_tempo_per_la_carica_completa']||{}).state);
+      if(kw>0) T.push('<b>'+Math.round(kw)+' kW</b>'); else T.push('in avvio'); if(ad>0) T.push('+'+k1(ad)+' kWh'); if(d>Date.now()) T.push('<span class="tsw">pronta alle </span><span class="tsn">fine </span><b>'+d.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Rome'})+'</b>');
+      return row('on','data-tsr="auto" aria-label="Tesla in carica"','Tesla <b>'+(b==null?'':Math.round(b)+'%')+'</b>'+(lim?'<small> di '+Math.round(lim)+'%</small>':''),T.join('<i>·</i>'),b==null?'':'<span class="tsf" style="width:'+Math.max(4,Math.min(100,b))+'%"></span>'+(lim&&lim<100?'<span class="tsm" style="left:'+lim+'%"></span>':''))}
+    P=tsPend(); if(P.length){x=P[0]; return row('go','data-tsr="ins"','<b>Ricarica finita</b><small> '+k1(+x.kwh||0)+' kWh · '+esc(x.luogo||'')+'</small>','<em>'+(P.length>1?'Inserisci ('+P.length+')':'Inserisci')+'</em>')}
+    if(st==='complete'&&CYLC.tesla&&Date.now()-CYLC.tesla<36e5) return row('ok','data-tsr="auto"','Tesla <b>'+(b==null?'':Math.round(b)+'%')+'</b>','Ricarica finita'+(ad>0?'<i>·</i>+'+k1(ad)+' kWh':''));
+    return ''}catch(e){console.error('riga Tesla',e); return ''}}
+  var TSE=null;
+  function tsForm(){var x=TSE, v=function(n){return n==null||n===''?'':String(n).replace('.',',')};
+    return '<h3>Inserisci ricarica</h3><p class="sub">'+esc(x.luogo||'')+' · finita '+new Date(x.fine*1000).toLocaleDateString('it-IT',{weekday:'short',day:'numeric',month:'short',timeZone:'Europe/Rome'})+' alle '+new Date(x.fine*1000).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Rome'})+'</p><div class="tsform">'+
+      '<div class="seg">'+[['V','Casa'],['A','ASC'],['S','Supercharger'],['X','Altra']].map(function(c){return '<button data-tsc="'+c[0]+'" class="'+(x.cat===c[0]?'sel':'')+'">'+c[1]+'</button>'}).join('')+'</div>'+
+      '<label>Data<input type="date" id="tsDay" value="'+new Date(x.fine*1000).toLocaleDateString('sv-SE',{timeZone:'Europe/Rome'})+'"></label><label>Luogo<input type="text" id="tsPl" maxlength="80" value="'+esc(x.pl)+'"></label>'+
+      '<div class="ts2"><label>kWh<input type="text" inputmode="decimal" id="tsK" value="'+v(x.kwh)+'"></label><label>Costo totale €<input type="text" inputmode="decimal" id="tsC" value="'+v(x.costo||'')+'" placeholder="vuoto = gratuita"></label></div>'+
+      '<label class="tsdc">Ricarica rapida (DC)<input type="checkbox" id="tsD"'+(x.suc?' checked':'')+'></label></div>'+
+      '<div class="row tsact"><button class="btn" data-tsr="gia">Già inserita</button><button class="btn pri" data-tsr="ok">Salva</button></div>'}
+  function tsOpen(){var x=tsPend()[0]; if(!x) return; TSE=Object.assign({},x,{cat:x.suc?'S':'X',pl:x.suc?'SUC '+String(x.luogo||'').replace(/supercharger/i,'').replace(/^[\s,-]+|[\s,-]+$/g,''):x.luogo||''}); openSheet('tesla')}
+  function tsSend(body,btn){var x=TSE, B=document.querySelectorAll('.tsact .btn'), t=btn.textContent; B.forEach(function(e){e.disabled=true}); btn.textContent='Salvo…';
+    var fine=function(m){toast(m); B.forEach(function(e){e.disabled=false}); btn.textContent=t};
+    /*testo semplice: così il browser non fa la richiesta di permesso prima*/
+    fetch(x.url,{method:'POST',body:JSON.stringify(Object.assign({id:x.id,k:x.k},body))}).then(function(r){return r.json().catch(function(){return {}}).then(function(j){
+      if(!r.ok||!j.ok) return fine(j.detail||'Volta non ha salvato, riprova');
+      TSD[x.id]=1; if(S.sheet&&S.sheet.type==='tesla'&&TSE===x) closeSheet(); toast(j.status==='duplicate'?'Era già nel foglio':j.status==='fatto'||j.status==='gia'?'Segnata come inserita':'Ricarica salvata nel foglio'); schedule()})}).catch(function(){fine('Volta non risponde, riprova')})}
+  function tsNum(q){var t=$(q).value.trim().replace(',','.'); return t===''?null:+t}
+  document.addEventListener('click',function(ev){var t=ev.target.closest&&ev.target.closest('[data-tsr],[data-tsc]'); if(!t) return; ev.preventDefault(); ev.stopPropagation(); if(t.disabled) return; var a=t.getAttribute('data-tsr'), c=t.getAttribute('data-tsc'), p, k, e;
+    if(c){p=$('#tsPl'); TSE.cat=c; document.querySelectorAll('[data-tsc]').forEach(function(b){b.classList.toggle('sel',b===t)}); if(c==='V') p.value='Villarada'; else if(c==='A'){p.value='ASC'; $('#tsC').value='0'} else if(/^(Villarada|ASC)$/.test(p.value)) p.value=TSE.pl; $('#tsD').checked=c==='S'; return}
+    if(a==='auto'){try{localStorage.setItem('nido_auto_sel','tesla')}catch(x){} if(window.nidoAuto) nidoAuto('tesla'); location.hash==='#auto'?hashView():location.hash='auto'; return}
+    if(a==='ins') return tsOpen(); if(!TSE) return; if(a==='gia') return tsSend({fatto:true},t);
+    if(a==='ok'){k=tsNum('#tsK'); e=tsNum('#tsC'); p=$('#tsPl').value.trim(); if(!(k>0&&k<200)) return toast('Controlla i kWh'); if(e!==null&&!(e>=0&&e<1000)) return toast('Controlla il costo'); if(!p) return toast('Scrivi il luogo'); if(!$('#tsDay').value) return toast('Scegli la data');
+      tsSend({day:$('#tsDay').value.replace(/-/g,''),place:p,cat:TSE.cat,dc:$('#tsD').checked,kwh:k,cost:e||0},t)}},true);
+  var _rt=renderSheet; renderSheet=function(){if(S.sheet&&S.sheet.type==='tesla'){if(!document.querySelector('.tsform')) $('#sheet').innerHTML='<div class="grab"></div>'+tsForm(); return} return _rt.apply(this,arguments)};
   /*v434 (Giorgio 30/12: "su iPad la iniziamo a creare come fosse una nuova home"): testata e card della Home attorno alla Casa 3D. I testi si leggono dalla Home costruita di nascosto, come fa mia(): stessi dati, stessi tocchi. Una sola costruzione per ogni aggiornamento*/
   var CR=null;
   function c3Src(){if(CR) return CR; setTimeout(function(){CR=null},0); ASPH=1; try{CR=document.createElement('template'); CR.innerHTML=noAttn(_vh())}catch(e){CR=null; console.error('casa3d',e)}finally{ASPH=0} return CR}
@@ -3918,7 +3958,7 @@ NAV.splice(NAV.findIndex(function(x){return x[0]==='tv'}),0,['auto','Auto','auto
   /*v445 (Giorgio 30/12 "rimettiamo la vecchia home e questa la lasciamo sulla sua pagina"): la Home dell'iPad è di nuovo quella con le card; mappa e colonna stanno nella pagina Casa 3D dell'iPad orizzontale. La vecchia scelta CFG.c3home non conta più*/
   window.c3Pad=function(){return isIpad()&&!isMacD()&&padH()&&!c3E};
   var _vh=vHome; vHome=function(){if(padH()){var x=padHome(); if(x){padW=true; requestAnimationFrame(padFit); return x}}
-    var h=_vh(); if(!can()) return h; h=noAttn(h); try{requestAnimationFrame(function(){ehFit(); homeFit()}); h=mia(h); try{var cg=cgCard(); if(cg) h=h.replace('<div class="bwrap">',function(m){return m+cg})}catch(e){console.error('congelatore',e)} return h}catch(e){console.error('Home iPhone',e); return h}}; /*se qualcosa va storto si vede la Home classica*/
+    var h=_vh(); if(!can()) return S.edit?h:h.replace('<div class="bwrap">',function(m){return m+tsRow()}); h=noAttn(h); try{requestAnimationFrame(function(){ehFit(); homeFit()}); h=mia(h); try{var cg=tsRow()+cgCard(); if(cg) h=h.replace('<div class="bwrap">',function(m){return m+cg})}catch(e){console.error('congelatore',e)} return h}catch(e){console.error('Home iPhone',e); return h}}; /*se qualcosa va storto si vede la Home classica*/
 })();
 /*CONTROLLO PRIMA DI DORMIRE v450 (Giorgio 31/12: "Fai 1"): dopo Buonanotte guarda portone, veranda, garage, finestre e allarme e dice "Tutto chiuso" o cosa manca.
   Aspetta fino a 45 secondi che le serrature si chiudano. Un sensore che non risponde è "da controllare", mai "chiuso". L'allarme si dice e basta: qui non si inserisce niente.
