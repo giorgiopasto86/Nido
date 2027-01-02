@@ -1951,11 +1951,11 @@ html[data-mode=dark] .prs.urg.al{background:#3a1d1b;color:#ff8a80}html[data-mode
 .gon .apd-washer svg circle{transform-box:fill-box;transform-origin:center;stroke-dasharray:5 2.9;animation:apdSpin 1.4s linear infinite}
 .gon .apd-dish svg path{stroke-dasharray:3 3;animation:apdFlow .9s linear infinite}
 .gon .apd-hob>i svg,.gon .apd-oven>i svg,.gon .apd-fryer>i svg{animation:apdHeat 2.2s ease-in-out infinite}
-.gon .apd-fridge>i svg{animation:apdCold 3.2s ease-in-out infinite}
-.bx.gon .apg .apd-fridge>i{animation-duration:3.2s!important}
+.gon .apd-fridge>i svg,.gon .apd-freezer>i svg{animation:apdCold 3.2s ease-in-out infinite}
+.bx.gon .apg .apd-fridge>i,.bx.gon .apg .apd-freezer>i{animation-duration:3.2s!important}
 .gon .apd-coffee svg,.gon .apd-bottle svg,.gon .apd-ev svg{animation:apdBob 1.2s ease-in-out infinite}
 .apc3.gon .one>i,.apc3.gon .li>i{animation:apdRing 2.2s ease-out infinite}
-.apc3.gon .apd-fridge>i{animation-duration:3.2s}
+.apc3.gon .apd-fridge>i,.apc3.gon .apd-freezer>i{animation-duration:3.2s}
 @media (prefers-reduced-motion:reduce){.gon [class*=apd-] *,.gon [class*=apd-],.bx.gon .apg>div.on::after{animation:none!important}}
 /*BONNY v274*/
 .petcam{grid-template-columns:minmax(0,560px)!important}.petcam .cam{aspect-ratio:16/9;background:#1c1c1e}.petcam .cam img{object-fit:contain!important}
@@ -2779,7 +2779,7 @@ html[data-mode=dark] .mia .mall.mc-en>.mi{background:#17171a;border-color:#23232
 .mia .mel{flex:none;margin:9px -14px -8px;padding:6px 14px 9px;position:relative;cursor:pointer}.mia .mel:before{content:"";position:absolute;left:14px;right:14px;top:0;height:1px;background:rgba(0,0,0,.08)}html[data-mode=dark] .mia .mel:before{background:rgba(255,255,255,.09)}
 .mia .mel>div{display:flex;align-items:center;gap:7px;height:25px;min-width:0;white-space:nowrap}.mia .mel .mch{width:20px;height:20px;font-size:10px;font-weight:700}.mia .mel .mch svg{width:12.5px;height:12.5px}
 .mia .mel b{font-size:13px!important;min-width:0;overflow:hidden;text-overflow:ellipsis}.mia .mel span{flex:1;font-size:11px}.mia .mel em{font-size:13px;font-weight:700}
-.mia .mel .of b{font-size:12.5px!important}
+.mia .mel .of b{font-size:12.5px!important}.mia .mel b.mfz{line-height:1}.mia .mel b.mfz small{display:block;font-size:10px;line-height:1;font-weight:600;color:#86868b;margin-top:1px}
 @media(max-width:400px){.mia .mall.mc-en>.mi{padding-left:12px;padding-right:12px}.mia .mel{margin-left:-12px;margin-right:-12px;padding-left:12px;padding-right:12px}.mia .mel>div{gap:5px}.mia .mel b,.mia .mel em{font-size:12px!important}.mia .mel .of b{font-size:11.5px!important}}
 /*v418, rifatta nella v427 (Giorgio 29/12 "la home si può allungare un po', si vede il bordo della card sotto"): gli spazi da Scene in giù li misura homeFit() in app.js dalla barra vera (--hg tra le righe, --hl sotto l'ultima). La soglia min-height:940px non scattava mai sull'iPhone vero: l'app parte sotto la barra di stato e vede 894 px, non 956. Le card NON cambiano misura*/
 @media(max-width:699px){
@@ -3032,3 +3032,16 @@ html main.uni.uni .apc.run .api.api{color:#fff!important}main.uni .apc .aph{gap:
 .amh .bs em.aw{color:#b26a1d;font-weight:600}html[data-mode=dark] .amh .bs em.aw{color:#e6a75a}
 /*v463 Nascondi nelle righe dei Promemoria*/
 .remr .remh{align-self:flex-start;font-size:12px;font-weight:600;padding:5px 12px 3px 0;cursor:pointer}.remr .nbt[disabled]{opacity:.5}
+
+/*v469 controllo congelatore, temporaneo (2 e 3 gennaio 2027)*/
+.cgc{background:var(--card,#fff);border-radius:18px;padding:11px 13px 12px;margin:4px 0 12px;color:var(--m-tx);cursor:pointer}
+.cgh,.cgt,.cgx,.cgn{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.cgh small{font-size:12.5px;font-weight:700;color:var(--m-mu)}.cgh span{font-size:12.5px;color:var(--m-mu)}
+.cgt{margin:1px 0 7px}.cgt b{font-size:34px;font-weight:400;line-height:1.15;letter-spacing:-.03em}.cgt span{font-size:15px;font-weight:600}
+.cgg{position:relative}.cgg,.cgs,.cgx{margin-right:44px}.cgg svg{display:block;width:100%;height:78px;overflow:hidden}.cgg path{fill:none;vector-effect:non-scaling-stroke}
+.cgg .cgl{stroke:#3d7fb5;stroke-width:2;stroke-linejoin:round}.cgg .cga{fill:rgba(61,127,181,.12)}.cgg .cgm{stroke:rgba(134,134,139,.5);stroke-dasharray:3 3}
+.cgg i{position:absolute;right:-44px;top:0;font-style:normal;font-size:11px;line-height:1.2;color:var(--m-mu)}.cgg i+i{top:auto;bottom:0}
+.cgs{position:relative;height:8px;border-radius:4px;background:rgba(134,134,139,.16);overflow:hidden;margin-top:7px}.cgs i{position:absolute;top:0;bottom:0;background:#5f8f6f}
+.cgx{font-size:11px;color:var(--m-mu);margin-top:3px}.cgw{font-size:12.5px;color:var(--m-mu)}
+.cgn{margin-top:7px;font-size:14px}.cgn span{flex:1;color:var(--m-mu)}.cgn b{font-weight:600;min-width:86px;text-align:right}.cgn em{font-style:normal;font-weight:700;font-size:16px}
+html[data-mode=dark] .cgl{stroke:#7fb6e0}
