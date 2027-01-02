@@ -581,7 +581,7 @@ function optimistic(id,st){var s=S.states[id]; if(s){S.states[id]={entity_id:id,
 function toggle(id){
   var k=kind(id), tid=eff(id), d=tid.split('.')[0], on=isOn(id);
   if(na(id)) return toast('Dispositivo non disponibile');
-  if((k==='load'||(CONG&&id==='switch.prese_garage'))&&on){ S.confirm=function(){call(d,'turn_off',{entity_id:tid})}; openSheet('confirm',{title:'Spegnere '+name(id)+'?',text:CONG&&id===CONG.sw?'Il congelatore resta senza corrente e quello che c\'è dentro si scongela.':CONG&&id==='switch.prese_garage'?'Si spegne anche il congelatore del garage.':'Questa linea alimenta un carico importante. Sei sicuro di volerla spegnere?',ok:'Spegni'}); return; }
+  if(k==='load'&&on){ S.confirm=function(){call(d,'turn_off',{entity_id:tid})}; openSheet('confirm',{title:'Spegnere '+name(id)+'?',text:CONG&&id===CONG.sw?'Il congelatore resta senza corrente e quello che c\'è dentro si scongela.':CONG&&id==='switch.generale_prese'?'Si spengono le prese di casa, congelatore compreso.':'Questa linea alimenta un carico importante. Sei sicuro di volerla spegnere?',ok:'Spegni'}); return; }
   optimistic(tid,on?'off':'on'); if(k==='light'){var tw=twinOf(id); if(tw&&tw!==tid) optimistic(tw,on?'off':'on')}
   call(d,on?'turn_off':'turn_on',{entity_id:tid});
 }
@@ -851,7 +851,7 @@ var APPL=[['Lavatrice','washer','sensor.lavatrice_potenza','sensor.lavatrice_ogg
  ['Baby Brezza','bottle','sensor.smart_switch_23062102673714510d0348e1e9cb156c_power',null,null,10,'In funzione'],
  ['CDZ LG','ac','sensor.cdz_lg_potenza','sensor.cdz_lg_oggi',null,80,'In funzione'], /*v302 linee clima dal quadro (Giorgio)*/
  ['CDZ Mitsubishi','ac','sensor.cdz_mitsubishi_potenza','sensor.cdz_mitsubishi_oggi',null,80,'In funzione']];
-/*v464 CONGELATORE del garage (Giorgio 2/1/2027): presa Meross sotto Prese garage, tra gli elettrodomestici. Nido la trova da solo dal nome del dispositivo in HA ("Congelatore"), purché misuri i watt:
+/*v464 CONGELATORE (Giorgio 2/1/2027; v465 "l'ho messo in veranda, sotto generale prese come multimedia"): presa Meross sotto Generale prese, tra gli elettrodomestici. Nido la trova da solo dal nome del dispositivo in HA ("Congelatore"), purché misuri i watt:
   finché non c'è non compare niente. Il vecchio "Sensore Congelatore" (Sonoff della Terrazza) non ha una presa e quindi non c'entra. CONGT = sonda a filo Sonoff SNZB-02LD*/
 var CONG=null, CONGT='sensor.sonoff_snzb_02ld';
 APIC.freezer='<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M3 11h18M10 7V5h4v2M12 13v5M9.8 14.2l4.4 2.6M14.2 14.2l-4.4 2.6"/>';
@@ -860,10 +860,10 @@ function congFind(){
   var f=null; Object.keys(by).forEach(function(di){var L=by[di], g=function(re){return L.filter(function(id){return re.test(id)}).sort(function(a,b){return a.length-b.length})[0]},
     sw=g(/^switch\.(?!.*(sovratemp|overtemp|dnd|child|blocco))/), pw=g(/^sensor\..*(_potenza|_power)$/), en=g(/^sensor\..*(_oggi|_energy_today|_consumo|_consumption)$/); if(sw&&pw&&!f) f={sw:sw,pw:pw,en:en||null}});
   if((f&&f.sw)===(CONG&&CONG.sw)) return;
-  var K=LKIDS['switch.prese_garage'];
+  var K=LKIDS['switch.generale_prese'];
   if(CONG){var o=CONG.sw; K.splice(K.indexOf(o),1); delete KIDSET[o]; delete KTD[o]; delete DEFNAME[o]; delete DEFROOM[o]; APPL=APPL.filter(function(a){return a[1]!=='freezer'})}
   CONG=f; if(!f) return;
-  K.push(f.sw); KIDSET[f.sw]='switch.prese_garage'; DEFNAME[f.sw]='Congelatore'; DEFROOM[f.sw]='garage'; if(f.en) KTD[f.sw]=f.en;
+  K.push(f.sw); KIDSET[f.sw]='switch.generale_prese'; DEFNAME[f.sw]='Congelatore'; DEFROOM[f.sw]='veranda'; if(f.en) KTD[f.sw]=f.en;
   APPL.splice(5,0,['Congelatore','freezer',f.pw,f.en,null,15,'Compressore in funzione','Raffreddamento in pausa']);
   [f.pw,f.en,CONGT].forEach(function(x){if(x&&APIDS.indexOf(x)<0) APIDS.push(x)})}
 function congTemp(){var s=S.states[CONGT], v=s&&parseFloat(s.state); return s&&!isNaN(v)?fmt(Math.round(v*10)/10)+'°':''}
