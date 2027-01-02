@@ -237,6 +237,7 @@ function mr(a){return (a&&MERGE[a])||a}
 function areaOf(id){var r=areaOf0(id); if(r==='soggiorno'&&!(CFG.ents[id]&&CFG.ents[id].room)&&isIngr(id)) return 'ingresso'; return r}
 function areaOf0(id){var ov=CFG.ents[id]&&CFG.ents[id].room; if(ov) return ov==='_none'?null:mr(ov); if(DEFROOM[id]&&S.areas[DEFROOM[id]]) return DEFROOM[id]; var e=S.reg[id]; if(!e) return null; if(e.ai) return mr(e.ai); var d=e.di&&S.devs[e.di]; return mr((d&&d.area_id)||null)}
 function build(){
+  congFind();
   M.pw={}; M.td={}; M.pwAll=[]; M.ring={}; M.ringIds=[]; M.autos=[]; M.persons=[]; M.byRoom={}; M.ids=[]; M.local=[]; M.cams=[]; M.temps={}; twinIdx=null; M.scenes=[]; M.security=[]; M.weather=[];
   Object.keys(S.reg).forEach(function(id){
     var dom=id.split('.')[0], e=S.reg[id]; if(BAN.test(id)) return;
@@ -308,7 +309,7 @@ function covVar(id,ar){
   var r=rawName(id).toLowerCase(); if(/finestrone/.test(r)) return 'finestrone'; if(/finestra/.test(r)) return 'finestra'; if(/porta/.test(r)) return 'porta';
   return String(cv.indexOf(id)+1);
 }
-function isCritical(id){var n=rawName(id); var L=n.replace(/[^A-Za-zÀ-ÿ]/g,''); return (L.length>2&&L===L.toUpperCase())||/domotica|frigo|caldaia|generale|wallbox|forno|induzione|lavatrice|lavastoviglie|tapparelle|multimedia|ricarica|charge|cdz/i.test(n)}
+function isCritical(id){var n=rawName(id); var L=n.replace(/[^A-Za-zÀ-ÿ]/g,''); return (L.length>2&&L===L.toUpperCase())||/domotica|frigo|caldaia|generale|wallbox|forno|induzione|lavatrice|lavastoviglie|tapparelle|multimedia|ricarica|charge|cdz|congelator/i.test(n)||(!!CONG&&id===CONG.sw)}
 function isLightName(n){return /luce|luci|led|lamp|faret|piantana|lampadario|com[oò]|comodino|binario|specchio|guardaroba|tavolo|corridoio|veranda|terrazza|flos|scrivania|doccia/i.test(n)}
 function kind(id){var d=id.split('.')[0]; if(d==='cover'){var cs=S.states[id]; if(cs&&/garage|gate|door/.test(cs.attributes.device_class||'')) return 'door';} if(d==='switch'){if(isCritical(id))return 'load'; return isLightName(rawName(id))?'light':'plug'} if(d==='alarm_control_panel') return 'alarm'; return d}
 /*v424: le luci Netatmo hanno un gemello locale (HomeKit) che cambia subito, mentre Netatmo arriva fino a un minuto dopo. Per dire se una luce è accesa vale il gemello; Netatmo solo se il gemello non risponde. I comandi restano come prima*/
@@ -580,7 +581,7 @@ function optimistic(id,st){var s=S.states[id]; if(s){S.states[id]={entity_id:id,
 function toggle(id){
   var k=kind(id), tid=eff(id), d=tid.split('.')[0], on=isOn(id);
   if(na(id)) return toast('Dispositivo non disponibile');
-  if(k==='load'&&on){ S.confirm=function(){call(d,'turn_off',{entity_id:tid})}; openSheet('confirm',{title:'Spegnere '+name(id)+'?',text:'Questa linea alimenta un carico importante. Sei sicuro di volerla spegnere?',ok:'Spegni'}); return; }
+  if((k==='load'||(CONG&&id==='switch.prese_garage'))&&on){ S.confirm=function(){call(d,'turn_off',{entity_id:tid})}; openSheet('confirm',{title:'Spegnere '+name(id)+'?',text:CONG&&id===CONG.sw?'Il congelatore resta senza corrente e quello che c\'è dentro si scongela.':CONG&&id==='switch.prese_garage'?'Si spegne anche il congelatore del garage.':'Questa linea alimenta un carico importante. Sei sicuro di volerla spegnere?',ok:'Spegni'}); return; }
   optimistic(tid,on?'off':'on'); if(k==='light'){var tw=twinOf(id); if(tw&&tw!==tid) optimistic(tw,on?'off':'on')}
   call(d,on?'turn_off':'turn_on',{entity_id:tid});
 }
@@ -850,6 +851,22 @@ var APPL=[['Lavatrice','washer','sensor.lavatrice_potenza','sensor.lavatrice_ogg
  ['Baby Brezza','bottle','sensor.smart_switch_23062102673714510d0348e1e9cb156c_power',null,null,10,'In funzione'],
  ['CDZ LG','ac','sensor.cdz_lg_potenza','sensor.cdz_lg_oggi',null,80,'In funzione'], /*v302 linee clima dal quadro (Giorgio)*/
  ['CDZ Mitsubishi','ac','sensor.cdz_mitsubishi_potenza','sensor.cdz_mitsubishi_oggi',null,80,'In funzione']];
+/*v464 CONGELATORE del garage (Giorgio 2/1/2027): presa Meross sotto Prese garage, tra gli elettrodomestici. Nido la trova da solo dal nome del dispositivo in HA ("Congelatore"), purché misuri i watt:
+  finché non c'è non compare niente. Il vecchio "Sensore Congelatore" (Sonoff della Terrazza) non ha una presa e quindi non c'entra. CONGT = sonda a filo Sonoff SNZB-02LD*/
+var CONG=null, CONGT='sensor.sonoff_snzb_02ld';
+APIC.freezer='<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M3 11h18M10 7V5h4v2M12 13v5M9.8 14.2l4.4 2.6M14.2 14.2l-4.4 2.6"/>';
+function congFind(){
+  var by={}; Object.keys(S.reg).forEach(function(id){var e=S.reg[id], d=e.di&&S.devs[e.di]; if(d&&/congelator/i.test((d.name_by_user||'')+' '+(d.name||''))) (by[e.di]=by[e.di]||[]).push(id)});
+  var f=null; Object.keys(by).forEach(function(di){var L=by[di], g=function(re){return L.filter(function(id){return re.test(id)}).sort(function(a,b){return a.length-b.length})[0]},
+    sw=g(/^switch\.(?!.*(sovratemp|overtemp|dnd|child|blocco))/), pw=g(/^sensor\..*(_potenza|_power)$/), en=g(/^sensor\..*(_oggi|_energy_today|_consumo|_consumption)$/); if(sw&&pw&&!f) f={sw:sw,pw:pw,en:en||null}});
+  if((f&&f.sw)===(CONG&&CONG.sw)) return;
+  var K=LKIDS['switch.prese_garage'];
+  if(CONG){var o=CONG.sw; K.splice(K.indexOf(o),1); delete KIDSET[o]; delete KTD[o]; delete DEFNAME[o]; delete DEFROOM[o]; APPL=APPL.filter(function(a){return a[1]!=='freezer'})}
+  CONG=f; if(!f) return;
+  K.push(f.sw); KIDSET[f.sw]='switch.prese_garage'; DEFNAME[f.sw]='Congelatore'; DEFROOM[f.sw]='garage'; if(f.en) KTD[f.sw]=f.en;
+  APPL.splice(5,0,['Congelatore','freezer',f.pw,f.en,null,15,'Compressore in funzione','Raffreddamento in pausa']);
+  [f.pw,f.en,CONGT].forEach(function(x){if(x&&APIDS.indexOf(x)<0) APIDS.push(x)})}
+function congTemp(){var s=S.states[CONGT], v=s&&parseFloat(s.state); return s&&!isNaN(v)?fmt(Math.round(v*10)/10)+'°':''}
 var APIDS=[]; APPL.forEach(function(a){[a[2],a[3],a[4]].forEach(function(x){if(x) APIDS.push(x)})});
 function kwhOf(id){var s=S.states[id]; if(!s) return null; var v=parseFloat(s.state); if(isNaN(v)) return null; return /^Wh$/i.test(s.attributes.unit_of_measurement||'')?v/1000:v}
 function applCard(){
@@ -2309,7 +2326,7 @@ function vAppl(){apMonthLoad(); aplLoad();
   h+='<div class="wdgs w2">'+widget('w-in','load','Oggi',kw(st),' kWh',eu(st)+' · solo elettrodomestici',null,'')+widget('w-out','load','Questo mese',kw(sm),' kWh',eu(sm)+' · solo elettrodomestici',null,'')+'</div>';
   h+='<h2>Lavatrice e lavastoviglie</h2>'+(APLEV?'':'<p class="sub">Carico i cicli…</p>')+'<div class="aplg" style="margin-top:0">'+APLC.slice().sort(function(a,b){return (sv('binary_sensor.ciclo_'+b[0])==='on'?1:0)-(sv('binary_sensor.ciclo_'+a[0])==='on'?1:0)}).map(aplCard).join('')+'</div>';
   var mx=0; R.forEach(function(x){mx=Math.max(mx,x.m||0)}); R.sort(function(a,b){return (b.run-a.run)||((b.m||0)-(a.m||0))});
-  h+='<h2>Consumi per elettrodomestico</h2><div class="ecard apt"><div class="aptr aph"><span></span><span>Adesso</span><span>Oggi</span><span>Mese</span></div>'+R.map(function(x){var p=mx>0?Math.max(2,Math.round((x.m||0)/mx*100)):0; return '<div class="aptr'+(x.run?' on':'')+'"><span class="aptn"><i>'+apSvg(x.a[1])+'</i><b>'+esc(x.a[0])+'</b></span><span class="aptw">'+(x.w!=null?fW(Math.round(x.w)):'—')+'</span><span>'+kw(x.t)+' kWh<small>'+(x.t!=null?eu(x.t):'')+'</small></span><span>'+kw(x.m)+' kWh<small>'+(x.m!=null?eu(x.m):'')+'</small></span><span class="eb b aptb"><i style="width:'+p+'%"></i></span></div>'}).join('')+
+  h+='<h2>Consumi per elettrodomestico</h2><div class="ecard apt"><div class="aptr aph"><span></span><span>Adesso</span><span>Oggi</span><span>Mese</span></div>'+R.map(function(x){var p=mx>0?Math.max(2,Math.round((x.m||0)/mx*100)):0; return '<div class="aptr'+(x.run?' on':'')+'"><span class="aptn"><i>'+apSvg(x.a[1])+'</i><b>'+esc(x.a[0])+(x.a[1]==='freezer'&&congTemp()?'<small>'+congTemp()+'</small>':'')+'</b></span><span class="aptw">'+(x.w!=null?fW(Math.round(x.w)):'—')+'</span><span>'+kw(x.t)+' kWh<small>'+(x.t!=null?eu(x.t):'')+'</small></span><span>'+kw(x.m)+' kWh<small>'+(x.m!=null?eu(x.m):'')+'</small></span><span class="eb b aptb"><i style="width:'+p+'%"></i></span></div>'}).join('')+
     '<div class="aptr apsum"><span class="aptn"><b>Totale</b></span><span></span><span>'+kw(st)+' kWh<small>'+eu(st)+'</small></span><span>'+kw(sm)+' kWh<small>'+eu(sm)+'</small></span></div></div>';
   return h}
 setInterval(function(){if(S.view==='rep'&&!document.hidden&&!S.sheet){var c=repCur(), x=REP.d[repKey(c.y,c.m)]; if(x&&x.prov){delete REP.d[repKey(c.y,c.m)]; schedule()}}},1800000); /*v225 report: ricarica ogni 30 min (arrivo dati NeN)*/
@@ -2331,7 +2348,7 @@ function aplCard(a){var k=a[0], run=sv('binary_sensor.ciclo_'+k)==='on'||sv('inp
 
 /*STORICO v181 (proposta A)*/
 var BASEKW=0.07, HSLF=0.92, /*v216 come Netatmo: le linee fanno circa il 92% del totale (12/12: 9,05 su 9,86)*/ HS0=new Date(2026,11,7).getTime(), NEN='sensor.nen_electricity_consumption_ytd', NENLAG=3, NEN0=null; DYS_IDS.push('sensor.nen_electricity_consumption_ytd');
-function hsIcon(x){var n=(x.nm+' '+x.id).toLowerCase(), A=[[/lavatrice/,'washer'],[/lavastoviglie/,'dish'],[/forno/,'oven'],[/induzione/,'hob'],[/frigo/,'fridge'],[/friggitrice/,'fryer'],[/caff/,'coffee'],[/brezza|babajm|smart_switch_2306/,'bottle'],[/wallbox|ricarica auto/,'ev']];
+function hsIcon(x){var n=(x.nm+' '+x.id).toLowerCase(), A=[[/lavatrice/,'washer'],[/lavastoviglie/,'dish'],[/forno/,'oven'],[/induzione/,'hob'],[/frigo/,'fridge'],[/congelator/,'freezer'],[/friggitrice/,'fryer'],[/caff/,'coffee'],[/brezza|babajm|smart_switch_2306/,'bottle'],[/wallbox|ricarica auto/,'ev']];
   for(var i=0;i<A.length;i++) if(A[i][0].test(n)) return apSvg(A[i][1]);
   var B=[[/prese/,'plug'],[/luce|luci/,'light'],[/tapparell/,'cover'],[/cdz|clima|condiz|mitsubishi|\blg\b/,'climate'],[/domotica|nas|rack|rete/,'nas'],[/multimedia|tv/,'sofa'],[/ambrogio/,'vacuum'],[/cucina/,'kitchen'],[/garage/,'garage']];
   for(var j=0;j<B.length;j++) if(B[j][0].test(n)) return svg(B[j][1]);
