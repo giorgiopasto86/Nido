@@ -3897,12 +3897,16 @@ NAV.splice(NAV.findIndex(function(x){return x[0]==='tv'}),0,['auto','Auto','auto
   DYS_IDS.push('sensor.dadda_energia_di_ricarica_aggiunta');
   function tsN(id){var x=parseFloat((S.states[id]||{}).state); return isNaN(x)?null:x}
   function tsPend(){var a=(S.states[TSN]||{}).attributes, L=a&&a.ricariche; return Array.isArray(L)?L.filter(function(x){return x&&x.id&&x.k&&x.url&&!TSD[x.id]}):[]}
+  /*v473 prova chiesta da Giorgio (2/1/2027): per 5 minuti numeri finti, solo sullo schermo. L'inizio sta in ver.js (NIDO_SIM, millisecondi); finita, torna tutto ai dati veri da solo. Non tocca HA, Volta, foglio e Ulanzi*/
+  var TSS=+window.NIDO_SIM||0, TSM=3e5;
+  function tsSim(){var t=Date.now()-TSS; return TSS&&t>=0&&t<TSM?t/TSM:null}
+  if(TSS&&Date.now()<TSS+TSM){var tsI=setInterval(function(){var t=Date.now()-TSS; if(t>=0&&S.view==='home') schedule(); if(t>=TSM+3000) clearInterval(tsI)},1000)}
   function tsRow(){try{
-    var st=(S.states['sensor.dadda_charging']||{}).state, b=tsN('sensor.dadda_livello_della_batteria'), lim=tsN('number.dadda_limite_di_carica'), ad=tsN('sensor.dadda_energia_di_ricarica_aggiunta'), P, x, d;
+    var st=(S.states['sensor.dadda_charging']||{}).state, b=tsN('sensor.dadda_livello_della_batteria'), lim=tsN('number.dadda_limite_di_carica'), ad=tsN('sensor.dadda_energia_di_ricarica_aggiunta'), P, x, d, sm=tsSim(); if(sm!=null){st='charging'; lim=85; b=41+44*sm; ad=33*sm}
     var row=function(c,a,l,r,f){return '<button class="tsr '+c+'" '+a+'>'+(f||'')+'<span class="tsb">'+svg('bolt')+'</span><span class="tsl">'+l+'</span><span class="tsx">'+r+'</span></button>'}, k1=function(v){return fmt(Math.round(v*10)/10)};
-    if(st==='charging'||st==='starting'){var kw=tsN('sensor.dadda_potenza_del_caricatore'), T=[]; d=new Date((S.states['sensor.dadda_tempo_per_la_carica_completa']||{}).state);
+    if(st==='charging'||st==='starting'){var kw=tsN('sensor.dadda_potenza_del_caricatore'), T=[]; d=new Date((S.states['sensor.dadda_tempo_per_la_carica_completa']||{}).state); if(sm!=null){kw=Math.round(Math.min(1,sm*12+.1)*(50+4*Math.sin(sm*40))); d=new Date(TSS+TSM)}
       if(kw>0) T.push('<b>'+Math.round(kw)+' kW</b>'); else T.push('in avvio'); if(ad>0) T.push('+'+k1(ad)+' kWh'); if(d>Date.now()) T.push('<span class="tsw">pronta alle </span><span class="tsn">fine </span><b>'+d.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Rome'})+'</b>');
-      return row('on','data-tsr="auto" aria-label="Tesla in carica"','Tesla <b>'+(b==null?'':Math.round(b)+'%')+'</b>'+(lim?'<small> di '+Math.round(lim)+'%</small>':''),T.join('<i>·</i>'),b==null?'':'<span class="tsf" style="width:'+Math.max(4,Math.min(100,b))+'%"></span>'+(lim&&lim<100?'<span class="tsm" style="left:'+lim+'%"></span>':''))}
+      return row('on','data-tsr="auto" aria-label="Tesla in carica"','Tesla <b>'+(b==null?'':Math.round(b)+'%')+'</b>'+(sm!=null?'<small> prova</small>':lim?'<small> di '+Math.round(lim)+'%</small>':''),T.join('<i>·</i>'),b==null?'':'<span class="tsf" style="width:'+Math.max(4,Math.min(100,b))+'%"></span>'+(lim&&lim<100?'<span class="tsm" style="left:'+lim+'%"></span>':''))}
     P=tsPend(); if(P.length){x=P[0]; return row('go','data-tsr="ins"','<b>Ricarica finita</b><small> '+k1(+x.kwh||0)+' kWh · '+esc(x.luogo||'')+'</small>','<em>'+(P.length>1?'Inserisci ('+P.length+')':'Inserisci')+'</em>')}
     if(st==='complete'&&CYLC.tesla&&Date.now()-CYLC.tesla<36e5) return row('ok','data-tsr="auto"','Tesla <b>'+(b==null?'':Math.round(b)+'%')+'</b>','Ricarica finita'+(ad>0?'<i>·</i>+'+k1(ad)+' kWh':''));
     return ''}catch(e){console.error('riga Tesla',e); return ''}}
