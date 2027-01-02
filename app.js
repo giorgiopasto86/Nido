@@ -868,6 +868,31 @@ function congFind(){
   K.push(f.sw); KIDSET[f.sw]='switch.generale_prese'; DEFNAME[f.sw]='Congelatore'; DEFROOM[f.sw]='veranda'; if(f.en) KTD[f.sw]=f.en;
   APPL.splice(5,0,['Congelatore','freezer',f.pw,f.en,null,15,'Compressore in funzione','Raffreddamento in pausa']);
   [f.pw,f.en,CONGT].forEach(function(x){if(x&&APIDS.indexOf(x)<0) APIDS.push(x)})}
+/*v469 CONTROLLO CONGELATORE (Giorgio 2/1/2027 "per oggi e domani... sulla home in alto i gradi, il grafico della temp e le volte che attacca e stacca").
+  Card TEMPORANEA in cima alla Home dell'iPhone, solo il 2 e il 3 gennaio 2027: poi sparisce da sola e questo blocco si può togliere (con .cgc in style.css e cgCard() in vHome).
+  Attacca = il compressore sale sopra 20 W, stacca = scende sotto 10 W. I momenti senza dati non contano*/
+var CG={t:0,w:[],c:[]}, CG0=Date.parse('2027-01-02T13:45:00Z');
+function cgOn(){var d=new Date(); return !!CONG&&d.getFullYear()===2027&&d.getMonth()===0&&(d.getDate()===2||d.getDate()===3)}
+function cgLoad(){if(Date.now()-CG.t<6e5) return; CG.t=Date.now(); var pw=CONG.pw;
+  send({type:'history/history_during_period',start_time:new Date(CG0).toISOString(),entity_ids:[pw,CONGT],minimal_response:true,no_attributes:true,significant_changes_only:false}).then(function(r){
+    var f=function(id){return ((r&&r[id])||[]).map(function(x){return [Math.max(CG0,(x.lc!=null?x.lc:x.lu)*1000),parseFloat(x.s)]}).filter(function(x){return !isNaN(x[1])&&!isNaN(x[0])})}; CG.w=f(pw); CG.c=f(CONGT); schedule()}).catch(function(){CG.t=Date.now()-54e4})}
+function cgLive(L,id){var v=parseFloat((S.states[id]||{}).state); if(!isNaN(v)&&L.length&&L[L.length-1][1]!==v) L.push([Date.now(),v]); return isNaN(v)?null:v}
+function cgCard(){if(!cgOn()) return ''; cgLoad();
+  var now=Date.now(), w=cgLive(CG.w,CONG.pw), c=cgLive(CG.c,CONGT), W=CG.w, C=CG.c, sg=[], on=null, ev=[];
+  W.forEach(function(x){var n=x[1]>=20?true:x[1]<10?false:on; if(n===on||n===null) return; if(on!==null) ev.push([x[0],n]); if(n) sg.push([x[0],now]); else if(on) sg[sg.length-1][1]=x[0]; on=n});
+  var d0=new Date().setHours(0,0,0,0), hm=function(t){var d=new Date(t); return d.getHours()+':'+('0'+d.getMinutes()).slice(-2)}, cnt=function(a,b,s){return ev.filter(function(e){return e[0]>=a&&e[0]<b&&e[1]===s}).length},
+    row=function(l,a,b){return '<div class="cgn"><span>'+l+'</span><b>Attacca <em>'+cnt(a,b,true)+'</em></b><b>Stacca <em>'+cnt(a,b,false)+'</em></b></div>'}, lt=ev.length?ev[ev.length-1][0]:0, du=function(m){return m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+m%60+' min':'')};
+  var st=w==null?'Presa senza dati':on===null?'':(on?'In funzione':'In pausa')+(lt?' da '+du(Math.max(0,Math.floor((now-lt)/6e4))):'');
+  var g='<div class="cgw">Carico il grafico…</div>';
+  if(C.length){var X=function(t){return (t-CG0)/Math.max(1,now-CG0)*100}, P=C.concat([[now,C[C.length-1][1]]]), cold=-1, y=P;
+    /*finito di raffreddarsi, la discesa iniziale esce dall'alto: se no il su e giù di tutti i giorni non si vedrebbe*/
+    P.some(function(x,i){if(x[1]<=-15){cold=i; return true}}); if(cold>=0&&now-P[cold][0]>36e5) y=P.slice(cold);
+    var v=y.map(function(x){return x[1]}), mn=Math.min.apply(0,v), mx=Math.max.apply(0,v), r=Math.max(1,mx-mn), q=[], k=-1;
+    P.forEach(function(x,i){var b=Math.floor(X(x[0])*2); if(b===k&&i<P.length-1) q[q.length-1]=x; else q.push(x); k=b});
+    var d=q.map(function(x,i){return (i?'L':'M')+X(x[0]).toFixed(2)+' '+(46-(x[1]-mn)/r*42).toFixed(2)}).join(''), dg=function(n){return fmt(Math.round(n*10)/10)+'°'}, md=d0>CG0?X(d0):0;
+    g='<div class="cgg"><svg viewBox="0 0 100 50" preserveAspectRatio="none" aria-hidden="true">'+(md?'<path class="cgm" d="M'+md.toFixed(2)+' 0V50"/>':'')+'<path class="cga" d="'+d+'L100 50L0 50Z"/><path class="cgl" d="'+d+'"/></svg><i>'+dg(mx)+'</i><i>'+dg(mn)+'</i></div>'+
+      '<div class="cgs">'+sg.map(function(x){return '<i style="left:'+X(x[0]).toFixed(2)+'%;width:'+Math.max(.5,X(x[1])-X(x[0])).toFixed(2)+'%"></i>'}).join('')+'</div><div class="cgx"><span>'+(md?'ieri ':'')+hm(CG0)+'</span><span>compressore acceso</span><span>ora</span></div>'}
+  return '<div class="cgc mia" data-act="apl"><div class="cgh"><small>Congelatore</small><span>'+st+'</span></div><div class="cgt"><b>'+(c==null?'—':congTemp())+'</b><span>'+(w==null?'':fW(w))+'</span></div>'+g+(W.length?row('Oggi',d0,now+1)+(d0>CG0?row('Ieri',CG0,d0):''):'')+'</div>'}
 /*v467 (Giorgio 2/1/2027 "solo su congelatore mi fai vedere la temp"): i gradi dove compare il Congelatore e da nessun'altra parte*/
 function congT(k){var t=k==='freezer'?congTemp():''; return t?' · '+t:''}
 function congTemp(){var s=S.states[CONGT], v=s&&parseFloat(s.state); return s&&!isNaN(v)?fmt(Math.round(v*10)/10)+'°':''}
@@ -3811,7 +3836,7 @@ NAV.splice(NAV.findIndex(function(x){return x[0]==='tv'}),0,['auto','Auto','auto
   /*v427: la card dopo Purificatore/Luci/Bonny deve cominciare dietro la barra, con le tre card intere. Si misura la barra vera, così vale per ogni iPhone e per ogni altezza che l'app riceve*/
   var HG=0, HL=0; function homeFit(){var l=document.querySelector('main[data-v=home]>.bwrap>.bento>.b-dyi'), n=document.querySelector('.nav'); if(!l||!n||innerWidth>699) return;
     var x=l.nextElementSibling; while(x&&!x.offsetHeight) x=x.nextElementSibling;
-    var y=window.scrollY, bar=n.getBoundingClientRect().top, end=l.getBoundingClientRect().bottom+y-3*HG, nx=x?x.getBoundingClientRect().top+y-3*HG-HL:end+4, room=bar-8-end, need=bar+3-nx, g=0, b=0;
+    var cg=document.querySelector('main[data-v=home]>.bwrap>.cgc'), y=window.scrollY-(cg?l.parentNode.getBoundingClientRect().top-cg.parentNode.getBoundingClientRect().top-parseFloat(getComputedStyle(l.parentNode).marginTop):0)/*v469: le distanze restano quelle di sempre, come se la card del congelatore non ci fosse*/, bar=n.getBoundingClientRect().top, end=l.getBoundingClientRect().bottom+y-3*HG, nx=x?x.getBoundingClientRect().top+y-3*HG-HL:end+4, room=bar-8-end, need=bar+3-nx, g=0, b=0;
     if(room>=0&&need>0&&need<=48){g=Math.floor(Math.min(8,room/3,need/3)*2)/2; b=Math.ceil(need-3*g)}
     if(g===HG&&b===HL) return; HG=g; HL=b; var s=document.documentElement.style; s.setProperty('--hg',g+'px'); s.setProperty('--hl',b+'px')}
   window.addEventListener('resize',homeFit); if(document.fonts&&document.fonts.ready) document.fonts.ready.then(homeFit);
@@ -3892,7 +3917,7 @@ NAV.splice(NAV.findIndex(function(x){return x[0]==='tv'}),0,['auto','Auto','auto
   /*v445 (Giorgio 30/12 "rimettiamo la vecchia home e questa la lasciamo sulla sua pagina"): la Home dell'iPad è di nuovo quella con le card; mappa e colonna stanno nella pagina Casa 3D dell'iPad orizzontale. La vecchia scelta CFG.c3home non conta più*/
   window.c3Pad=function(){return isIpad()&&!isMacD()&&padH()&&!c3E};
   var _vh=vHome; vHome=function(){if(padH()){var x=padHome(); if(x){padW=true; requestAnimationFrame(padFit); return x}}
-    var h=_vh(); if(!can()) return h; h=noAttn(h); try{requestAnimationFrame(function(){ehFit(); homeFit()}); return mia(h)}catch(e){console.error('Home iPhone',e); return h}}; /*se qualcosa va storto si vede la Home classica*/
+    var h=_vh(); if(!can()) return h; h=noAttn(h); try{requestAnimationFrame(function(){ehFit(); homeFit()}); h=mia(h); try{var cg=cgCard(); if(cg) h=h.replace('<div class="bwrap">',function(m){return m+cg})}catch(e){console.error('congelatore',e)} return h}catch(e){console.error('Home iPhone',e); return h}}; /*se qualcosa va storto si vede la Home classica*/
 })();
 /*CONTROLLO PRIMA DI DORMIRE v450 (Giorgio 31/12: "Fai 1"): dopo Buonanotte guarda portone, veranda, garage, finestre e allarme e dice "Tutto chiuso" o cosa manca.
   Aspetta fino a 45 secondi che le serrature si chiudano. Un sensore che non risponde è "da controllare", mai "chiuso". L'allarme si dice e basta: qui non si inserisce niente.
