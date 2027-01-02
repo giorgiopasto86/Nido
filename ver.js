@@ -1,1 +1,2 @@
-window.CASA_V=247;
+window.CASA_V=473;
+window.NIDO_SIM=1798901820000;
